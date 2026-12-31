@@ -2,9 +2,9 @@
   "id": "g06-09-07",
   "title": "Dünya Müziği",
   "tagline": "Toplulukları kur, meydanı çaldır",
-  "knowledgeGoal": "Mehter ve bando çalgı topluluklarının ortak ve ayırt edici çalgılarını topluluk kurarak karşılaştır.",
+  "knowledgeGoal": "Türk halk, sanat, tasavvuf ve mehter müziğini, çalgı topluluklarını ve Atatürk'ün Türk müziğine verdiği önemi müzikle iş yaparak karşılaştır ve özetle.",
   "genre": "ritim",
-  "minutes": 6,
+  "minutes": 35,
   "entry": "game/index.html",
   "viewport": {
     "width": 1400,
@@ -14,12 +14,12 @@
     "episodes": 6,
     "randomEpisodes": 12,
     "idleEpisodes": 3,
-    "maxSteps": 1200,
+    "maxSteps": 1500,
     "minWinSteps": 8,
     "rollouts": 2,
     "rolloutDepth": 6
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "i18n": {
     "locales": [
       "tr"
@@ -28,7 +28,7 @@
     "dir": "game/i18n"
   },
   "onboarding": {
-    "firstAction": "watch-mehter"
+    "firstAction": "demo"
   },
   "firstlook": {
     "tr": {
@@ -39,13 +39,13 @@
         "izle"
       ],
       "firstAction": [
-        "Mehteri"
+        "Örneği"
       ],
       "confirmed": [
-        "Mehter"
+        "İzledin"
       ],
       "nextAction": [
-        "izle"
+        "başla"
       ]
     }
   },

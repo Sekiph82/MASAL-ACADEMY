@@ -1,4 +1,4 @@
-// Dünya Müziği — görünüm. Kurallar rules.js'te, sesler music.js'te; burada sahne, dokunma, sürükleme, kayıt ve MASAL köprüsü.
+// Dünya Müziği — kabuk: tanıtım/oyna/sonuç akışı, ses, dokunma, sürükleme, kayıt ve MASAL köprüsü. Sahneler views.js'te.
 (async function () {
   const t = await window.GAI18n;
   const R = window.GAME_RULES, K = window.GAKernel(R), M = window.MEYDAN_MUSIC;
@@ -10,203 +10,121 @@
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* depolama kapalı: oyun sürer */ } };
   let muted = !!read(PREF)?.muted, childName = '', acted = false;
 
-  const h = (tag, attrs = {}, ...kids) => {
-    const e = document.createElement(tag);
-    for (const [k, v] of Object.entries(attrs)) {
-      if (v === null || v === false || v === undefined) continue;
-      if (k === 'style') e.style.cssText = v; else e.setAttribute(k, v === true ? '' : v);
-    }
-    e.append(...kids.flat().filter((x) => x !== null && x !== false && x !== undefined));
-    return e;
-  };
-  const act = (id, cls, ...kids) => h('button', { type: 'button', class: cls, 'data-ga-action': id }, ...kids);
-  const cap = (s) => s.charAt(0).toLocaleUpperCase('tr') + s.slice(1);
-  const list = (ids) => ids.map((id) => t('name.' + id).toLocaleLowerCase('tr')).join(t('and'));
+  const { V, h, act, player, floor, together } = window.MEYDAN_VIEWS(t, R, M);
 
   // ---------------------------------------------------------------- çalma: ses ve görünen vuruş aynı saatten
-  // Her çalgıcı data-inst taşır; vuruşu olan çalgıcı o anda zıplar, noktaları hangi vuruşta çalacağını gösterir.
+  // Vuruşu olan (data-inst) o anda zıplar; noktalar hangi vuruşta çalacağını gösterir.
   const beat = (step, sounding) => {
     const on = new Set(sounding.map((p) => p.id));
-    for (const el of document.querySelectorAll('#zones [data-inst], #dock [data-inst], #end [data-inst]')) {
+    for (const el of document.querySelectorAll('#world [data-inst], #end [data-inst]')) {
       if (on.has(el.dataset.inst)) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
       const d = el.querySelector('.dots');
       if (d) [...d.children].forEach((x, i) => x.classList.toggle('now', i === step % 8));
     }
+    for (const x of document.querySelectorAll('.feet i[data-step]')) x.classList.toggle('now', Number(x.dataset.step) === step % 8);
     for (const b of document.querySelectorAll('.beatlamps i')) b.classList.toggle('now', Number(b.dataset.n) === Math.floor((step % 8) / 2));
   };
   const quiet = () => {
     M.stop(); delete document.body.dataset.playing;
-    for (const el of document.querySelectorAll('.hit,.now,.spot,.rest')) el.classList.remove('hit', 'now', 'spot', 'rest');
-    if (document.body.dataset.shown) for (const el of document.querySelectorAll(`.z-${document.body.dataset.shown} .wait`)) el.classList.remove('wait');
-    delete document.body.dataset.shown;
+    for (const el of document.querySelectorAll('.hit,.now,.spot')) el.classList.remove('hit', 'now', 'spot');
   };
-  // Gösteri: çalgıcılar birer birer katılır (her biri bir katman), sonra hep birlikte çalar.
-  function showOff(side) {
-    const band = R.roster(side), JOIN = 8, steps = band.length * JOIN + M.LOOP;
-    quiet(); document.body.dataset.playing = side; document.body.dataset.shown = side;
-    M.play((step) => band.slice(0, Math.floor(step / JOIN) + 1).map((id) => ({ id, side })), (step, sounding, joined) => {
-      beat(step, sounding);
-      for (const el of document.querySelectorAll(`.z-${side} [data-inst]`)) {
-        const i = band.indexOf(el.dataset.inst);
-        el.classList.toggle('wait', i >= joined.length);
-        el.classList.toggle('spot', step < band.length * JOIN && i === joined.length - 1);
-      }
-    }, { steps, done: () => { quiet(); layers(); } });
-  }
-  // Kurarken: yerine konan her çalgıcı döngüye bir katman ekler. Doğru ya da yanlış ayrımı yapmaz (ipucu vermez).
-  function layers() {
-    const S = K.S;
-    const placed = S.step === 'build' ? S.order.filter((id) => S.place[id] !== 'yard') : [];
-    if (!placed.length) { quiet(); return; }
-    quiet(); document.body.dataset.playing = 'loop';
-    M.play(M.layerCast(placed), beat);
-  }
-  function parade() {
+  let song = null;
+  function sing(next) {
     quiet();
-    M.play(M.paradeCast(R.roster), (step, sounding) => {
-      const side = M.paradeSide(step);
-      document.body.dataset.playing = side;
-      for (const z of ['mehter', 'bando']) document.querySelector(`.z-${z}`)?.classList.toggle('rest', side !== 'hepsi' && side !== z);
-      beat(step, sounding);
-    }, { steps: 3 * M.LOOP, done: quiet });
-  }
-  const shadowCast = (set) => set.map((id) => ({ id, side: R.HOME[id] === 'ortak' ? 'perde' : R.HOME[id] }));
-  function rehearse() {
-    const S = K.S;
-    if (S.step !== 'curtain' && S.step !== 'gated') return;
-    quiet(); const cast = shadowCast(S.rounds[S.ri].set); M.play(() => cast, beat, { steps: 2 * M.LOOP, done: quiet });
-  }
-  function solo(id) {
-    quiet();
-    M.play(() => [{ id, side: M.sideFor(id) }], beat, { steps: 16, done: () => { quiet(); layers(); } });
+    if (!next) return;
+    document.body.dataset.playing = '1';
+    M.play(next.cast, beat, { steps: next.steps, gap: next.gap, done: quiet });
   }
 
-  // ---------------------------------------------------------------- çalgıcı
-  const dots = (id, side) => h('span', { class: 'dots', 'aria-hidden': 'true' }, M.PARTS[side][id].slice(0, 8).map((v) => h('i', { class: v ? 'f' : '' })));
-  const figure = (id) => h('span', { class: `fig f-${id}`, 'aria-hidden': 'true' });
-  function player(id, { pick = false, cls = '', name = true, side = M.sideFor(id) } = {}) {
-    const kids = [figure(id), h('b', {}, name ? t('name.' + id) : '?'), dots(id, side)];
-    const attrs = { class: `player ${cls}`, 'data-inst': id };
-    return pick ? h('button', { type: 'button', 'data-ga-action': 'pick-' + id, ...attrs }, ...kids) : h('figure', attrs, ...kids);
-  }
-
-  // ---------------------------------------------------------------- sahne
-  function zones(S) {
-    const curtain = S.step === 'curtain' || S.step === 'gated';
-    const cols = R.SIDES.map((side) => {
-      const col = h('section', { class: `zone z-${side}`, 'data-zone': side });
-      let head;
-      if (curtain) {
-        const r = S.rounds[S.ri];
-        head = S.step === 'curtain' ? act('gate-' + side, 'sign gate', t('gate.' + side))
-          : h('p', { class: `sign gate flat ${side === S.answer ? (S.answer === r.type ? 'right' : 'wrong') : ''} ${side === r.type ? 'truth' : ''}` }, t('gate.' + side));
-      } else if (S.step === 'build' && S.sel && S.place[S.sel] !== side) head = act('to-' + side, 'sign put', t('go.' + side));
-      else if (S.step === 'show' && side !== 'kopru') head = act('watch-' + side, 'sign watch', t((S.seen[side] ? 'rewatch.' : 'watch.') + side));
-      else head = h('p', { class: 'sign flat' }, t('zone.' + side));
-      col.append(head);
-      let ids = [];
-      // Gösteriden önce takım sahnede gölgede bekler.
-      if (S.step === 'show') ids = side !== 'kopru' ? R.roster(side) : [];
-      else if (!curtain) ids = S.order.filter((id) => S.place[id] === side);
-      col.append(h('div', { class: 'floor', 'data-count': ids.length }, ids.map((id) => player(id, {
-        pick: S.step === 'build',
-        side: S.step === 'show' ? side : M.sideFor(id),
-        cls: `${S.sel === id ? 'sel' : ''} ${S.wrong === id ? 'culprit' : ''} ${S.step === 'show' && !S.seen[side] ? 'wait' : ''}`,
-        name: S.step !== 'show' || S.seen[side],
-      }))));
-      return col;
-    });
-    $('zones').replaceChildren(...cols);
-    if (curtain) {
-      const set = S.rounds[S.ri].set, open = S.step === 'gated';
-      $('zones').append(h('div', { class: `backstage ${open ? 'open' : ''}`, 'data-ga-world-surface': true, 'data-ga-world-surface': true },
-        h('div', { class: 'shadows' }, set.map((id) => player(id, { cls: 'shade', name: open, side: R.HOME[id] === 'ortak' ? 'perde' : R.HOME[id] })))));
+  // ---------------------------------------------------------------- tanıtım: örneği sırayla çaldır
+  function demo() {
+    const S = K.S, L = V[R.LEVELS[S.li].kind].learn, box = $('stage');
+    if (L.rows) {
+      const rows = L.rows, LEN = rows.length > 3 ? 16 : 32;
+      quiet(); document.body.dataset.playing = '1';
+      M.play((i) => { const r = rows[Math.floor(i / LEN)]; return r ? M.band(r.ids, r.side)(i) : []; }, (i, list) => {
+        const at = Math.floor(i / LEN);
+        [...box.querySelectorAll('.demo-row')].forEach((el, k) => el.classList.toggle('spot', k === at));
+        beat(i, list);
+      }, { steps: rows.length * LEN, done: quiet });
+    } else {
+      quiet(); document.body.dataset.playing = '1';
+      const cards = () => [...box.querySelectorAll('.concept')];
+      M.play((i) => M.band(['kanun', 'def'], 'sanat')(i), (i) => cards().forEach((el, k) => el.classList.toggle('spot', k === Math.floor(i / 16) % L.cards.length)), { steps: L.cards.length * 16, done: quiet });
     }
   }
-
-  const lamps = () => h('div', { class: 'beatlamps', 'aria-hidden': 'true' }, [0, 1, 2, 3].map((n) => h('i', { 'data-n': n })));
-  function dock(S) {
-    const d = $('dock');
-    const big = (id, key) => act(id, 'go', t(key));
-    d.className = S.step;
-    if (S.step === 'show') {
-      d.replaceChildren(h('div', { class: 'actions' }, lamps(), S.seen.mehter && S.seen.bando ? big('start', 'act.start') : null));
-    } else if (S.step === 'build') {
-      const waiting = S.order.filter((id) => S.place[id] === 'yard');
-      const yard = h('div', { class: 'yard', 'data-zone': 'yard' }, waiting.map((id) => player(id, { pick: true, cls: S.sel === id ? 'sel' : '' })));
-      d.replaceChildren(yard, h('div', { class: 'actions' },
-        lamps(),
-        S.sel && S.place[S.sel] !== 'yard' ? act('to-yard', 'soft', t('go.yard')) : null,
-        R.placedAll(S) && !S.sel ? big('march', 'act.march') : null,
-        act('watch-mehter', 'soft', t('rewatch.mehter')), act('watch-bando', 'soft', t('rewatch.bando'))));
-    } else if (S.step === 'judged') {
-      d.replaceChildren(h('div', { class: 'actions' }, lamps(), S.wrong ? big('fix', 'act.fix') : big('curtain', 'act.curtain')));
-    } else if (S.step === 'curtain' || S.step === 'gated') {
-      d.replaceChildren(h('div', { class: 'actions' }, lamps(),
-        h('button', { type: 'button', class: 'soft', id: 'replay' }, t('act.replay')),
-        S.step === 'gated' ? big('next', 'act.next') : null));
-    } else d.replaceChildren();
+  function learnStage(kind) {
+    const L = V[kind].learn;
+    if (L.cards) return h('div', { class: 'concepts' }, L.cards.map((k) => h('p', { class: 'concept' }, t(k))));
+    return h('div', { class: `demo rows${Math.min(L.rows.length, 5)}` }, L.rows.map((r) => h('div', { class: 'demo-row' },
+      h('p', { class: 'sign flat' }, t(r.label)), floor(r.ids.map((id) => player(id, { side: r.side, wear: r.wear }))))));
   }
 
-  function feedback(S) {
-    if (S.step === 'show') {
-      const last = document.body.dataset.last || '';
-      return last.startsWith('watch-') ? { text: t('intro.' + last.slice(6)), cls: 'tip' } : null;
-    }
-    if (S.step === 'judged') return S.wrong ? { text: t('no.' + S.wrong), cls: 'bad' } : { text: t('ok.march'), cls: 'good' };
-    if (S.step === 'gated') {
-      const r = S.rounds[S.ri], ok = S.answer === r.type;
-      const vars = { own: cap(list(r.set.filter((id) => R.HOME[id] !== 'ortak'))), set: list(r.set) };
-      return { text: t(`shadow.${ok ? 'ok' : 'no'}.${r.type}`, vars) + (ok ? '' : ' ' + t('shadow.again')), cls: ok ? 'good' : 'bad' };
-    }
-    return null;
-  }
-  function goal(S) {
-    if (S.step === 'show') return t(S.seen.mehter && S.seen.bando ? 'goal.show.ready' : S.seen.mehter || S.seen.bando ? 'goal.show.more' : 'goal.show');
-    if (S.step === 'build') return S.sel ? t('goal.build.sel', { name: t('name.' + S.sel) }) : t(R.placedAll(S) ? 'goal.march' : 'goal.build');
-    if (S.step === 'judged') return t(S.wrong ? 'goal.judged.bad' : 'goal.judged.ok');
-    if (S.step === 'curtain' || S.step === 'gated') return t('goal.curtain');
-    return '';
-  }
-
-  // Kabuk yalnız adı yollar (soyad yok). Ad yalnız ekranda durur.
+  // ---------------------------------------------------------------- ekran
   const hello = (key) => (childName ? t(`${key}.name`, { name: childName }) : t(key));
   function lanterns(S) {
-    const total = 1 + S.rounds.length, done = S.records.map((r) => r.ok);
-    $('progress').replaceChildren(...Array.from({ length: total }, (_, i) => h('li', { class: i < done.length ? (done[i] ? 'lit' : 'dim') : '' })));
-    $('progress').setAttribute('aria-label', t('ui.lanterns', { n: done.filter(Boolean).length, total }));
+    const done = S.records.filter(Boolean).length;
+    $('progress').replaceChildren(...R.LEVELS.map((_, i) => h('li', { class: i < done ? (S.records[i].repeats ? 'dim' : 'lit') : i === S.li ? 'here' : '' })));
+    $('progress').setAttribute('aria-label', t('ui.lanterns', { n: done, total: R.LEVELS.length }));
+  }
+  const cap = (x) => x.charAt(0).toLocaleUpperCase('tr') + x.slice(1);
+  // Yanlışın nedeni: kurallardan gelen anahtar ve değişkenler metne çevrilir.
+  function reason(why) {
+    const v = {};
+    for (const [k, x] of Object.entries(why.vars || {})) {
+      v[k] = k === 'id' ? t('name.' + x) : k === 'piece' ? t('form.' + x) : k === 'door' ? t('door.' + x) : k === 'event' ? t('event.' + x)
+        : k === 'set' ? cap(x.map((id) => t('name.' + id).toLocaleLowerCase('tr')).join(', ')) : x;
+    }
+    return t('no.' + why.key, v);
   }
 
+  let shown = '';
   function render() {
-    const S = K.S; if (!S) return;
-    document.body.dataset.step = S.step;
-    $('chapter').textContent = S.step === 'curtain' || S.step === 'gated' ? t('ui.chapter.curtain', { n: S.ri + 1 }) : t(S.step === 'end' ? 'ui.chapter.end' : 'ui.chapter.show');
-    $('goal').textContent = goal(S); $('goal').hidden = !goal(S);
-    if (!acted && S.step === 'show') $('goal').prepend(h('strong', { class: 'hello' }, hello('ui.hello')));
-    const fb = feedback(S), el = $('feedback');
-    el.textContent = fb?.text || ''; el.hidden = !fb; el.className = fb?.cls || '';
-    if (S.step === 'show' && fb) el.setAttribute('data-ga-confirmed', document.body.dataset.last);
-    else if (S.step === 'judged') el.setAttribute('data-ga-confirmed', 'march');
-    else if (S.step === 'gated') el.setAttribute('data-ga-confirmed', 'gate-' + S.answer);
-    else el.removeAttribute('data-ga-confirmed');
-    zones(S); dock(S); lanterns(S);
-    if (!acted && S.step === 'show' && !S.seen.mehter) {
-      const first = document.querySelector('[data-ga-action="watch-mehter"]');
-      first?.setAttribute('data-ga-prompt', 'watch-mehter'); first?.classList.add('pulse');
-    }
+    const S = K.S; if (!S) return null;
+    const kind = R.LEVELS[S.li].kind, judged = S.step === 'judged', learn = S.step === 'learn';
+    document.body.dataset.step = S.step; document.body.dataset.kind = kind;
+    $('chapter').textContent = t('ui.chapter', { n: S.li + 1, title: t(`title.${kind}`) });
+    const goal = learn ? t(`learn.${kind}`) : judged || S.done ? '' : t(`goal.${kind}`);
+    $('goal').textContent = goal; $('goal').hidden = !goal;
+    if (learn && S.li === 0 && !S.seen) $('goal').prepend(h('strong', { class: 'hello' }, hello('ui.hello')));
+    if (S.n && S.step === 'play') $('goal').prepend(h('strong', { class: 'hello' }, t('ui.again')));
+    const fb = $('feedback');
+    let text = '', cls = '';
+    if (judged) { text = S.why ? reason(S.why) : `${t('ok.' + kind)}${S.tries || S.help ? ' ' + t('ui.more') : ''}`; cls = S.why ? 'bad' : 'good'; }
+    else if (learn && S.seen) { text = t('ui.seen'); cls = 'tip'; }
+    fb.textContent = text; fb.hidden = !text; fb.className = cls;
+    if (judged) fb.setAttribute('data-ga-confirmed', 'go'); else if (learn && S.seen) fb.setAttribute('data-ga-confirmed', 'demo'); else fb.removeAttribute('data-ga-confirmed');
+
+    const view = learn ? null : V[kind]({ s: S, w: S.w, judged });
+    $('world').dataset.scene = learn ? ({ kur: 'meydan', golge: 'meydan', davet: 'koy', yabanci: 'fasil', bil: 'avlu', kapi: 'meydan', vurus: 'koy', uzun: 'koy', sozlu: 'fasil', fasil: 'fasil', taksim: 'fasil', ilahi: 'avlu', esle: 'arsiv', kanit: 'sahne', yuru: 'arsiv', hafiza: 'arsiv', radyo: 'arsiv', donustur: 'sahne', caz: 'sahne', yanki: 'sahne' })[kind] : view.scene;
+    $('stage').replaceChildren(...[learn ? learnStage(kind) : view.stage].flat().filter(Boolean));
+    const actions = [];
+    const ready = S.step === 'play' && R.TASKS[kind].ready(S.w);
+    if (learn) {
+      actions.push(act('demo', S.seen ? 'soft big' : 'go pulse', t(S.seen ? 'act.redemo' : 'act.demo')), S.seen ? act('start', 'go', t('act.start')) : null);
+    } else if (S.step === 'play') {
+      if (ready) actions.push(act('go', 'go', t('act.go.' + kind)));
+      actions.push(act('demo', 'soft', t('act.example')));
+    } else if (judged) actions.push(S.why ? act('fix', 'go', t('act.fix')) : act('next', 'go', t(S.tries || S.help ? 'act.another' : 'act.next')));
+    $('dock').replaceChildren(h('div', { class: 'tray' }, view?.dock.filter(Boolean) || []), h('div', { class: 'actions' }, h('div', { class: 'beatlamps', 'aria-hidden': 'true' }, [0, 1, 2, 3].map((n) => h('i', { 'data-n': n }))), actions.filter(Boolean)));
+    const prompt = !acted && learn ? $('dock').querySelector('[data-ga-action="demo"]') : null;
+    prompt?.setAttribute('data-ga-prompt', 'demo');
+    lanterns(S);
     const end = $('end');
-    end.hidden = S.step !== 'end';
-    if (S.step === 'end') {
-      const build = S.records.find((r) => r.id === 'kur'), shadows = S.records.filter((r) => r.id.startsWith('golge'));
+    end.hidden = !S.done;
+    if (S.done) {
+      $('stage').replaceChildren(); $('dock').replaceChildren(); // bitiş kartının altında dokunulacak bir şey kalmasın
+      const first = S.records.filter((r) => !r.repeats).length;
       end.replaceChildren(h('div', { class: 'card' },
         h('h2', {}, hello('end.title')),
-        h('div', { class: 'march' }, R.INSTRUMENTS.map((id) => player(id))),
-        h('p', {}, t('end.same')),
-        h('div', { class: 'two' }, h('p', {}, t('end.diff.mehter')), h('p', {}, t('end.diff.bando'))),
-        h('p', { class: 'self' }, `${t(build?.clean ? 'end.self' : 'end.again')} ${t('end.shadow', { total: shadows.length, ok: shadows.filter((r) => r.ok).length })}`),
+        h('div', { class: 'march' }, ['baglama', 'kanun', 'ney', 'kudum', 'zurna', 'trompet', 'gitar', 'saksofon'].map((id) => player(id, { side: { baglama: 'halk', kanun: 'sanat', ney: 'tasavvuf', kudum: 'tasavvuf', zurna: 'mehter', trompet: 'bando', gitar: 'rock', saksofon: 'caz' }[id], wear: id === 'zurna' ? 'mehter' : id === 'trompet' ? 'bando' : null }))),
+        h('p', {}, t('end.learned')),
+        h('p', { class: 'self' }, first ? t('end.first', { n: first, total: R.LEVELS.length }) : t('end.first.none')),
         h('p', { class: 'small' }, t('end.sound')),
         h('button', { type: 'button', class: 'go', 'data-ga-restart': true }, t('end.replay'))));
     } else end.replaceChildren();
+    song = S.done ? together(['baglama', 'zurna', 'davul', 'kanun'], 'halk', 4) : view?.song || null;
+    return view;
   }
 
   // ---------------------------------------------------------------- ses düğmesi, okuma
@@ -225,7 +143,7 @@
   const relay = (events) => { for (const ev of events || []) if (ev.payload) bridge.emit(ev.type, ev.payload); };
   const keep = !bridge.embedded && !params.has('seed');
   const store = () => { const snapshot = K.api.snapshot(); if (bridge.embedded) bridge.emit('save', { snapshot }); else if (keep) write(SAVE, snapshot); };
-  const valid = (s) => s && s.v === 1 && s.place && Array.isArray(s.rounds) && s.rounds[s.ri] && Array.isArray(s.order);
+  const valid = (s) => s && s.v === 2 && s.w && Array.isArray(s.records) && R.LEVELS[s.li];
   const load = (snap) => { if (valid(snap)) K.api.restore(snap); };
   bridge.on('init', (p) => {
     setMuted(!!p.muted);
@@ -236,48 +154,57 @@
   bridge.on('set_muted', (p) => setMuted(!!p.muted));
   bridge.on('pause', () => { quiet(); window.speechSynthesis?.cancel(); store(); });
 
-  // Adımın sesi ve hareketi, sahne yeniden çizildikten sonra başlar.
-  let after = null;
+  let last = null;
   function onStep(a) {
-    const S = K.S;
-    if (a.id === 'listen') { speak(`${[...$('goal').childNodes].filter((n) => n.nodeName !== 'STRONG').map((n) => n.textContent).join('')} ${$('feedback').textContent}`); return; }
-    acted = true;
-    document.body.dataset.last = a.id;
-    if (a.id.startsWith('watch-')) after = () => showOff(a.id.slice(6));
-    else if (a.id.startsWith('pick-') && S.sel) after = () => { if (K.S.sel) solo(K.S.sel); else layers(); };
-    else if (a.id.startsWith('pick-') || a.id.startsWith('to-') || a.id === 'fix') after = layers;
-    else if (a.id === 'march') after = S.wrong ? () => { quiet(); M.chime(false); } : parade;
-    else if (a.id === 'curtain' || (a.id === 'next' && S.step === 'curtain')) after = rehearse;
-    else if (a.id.startsWith('gate-')) after = () => { quiet(); M.chime(S.answer === S.rounds[S.ri].type); };
-    else after = S.step === 'end' ? parade : quiet;
-    relay(S.events); store();
+    if (a.id === 'listen') { speak(`${$('goal').textContent} ${$('feedback').textContent}`); return; }
+    acted = true; last = a.id;
+    relay(K.S.events); store();
   }
-  function restart() { quiet(); delete document.body.dataset.last; acted = false; K.api.reset(K.S.seed + 1); relay(K.S.events); store(); }
+  function restart() { quiet(); acted = false; K.api.reset(K.S.seed + 1); relay(K.S.events); store(); }
+  // Sesi, yeni sahne çizildikten sonra başlat.
+  function after(id) {
+    const S = K.S;
+    if (id === 'demo') { if (S.step === 'learn') demo(); else { quiet(); const L = V[R.LEVELS[S.li].kind].learn; if (L.rows) sing({ cast: (i) => M.band(L.rows[Math.floor(i / 32) % L.rows.length].ids, L.rows[Math.floor(i / 32) % L.rows.length].side)(i), steps: 32 * Math.min(2, L.rows.length) }); speak(t(`learn.${R.LEVELS[S.li].kind}`)); } return; }
+    if (S.step === 'judged') { M.chime(!S.why); if (S.why) quiet(); else setTimeout(() => { if (K.S.step === 'judged') sing(song); }, 450); return; }
+    if (S.step === 'learn') { quiet(); return; }
+    sing(song);
+  }
 
-  // Sürükle-bırak: çalgıcıyı tutup sahneye ya da köprüye bırakmak, seçip dokunmakla aynı iki adımdır.
-  let drag = null, swallow = false;
+  // Sürükle-bırak (1. görev) ve parmakla çizme (uzun hava): ikisi de dokunmakla aynı eylemlere döner.
+  let drag = null, drawing = null, swallow = false;
   document.addEventListener('pointerdown', (e) => {
     const p = e.target.closest('button.player');
-    if (p && K.S.step === 'build') drag = { id: p.dataset.inst, x: e.clientX, y: e.clientY, ghost: null, pid: e.pointerId };
+    if (p && K.S.step === 'play' && K.S.li === 0) drag = { id: p.dataset.inst, x: e.clientX, y: e.clientY, ghost: null, pid: e.pointerId };
+    const c = e.target.closest('.grid .cell');
+    if (c && K.S.step === 'play') drawing = { pid: e.pointerId, moved: false, x: e.clientX, y: e.clientY };
   });
   document.addEventListener('pointermove', (e) => {
+    if (drawing && e.pointerId === drawing.pid) {
+      if (!drawing.moved && Math.hypot(e.clientX - drawing.x, e.clientY - drawing.y) < 14) return;
+      drawing.moved = true;
+      const c = document.elementFromPoint(e.clientX, e.clientY)?.closest('button.cell');
+      if (c) K.api.step(c.dataset.gaAction);
+      return;
+    }
     if (!drag || e.pointerId !== drag.pid) return;
     if (!drag.ghost) {
       if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 14) return;
-      drag.ghost = h('div', { class: 'ghost' }, figure(drag.id)); document.body.append(drag.ghost);
+      drag.ghost = h('div', { class: 'ghost' }, h('span', { class: `fig f-${drag.id}` })); document.body.append(drag.ghost);
     }
     drag.ghost.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
   });
+  const swallowClick = () => { swallow = true; setTimeout(() => { swallow = false; }, 0); }; // yalnız bu bırakışın kendi dokunuşu yutulur
   const endDrag = (e) => {
+    if (drawing && e.pointerId === drawing.pid) { if (drawing.moved) swallowClick(); drawing = null; return; }
     if (!drag || e.pointerId !== drag.pid) return;
     const d = drag; drag = null;
     if (!d.ghost) return;
     d.ghost.remove();
     if (e.type === 'pointercancel') return;
-    swallow = true; setTimeout(() => { swallow = false; }, 0); // yalnız bu bırakışın kendi dokunuşu yutulur
+    swallowClick();
     const zone = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-zone]')?.dataset.zone;
-    if (!zone || K.S.place[d.id] === zone) return;
-    if (K.S.sel !== d.id) K.api.step('pick-' + d.id);
+    if (!zone || K.S.w.place[d.id] === zone) return;
+    if (K.S.w.sel !== d.id) K.api.step('p-' + d.id);
     K.api.step('to-' + zone);
   };
   document.addEventListener('pointerup', endDrag);
@@ -287,7 +214,7 @@
   document.addEventListener('click', (e) => {
     if (swallow) { swallow = false; return; }
     if (e.target.closest('[data-ga-restart]')) { restart(); return; }
-    if (e.target.closest('#replay')) { rehearse(); return; }
+    if (e.target.closest('#replay')) { sing(song); return; }
     const b = e.target.closest('[data-ga-action]');
     if (b && !b.disabled) K.api.step(b.dataset.gaAction);
   });
@@ -296,7 +223,7 @@
   let queued = false;
   K.on((ev, action) => {
     if (ev === 'step') onStep(action);
-    if (!queued) { queued = true; queueMicrotask(() => { queued = false; render(); const run = after; after = null; run?.(); }); }
+    if (!queued) { queued = true; queueMicrotask(() => { queued = false; render(); const id = last; last = null; if (id) after(id); }); }
   });
   K.api.structureWitness = () => { const seed = K.S.seed, H = window.GAKernel(R); H.api.reset(seed); return { version: 1, fill: 'G06-09-07', routes: [{ seed, actions: R.solve(H.S) }] }; };
   K.api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 900));

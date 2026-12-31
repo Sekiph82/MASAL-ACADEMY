@@ -6,7 +6,7 @@
   "entry": "games/G06-09-07/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "TYMM Müzik Dersi Öğretim Programı s.77 (MÜZ.6.2.3 metni) ve s.79 (mehter ve bando çalgı listeleri) resmî PDF'ten okundu (2026-12-31). Bu seviye yalnız mehter–bando karşılaştırmasını kapsar. Müzik bilgisi ve sesler müzik öğretmeni onayı bekliyor.",
+  "curriculumNote": "TYMM Müzik Dersi Öğretim Programı s.77–79 (MÜZ.6.2.1, 6.2.3, 6.2.5) resmî PDF'ten okundu (2026-12-31). 1–17. görevler bu kazanımlara dayanır; 18–20 caz, rock ve pop zenginleştirmedir. Olgu kaynakları design/KAYNAKLAR.md. Müzik bilgisi ve sesler müzik öğretmeni onayı bekliyor.",
   "outcomeIds": [
     "G6-MUZ-9"
   ],
@@ -22,8 +22,234 @@
         "E_MEHTER_OZEL",
         "E_BANDO_OZEL",
         "E_ORTAK",
+        "E_DISARI",
+        "E_EKSIK"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L02",
+      "title": "Perde arkası",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
         "E_GOLGE_ORTAK",
         "E_GOLGE_AYIRT"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L03",
+      "title": "Horon takımı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_DAVET_YABANCI",
+        "E_DAVET_EKSIK"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L04",
+      "title": "Fasıla karışanlar",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_FASIL_YABANCI"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L05",
+      "title": "Tasavvuf avlusu",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_TASAVVUF_CALGI"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L06",
+      "title": "Dört kapı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_KAPI_YANLIS",
+        "E_KAPI_KANIT"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L07",
+      "title": "Kırık hava",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_VURUS_DUZEN",
+        "E_VURUS_ADIM"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L08",
+      "title": "Uzun hava",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_UZUN_USUL",
+        "E_UZUN_SEKIL",
+        "E_UZUN_UZAT"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L09",
+      "title": "Sözlü mü, sözsüz mü",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_SOZ_VAR",
+        "E_SOZ_YOK"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L10",
+      "title": "Fasıl gecesi",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_FASIL_ACILIS",
+        "E_FASIL_KAPANIS",
+        "E_FASIL_HIZ"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L11",
+      "title": "Taksim anı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_TAKSIM_YALNIZ",
+        "E_TAKSIM_KIM"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L12",
+      "title": "İlahi ve kaside",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_ILAHI",
+        "E_KASIDE"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L13",
+      "title": "Biçim ipleri",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_ESLE"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L14",
+      "title": "Kanıtlı kapı",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_KANIT_KAPI",
+        "E_KANIT_IZ"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L15",
+      "title": "Zaman yolu",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_ZAMAN"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L16",
+      "title": "Arşiv hafızası",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_HAFIZA"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L17",
+      "title": "Radyo yayını",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_RADYO_OLGU",
+        "E_RADYO_OZET"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L18",
+      "title": "Aynı ezgi, başka kılık",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_DONUS_DAVUL",
+        "E_DONUS_EZGI"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L19",
+      "title": "Caz köşesi",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_CAZ_SALINIM",
+        "E_CAZ_AYNI",
+        "E_CAZ_EV"
+      ]
+    },
+    {
+      "levelId": "G06-09-07-L20",
+      "title": "Anadolu rock",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MUZ-9"
+      ],
+      "errorCodes": [
+        "E_YANKI_EZGI",
+        "E_YANKI_TAKIM"
       ]
     }
   ],
@@ -31,8 +257,44 @@
     "E_MEHTER_OZEL": "G06-09-07-L01",
     "E_BANDO_OZEL": "G06-09-07-L01",
     "E_ORTAK": "G06-09-07-L01",
-    "E_GOLGE_ORTAK": "G06-09-07-L01",
-    "E_GOLGE_AYIRT": "G06-09-07-L01"
+    "E_DISARI": "G06-09-07-L01",
+    "E_EKSIK": "G06-09-07-L01",
+    "E_GOLGE_ORTAK": "G06-09-07-L02",
+    "E_GOLGE_AYIRT": "G06-09-07-L02",
+    "E_DAVET_YABANCI": "G06-09-07-L03",
+    "E_DAVET_EKSIK": "G06-09-07-L03",
+    "E_FASIL_YABANCI": "G06-09-07-L04",
+    "E_TASAVVUF_CALGI": "G06-09-07-L05",
+    "E_KAPI_YANLIS": "G06-09-07-L06",
+    "E_KAPI_KANIT": "G06-09-07-L06",
+    "E_VURUS_DUZEN": "G06-09-07-L07",
+    "E_VURUS_ADIM": "G06-09-07-L07",
+    "E_UZUN_USUL": "G06-09-07-L08",
+    "E_UZUN_SEKIL": "G06-09-07-L08",
+    "E_UZUN_UZAT": "G06-09-07-L08",
+    "E_SOZ_VAR": "G06-09-07-L09",
+    "E_SOZ_YOK": "G06-09-07-L09",
+    "E_FASIL_ACILIS": "G06-09-07-L10",
+    "E_FASIL_KAPANIS": "G06-09-07-L10",
+    "E_FASIL_HIZ": "G06-09-07-L10",
+    "E_TAKSIM_YALNIZ": "G06-09-07-L11",
+    "E_TAKSIM_KIM": "G06-09-07-L11",
+    "E_ILAHI": "G06-09-07-L12",
+    "E_KASIDE": "G06-09-07-L12",
+    "E_ESLE": "G06-09-07-L13",
+    "E_KANIT_KAPI": "G06-09-07-L14",
+    "E_KANIT_IZ": "G06-09-07-L14",
+    "E_ZAMAN": "G06-09-07-L15",
+    "E_HAFIZA": "G06-09-07-L16",
+    "E_RADYO_OLGU": "G06-09-07-L17",
+    "E_RADYO_OZET": "G06-09-07-L17",
+    "E_DONUS_DAVUL": "G06-09-07-L18",
+    "E_DONUS_EZGI": "G06-09-07-L18",
+    "E_CAZ_SALINIM": "G06-09-07-L19",
+    "E_CAZ_AYNI": "G06-09-07-L19",
+    "E_CAZ_EV": "G06-09-07-L19",
+    "E_YANKI_EZGI": "G06-09-07-L20",
+    "E_YANKI_TAKIM": "G06-09-07-L20"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
@@ -42,7 +304,7 @@
       "style-pack flat-vector",
       "ga validate"
     ],
-    "customCodeRationale": "Topluluk kurma sahnesi ve WebAudio müzik katmanları GA örnek oyunlarında yok; ga init düz iskelesinin kernel, köprü ve stil paketi kullanıldı. Chrome Music Lab yalnız fikir kaynağıdır, dosyası kopyalanmadı."
+    "customCodeRationale": "Yirmi ayrı müzik eylemi ve WebAudio sesleri GA örnek oyunlarında yok; ga init düz iskelesinin kernel, köprü ve stil paketi kullanıldı. Chrome Music Lab yalnız fikir kaynağıdır, dosyası kopyalanmadı."
   },
   "assetLicenses": [
     "OFL-1.1",
