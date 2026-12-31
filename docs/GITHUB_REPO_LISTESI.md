@@ -112,3 +112,7 @@ Bunlar yalnız fikir değil, lisanslı kodu mümkün olduğunca koruyarak uyarla
 Işık Dedektifi: ayna döndürme, ışın yönlendirme, optik ızgara, bulmaca ve Creative Lab korunur; FB.6.4.1–6.4.2 kapsamında normal, gelme/yansıma açıları ve yansıma türleri bilimsel olarak doğru öğretilir. Fantastik optik ve zaman baskısı öğrenmeyi bozuyorsa ayrıştırılır veya kapatılır. MIT bildirimi ve üçüncü taraf varlık hakları kontrol edilir.
 
 Mevcut üretim sırası, sahiplik, branch, görev hedefleri ve G6/G7 kapıları değişmez. Eski tasarım/seviye taslakları, GAME_CATALOG.json ve GAME_LEVELS.json dahil, üretim öncesi yeni kaynaklarla uzlaştırılacak. Henüz kod aktarımı, derleme veya oynanış testi yapılmadı.
+
+## 8. X gönderilerindeki oyunlar (31 Aralık 2026)
+
+On dokuz oyun incelendi; ayrıntı ve on üç eşleştirme önerisi: [X_OYUNLARI_RAPORU_2026-12-31.md](research/X_OYUNLARI_RAPORU_2026-12-31.md). Kodu kullanılabilen kaynak: [thom-reilly/opus-demos](https://github.com/thom-reilly/opus-demos) (MIT, bd44dc164420d135f05fdd54e08811cfb3ae2d6d).
