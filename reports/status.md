@@ -1,3 +1,8 @@
+# 2026-12-31 — Takım Menajeri: Bicycle Kicks birebir (sahip kararı)
+- Sıradaki yeni oyun: G06-10-04 Takım Menajeri (futbol), Kültür Yolculuğu'ndan önce. Dokuz antrenman ilk dokuz level; her level bitince 10 dakika tam maç. Kod ve çizimler bizim. Çevrimiçi oyun çocuk güvenliği için yok. Yapımı henüz başlamadı.
+- Gölge Atölyesi 20 oynanabilir seviyeye ulaştı (26c4e3b8), bağımsız incelemede.
+- Ekran görüntülerindeki 19 oyunun raporu: `docs/research/X_OYUNLARI_RAPORU_2026-12-31.md`.
+
 # 2026-12-31 — tek "öğrenildi" kuralı, yeni kaynak sırası
 - Bütün ekranlar aynı kuralı kullanıyor; eski işaretler "eski kayıt" notuyla kalıyor (sahip kararı). 90 test geçti, 14 ekran örnek öğrenciyle açıldı. Canlıya sonraki yayınla gider.
 - Yedi oyun, adımları çıktılara bağlanana kadar yeni "öğrenildi" işareti üretemez: `reports/evidence/ADAPTIVE-LEARNING.md`.

@@ -16,9 +16,9 @@ Tarih: 31 Aralık 2026. Amaç: Wildblocks gibi renkli, içinde gezilen ve oynama
 |---|---|---|---|---|
 | 1 | Roket Mühendisi (02-05), bileşke kuvvet | [Land the rocket](https://tomreilly.dev/land-the-rocket/) | Düşen roketi motor kuvvetiyle gemiye indirme. Yer çekimi, itme ve rüzgâr oklarla görünür. Süre baskısı kaldırılır, ağır çekim eklenir | MIT |
 | 2 | Ekolojik Ev (02-19), ısınma ve yalıtım | [What's inside your walls](https://tomreilly.dev/walls/) | Kesiti görünen ev, ısı kamerası, ısının duvar ve çatıdan kaçması. Çocuk evi yalıtır, yakıt ve güneş enerjisini karşılaştırır | MIT |
-| 3 | Yarış Mühendisi (02-06), sürat ve hız | Sunwind / Sunward | Ayçiçeği vadisinde bisiklet; hız göstergesi, km sayacı ve harita zaten oyunun parçası. Yol ve zamandan sürat bulunur | Yalnız fikir |
+| 3 | Yarış Mühendisi (02-06), sürat ve hız | Sunwind / Sunward | Ayçiçeği vadisinde bisiklet; hız göstergesi, km sayacı ve harita zaten oyunun parçası. Yol ve zamandan sürat bulunur | Lisans yok; Sunwind'in kodu sayfasında okunuyor, yöntem öğrenilir, kopyalanmaz |
 | 4 | Time Machine (04-11), gelecekte yaşam ve gezegenler | Fall Up | Rampadan gökteki ters dünyaya düşme. İngilizce ipucuna uyan dünyanın rampası seçilir | Yalnız fikir |
-| 5 | Takım Menajeri – futbol (10-04) | Bicycle Kicks | Mahalle parkında futbol; "top sür, pas ver" diye adım adım öğretiyor | Yalnız fikir |
+| 5 | Takım Menajeri – futbol (10-04) — **sahip kararı: birebir yapılacak** | Bicycle Kicks | Dokuz antrenman ilk dokuz level; her level sonunda 10 dakika tam maç | Kod yayımlanmamış; kendimiz yazarız |
 | 6 | Trafik Kontrolü (02-07) | [Cause a traffic jam](https://tomreilly.dev/traffic-jam/) | Bir frenin arkada yaptığı sıkışıklık; araçların yön ve süratini karşılaştırma | MIT |
 | 7 | Wildlife Explorer (04-16), doğal yaşam | [Out on a limb](https://tomreilly.dev/out-on-a-limb/) | Sincap, kuş ve insan gözünden orman; İngilizce yönergeyle hayvan ve bitki bulma | MIT, ama çok ağır |
 | 8 | Tren İstasyonu (01-02), katlar | [Headway](https://github.com/0xnairb/headway) (gerçekçi Subway Surfers'ın benzeri) | Katı olan vagonların üstünden koşma. Yakalanma ve süre baskısı olmaz | Lisans yok, fikir |
@@ -48,11 +48,11 @@ opus-demos denemeleri: ev 60, roket 61 (yalnız açılış ekranı; iniş oynanm
 | Slop Heaven | [oyun](https://slop-studios.itch.io/slop-heaven-ascension) | Oyun ekranı açılmadı. Adıyla kod arandı, yayımlanmış kod bulunamadı | Klavye | Fikir |
 | @alexfredo87'nin oyunu (büyük olasılıkla Rupture) | [oyun](https://rupture.al3d.chatgpt.site) | Oynanmadı | Yapımcı "var" diyor | Dövüş; uygun değil |
 | Nocturne | [oyun](https://patch.gg/games/blendi/nocturne) | Sayfası açıldı, oyunun içi denenmedi. Kod okunabiliyor, ama lisansı Patch dışına taşımayı yasaklıyor | Tablet uyarlaması var | Fikir |
-| Sunward | [oyun](https://opengame.io/g/kmya55wykd) | Dokunmatik ekranda başlamıyor, klavye istiyor | Yok | Fikir |
-| Sunwind | [oyun](https://sunwind-cycling-h7k9.tokengremlin.chatgpt.site) | Oynandı, görüntüsü çok güzel, ama 8 kare/sn | Var | Fikir; bizimki çok daha hafif olmalı |
+| Sunward | [oyun](https://opengame.io/g/kmya55wykd) | Sunwind ile aynı oyunun başka sürümü. Dokunmatik ekranda başlamıyor, klavye istiyor. GitHub'daki MIT lisanslı "Sunward" başka bir oyun (Unity araba yarışı) | Yok | Fikir |
+| Sunwind | [oyun](https://sunwind-cycling-h7k9.tokengremlin.chatgpt.site) | Oynandı, görüntüsü çok güzel, ama 8 kare/sn. Yayımlanmış deposu ve lisansı yok; kodu sayfada okunabiliyor | Var | Fikir; bizimki çok daha hafif olmalı |
 | Above the Forgotten Kingdom | [depo](https://github.com/pradeepxkapoor/above-the-forgotten-kingdom) | Yalnız Windows dosyası var; indirilmedi. Kod ve lisans yok | Yok | Fikir |
 | Skybreak | [oyun](https://millzach.github.io/skybreak/) | Oynandı, 37 kare/sn | Klavye | Dövüş; uygun değil |
-| Bicycle Kicks | [oyun](https://bicycle-kicks-e179jl.uat.rive.to) | Oynandı, 44 kare/sn; test sitesi | Denenmedi | Fikir |
+| Bicycle Kicks | [oyun](https://bicycle-kicks-e179jl.uat.rive.to) | Dokuz antrenman ve bir maç denendi, 44 kare/sn; test sitesi. Kaynak kodu yayımlanmamış | Ayar ekranında var; denememizde sayfa çöktü | **Birebir yapılacak** (Takım Menajeri) |
 
 ## 4. GPT'nin Wildblocks notu
 
