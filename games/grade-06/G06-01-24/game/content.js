@@ -139,17 +139,17 @@
     return E(k ? 'PAY' : 'YUZDE', k ? `${st.k}×${v} = ${st.k * v}; kalanla aynı değil.` : `Ayrılan %${st.p}; kalan bu değil.`);
   }
 
-  TASKS.push({ id: 'T31', code: 'G6-MAT-8', official: 'MAT.6.1.8', title: 'Blok kulesi', scene: 'stop', variants: 5, make: () => [], hint: 'Önce iki uzunluğu aynı birime çevir.' });
-  TASKS.push({ id: 'T21', code: 'G6-MAT-3', official: 'MAT.6.1.3', title: 'Asal çarpan duvarı', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
-  TASKS.push({ id: 'T22', code: 'G6-MAT-3', official: 'MAT.6.1.3', title: 'Farklı asallar', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
-  TASKS.push({ id: 'T23', code: 'G6-MAT-2', official: 'MAT.6.1.2', title: '4’e bölünen taşlar', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
-  TASKS.push({ id: 'T24', code: 'G6-MAT-2', official: 'MAT.6.1.2', title: 'Bölünmeyen taş', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
-  TASKS.push({ id: 'T25', code: 'G6-MAT-9', official: 'MAT.6.2.1', title: 'Örüntü kasası', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
-  TASKS.push({ id: 'T26', code: 'G6-MAT-9', official: 'MAT.6.2.1', title: 'İfade kasası', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
-  TASKS.push({ id: 'T27', code: 'G6-MAT-7', official: 'MAT.6.1.7', title: 'Kesir kadarı', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
-  TASKS.push({ id: 'T28', code: 'G6-MAT-7', official: 'MAT.6.1.7', title: 'Yüzde sandığı', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
-  TASKS.push({ id: 'T29', code: 'G6-MAT-4', official: 'MAT.6.1.4', title: 'Burpo’nun böleni', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
-  TASKS.push({ id: 'T30', code: 'G6-MAT-9', official: 'MAT.6.2.1', title: 'Burpo’nun kuralı', scene: 'stop', variants: 5, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T31', code: 'G6-MAT-8', official: 'MAT.6.1.8', title: 'Blok kulesi', scene: 'stop', variants: 24, make: () => [], hint: 'Önce iki uzunluğu aynı birime çevir.' });
+  TASKS.push({ id: 'T21', code: 'G6-MAT-3', official: 'MAT.6.1.3', title: 'Asal çarpan duvarı', scene: 'stop', variants: 24, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T22', code: 'G6-MAT-3', official: 'MAT.6.1.3', title: 'Farklı asallar', scene: 'stop', variants: 24, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T23', code: 'G6-MAT-2', official: 'MAT.6.1.2', title: '4’e bölünen taşlar', scene: 'stop', variants: 24, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T24', code: 'G6-MAT-2', official: 'MAT.6.1.2', title: 'Bölünmeyen taş', scene: 'stop', variants: 24, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T25', code: 'G6-MAT-9', official: 'MAT.6.2.1', title: 'Örüntü kasası', scene: 'stop', variants: 24, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T26', code: 'G6-MAT-9', official: 'MAT.6.2.1', title: 'İfade kasası', scene: 'stop', variants: 24, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T27', code: 'G6-MAT-7', official: 'MAT.6.1.7', title: 'Kesir kadarı', scene: 'stop', variants: 24, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T28', code: 'G6-MAT-7', official: 'MAT.6.1.7', title: 'Yüzde sandığı', scene: 'stop', variants: 24, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T29', code: 'G6-MAT-4', official: 'MAT.6.1.4', title: 'Burpo’nun böleni', scene: 'stop', variants: 24, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
+  TASKS.push({ id: 'T30', code: 'G6-MAT-9', official: 'MAT.6.2.1', title: 'Burpo’nun kuralı', scene: 'stop', variants: 24, make: () => [], hint: 'Ne isteniyor? Verilen sayılara bak.' });
   const ERROR_CODES = { T01: ['BIRIM', 'KISA', 'UZUN'], T02: ['DEGIL', 'KUCUK'], T03: ['UC', 'IKI', 'HIC'], T04: ['BOLMEZ', 'BUYUK', 'ICERIK'], T05: ['KALAN'], T06: ['KAT', 'SIRA'], T07: ['BILESIK'], T08: ['DOKUZ'], T09: ['BILESIK', 'CARPIM'], T10: ['KARO', 'SAYI'], T11: ['KISA', 'UZUN'], T12: ['KOVA'], T13: ['PAY'], T14: ['CARP', 'DENGE', 'SONUC'], T15: ['GRUP', 'SONUC'], T16: ['INDIRIM', 'UCRET'], T17: ['KISA', 'UZUN'], T18: ['KESIR', 'BOY'], T19: ['KM'], T20: ['YUZDE', 'PAY'], T21: ['ASAL', 'CARPIM'], T22: ['TEKRAR', 'BOLEN', 'SAYI'], T23: ['SON'], T24: ['BOLUNUR'], T25: ['KURAL', 'ADIM', 'SONUC'], T26: ['CARP', 'SIRA', 'CIKAR', 'SONUC'], T27: ['PARCA', 'KALAN', 'PAY'], T28: ['YUZDE', 'KALAN'], T29: ['BUYUK', 'BOLMEZ', 'KAT'], T30: ['KURAL'], T31: ['ADET'] };
   // ---- Canavar soruları: ada parçası 1'de T02, T09, T04 canavarların başının üstünde sorulur ----
   /** Seçenekler yanlış yöntemlerin sonuçlarıdır; rastgele seçim 1/6. */

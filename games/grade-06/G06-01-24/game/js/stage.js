@@ -288,6 +288,8 @@ function waveStation(done) {
   const r = G.S.R[st.L.at.W.room], y = r.y;
   const q = { t: 'W', wave: true, r, x: r.cx, y, target: new V3(r.cx, y, r.cz - 2.6), dyn: [], items: [], mons: new Map(), built: false, done, spawn: new V3(r.cx, y, r.cz + 5.2) };
   for (const sol of G.S.solids) if (Math.hypot(sol.x - r.cx, sol.z - r.cz) < 7.5) sol.off = true;
+  // İlk örnek: çocuk halkalı küpün hemen yanında başlar (ilk dokunuşta alır; canavara yürümek ona kalır).
+  const s = K.S; if (s.served === 0 && s.li === 0 && s.hold === null) { const sp = R.stepOf(s), n = sp.items.length, k = s.order.indexOf(sp.solution[0]); q.spawn = new V3(r.cx + (k - (n - 1) / 2) * Math.min(2.1, 11.5 / n), y, r.cz + 3.4); }
   return q;
 }
 const waveLevels = () => R.LEVELS.map((l, i) => ({ l, i })).filter((x) => x.l.wave === level().wave);
@@ -323,7 +325,7 @@ function syncWave(q) {
   const key = `${s.li}-${s.rep}-${s.step}`, popNow = q.popKey !== key; q.popKey = key;
   { // cevap küpleri her zaman adada: al, canavara götür
     const n = sp.items.length, gapx = Math.min(2.1, 11.5 / n);
-    q.items = sp.items.map((it, i) => { const k = s.order.indexOf(i), p = new V3(q.x + (k - (n - 1) / 2) * gapx, q.y, q.r.cz + 2.2); return { i, p, gone: (s.hold === i || st.gheld === i) && sp.mode === 'one' }; });
+    q.items = sp.items.map((it, i) => { const k = s.order.indexOf(i), p = new V3(q.x + (k - (n - 1) / 2) * gapx, q.y, q.r.cz + 2.2); return { i, p, gone: s.hold === i && sp.mode === 'one' }; });
     for (const o of q.items) {
       const ring_ = halo(); ring_.visible = true; ring_.scale.setScalar(0.75); ring_.material.color.set('#ffffff'); ring_.position.set(o.p.x, o.p.y + 0.06, o.p.z); q.dyn.push(ring_);
       if (o.gone) continue;
@@ -676,7 +678,7 @@ function context(q) {
   const s = K.S, sp = R.stepOf(s), legal = (id) => R.actions(s).some((a) => a.id === id), out = (id, text) => (legal(id) ? { id, text } : null);
   if (q.wave) {
     const m = q.mons.get(s.li); if (!R.independent(s) || !m) return null;
-    if (s.hold !== null) return Math.hypot(H.pos.x - m.p.x, H.pos.z - m.p.z) < 4 ? out('put', 'Ver') : out('drop', 'Bırak');
+    if (s.hold !== null) return Math.hypot(H.pos.x - m.p.x, H.pos.z - m.p.z) < 4 ? out('put', 'Ver') : null; // bırakmak: başındaki küpe dokun
     const o = nearest(q.items, 1.5); return o ? out(`take-${o.i}`, 'Al') : null;
   }
   if (q.g || q.soccer) return null;
@@ -700,8 +702,8 @@ function useButton() {
 /** Kahraman parçanın önündeyken yazı başının üstüne çıkar. */
 function liftLabels(q) { for (const o of q?.items || []) { if (!o.lb) continue; if (!o.lb) continue; o.ly ??= o.lb.position.y; const near = Math.hypot(H.pos.x - o.p.x, H.pos.z - o.p.z) < 1.9; o.lb.position.y += ((near ? o.ly + 1.7 : o.ly) - o.lb.position.y) * 0.3; } }
 function heldUpdate(q) {
-  const s = K.S, i = q && !s.done ? (s.hold ?? st.gheld ?? null) : null, key = i == null ? '' : `${level().id}:${s.step}:${i}`;
-  if (st.heldKey !== key) { if (st.held) drop(st.held); st.held = null; st.heldKey = key; if (i != null) { const sp = R.stepOf(s); if (sp.way === 'feed' || st.gheld != null) { st.held = new T.Group(); const c = numberCube(sp.items[i].v, CUBE[s.order.indexOf(i) % CUBE.length], 1.05); c.position.y = 0.4; st.held.add(c); } else st.held = itemMesh(sp.look, sp.items[i].label, i, sp.items[i].v); st.held.scale.setScalar(0.8); G.scene.add(st.held); } }
+  const s = K.S, i = q && !s.done ? s.hold : null, key = i == null ? '' : `${level().id}:${s.step}:${i}`;
+  if (st.heldKey !== key) { if (st.held) drop(st.held); st.held = null; st.heldKey = key; if (i != null) { const sp = R.stepOf(s); if (sp.way === 'feed') { st.held = new T.Group(); const c = numberCube(sp.items[i].v, CUBE[s.order.indexOf(i) % CUBE.length], 1.05); c.position.y = 0.4; st.held.add(c); } else st.held = itemMesh(sp.look, sp.items[i].label, i, sp.items[i].v); st.held.scale.setScalar(0.8); G.scene.add(st.held); } }
   if (st.held) st.held.position.set(H.pos.x, H.pos.y + 2.05, H.pos.z);
 }
 /** Örnek görevde sıradaki doğru parça ve hedef parlar. */
@@ -925,8 +927,8 @@ function bigCard(q, sp) {
     else if (q.kind === 'N') { const v = C.value(sp, s.bag); row = `<div class="state"><div class="bar"><i style="width:${Math.min(100, (v / sp.want) * 100).toFixed(1)}%"></i></div><span>Kulen: ${inUnit(v, sp)}</span><span>Kalan: ${level().phase === 'guided' ? inUnit(Math.max(0, sp.want - v), sp) : '?'}</span></div><p class="grab">Kulenin yanındaki bloklara dokun.</p>`; }
     else row = `<p class="grab">${q.attacking ? 'Burpo yer dalgası yapıyor: zıpla!' : HOW[q.kind]}</p>`;
   } else if (!R.independent(s)) {
-    row = `<p class="grab">${st.gheld != null ? 'Küpü canavara götür!' : 'Doğru küpü al, canavara götür!'}</p>`;
-  } else row = `<p class="grab">${s.hold !== null ? 'Küpü canavara götür!' : 'Doğru küpü al, canavara götür!'}</p>`;
+    row = `<p class="grab"${s.hold !== null ? ' data-ga-goal' : ''}>${s.hold !== null ? 'Küpü canavara götür!' : 'Doğru küpü al, canavara götür!'}</p>`;
+  } else row = `<p class="grab"${s.hold !== null ? ' data-ga-goal' : ''}>${s.hold !== null ? 'Küpü canavara götür!' : 'Doğru küpü al, canavara götür!'}</p>`;
   const conf = lastAct && lastAct !== 'listen' ? ` data-ga-confirmed="${lastAct}"` : '';
   return `<div class="head"><button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><div class="mid">${flash ? `<b class="done">${esc(st.flash.text)}</b>` : `<b>${R.modeled(s) ? '<i>Örnek</i> ' : ''}${esc(big)}</b>`}<p class="${say_?.tone || 'info'}" data-ga-goal${conf}>${esc(flash ? (R.level(s).wave ? 'Harika! Sıradaki canavar.' : 'Harika!') : sub_)}</p>${expl}${s.why ? `<small class="why">${esc(s.why)}</small>` : ''}${stateRow(q, sp)}</div>${hint ? `<button class="bulbx" data-ga-action="hint" aria-label="İpucu">${I.bulb}</button>` : '<span></span>'}</div>${row}`;
 }
@@ -1012,13 +1014,9 @@ function spotList(q) {
   const demo = st.demo && G.t < st.demo.until, m = q.mons.get(s.li);
   if (!demo) for (const a of R.actions(s).filter((x) => x.type === 'meet')) { const o = q.mons.get(Number(a.id.slice(5))); if (o) add(a.id, up(o.p, 1.2), { w: 110, h: 110, aria: 'Bu canavarı seç' }); }
   if (demo) return out;
-  if (!R.independent(s)) {
-    if (st.gheld == null) for (const o of q.items) { if (!o.gone) add(`feed-${o.i}`, up(o.p, 0.65), { w: 62, h: 74, aria: `${sp.items[o.i].label} küpünü al` }); }
-    else if (m) add(`feed-${st.gheld}`, up(m.p, 1.5), { w: 130, h: 130, aria: 'Küpü canavara ver' });
-    return out;
-  }
   for (const o of q.items) if (!o.gone) add(`take-${o.i}`, up(o.p, 0.65), { w: 62, h: 74, aria: `${sp.items[o.i].label} küpünü al` });
   if (m && s.hold !== null) add('put', up(m.p, 1.5), { w: 130, h: 130, aria: 'Küpü canavara ver' });
+  if (s.hold !== null) add('drop', up(H.pos, 2.5), { w: 70, h: 70, aria: 'Elindeki küpü bırak' });
   return out;
 }
 let spotKey = '';
@@ -1079,11 +1077,6 @@ function reachFor(id) {
     const m = q.mons.get(s.li);
     if (k === 'take') { const o = q.items.find((x) => x.i === i); return o ? !near(id, o.p, 1.7, at(o.p.x, o.p.z + 0.9), 'Küpe koşuyorsun. Varınca yine dokun, al.') : false; }
     if (k === 'put' && m) return !near(id, m.p, 4.2, at(m.p.x, m.p.z + 3.2), 'Canavara götürüyorsun. Yanında yine dokun.');
-    if (k === 'feed' && m) {
-      if (st.gheld !== i) { const o = q.items.find((x) => x.i === i); if (!o) return true; if (!near(id, o.p, 1.7, at(o.p.x, o.p.z + 0.9), 'Küpe koşuyorsun. Varınca yine dokun, al.')) return true; st.gheld = i; sfx('plank'); H.throwT = 0.25; sync(q); note(id, `${sp.items[i].label} küpünü aldın. Canavara götür.`); return true; }
-      if (!near(id, m.p, 4.2, at(m.p.x, m.p.z + 3.2), 'Canavara götürüyorsun. Yanında yine dokun.')) return true;
-      st.gheld = null; return false;
-    }
   }
   return false;
 }
@@ -1098,11 +1091,11 @@ function pressure(q, dt) {
     if (b && b.vz < -2 && Math.abs(b.z - kz) < 0.7 && Math.abs(b.x - kx) < 1.05 && b.y < 1.8) { b.vz = 7; b.vx = (b.x - kx) * 5; b.vy = 4; sfx('bonk'); shake(0.3); pop3('TUTTU!', kx, q.y + 2.6, kz, { h: 0.8, color: '#ffb3c7' }); note('keeper', 'Kaleci tuttu! Boş ana denk getir.'); }
   }
   if (q.wave && st.open === q.t && !st.cine) {
-    const holding = s.hold !== null || st.gheld != null;
+    const holding = s.hold !== null;
     for (const m of q.mons.values()) {
       m.home ||= m.p.clone();
       if (holding) { const dx = H.pos.x - m.p.x, dz = H.pos.z - m.p.z, d = Math.hypot(dx, dz) || 1, v = (H.speed > 0.2 || m.chasing) ? 0.75 : 0; if (v) m.chasing = true; m.p.x += dx / d * v * dt; m.p.z += dz / d * v * dt;
-        if (d < 1.7) { if (s.hold !== null) act('drop'); st.gheld = null; st.goTo = null; H.vz = 10; H.vy = 7; H.air = true; H.stun = 0.5; sfx('hurt'); shake(0.6); note('drop', 'Canavar çarptı, küp düştü! Yeniden al.'); m.chasing = false; m.p.copy(m.home); sync(q); }
+        if (d < 1.7) { act('drop'); st.goTo = null; H.vz = 10; H.vy = 7; H.air = true; H.stun = 0.5; sfx('hurt'); shake(0.6); note('drop', 'Canavar çarptı, küp düştü! Yeniden al.'); m.chasing = false; m.p.copy(m.home); sync(q); }
       } else { m.chasing = false; m.p.lerp(m.home, Math.min(1, dt * 2)); }
       m.f.position.x = m.p.x; m.f.position.z = m.p.z; m.ring.position.set(m.p.x, m.p.y + 0.07, m.p.z); if (m.lb) m.lb.position.set(m.p.x, m.p.y + m.h, m.p.z);
       if (m.blk) { m.blk.x0 = m.p.x - 1.1; m.blk.x1 = m.p.x + 1.1; m.blk.z0 = m.p.z - 1; m.blk.z1 = m.p.z + 1; }
@@ -1120,7 +1113,7 @@ function picture(v) {
   if (v.k === 'rows') return `<div class="rows" style="--c:${v.c}">${Array.from({ length: v.r * v.c }, () => cell(true)).join('')}</div>`;
   if (v.k === 'pie') return `<div class="pies">${Array.from({ length: Math.min(v.pies, 6) }, () => `<i style="--n:${v.n}"></i>`).join('')}</div>`;
   if (v.k === 'bar') { const n = v.of || 10, on = v.of ? v.part : v.part / 10; return `<div class="pbar" style="--c:${n}">${Array.from({ length: n }, (_, k) => `<i style="--f:${Math.round(clamp(on - k, 0, 1) * 100)}%"></i>`).join('')}</div>`; }
-  if (v.k === 'scale') return `<div class="beam"><b>${esc(v.l)}</b><s>⚖</s><b>${esc(v.r)}</b></div>`;
+  if (v.k === 'scale') return `<div class="beam"><b>${esc(v.l)}</b><s>=</s><b>${esc(v.r)}</b></div>`;
   if (v.k === 'table') return `<table class="tbl"><tr><th>n</th>${v.row.map((_, i) => `<td>${i + 1}</td>`).join('')}</tr><tr><th>sayı</th>${v.row.map((x) => `<td>${x}</td>`).join('')}</tr></table>`;
   return '';
 }

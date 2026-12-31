@@ -168,9 +168,8 @@
         if (st.way === 'dial') { if (S.bag.length < 3) for (let d = 0; d < 10; d++) acts.push({ id: `dig-${d}`, type: 'put' }); if (S.bag.length) { acts.push({ id: 'back', type: 'back' }); acts.push({ id: 'check', type: 'check' }); } }
         if (st.way === 'feed') {
           // örnek ve rehberli: karttaki cevap blokları; tek başına: adadaki küpler
-          if (!independent(S)) for (const i of S.order) acts.push({ id: `feed-${i}`, type: 'check' });
-          else if (S.hold === null) for (const i of S.order) acts.push({ id: `take-${i}`, type: 'take' });
-          else { acts.push({ id: 'put', type: 'check' }); acts.push({ id: 'drop', type: 'drop' }); }
+          if (S.hold === null) for (const i of S.order) acts.push({ id: `take-${i}`, type: 'take' });
+          else { acts.push({ id: 'put', type: 'check' }); acts.push({ id: 'drop', type: 'drop' }); for (const i of S.order) if (i !== S.hold) acts.push({ id: `take-${i}`, type: 'take' }); } // eldeyken başka küpe dokunmak değiştirir
         }
         if (st.way === 'carry') {
           if (S.hold === null) {
@@ -228,7 +227,7 @@
       if (st.way === 'dial') { const want = String(st.want), typed = S.bag.join(''); good.add(!want.startsWith(typed) ? 'back' : typed === want ? 'check' : `dig-${want[typed.length]}`); return good; }
       if (st.way === 'feed') {
         const need = st.solution.slice(); for (const i of S.bag) { const k = need.indexOf(i); if (k >= 0) need.splice(k, 1); }
-        if (!independent(S)) good.add(`feed-${need[0]}`); else if (S.hold === null) good.add(`take-${need[0]}`); else good.add(need.includes(S.hold) ? 'put' : 'drop');
+        if (S.hold === null) good.add(`take-${need[0]}`); else good.add(need.includes(S.hold) ? 'put' : 'drop');
         return good;
       }
       if (st.way === 'smash') {

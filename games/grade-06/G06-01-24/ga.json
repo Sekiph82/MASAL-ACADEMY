@@ -39,6 +39,6 @@
     "dir": "game/i18n"
   },
   "onboarding": {
-    "firstAction": "feed-3"
+    "firstAction": "take-3"
   }
 }
