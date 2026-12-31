@@ -1,0 +1,15 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-10-04/art/drafts",
+ "jobs": [
+  {
+   "name": "hazards2.png",
+   "prompt": "Original designs only: do not imitate or reference any existing game, film, studio, character or brand. Style: premium hand-painted 2D animation-film look, lush painterly backgrounds, warm late-afternoon summer sun from upper right, deep saturated greens, warm orange roofs, clear blue sky, soft long shadows. Friendly, not babyish. No text, no letters, no numbers, no logos, no flags, no watermark. Background must be one perfectly flat solid magenta #FF00FF everywhere outside the subjects: no shadow, no ground, no gradient, no vignette. No magenta, pink or purple anywhere inside the subjects. Six separate game props painted for a children football pitch, strict grid of 3 columns x 2 rows of equal cells, wide 3:2 image, wide empty gaps, nothing crosses a cell border, no ground, no grass, no cast shadow, each seen from slightly above. Row 1: (1) one big jagged grey rock that a child could trip on; (2) one empty green glass bottle standing upright with a label, clearly glass with bright highlights; (3) a wooden garden rake lying flat with its metal teeth pointing up. Row 2: (1) a red child bicycle, side view, standing; (2) a small white portable football goal with a net, three-quarter view; (3) two tan canvas sandbags lying side by side. ",
+   "references": [
+    "games/grade-06/G06-10-04/art/drafts/hazards.png"
+   ]
+  }
+ ],
+ "max_jobs": 1
+}

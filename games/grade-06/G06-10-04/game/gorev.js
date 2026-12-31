@@ -18,7 +18,7 @@
     const players = [body(0, 0, V.me, 0)];
     for (const m of V.mates || []) players.push(body(players.length, 0, m, players.length % 4));
     for (const f of V.foes || []) players.push(body(players.length, 1, f, (players.length + 2) % 4));
-    if (V.keeper !== undefined) players.push(body(players.length, 1, [L - 0.9, V.keeper], 2, true));
+    if (V.keeper !== undefined) players.push(body(players.length, 1, [L - 0.3, V.keeper], 2, true));
     const me = players[0];
     return {
       size: 4, practice: false, t: 0, clock: null, score: [0, 0], mode: 'play', modeT: 0, players, ctl: 0, charge: -1, aim: { z: 0, y: 1 }, prev: {}, fx: [], stats: { passes: [0, 0], shots: [0, 0], steals: [0, 0] },
@@ -64,11 +64,15 @@
     strike(w, goal, code, then) {
       if (goal) {
         const gk = w.players.find((p) => p.keeper);
-        if (gk) { gk.act = 'beaten'; gk.dv = { at: w.t, side: w.ball.z > gk.z ? 1 : -1, high: false }; } // uzandı ama yetişemedi
+        const side = gk && w.ball.z > gk.z ? 1 : -1;
+        if (gk) { gk.act = 'beaten'; gk.dv = { at: w.t, side, high: false, hy: 0.4, hz: Math.max(-2.8, Math.min(2.8, w.ball.z - side * 1.4)) }; } // uzandı ama yetişemedi
         w.score[0]++; w.mode = 'gol'; w.scorer = 0; fx(w, 'goal', w.ball, { team: 0 }); THEN[then](w); return;
       }
       const k = w.players.find((p) => p.keeper);
-      if (k) { give(w, k); k.act = 'dive'; k.t = 0.4; k.dv = { at: w.t, side: k.z > 0 ? 1 : -1, high: false }; fx(w, 'save', k); }
+      if (k) {
+        const hz = w.ball.z;
+        give(w, k); k.act = 'dive'; k.t = 0.4; k.met = w.t; k.dv = { at: w.t - 0.1, side: hz >= k.z ? 1 : -1, high: false, hy: 0.8, hz, met: w.t }; fx(w, 'save', k);
+      }
       finish(w, false, code);
     },
     deliver(w, id, x, z, then) { const q = w.players[id]; q.x = x; q.z = z; q.path = null; give(w, q); w.drill.sel = null; THEN[then](w); },
@@ -99,9 +103,9 @@
   /** Şut: gol ya da kurtarış; hareketi oyun yapar. */
   function strike(w, goal, code, then = 'ok') {
     const k = w.players.find((p) => p.keeper);
-    const z = goal ? (k && k.z > 0 ? -2.2 : 2.2) : (k ? k.z : 0);
+    const z = goal ? (k && k.z > 0 ? -2.3 : 2.3) : (k ? k.z + (k.z >= 0 ? 0.9 : -0.9) : 0); // kurtarışta top kalecinin uzandığı köşeye gider
     w.stats.shots[0]++;
-    const x = goal ? L + 0.9 : L - 1.1;
+    const x = goal ? L + 0.9 : L - 0.3;
     fly(w, { x, z }, 0.9, 18, ['strike', goal, code, then]);
   }
   const goalOpen = (w, p) => dist(p, { x: L, z: 0 }) < 10 && lane(w, p, { x: L, z: 0 }) > 1.2;
@@ -626,7 +630,7 @@
   // Oyun durdu: hangi atış, kimin, nereden? (topun tamamı çizgiyi geçince oyun durur)
   const RESTART_SPOTS = [[20, -11], [20, 11], [-20, -11], [-20, 11], [17, 0], [-17, 0]];
   G[16] = {
-    codes: ['BES.6.5.1'], board: true, btn: {},
+    codes: ['BES.6.5.1'], board: true, close: true, btn: {},
     variants: [
       { me: [2, 5], mates: [[6, 2]], foes: [[5, 9]], out: [6, 11], last: 1, type: 'tac', who: 0, spot: 'out' },
       { me: [12, -3], mates: [[15, 2]], foes: [[17, -6]], out: [20, -6], last: 1, type: 'korner', who: 0, spot: 0 },
@@ -635,11 +639,11 @@
     ],
     init(w) {
       const d = w.drill, out = d.V.out, z = d.V.out[1];
-      const flip = Math.sign(z) || 1;
-      // yedinci yer hep yan çizgide: taçta topun çıktığı nokta, öbür turlarda çeldirici
-      d.spots = [...RESTART_SPOTS, d.V.type === 'tac' ? out : [Math.sign(out[0]) * 8, flip * W]].map((s, i) => ({ id: i, x: s[0], z: s[1] }));
-      // çevrilen turda köşe numaraları da yer değiştirir
-      d.data.answer = d.V.spot === 'out' ? 6 : d.V.type === 'korner' ? RESTART_SPOTS.findIndex((s) => s[0] === Math.sign(out[0]) * 20 && s[1] === flip * 11) : d.V.spot;
+      const flip = Math.sign(z) || 1, end = Math.sign(out[0]) || 1;
+      // yalnız topun çıktığı taraf: iki köşe, kale vuruşu noktası ve yan çizgideki nokta (taçta topun çıktığı yer)
+      const side = d.V.type === 'tac' ? out : [end * 8, flip * W];
+      d.spots = [[end * 20, -11], [end * 20, 11], [end * 17, 0], side].map((s, i) => ({ id: i, x: s[0], z: s[1] }));
+      d.data.answer = d.V.type === 'tac' ? 3 : d.V.type === 'kale' ? 2 : flip > 0 ? 1 : 0;
       d.picks = { tur: null, takim: null, yer: null };
       const from = w.players[d.V.last === 0 ? 0 : w.players.length - 1];
       Object.assign(w.ball, { owner: null, x: from.x, z: from.z, last: from.id });

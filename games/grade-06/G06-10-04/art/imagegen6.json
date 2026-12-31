@@ -1,0 +1,15 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-10-04/art/drafts",
+ "jobs": [
+  {
+   "name": "hazards.png",
+   "prompt": "Original designs only: do not imitate or reference any existing game, film, studio, character or brand. Style: premium hand-painted 2D animation-film look, lush painterly backgrounds, warm late-afternoon summer sun from upper right, deep saturated greens, warm orange roofs, clear blue sky, soft long shadows. Friendly, not babyish. No text, no letters, no numbers, no logos, no flags, no watermark. Background must be one perfectly flat solid magenta #FF00FF everywhere outside the subjects: no shadow, no ground, no gradient, no vignette. No magenta, pink or purple anywhere inside the subjects. Three separate game props painted for a children football pitch, in one row of 3 equal cells, wide 3:1 image, wide empty gaps, nothing crosses a cell border, no ground, no grass, no cast shadow. Cell 1: an orange plastic traffic training cone with one white band, seen slightly from above, standing upright. Cell 2: a puddle of muddy rain water seen from directly above, irregular soft organic shape with a dark wet mud rim, glossy water reflecting blue sky and white clouds, one or two small ripples and a splash drop. Cell 3: broken glass seen from directly above: a broken clear green glass bottle, its neck and many sharp jagged transparent shards with bright white glints and crisp pointed edges, clearly glass, scattered loosely; no liquid. ",
+   "references": [
+    "games/grade-06/G06-10-04/art/drafts/props2.png"
+   ]
+  }
+ ],
+ "max_jobs": 1
+}

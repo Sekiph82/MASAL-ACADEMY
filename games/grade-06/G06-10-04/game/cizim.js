@@ -36,10 +36,9 @@ void main(){
   vec2 cell=floor(vec2(wp.x*1.6+step(1.,mod(floor(wp.z*1.6),2.))*.5,wp.z*1.6));
   float n=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);
   vec3 stone=mix(vec3(.74,.66,.52),vec3(.83,.75,.6),n);
-  vec3 tar=mix(vec3(.47,.43,.4),vec3(.53,.48,.44),n);
-  float street=step(abs(wp.x+1.),3.4+(wp.z+19.4)*.06);
-  g=mix(stone,mix(tar,stone*.93,street),road);
-  g*=1.-.3*s;
+  vec3 tar=mix(vec3(.69,.6,.47),vec3(.76,.67,.53),n);
+  g=mix(stone,tar,road);
+  g*=1.-.1*s;
  }
  gl_FragColor=vec4(g*lit,1.);}`;
 

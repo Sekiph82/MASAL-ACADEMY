@@ -26,7 +26,7 @@ Kendi WebGL1 çizicisi (boyalı 2.5D). Kit: game/era-graphics.js (ortak kopya, d
 | 20 | Fresnel Rim Light | N/A: karakterler ince dış çizgiyle zeminden ayrılıyor |
 | 21 | Depth of Field | N/A: top ve oyuncular her uzaklıkta net olmalı |
 | 22 | Camera Damping | Kullanıldı: 1 - exp(-k·dt) |
-| 23 | Squash and Stretch | Kullanıldı: kaleci havada uzar, yere inince yassılır |
+| 23 | Squash and Stretch | Kullanıldı: sevinç, röveşata ve kafa zıplamasında uzar, yere inince yassılır |
 | 24 | Coyote Time | N/A: zıplama yok |
 | 25 | Hitstop + Impact | Kullanıldı: şutta 60 ms durma ve kısa çizgiler; azaltılmış harekette kapalı, beyaz çakma yok |
 | 26 | Decals | Kullanıldı: kayma izi, en çok 14, 6 sn'de silinir |

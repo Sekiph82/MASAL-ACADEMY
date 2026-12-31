@@ -122,21 +122,36 @@ if (D / 'far_low.png').exists():
     out = Image.fromarray(np.dstack([a.astype(np.uint8), alpha]), 'RGBA')
     save(out.resize((2048, round(2048 * hh / ww)), Image.LANCZOS), 'far.webp', 'far_low.png', 90)
 
-# Kaleci sayfaları: 4×2 → 1024×1024 atlasın üst iki sırası. Ölçek hazır duruştan; uçan pozlar hücrede ortalanır.
-for kid in 'ac':
-    if not (D / f'gk_{kid}.png').exists():
-        continue
-    # pozlar hücre sınırını aşabilir: ızgarayla değil, bağlı parçalarla kesilir (parça, ağırlık merkezinin hücresine yazılır)
-    whole = clean(keyed(Image.open(D / f'gk_{kid}.png')), 200)
+def parts(name, cols, rows):
+    """Çizimler hücre sınırını aşabilir: ızgarayla değil, bağlı parçalarla kesilir (parça, ağırlık merkezinin hücresine yazılır)."""
+    whole = clean(keyed(Image.open(D / f'{name}.png')), 200)
     H, W = whole.shape[:2]
     lab, n = ndimage.label(ndimage.binary_dilation(whole[..., 3] > 40, iterations=3))
     cells = {}
     for i in range(1, n + 1):
         ys, xs = np.where(lab == i)
-        c = min(3, int(xs.mean() * 4 / W)) + 4 * min(1, int(ys.mean() * 2 / H))
+        c = min(cols - 1, int(xs.mean() * cols / W)) + cols * min(rows - 1, int(ys.mean() * rows / H))
         part = cells.setdefault(c, np.zeros_like(whole))
         part[lab == i] = whole[lab == i]
-    assert sorted(cells) == list(range(8)), (kid, sorted(cells))
+    assert sorted(cells) == list(range(cols * rows)), (name, sorted(cells))
+    return cells
+
+
+# Boyalı saha eşyaları.
+for sheet, cols, rows, names in (('hazards', 3, 1, ['cone', 'puddle', 'glass']), ('hazards2', 3, 2, ['stone', 'bottle', 'rake', 'bike', 'goal', 'sandbag'])):
+    if not (D / f'{sheet}.png').exists():
+        continue
+    for i, a in parts(sheet, cols, rows).items():
+        x0, y0, x1, y1 = bbox(a)
+        im = Image.fromarray(a[y0:y1, x0:x1], 'RGBA')
+        im.thumbnail((384, 384), Image.LANCZOS)
+        save(im, f'{names[i]}.webp', f'{sheet}.png')
+
+# Kaleci sayfaları: 4×2 → 1024×1024 atlasın üst iki sırası. Ölçek hazır duruştan; uçan pozlar hücrede ortalanır.
+for kid in 'ac':
+    if not (D / f'gk_{kid}.png').exists():
+        continue
+    cells = parts(f'gk_{kid}', 4, 2)
     bx = bbox(cells[0])
     s = 172 / (bx[3] - bx[1])  # diz bükük duruş, ayakta boydan (200) kısadır
     atlas = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
@@ -205,4 +220,7 @@ if (D / 'grass.png').exists():
 for f in ('display.woff2', 'display-latin-ext.woff2'):
     assets.append({'path': 'font/' + f, 'kind': 'font', 'source': {'kind': 'reuse', 'url': 'https://fontsource.org/fonts/atkinson-hyperlegible-next/about',
                    'author': 'Braille Institute of America', 'license': 'OFL-1.1', 'licenseFile': 'font/OFL.txt', 'at': '2026-12-14', 'sha256': sha(A / 'font' / f)}})
+# elle eklenen girdiler (yazı tipleri) korunur
+old = json.loads((A / 'manifest.json').read_text(encoding='utf-8'))['assets']
+assets += [x for x in old if x['path'].startswith('font/') and x['path'] not in {y['path'] for y in assets}]
 (A / 'manifest.json').write_text(json.dumps({'version': 1, 'assets': assets}, indent=1, ensure_ascii=False) + '\n', encoding='utf-8')

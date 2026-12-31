@@ -135,7 +135,7 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .levels .close { align-self: flex-end; min-height: 64px; min-width: 160px; border-radius: 12px; background: var(--gold); }
 /* Başlıklar kendi elle çizdiğimiz harflerle (art/font.py) */
 @font-face { font-family: "TM El"; src: url("assets/font/tm-el.ttf") format("truetype"); font-display: block; }
-#goal, #toast, .sheet h2, .levels h2 { font-family: "TM El", "Atkinson Hyperlegible Next", sans-serif; font-weight: 400; text-transform: uppercase; }
+#toast, .sheet h2, .levels h2 { font-family: "TM El", "Atkinson Hyperlegible Next", sans-serif; font-weight: 400; text-transform: uppercase; }
 #goal { font-size: 22px; line-height: 1.28; }
 #card.ok #goal { color: #0f6b58; } #card.fail #goal { color: #b23a16; }
 #toast { line-height: 1.25; } #toast.big { font-size: 58px; color: #e2582f; }
@@ -147,3 +147,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 1; pointer-events
 #buttons, #stick { transition: opacity .2s; }
 body.cele #buttons, body.cele #stick { opacity: 0; }
 body.cele #buttons > *, body.cele #stick { pointer-events: none; }
+/* cevap adımları: yapılan adımın yanında işaret */
+.steps { list-style: none; margin: 6px 0 0; padding: 0; font-weight: 700; }
+.steps li::before { content: "\25CB  "; color: #c8401c; }
+.steps li.done { color: #1f7a5a; }
+.steps li.done::before { content: "\2713  "; color: #1f7a5a; }
