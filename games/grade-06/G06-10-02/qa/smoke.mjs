@@ -25,7 +25,9 @@ const server = http.createServer((q, r) => {
   fs.readFile(path.join(root, url), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': types[path.extname(url)] || 'application/octet-stream' }); r.end(b); });
 });
 await new Promise((ok) => server.listen(0, ok));
-const browser = await chromium.launch({ args: ['--mute-audio', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// The laptop's graphics chip when it is there (headless all the same); SwiftShader with SOFT=1.
+const gl = process.env.SOFT ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--use-angle=d3d11', '--enable-gpu'];
+const browser = await chromium.launch({ args: ['--mute-audio', '--ignore-gpu-blocklist', ...gl] });
 const context = await browser.newContext({ viewport: { width, height }, hasTouch: true, serviceWorkers: 'block' });
 const page = await context.newPage();
 const problems = [];
@@ -40,7 +42,7 @@ await page.waitForFunction(() => window.events.some((e) => e.type === 'ready'), 
 console.log(`open: ${Date.now() - started} ms`);
 await page.evaluate(() => window.send('init', { locale: 'tr', muted: false, profile: { nickname: 'Deniz' } }));
 
-const shot = async (name) => { if (shots) { await page.waitForTimeout(1100); await page.screenshot({ path: path.join(shots, `${width}-${name}.png`) }); } };
+const shot = async (name) => { if (shots) { await page.waitForTimeout(1100); await page.screenshot({ path: path.join(shots, `${width}-${name}.jpg`), type: "jpeg", quality: 82 }); } };
 const read = () => game().evaluate(() => { const R = window.GAME_RULES, s = window.__GA__.state(); return { s, good: [...R.goodActions(s)], options: s.started && !s.over ? R.view(s).options : [], level: R.level(s).id.slice(-3), say: document.getElementById('say').textContent }; });
 const tap = (id) => game().locator(`[data-ga-action="${id}"]`).tap({ timeout: 90000 });
 // Every offered action must be a finger-sized target that nothing covers; the bubble must not scroll.
@@ -70,7 +72,25 @@ await shot('00-start');
 if (!(await read()).say.includes('Deniz')) problems.push('no greeting with the name at the start');
 await tap('start');
 const first = await game().evaluate(() => window.__perf());
-let seen = '', moves = 0;
+const cdp = await context.newCDPSession(page);
+const touch = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
+const centre = async (selector, low = false) => { const b = await game().locator(selector).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height * (low ? 0.7 : 0.5) }; };
+// The answer is made the way a child makes it: a finger drags the one who acts to the place; otherwise it taps.
+async function answer(id, picture) {
+  const actor = await game().evaluate((id) => { const s = window.__GA__.state(); if (!s.started || s.over) return null; const v = window.GAME_RULES.view(s); return v.from?.[id] || v.actors.find((a) => a !== id) || null; }, id);
+  const grip = actor && await game().evaluate((actor) => { const el = document.querySelector('.grip[data-drag="' + actor + '"]'); return !!el && !el.hidden; }, actor);
+  if (!grip) { if (picture) await shot(picture); const at = await centre('[data-ga-action="' + id + '"]'); if (process.env.TAP === 'locator') await tap(id); else { await touch('touchStart', at); await touch('touchEnd'); } return false; }
+  const a = await centre('.grip[data-drag="' + actor + '"]'), b = await centre('[data-ga-action="' + id + '"]');
+  await touch('touchStart', a);
+  for (let i = 1; i <= 5; i += 1) await touch('touchMove', { x: a.x + (b.x - a.x) * i / 5, y: a.y + (b.y - a.y) * i / 5 });
+  if (picture) await shot(picture);
+  await touch('touchEnd');
+  dragged += 1;
+  return true;
+}
+let seen = '', moves = 0, dragged = 0;
+const pictured = new Set(), frames = [];
+await game().evaluate(() => { window.__frames = []; let last = performance.now(); const f = (t) => { window.__frames.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
 const mistakes = new Set();
 if (from) await game().evaluate((from) => {
   const R = window.GAME_RULES, save = window.__GA__.snapshot();
@@ -87,24 +107,23 @@ while (moves < 300) {
   const key = `${now.level}-${now.s.si}-${now.s.t}-${now.s.picks.length}`;
   await page.waitForTimeout(700); // targets follow the children; judge them once they have arrived
   for (const bad of await layout(now.options)) problems.push(`${key}: ${bad}`);
-  if (`${now.level}-${now.s.si}` !== seen) { seen = `${now.level}-${now.s.si}`; await shot(`${now.level}-${now.s.si}`); }
-  // Once in the fast break: a forced shot and a pass that comes too early, both seen on the court.
-  if (now.level === 'L11' && now.options.includes('b-shot') && !mistakes.has(now.s.picks.length)) {
-    mistakes.add(now.s.picks.length);
-    const wrong = now.options.find((o) => !now.good.includes(o));
-    await tap(wrong);
-    await shot(`L11-mistake-${now.s.picks.length}`);
-    for (const bad of await layout(now.options)) problems.push(`${key} after mistake: ${bad}`);
-  }
-  await tap(now.s.over ? 'next' : now.good[0]);
+  if (`${now.level}-${now.s.si}` !== seen) { seen = `${now.level}-${now.s.si}`; if (now.s.demo === 0) await shot(`${now.level}-teach`); }
+  const graded = !now.s.over && now.s.started && now.s.demo === null;
+  const picture = graded && !pictured.has(now.level) ? (pictured.add(now.level), `${now.level}-act`) : null;
+  const before = await game().evaluate(() => window.__GA__.state().turn);
+  await answer(now.s.over ? 'next' : now.good[0], picture);
+  await page.waitForTimeout(120);
+  if (await game().evaluate(() => window.__GA__.state().turn) === before) problems.push(`${key}: the answer ${now.good[0]} did nothing`);
   moves += 1;
 }
 const end = await read();
 const last = await game().evaluate(() => window.__perf());
+const times = (await game().evaluate(() => window.__frames)).slice(5).sort((a, b) => a - b);
+if (times.length) console.log(`frame ms p50 ${times[times.length >> 1].toFixed(1)} p95 ${times[Math.floor(times.length * 0.95)].toFixed(1)}, drags ${dragged}`);
 console.log(`memory at start ${JSON.stringify(first)}, at end ${JSON.stringify(last)}`);
 if (last.geometries > first.geometries + 250) problems.push('geometry keeps growing');
-if (to > 26 && !end.s.finished) problems.push('match not finished');
-if (to > 26 && !end.say.includes('Deniz')) problems.push('no name at the end');
+if (to > 40 && !end.s.finished) problems.push('match not finished');
+if (to > 40 && !end.say.includes('Deniz')) problems.push('no name at the end');
 await shot('zz-end');
 const events = await page.evaluate(() => window.events);
 if (JSON.stringify(events).includes('Deniz')) problems.push('the name left the game in an event');

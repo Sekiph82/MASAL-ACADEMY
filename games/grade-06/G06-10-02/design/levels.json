@@ -111,12 +111,10 @@
         "K6"
       ],
       "newConcepts": [],
-      "goal": "Koçun planını adım adım izle, bozulduğu yerde durdur ve bozan rakibi göster.",
+      "goal": "Rakibin kollarına bakıp göğüs, sektirme ya da baş üstü pası seç.",
       "minutes": 2,
       "errorCodes": [
-        "E_REVIEW_CHOSE_VALID_PLAN",
-        "E_REVIEW_MISLOCATED_BLOCKER",
-        "E_REVIEW_REPAIR_INTERCEPT"
+        "E_PASS_TYPE"
       ]
     },
     {
@@ -141,15 +139,13 @@
       "kind": "practice",
       "intendedDifficulty": 3,
       "rules": [
-        "K1"
+        "K20"
       ],
       "newConcepts": [],
-      "goal": "Pas yolu kapalıyken arkadaşını yeni yere getir, sonra pas ver.",
+      "goal": "Serbest atışta oyuncuları sıraya iki takım birer atlayarak yerleştir.",
       "minutes": 2,
       "errorCodes": [
-        "E_MOVE_LANE_BLOCKED",
-        "E_MOVE_PASS_STILL_BLOCKED",
-        "E_MOVE_REASON"
+        "E_FT_PLACE"
       ]
     },
     {
@@ -161,15 +157,13 @@
         "K7"
       ],
       "newConcepts": [],
-      "goal": "Yardıma gelen savunmacıyı bekle, boşalan yere kat et, pas ver.",
+      "goal": "Topu sürüp bekle; yardım gelince arkadaşını boşluğa kat ettir.",
       "minutes": 2,
       "errorCodes": [
-        "E_HELP_CUE_MISREAD",
         "E_HELP_CUT_EARLY",
         "E_HELP_CUT_LATE",
         "E_HELP_PASS_BLOCKED",
-        "E_HELP_EVIDENCE_MISREAD",
-        "E_HELP_REASON_REVIEW"
+        "E_HELP_EVIDENCE_MISREAD"
       ]
     },
     {
@@ -284,7 +278,7 @@
         "K16"
       ],
       "newConcepts": [],
-      "goal": "Molada arkadaşını toparlayan sözü seç.",
+      "goal": "Arkadaşın duruşunu okuyup sözün kime gideceğini bul.",
       "minutes": 2,
       "errorCodes": [
         "E_TALK_BLAME"
@@ -336,6 +330,23 @@
       "errorCodes": [
         "E_SCORE_COVERED",
         "E_SCORE_POINTS"
+      ]
+    },
+    {
+      "id": "L21",
+      "levelId": "G06-10-02-L21",
+      "kind": "challenge",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K21"
+      ],
+      "newConcepts": [],
+      "goal": "Öğrendiğin boş alan ve pas yolunu hentbolda yardımsız kullan.",
+      "minutes": 2,
+      "errorCodes": [
+        "E_NEW_SPACE",
+        "E_NEW_PASS",
+        "E_NEW_REASON"
       ]
     }
   ]

@@ -51,10 +51,10 @@
     {
       "id": "K6",
       "kind": "decision",
-      "statement": "Bir plan sahadaki kanıtla denetlenir ve onarılır.",
-      "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
-      "misconception": "Koçun planı hep doğrudur.",
-      "mechanic": "Planı bozan rakip gösterilir, pas yeniden verilir.",
+      "statement": "Üç pas vardır: göğüs pası düz gider, sektirme yerden seker, baş üstü yukarıdan aşar.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md",
+      "misconception": "Her durumda aynı pas atılır.",
+      "mechanic": "Çocuk rakibin kollarına bakıp pası seçer; top o yoldan gider.",
       "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
     },
     {
@@ -172,6 +172,24 @@
       "source": "games/grade-06/G06-10-02/design/KAYNAK.md; curriculum/learning-outcomes.md (aday eşleme)",
       "misconception": "Her basket aynı sayıdır.",
       "mechanic": "Skora göre atış yeri seçilir.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K20",
+      "kind": "decision",
+      "statement": "Serbest atışta boyalı alanın kenarındaki yerler iki takım arasında birer atlayarak dolar.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md",
+      "misconception": "Atış sırasında herkes istediği yere durur.",
+      "mechanic": "Çocuk oyuncuyu sıradaki yere sürükler.",
+      "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
+    },
+    {
+      "id": "K21",
+      "kind": "decision",
+      "statement": "Bu kez yardım yok: basketbolda öğrendiğini yeni bir oyunda kullan.",
+      "source": "games/grade-06/G06-10-02/design/KAYNAK.md",
+      "misconception": "Fikir yalnız basketbolda işe yarar.",
+      "mechanic": "Hentbolda oyuncuyu sürükler ve pas verir.",
       "verification": "game/rules.js; tests/unit/games/G06-10-02.test.ts"
     }
   ],

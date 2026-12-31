@@ -36,7 +36,7 @@
 
   // A move is one decision: the child taps one of `options`; `good` are the right ones for these positions.
   const passMove = (c, opts) => ({
-    say: opts.say, reach: opts.reach,
+    say: opts.say, reach: opts.reach, kind: 'pass', actor: `p-${c.ball}`,
     options: c.players.filter((p) => p.id !== c.ball).map((p) => `p-${p.id}`),
     good: c.players.filter((p) => p.id !== c.ball && (!opts.only || opts.only === p.id) && !cutters(c.rivals, P(c, c.ball), p).length).map((p) => `p-${p.id}`),
     wrong(a) {
@@ -48,7 +48,7 @@
     ok: opts.ok,
   });
   const spotMove = (c, spots, opts) => ({
-    say: opts.say, reach: opts.reach, spots,
+    say: opts.say, reach: opts.reach, spots, kind: 'space', actor: `p-${opts.mover}`,
     options: spots.map((s) => `s-${s.id}`),
     good: spots.filter((s) => !holdersOf(c.rivals, s).length).map((s) => `s-${s.id}`),
     wrong(a) {
@@ -60,7 +60,7 @@
   });
   // Reason by pointing: the child taps the rival who made the other choice bad.
   const pointMove = (c, path, opts) => ({
-    say: opts.say, mark: path,
+    say: opts.say, mark: path, kind: 'point',
     options: c.rivals.map((r) => `r-${r.id}`),
     good: closest(c.rivals, path).map((id) => `r-${id}`),
     wrong: () => ({ code: opts.code, text: 'O rakip buraya uzak, bu yolu o kapatmıyor. İşaretli yere en yakın rakibi bul.' }),
@@ -68,12 +68,12 @@
     ok: opts.ok,
   });
   const buttonMove = (buttons, good, opts) => ({
-    say: opts.say, reach: opts.reach, buttons,
+    say: opts.say, reach: opts.reach, buttons, kind: 'button',
     options: buttons.map((b) => b.id),
     good,
     wrong: (a) => opts.wrong(a),
     apply(a, cc) { opts.apply?.(a, cc); },
-    ok: opts.ok,
+    ok: opts.ok, fx: opts.fx,
   });
 
   // ---- L01..L11 -----------------------------------------------------------------------------
@@ -106,7 +106,7 @@
       const from = P(c, c.ball);
       const good = order.filter((s) => gap(from, s) <= 190 && !holdersOf(c.rivals, s).length && !c.rivals.some((r) => segGap(r, from, s) < PASS_R));
       return {
-        say: i ? 'Devam: bir adım daha sür.' : opts.say, reach: opts.reach, spots: order,
+        say: i ? 'Devam: bir adım daha sür.' : opts.say, reach: opts.reach, spots: order, kind: 'dribble', actor: `p-${c.ball}`,
         options: order.map((s) => `s-${s.id}`),
         good: good.map((s) => `s-${s.id}`),
         wrong(a) {
@@ -145,7 +145,7 @@
         (c) => {
           const legal = (s) => segGap(s, Rv(c, 'r3'), P(c, 'p3')) <= 18 && gap(s, Rv(c, 'r3')) >= 30 && gap(s, P(c, 'p3')) >= 30;
           return {
-            say: own ? 'Perdeyi sen kur: 8 numara nerede dursun?' : '8 numara perde kuracak: rakip 7 ile 12’nin arasına dokun.', spots: screenSpots,
+            kind: 'screen', actor: 'p-p2', say: own ? 'Perdeyi sen kur: 8 numarayı sürükle.' : '8 numara perde kuracak: onu rakip 7 ile 12’nin arasına sürükle.', spots: screenSpots,
             options: ['s-a', 's-b'], good: screenSpots.filter(legal).map((s) => `s-${s.id}`),
             wrong: () => ({ code: 'E_SCREEN_ILLEGAL', text: 'Orada dursa 7 numara yanından geçer gider. Perde, rakiple arkadaşının arasında ve sabit durur.' }),
             apply(a, cc) { const s = screenSpots.find((x) => `s-${x.id}` === a); Object.assign(P(cc, 'p2'), { x: s.x, y: s.y }); },
@@ -155,7 +155,7 @@
         (c) => {
           const spots = [{ id: 'c', x: lay.block[0], y: lay.block[1] - 46 }, { id: 'd', x: lay.cut[0], y: lay.cut[1] }];
           return {
-            say: '12 numara nereye katsın? Perdenin açtığı boş yere dokun.', spots,
+            say: 'Şimdi 12 numarayı perdenin açtığı boş yere sürükle.', kind: 'cut', actor: 'p-p3', spots,
             options: ['s-c', 's-d'], good: spots.filter((s) => !holdersOf(c.rivals, s).length).map((s) => `s-${s.id}`),
             wrong: () => ({ code: 'E_CUT_THROUGH_SCREEN', text: 'O yol 7 numaranın dibinden geçiyor. Perdenin arkasından dolan, boş yere kat.' }),
             apply(a, cc) { const s = spots.find((x) => `s-${x.id}` === a); Object.assign(P(cc, 'p3'), { x: s.x, y: s.y }); },
@@ -168,65 +168,66 @@
   }
 
 
-  // Court check before the match: find the risk, act on it, say why.
+  // Court check before the match: find the risk, act on it, tell the teacher.
   function L06(n, phase) {
     const own = phase === 'independent';
-    const at = [[[285, 160], [640, 390], [470, 450]], [[610, 165], [240, 405], [455, 120]]][(n + (own ? 1 : 0)) % 2];
+    const at = [[[285, 160], [640, 390]], [[610, 165], [240, 405]]][(n + (own ? 1 : 0)) % 2];
+    const off = [[450, 600], [250, 598], [650, 600]][n % 3]; // beyond the sideline
     const court = {
-      players: team([[250, 70], [450, 60], [650, 70]]), rivals: [], ball: null,
-      things: [{ id: 'bag', x: at[0][0], y: at[0][1] }, { id: 'water', x: at[1][0], y: at[1][1] }, { id: own ? 'bottle' : 'line', x: at[2][0], y: at[2][1] }],
+      players: team([[250, 250], [450, 280], [650, 250]]), rivals: [], ball: null,
+      things: [{ id: 'bag', x: at[0][0], y: at[0][1] }, { id: 'water', x: at[1][0], y: at[1][1] }, { id: own ? 'bottle' : 'line', x: off[0], y: off[1] }, { id: 'teacher', x: 414, y: 16 }],
     };
-    const RIGHT = { bag: ['move', 'clear'], water: ['close', 'dry'] };
+    const RIGHT = { bag: 'move', water: 'close' };
     const find = (c) => {
-      const open = c.things.map((t) => `h-${t.id}`);
+      const open = c.things.filter((t) => t.id !== 'teacher').map((t) => `h-${t.id}`);
       return {
-        say: 'İkinci yarıdan önce saha turu. Tehlikeli şeye dokun.', options: open, good: open.filter((h) => RIGHT[h.slice(2)]),
-        wrong: () => ({ code: 'E_SAFETY_FALSE_ALARM', text: 'Bu kimseyi düşürmez, yerinde kalabilir. Takılma ya da kayma yapan şeyi ara.' }),
+        say: 'Saha turu: oyun alanında birini düşürebilecek bir şeye dokun.', kind: 'hazard', options: open, good: open.filter((h) => RIGHT[h.slice(2)]),
+        wrong: (a) => ({ code: 'E_SAFETY_FALSE_ALARM', text: a === 'h-bottle' ? 'Matara çizginin dışında: oyuncuların ayağının altında değil. Çizginin içine bak.' : 'Bu yere yapışık bant: kimse takılmaz. Ayağın takılacağı ya da kayacağı şeyi ara.' }),
         apply(a, cc) { cc.focus = a.slice(2); },
-        ok: 'Gördün.',
+        ok: 'Gördün: bu biri için tehlike.',
       };
     };
-    const act = (c) => buttonMove([btn('close', 'Silene kadar alanı kapat'), btn('move', 'Sahanın dışına kaldır'), btn('leave', 'Dikkat edip oynayalım')], [`b-${RIGHT[c.focus][0]}`], {
-      say: c.focus === 'bag' ? 'Top çantası oyun alanında. Ne yapalım?' : 'Yerde su var. Ne yapalım?',
-      wrong: () => ({ code: 'E_SAFETY_ACTION_MISMATCH', text: c.focus === 'bag' ? 'Çanta yerinde kaldıkça biri takılır. Kaldırılabilen eşya sahadan çıkar.' : 'Su yerinde kaldıkça kayan olur; kaldıramazsın, kurulanana kadar orayı kapat.' }),
-      ok: 'Tamam.',
+    const act = (c) => buttonMove([btn('close', 'Kurulanana kadar kapat'), btn('move', 'Saha dışına kaldır'), btn('leave', 'Etrafından dolaşın')], [`b-${RIGHT[c.focus]}`], {
+      say: c.focus === 'bag' ? 'Top çantası sahanın içinde. Ne yaparsın?' : 'Sahada su birikintisi var. Ne yaparsın?',
+      wrong: (a) => ({ code: 'E_SAFETY_ACTION_MISMATCH', text: a === 'b-leave' ? 'Oyun sırasında herkes topa bakar, yere değil: tehlike sahada kalmamalı.' : c.focus === 'bag' ? 'Çanta taşınabilir: kapatmak yerine sahadan çıkar.' : 'Su taşınmaz: silinip kurulanana kadar orası kapalı kalır.' }),
+      apply(a, cc) { cc.things = cc.things.filter((t) => t.id !== cc.focus); },
+      ok: 'Tehlike giderildi.',
     });
-    const why = (c) => buttonMove([btn('dry', 'Kayıp düşmeyi önler'), btn('clear', 'Takılıp düşmeyi önler'), btn('nice', 'Saha daha güzel görünür')], [`b-${RIGHT[c.focus][1]}`], {
-      say: 'Bunu neden yaptık?',
-      wrong: () => ({ code: 'E_SAFETY_REASON', text: c.focus === 'bag' ? 'Çantaya ayak takılır: sebep takılıp düşmeyi önlemek.' : 'Suda ayak kayar: sebep kayıp düşmeyi önlemek.' }),
-      apply(a, cc) { cc.things = cc.things.filter((t) => t.id !== cc.focus); cc.focus = null; },
-      ok: 'Saha biraz daha güvenli.',
+    const tell = (c) => ({
+      say: 'Bunu hangi yetişkine haber verirsin? Ona dokun.', kind: 'tell', options: ['h-teacher', 'p-p1', 'p-p3'], good: ['h-teacher'],
+      wrong: () => ({ code: 'E_SAFETY_REASON', text: 'Arkadaşın da oyuncu. Sahayı güvenli tutmak yetişkinin işi: kenardaki koça haber ver.' }),
+      apply(a, cc) { cc.focus = null; },
+      ok: 'Koç biliyor: öğretmene ya da koça haber vermek güvenliğin parçasıdır.',
     });
-    return { court, moves: [find, act, why, find, act, why] };
+    return { court, moves: [find, act, tell, find, act, tell] };
   }
 
-
-
+  const LANE = [[[775, 188], [720, 188], [665, 188]], [[775, 372], [720, 372], [665, 372]]];
   function L09(n) {
-    const lay = [
-      { p4: [610, 150], d: [[130, 205], [300, 180], [295, 360], [533, 171], [470, 377]], a: [220, 150], b: [720, 120] },
-      { p4: [610, 410], d: [[130, 355], [295, 200], [300, 380], [470, 183], [533, 389]], a: [220, 410], b: [720, 440] },
-    ][n];
-    const spots = [{ id: 'a', x: lay.a[0], y: lay.a[1] }, { id: 'b', x: lay.b[0], y: lay.b[1] }];
-    if (n) spots.reverse();
-    const court = { players: team([[130, 280], [350, 160], [350, 400], lay.p4, [550, n ? 160 : 400]]), rivals: rivals(lay.d), ball: 'p1' };
-    return {
-      court,
-      moves: [
-        (c) => {
-          const from = P(c, 'p1');
-          return {
-            say: '6 numaraya pas kapalı. 6 nereye gelsin ki pas yolu açılsın?', spots, mark: [from, P(c, 'p4')],
-            options: ['s-a', 's-b'], good: spots.filter((s) => !cutters(c.rivals, from, s).length && !holdersOf(c.rivals, s).length).map((s) => `s-${s.id}`),
-            wrong: (a) => { const s = spots.find((x) => `s-${x.id}` === a), r = cutters(c.rivals, from, s)[0] || nearest(c.rivals, s); return { code: 'E_MOVE_LANE_BLOCKED', text: `Orada da ${nr(r.id)} numara yolda. Topla arandaki çizgi boş kalmalı.`, fx: { type: 'press', rival: r.id, x: s.x, y: s.y } }; },
-            apply(a, cc) { const s = spots.find((x) => `s-${x.id}` === a); Object.assign(P(cc, 'p4'), { x: s.x, y: s.y }); },
-            ok: 'Yol açıldı!',
-          };
-        },
-        (c) => passMove(c, { say: 'Şimdi pasını ver.', only: 'p4', code: 'E_MOVE_PASS_STILL_BLOCKED', otherText: '6 numara senin için yer değiştirdi: pası ona ver.', ok: 'Hareket et, pası al!' }),
-        (c) => pointMove(c, [{ x: lay.p4[0], y: lay.p4[1] }], { say: 'İlk yerinde neden alamıyordu? Onu tutan rakibe dokun.', code: 'E_MOVE_REASON', ok: 'Aynen öyle.' }),
-      ],
+    const first = n % 2; // whose player already stands nearest the hoop: 0 rivals, 1 ours
+    const low = first ? 'p' : 'r', high = first ? 'r' : 'p';
+    const side = Math.floor(n / 2) % 2;
+    const court = { players: team([[500, 430], [520, 130]]), rivals: rivals([[470, 300], [560, 470]]), ball: null, wideHoop: true, fixed: true, lineup: true };
+    // p3 / r3 are the shooter and are already at the line.
+    const nearA = low === 'p' ? court.players[0] : court.rivals[0];
+    Object.assign(nearA, { x: LANE[side][0][0], y: LANE[side][0][1] });
+    const nearB = low === 'p' ? court.players[1] : court.rivals[1];
+    Object.assign(nearB, { x: LANE[1 - side][0][0], y: LANE[1 - side][0][1] });
+    const movers = high === 'p' ? ['p-p1', 'p-p2'] : ['r-r1', 'r-r2'];
+    const place = (i) => (c) => {
+      const s = i ? 1 - side : side;
+      const spots = [{ id: 'a', x: LANE[s][1][0], y: LANE[s][1][1] }, { id: 'b', x: LANE[s][0][0] + 2, y: LANE[s][0][1] + (s ? 55 : -55) }, { id: 'c', x: 600, y: s ? 430 : 130 }];
+      const order = [spots[(i + n) % 3], spots[(i + n + 1) % 3], spots[(i + n + 2) % 3]];
+      const id = movers[i].slice(2);
+      return {
+        say: `Serbest atış var. Sıradaki yere ${nr(id)} numarayı sürükle.`, kind: 'lane', actor: movers[i], who: id,
+        spots: order, options: order.map((x) => `s-${x.id}`), good: ['s-a'],
+        wrong: (a) => ({ code: 'E_FT_PLACE', text: a === 's-b' ? 'Orası çizginin dışında, potanın arkası: diziliş yeri değil. Boyalı alanın kenarındaki sıraya gir.' : 'Orası atış bölgesinden uzak. Sıralar iki takım arasında birer atlayarak dolar: boş kalan bir sonraki yere geç.' }),
+        apply(a, cc) { const x = spots.find((y) => `s-${y.id}` === a); Object.assign(movers[i][0] === 'p' ? P(cc, id) : Rv(cc, id), { x: x.x, y: x.y }); },
+        ok: 'Sıra doğru: bir onlardan, bir bizden.',
+      };
     };
+    return { court, moves: [place(0), place(1)] };
   }
 
   // Help defence: wait until a defender leaves their own player to stop the ball, then cut into that space.
@@ -234,43 +235,36 @@
     const own = phase === 'independent';
     const flipped = (n + (own ? 1 : 0)) % 2;
     const y = (v) => (flipped ? 560 - v : v);
+    const waits = 1 + (Math.floor(n / 2) % 2); // how many steps before help arrives
     const court = own
-      ? { players: team([[400, y(280)], [580, y(180)], [330, y(420)]]), rivals: rivals([[340, y(250)], [620, y(230)]]), ball: 'p1' }
-      : { players: team([[480, y(280)], [320, y(130)], [320, y(440)], [700, y(180)], [760, y(440)]]), rivals: rivals([[420, y(220)], [310, y(210)], [310, y(360)], [640, y(235)], [690, y(400)]]), ball: 'p1' };
+      ? { players: team([[360, y(280)], [580, y(180)], [330, y(420)]]), rivals: rivals([[390, y(215)], [620, y(230)]]), ball: 'p1' }
+      : { players: team([[400, y(280)], [320, y(130)], [320, y(440)], [700, y(180)], [760, y(440)]]), rivals: rivals([[430, y(215)], [310, y(210)], [310, y(360)], [660, y(215)], [690, y(400)]]), ball: 'p1' };
     const helper = own ? 'r2' : 'r4', left = own ? 'p2' : 'p4';
-    const target = { id: 'a', x: own ? 600 : 620, y: y(own ? 320 : 350) };
-    const helpSpot = own ? [470, y(235)] : [560, y(220)];
-    const waitButtons = [btn('wait', 'Topu sür ve bekle'), btn('cut', 'Kat et!')];
-    const wrongCut = (code, text) => () => ({ code, text });
-    return {
-      court,
-      moves: [
-        () => buttonMove(waitButtons, ['b-wait'], {
-          say: own ? 'Yeni diziliş, üçe iki. Ne zaman katacağına sen karar ver.' : 'Savunma henüz yerinde. Ne yapalım?', reach: !own,
-          wrong: wrongCut('E_HELP_CUT_EARLY', 'Erken kat ettin: yardımcı daha kendi adamını bırakmadı. Önce topu sür.'),
-          apply(a, cc) { P(cc, 'p1').x += 40; Object.assign(Rv(cc, helper), { x: helpSpot[0], y: helpSpot[1] }); },
-          ok: 'Bak, biri yardıma geliyor…',
-        }),
-        (c) => ({
-          say: 'Kim adamını bırakıp topa yardıma geldi? Ona dokun.', options: c.rivals.map((r) => `r-${r.id}`), good: [`r-${helper}`],
-          wrong: () => ({ code: 'E_HELP_CUE_MISREAD', text: 'O hâlâ kendi adamının yanında. Topa yaklaşan rakibi bul.' }),
-          apply() {}, ok: 'Gözün keskin!',
-        }),
-        () => buttonMove(waitButtons, ['b-cut'], {
-          say: 'Yardım geldi! Şimdi?', reach: !own,
-          wrong: wrongCut('E_HELP_CUT_LATE', 'Geç kaldın: savunma toparlanır, boşluk kapanır. Yardım geldiği an kat et.'),
-          apply(a, cc) { Object.assign(P(cc, left), { x: target.x, y: target.y }); },
-          ok: 'Tam zamanında!',
-        }),
-        (c) => passMove(c, { say: 'Boşluğa kat eden arkadaşını bul.', only: left, code: 'E_HELP_PASS_BLOCKED', otherText: 'Boşluğa kat eden arkadaşın daha iyi durumda. Ona pas ver.', ok: 'Basket yolu açıldı!' }),
-        (c) => ({ ...pointMove(c, [P(c, left)], { say: 'Kim geri yetişmek zorunda kaldı? Boş kalan yere en yakın rakibe dokun.', code: 'E_HELP_EVIDENCE_MISREAD', ok: 'Koçluk tamam!' }) }),
-        (c) => buttonMove([btn('helped', 'Yardımcı adamını bıraktı'), btn('fast', 'Bizim oyuncu çok hızlıydı'), btn('luck', 'Şansımız yaver gitti')], ['b-helped'], {
-          say: 'Bu boşluk neden açıldı?',
-          wrong: () => ({ code: 'E_HELP_REASON_REVIEW', text: 'Boşluk, yardımcı savunmacı kendi oyuncusunu bırakınca açıldı.' }),
-          ok: 'Takım savunmasını okudun.',
-        }),
-      ],
+    const target = [own ? 600 : 620, y(own ? 320 : 350)];
+    const step = (i) => (c) => {
+      const h = P(c, 'p1'), come = i === waits;
+      const spots = [{ id: 'go', x: h.x + 65, y: h.y }, { id: 'cut', x: target[0], y: target[1] }];
+      return {
+        say: 'Savunmayı izle. Ya 4 numarayı ileri sür ya da arkadaşını potaya kat ettir.', kind: 'help', spots,
+        actors: ['p-p1', `p-${left}`], from: { 's-go': 'p-p1', 's-cut': `p-${left}` },
+        options: ['s-go', 's-cut'], good: [come ? 's-cut' : 's-go'],
+        wrong: (a) => (a === 's-cut'
+          ? { code: 'E_HELP_CUT_EARLY', text: 'Erken: o alandaki rakip hâlâ adamının yanında. O, topa gelene kadar topu sür.' }
+          : { code: 'E_HELP_CUT_LATE', text: 'Geç: rakip adamını bırakıp topa geldi. Arkasında kalan boşluğa hemen kat ettir.', fx: { type: 'press', rival: helper, x: h.x + 40, y: h.y } }),
+        apply(a, cc) {
+          if (a === 's-cut') { Object.assign(P(cc, left), { x: target[0], y: target[1] }); return; }
+          P(cc, 'p1').x += 65;
+          Rv(cc, 'r1').x += 65; // the defender on the ball backs off beside the dribbler
+          if (i + 1 === waits) Object.assign(Rv(cc, helper), { x: P(cc, 'p1').x + 75, y: y(238) });
+        },
+        ok: come ? 'Tam zamanında: boşluğa girdi.' : i + 1 === waits ? 'Sürdün. Savunmada bir şey değişti.' : 'Sürdün. Savunmayı izlemeye devam.',
+      };
     };
+    const moves = [];
+    for (let i = 0; i <= waits; i += 1) moves.push(step(i));
+    moves.push((c) => passMove(c, { say: 'Topu kimin eline ulaştırırsın? Sürükle.', only: left, code: 'E_HELP_PASS_BLOCKED', otherText: 'Potaya kat eden arkadaşın daha iyi durumda. Ona pas ver.', ok: 'Basket yolu açıldı!' }));
+    moves.push((c) => pointMove(c, [{ x: target[0], y: target[1] }], { say: 'Kat ettiğin yere artık kim yetişmek zorunda? Ona dokun.', code: 'E_HELP_EVIDENCE_MISREAD', ok: 'Takım savunmasını okudun.' }));
+    return { court, moves };
   }
 
   // Fast break, three attackers against two rivals who have run back. Fact: FIBA WABC Coaches Manual Level 1, 2.3.5.
@@ -302,11 +296,11 @@
     const shape = FB_SHAPES[(n + (phase === 'independent' ? 1 : 0)) % FB_SHAPES.length];
     const attackers = FB_IDS.map((id, i) => ({ id, x: shape.start[i][0], y: shape.start[i][1] }));
     const marked = attackers.filter((_, i) => i !== shape.free);
-    const court = { players: attackers, rivals: marked.map((a, i) => ({ id: `r${i + 1}`, x: a.x + 85, y: a.y + (a.y < 280 ? 20 : -20) })), ball: shape.carrier, lanes: {} };
+    const court = { players: attackers, rivals: marked.map((a, i) => ({ id: `r${i + 1}`, x: a.x + 85, y: a.y + (a.y < 280 ? 20 : -20) })), ball: shape.carrier, lanes: {}, wideHoop: true };
     const freeId = attackers[shape.free].id;
     const order = [shape.carrier, ...FB_IDS.filter((id) => id !== shape.carrier)];
     const find = () => ({
-      say: 'Topu kazandık! Üç kişiyiz, onlar iki. Boşta kim? Ona dokun.',
+      say: 'Topu kazandık! Üç kişiyiz, onlar iki. Boşta kim? Ona dokun.', kind: 'free',
       options: order.map((id) => `p-${id}`), good: [`p-${freeId}`],
       wrong: () => ({ code: 'E_FB_FREE_MISSED', text: 'Onun dibinde bir rakip var. Kimsenin yaklaşmadığı arkadaşını bul.' }),
       apply(a, cc) {
@@ -319,7 +313,7 @@
     const lane = (i) => (c) => {
       const used = Object.values(c.lanes), id = order[i];
       return {
-        say: `Yayılalım: ${nr(id)} numarayı bir koridora sürükle ya da koridora dokun.`, who: id,
+        say: `Yayılalım: ${nr(id)} numarayı boş bir koridora sürükle. Koridor, boydan boya uzanan şerittir.`, who: id, kind: 'lanes', actor: `p-${id}`,
         spots: LANES.map((l) => ({ id: l.id, x: 330, y: l.y, label: l.label, lane: true })),
         options: LANES.map((l) => `s-${l.id}`), good: LANES.filter((l) => !used.includes(l.id)).map((l) => `s-${l.id}`),
         wrong: (a) => ({ code: 'E_FB_SAME_LANE', text: 'Aynı koridorda iki kişi olursa tek rakip ikisini birden tutar. Boş koridoru seç.', fx: { type: 'press', rival: 'r1', x: 370, y: LANES.find((l) => `s-${l.id}` === a).y } }),
@@ -333,30 +327,30 @@
     };
     const drive = (at) => (c) => {
       const committed = at === 2, open = committed ? fbOpen(c) : [];
-      const mates = FB_IDS.filter((id) => id !== c.ball);
+      const mates = FB_IDS.filter((id) => id !== c.ball), carrier = P(c, c.ball);
       return {
-        say: committed ? 'Bir rakip sana geldi! Kim boş kaldı?' : at ? 'İlerledik. Savunma henüz bekliyor.' : 'Topu sen sürüyorsun. Rakip sana gelene kadar sür, sonra pas.', reach: phase !== 'independent',
-        buttons: [btn('advance', 'Topu sür ➜'), btn('shot', 'Şut at')],
-        options: ['b-advance', 'b-shot', ...mates.map((id) => `p-${id}`)],
-        good: committed ? open.map((id) => `p-${id}`) : ['b-advance'],
+        say: committed ? 'Topu sürükle: ileri, bir arkadaşa ya da potaya.' : at ? 'İlerledin. Topu sürükle: ileri, bir arkadaşa ya da potaya.' : 'Top sende. Sürükle: ileri sür, pas ver ya da potaya at.', reach: phase !== 'independent',
+        kind: 'break', actor: `p-${c.ball}`, spots: at < 2 ? [{ id: 'go', x: CARRY[at + 1], y: carrier.y }] : [{ id: 'go', x: carrier.x + 90, y: carrier.y }],
+        options: ['s-go', 'h-hoop', ...mates.map((id) => `p-${id}`)],
+        good: committed ? open.map((id) => `p-${id}`) : ['s-go'],
         wrong(a) {
-          const carrier = P(c, c.ball);
-          if (a === 'b-shot') return { code: 'E_FB_FORCED_SHOT', text: 'Zorlama şut: önünde rakip var, bloklanır. Boştaki arkadaşın daha iyi bir fırsat.', fx: { type: 'block', rival: c.stopper || nearest(c.rivals, carrier).id, x: carrier.x + 60, y: carrier.y } };
-          if (a === 'b-advance') return { code: 'E_FB_PASS_LATE', text: 'Geç kaldık: rakip yetişti ve topu aldı. Sana adım attığı an pas ver.', fx: { type: 'steal', rival: c.stopper, x: carrier.x + 50, y: carrier.y } };
+          if (a === 'h-hoop') return { code: 'E_FB_FORCED_SHOT', text: 'Uzaktan ve rakip varken atış: bloklanır. Potaya daha yakın ve boş bir fırsat ara.', fx: { type: 'block', rival: c.stopper || nearest(c.rivals, carrier).id, x: carrier.x + 60, y: carrier.y } };
+          if (a === 's-go') return { code: 'E_FB_PASS_LATE', text: 'Geç kaldın: rakip sana yetişti, topu aldı. Biri sana geldiği an pas ver.', fx: { type: 'steal', rival: c.stopper, x: carrier.x + 50, y: carrier.y } };
           const to = P(c, a.slice(2)), cut = { x: (carrier.x + to.x) / 2, y: (carrier.y + to.y) / 2 };
-          return { code: committed ? 'E_FB_COVERED_MATE' : 'E_FB_PASS_EARLY', text: committed ? 'O arkadaşını geride kalan rakip tutuyor, pası kapar. Yanı boş olanı bul.' : 'Erken pas: rakip henüz sana gelmedi, pas yoluna yetişir. Önce topu sür.', fx: { type: 'steal', rival: nearest(c.rivals, cut).id, ...cut } };
+          return { code: committed ? 'E_FB_COVERED_MATE' : 'E_FB_PASS_EARLY', text: committed ? 'O arkadaşının yanında rakip var, pası kapar. Yanı boş olanı bul.' : 'Erken pas: iki rakip de daha sana gelmedi, pas yoluna yetişir. Biraz daha sür.', fx: { type: 'steal', rival: nearest(c.rivals, cut).id, ...cut } };
         },
         apply(a, cc) {
-          if (a !== 'b-advance') { cc.ball = a.slice(2); return; }
+          if (a !== 's-go') { cc.ball = a.slice(2); return; }
           const x = CARRY[at + 1];
           FB_IDS.forEach((id) => { P(cc, id).x = id === cc.ball ? x : x + 110; });
           if (at === 1) fbCommit(shape, cc);
         },
-        ok: committed ? 'Tam zamanında pas!' : '',
+        ok: committed ? 'Tam zamanında pas!' : at === 1 ? 'Bir rakip önüne çıktı.' : 'İleri.',
       };
     };
-    const finish = () => buttonMove([btn('finish', 'Turnikeyle bitir')], ['b-finish'], {
-      say: 'Boştasın! Turnikeyi at!', wrong: () => ({ code: 'E_FB_PASS_LATE', text: '' }),
+    const finish = (c) => ({
+      say: 'Topu potaya sürükle: turnikeyle bitir.', kind: 'finish', actor: `p-${c.ball}`, options: ['h-hoop'], good: ['h-hoop'],
+      wrong: () => ({ code: 'E_FB_PASS_LATE', text: '' }),
       apply(a, cc) { Object.assign(P(cc, cc.ball), { x: 750, y: 300 }); },
       ok: 'SAYI!',
     });
@@ -374,8 +368,8 @@
         const spots = [{ id: 'a', x: h.x - 85, y: h.y - 66, label: 'Sol el' }, { id: 'b', x: h.x - 85, y: h.y + 66, label: 'Sağ el' }];
         const good = sides[i] < 0 ? 'b' : 'a';
         return {
-          say: i ? 'Rakip yer değiştirdi. Top hangi elinde kalsın?' : 'Rakip yanına geldi. Topu hangi elinle süreceksin? O yana dokun.',
-          spots, cam: { type: 'near', x: h.x + 20, y: 280 }, options: ['s-a', 's-b'], good: [`s-${good}`],
+          say: i ? 'Rakip yer değiştirdi. Topu hangi eline alacaksın? Sürükle.' : 'Rakip yanına geldi. Topu 4 numaradan bir ele sürükle.',
+          spots, cam: { type: 'near', x: h.x + 20, y: 280 }, options: ['s-a', 's-b'], good: [`s-${good}`], kind: 'hand', actor: 'p-p1',
           wrong: () => ({ code: 'E_TRANSFER_PRESSURE', text: 'Top rakibin olduğu yanda kaldı: uzanıp alır. Gövden topla rakibin arasında olsun.', fx: { type: 'steal', rival: 'r1', x: h.x + 10, y: h.y + sides[i] * 45 } }),
           apply(a, cc) {
             const p = P(cc, 'p1');
@@ -408,8 +402,8 @@
           const spots = (own ? [across, low, near] : [low, near, across]).map((s, i) => ({ ...s, id: 'abc'[i], board: true }));
           const good = spots.find((s) => s.y === near.y && s.h === near.h).id;
           return {
-            say: own ? 'Panoda nişan al.' : 'Panoyu kullan: kendi tarafındaki küçük karenin üst köşesine nişan al.',
-            spots, cam: { type: 'hoop' }, options: spots.map((s) => `s-${s.id}`), good: [`s-${good}`],
+            say: own ? 'Turnikeyi panodan at: nişan noktasına dokun.' : 'Turnikeyi panodan at. Küçük kare, panodaki çizgili kutudur: geldiğin taraftaki üst köşesine dokun.',
+            spots, cam: { type: 'hoop' }, options: spots.map((s) => `s-${s.id}`), good: [`s-${good}`], kind: 'aim',
             wrong: (a) => ({ code: 'E_SHOT_AIM', text: spots.find((s) => `s-${s.id}` === a).h < 3.4 ? 'Alçak nişan: top çembere çarpıp geri döner. Karenin üst köşesini hedefle.' : 'Karşı köşe: top çemberin öbür yanına kaçar. Geldiğin taraftaki üst köşeyi seç.', fx: { type: 'miss', x: 834, y: spots.find((s) => `s-${s.id}` === a).y, h: spots.find((s) => `s-${s.id}` === a).h } }),
             apply() {},
             ok: 'Panodan file! Pota filesi şıp dedi.',
@@ -419,30 +413,35 @@
     };
   }
 
-  // L07: watch the coach's plan like a film and stop it where it breaks.
-  function L07(n, phase) {
-    const own = phase === 'independent';
-    const k = (n + (own ? 2 : 0)) % 3; // the step that does not work
-    const blocker = [[245, 222], [432, 160], [590, 268]][k];
-    const d = [[150, 160], blocker, [330, 350], [560, 420], [480, 80]];
-    const court = { players: team([[130, 280], [350, 160], [300, 430], [650, 300], [600, 470]]), rivals: rivals(d), ball: 'p1' };
-    const plan = [
-      { to: 'p2', label: '1. adım: 4’ten 8’e pas.', path: (c) => [P(c, 'p1'), P(c, 'p2')], run(c) { c.ball = 'p2'; } },
-      { to: null, label: '2. adım: 8 topu ileri sürüyor.', path: (c) => [P(c, 'p2'), { x: 520, y: 200 }], run(c) { Object.assign(P(c, 'p2'), { x: 520, y: 200 }); } },
-      { to: 'p4', label: '3. adım: 8’den 6’ya pas.', path: (c) => [P(c, 'p2'), P(c, 'p4')], run(c) { c.ball = 'p4'; } },
-    ];
-    const film = (i) => () => buttonMove([btn('go', 'Devam ▶'), btn('stop', 'Dur! ✋')], [i === k ? 'b-stop' : 'b-go'], {
-      say: `${i ? '' : 'Koçun planını film gibi izle; bozulduğu adımda durdur. '}${plan[i].label}`,
-      wrong: () => (i === k
-        ? { code: 'E_REVIEW_REPAIR_INTERCEPT', text: 'Devam dedin ama sarı yolun üstünde bir rakip var: topu kapar. Burada durdurmalıydın.' }
-        : { code: 'E_REVIEW_CHOSE_VALID_PLAN', text: 'Bu adımın yolu boş, sarı çizgiye yakın rakip yok. Filme devam et.' }),
-      apply(a, cc) { if (a === 'b-go') plan[i].run(cc); },
-      ok: i === k ? 'Stop! Doğru yerde durdurdun.' : 'Buraya kadar plan sağlam.',
-    });
-    const moves = [];
-    for (let i = 0; i <= k; i += 1) moves.push((c) => ({ ...film(i)(c), mark: plan[i].path(c) }));
-    moves.push((c) => pointMove(c, plan[k].path(c), { say: 'Bu adımı kim bozuyor? Ona dokun.', code: 'E_REVIEW_MISLOCATED_BLOCKER', ok: 'Buldun.' }));
-    return { court, moves };
+  // L07: read the defender's arms and pick the pass. WABC Level 1, passing: chest, bounce, overhead.
+  const PASSES = {
+    bounce: { arms: 'cheer', gap: 'near', why: 'Kollar yukarıda: altı boş. Top yerden sektirilince geçer.' },
+    over: { arms: 'crouch', gap: 'near', why: 'Rakip çömelmiş, kolları aşağıda: baş üstünden geçir.' },
+    chest: { arms: 'idle', gap: 'far', why: 'Arada kimse yok: en hızlısı göğüs pası.' },
+  };
+  function L07(n) {
+    const order = [['bounce', 'chest', 'over'], ['over', 'bounce', 'chest'], ['chest', 'over', 'bounce']][n % 3];
+    const set = (cc, i) => {
+      const k = PASSES[order[i]];
+      Object.assign(P(cc, 'p1'), { x: 320, y: 280 });
+      Object.assign(P(cc, 'p2'), { x: 600, y: 280 });
+      Object.assign(Rv(cc, 'r1'), k.gap === 'near' ? { x: 455, y: 280, pose: k.arms, front: true } : { x: 440, y: 130, pose: 'idle', front: true });
+    };
+    const court = { players: [{ id: 'p1', x: 320, y: 280 }, { id: 'p2', x: 600, y: 280 }], rivals: [{ id: 'r1', x: 455, y: 280 }], ball: 'p1', fixed: true, cam: { type: 'near', x: 460, y: 290 } };
+    set(court, 0);
+    return {
+      court,
+      moves: order.map((key, i) => () => ({
+        ...buttonMove([btn('chest', 'Göğüs pası'), btn('bounce', 'Sektirme pası'), btn('over', 'Baş üstü pas')], [`b-${key}`], {
+          say: i ? 'Top yine 4 numarada. Rakibe bak: hangi pas?' : '4 numaradan 8 numaraya pas. Rakibin kollarına bak: hangi pas?',
+          wrong: (a) => ({ code: 'E_PASS_TYPE', text: a === 'b-chest' ? 'Göğüs hizasında rakip var: top ona çarpar. Kollarına bak, boş yerden geçir.' : a === 'b-bounce' ? (key === 'over' ? 'Rakip çömelmiş: yerden seken topu alır. Üstü boş.' : 'Arada kimse yok: sektirmek topu yavaşlatır.') : (key === 'bounce' ? 'Kollar yukarıda: üstten giden top eline gelir. Altı boş.' : 'Arada kimse yok: yüksek pas geç varır.'), fx: { type: 'press', rival: 'r1', x: 455, y: 280 } }),
+          apply(a, cc) { cc.ball = 'p1'; if (order[i + 1]) set(cc, i + 1); },
+          ok: PASSES[key].why,
+          // The chosen pass is really thrown, past the rival as they stood when the child chose.
+          fx: { type: 'passto', style: key, to: 'p2', rival: 'r1', ...(PASSES[key].gap === 'near' ? { x: 455, y: 280, pose: PASSES[key].arms } : { x: 440, y: 130, pose: 'idle' }) },
+        }),
+      })),
+    };
   }
 
   // L08: switch the side with a chain of safe passes to the far wing.
@@ -463,7 +462,7 @@
         const open = c.players.filter((p) => !c.seen.includes(p.id));
         return {
           say: i ? 'Devam: sıradaki pas kime?' : 'Topu öbür kanattaki 15 numaraya ulaştır. Doğrudan yol kapalı: pasları sırayla seç.',
-          mark: [P(c, 'p5')], options: open.map((p) => `p-${p.id}`),
+          kind: 'pass', actor: `p-${c.ball}`, mark: [P(c, 'p5')], options: open.map((p) => `p-${p.id}`),
           good: open.filter((p) => clear(c, P(c, c.ball), p) && chainOk(c, p.id, [...c.seen, p.id])).map((p) => `p-${p.id}`),
           wrong(a) {
             const to = P(c, a.slice(2)), from = P(c, c.ball), cut = cutters(c.rivals, from, to)[0];
@@ -481,12 +480,12 @@
 
   // L12: against a zone, put a player in the gap, pull two defenders in, pass out. WABC Level 2, 2.4 offence against zone.
   function L12(n) {
-    const court = { players: team([[430, 280], [620, 80], [500, 120], [700, 478], [390, 440]]).map((p) => (p.id === 'p3' ? { ...p, x: 520, y: 130 } : p)), rivals: rivals([[560, 200], [540, 330], [725, 140], [722, 282], [720, 425]]), ball: 'p1' };
+    const court = { players: team([[430, 280], [620, 80], [500, 120], [625, 505], [330, 380]]).map((p) => (p.id === 'p3' ? { ...p, x: 520, y: 130 } : p)), rivals: rivals([[560, 200], [540, 330], [725, 140], [722, 282], [720, 425]]), ball: 'p1' };
     const spots = [{ id: 'a', x: 575, y: 215 }, { id: 'b', x: 642, y: 240 }, { id: 'c', x: 706, y: 300 }];
     if (n % 2) spots.reverse();
     const collapse = (first) => (c) => ({
       say: first ? '12 numara topu aldı, savunma ona kapanıyor. Adım atan İKİ rakibe sırayla dokun.' : 'Bir rakip daha geldi. O kim?',
-      options: c.rivals.map((r) => `r-${r.id}`).filter((id) => !(c.tapped || []).includes(id)), good: ['r-r1', 'r-r4'].filter((id) => !(c.tapped || []).includes(id)),
+      kind: 'collapse', options: c.rivals.map((r) => `r-${r.id}`).filter((id) => !(c.tapped || []).includes(id)), good: ['r-r1', 'r-r4'].filter((id) => !(c.tapped || []).includes(id)),
       wrong: () => ({ code: 'E_ZONE_COLLAPSE', text: 'O kendi bölgesinde kaldı. Topun dibine gelen rakibi göster.' }),
       apply(a, cc) { cc.tapped = [...(cc.tapped || []), a]; },
       ok: first ? 'Biri bu.' : 'İki kişi tek oyuncuya: başka yerde biri boş kaldı.',
@@ -502,7 +501,7 @@
           const from = P(c, c.ball), mates = c.players.filter((p) => p.id !== c.ball);
           const free = mates.filter((p) => !holdersOf(c.rivals, p).length && !cutters(c.rivals, from, p).length && p.x > 560);
           return {
-            say: 'Şimdi topu dışarı çıkar: kimin önü boş ve potaya yakın?', options: mates.map((p) => `p-${p.id}`), good: free.map((p) => `p-${p.id}`),
+            say: 'Topu dışarı çıkar: önü boş ve potaya yakın arkadaşa sürükle.', kind: 'kick', actor: `p-${c.ball}`, options: mates.map((p) => `p-${p.id}`), good: free.map((p) => `p-${p.id}`),
             wrong: () => ({ code: 'E_ZONE_KICK', text: 'Onun yanında rakip var, yolu kapalı ya da potadan uzak. Kapanan savunmacının boş bıraktığı arkadaşını bul.' }),
             apply(a, cc) { cc.ball = a.slice(2); },
             ok: 'Alan savunması çözüldü!',
@@ -527,8 +526,8 @@
         const order = [list[(i + k) % 3], list[(i + k + 1) % 3], list[(i + k + 2) % 3]].map((s, j) => ({ ...s, id: 'abc'[j] }));
         const good = order.find((s) => s.x === between.x && s.y === between.y).id;
         return {
-          say: i ? 'Rakip yer değiştirdi. Şimdi nerede durursun?' : 'Bu sefer savunmadayız. Toplu rakibi tutan 4 numarayı yerleştir.',
-          spots: order, options: order.map((s) => `s-${s.id}`), good: [`s-${good}`],
+          say: i ? 'Rakip yer değiştirdi. 4 numarayı yeniden yerleştir.' : 'Bu sefer savunmadayız. 4 numarayı savunma yerine sürükle.',
+          spots: order, options: order.map((s) => `s-${s.id}`), good: [`s-${good}`], kind: 'guard', actor: 'p-p1',
           wrong: (a) => ({ code: 'E_DEF_BETWEEN', text: a === `s-${order.find((s) => s.x === behind.x && s.y === behind.y).id}` ? 'Rakibin arkasında kaldın: potamızın yolu açık. Rakiple potamızın arasına gir.' : 'Yanında durursan yanından geçer. Rakiple potamızın arasına gir.', fx: { type: 'press', rival: 'r1', x: r.x + ux * 130, y: r.y + uy * 130 } }),
           apply(a, cc) {
             const s = order.find((x) => `s-${x.id}` === a);
@@ -547,7 +546,7 @@
   function L14(n) {
     const first = n % 2; // which foot touched first: 0 left, 1 right
     const side = n % 4 < 2 ? 1 : -1; // where the rival presses from
-    const court = { players: team([[430, 280], [330, 280 - side * 130], [560, 280 + side * 120]]), rivals: rivals([[470, 280 + side * 55], [505, 280 + side * 95]]), ball: 'p1', fixed: true };
+    const court = { players: team([[430, 280], [330, 280 - side * 130], [560, 280 + side * 120]]), rivals: rivals([[470, 280 + side * 55], [505, 280 + side * 95]]), ball: 'p1', fixed: true, held: true };
     const names = ['sol', 'sağ'];
     return {
       court,
@@ -556,17 +555,17 @@
           const h = P(c, 'p1');
           const spots = [{ id: 'a', x: h.x - 95, y: h.y - 32, label: 'Sol ayak' }, { id: 'b', x: h.x - 95, y: h.y + 30, label: 'Sağ ayak' }];
           return {
-            say: `Top sürmeni bitirip sıçradın: önce ${names[first]} ayağın yere indi, sonra öbürü. Hangi ayağını kaldırıp oynatabilirsin?`,
-            spots, cam: { type: 'near', x: h.x, y: h.y }, options: ['s-a', 's-b'], good: [first ? 's-a' : 's-b'],
-            wrong: () => ({ code: 'E_PIVOT_FOOT', text: `İlk inen ${names[first]} ayak sabit ayaktır: onu kaldırırsan hatalı yürüme olur.`, fx: { type: 'whistle' } }),
-            apply() {}, ok: 'Doğru: sabit ayak yerde kalır.',
+            say: `Sürmeyi bitirdin: önce ${names[first]} ayağın, sonra öbürü yere indi. Hangi ayağınla adım atabilirsin?`,
+            spots, kind: 'foot', cam: { type: 'near', x: h.x, y: h.y }, options: ['s-a', 's-b'], good: [first ? 's-a' : 's-b'],
+            wrong: () => ({ code: 'E_PIVOT_FOOT', text: `İlk inen ${names[first]} ayak sabit ayaktır. Onunla adım atıp yeniden yere basarsan hatalı yürüme olur.`, fx: { type: 'whistle' } }),
+            apply() {}, ok: 'Doğru. Sabit ayak yerde döner; pas ya da şut için kaldırılabilir ama top elden çıkmadan yere basamaz.',
           };
         },
         (c) => {
           const h = P(c, 'p1');
           const spots = [{ x: h.x - 55, y: h.y - side * 55, label: 'Geriye', ok: true }, { x: h.x + 60, y: h.y + side * 40, label: 'Rakibe' }].map((s, i, all) => ({ ...(first ? all[1 - i] : s), id: 'ab'[i] }));
           return {
-            say: 'Serbest ayağınla nereye adım atarsın ki topu koruyasın?', spots, cam: { type: 'near', x: h.x, y: h.y },
+            say: 'Topu korumak için 4 numarayı hangi yana döndürürsün? Sürükle.', kind: 'turn', actor: 'p-p1', spots, cam: { type: 'near', x: h.x, y: h.y },
             options: ['s-a', 's-b'], good: [`s-${spots.find((s) => s.ok).id}`],
             wrong: () => ({ code: 'E_PIVOT_DIRECTION', text: 'Rakibe doğru döndün: top elinin ucunda kaldı. Adımını rakipten uzağa at, gövden arada kalsın.', fx: { type: 'steal', rival: 'r1', x: h.x + 20, y: h.y + side * 20 } }),
             apply(a, cc) { Object.assign(P(cc, 'p1'), { x: h.x - 18, y: h.y - side * 18 }); }, ok: 'Sabit ayak üstünde döndün.',
@@ -575,7 +574,7 @@
         (c) => {
           const from = P(c, 'p1'), mates = c.players.filter((p) => p.id !== 'p1');
           return {
-            say: 'Sırada ne var? Top sürmen bitti.', buttons: [btn('dribble', 'Tekrar sür')], options: ['b-dribble', ...mates.map((p) => `p-${p.id}`)],
+            say: 'Top elinde. Şimdi ne yaparsın?', kind: 'pass', actor: 'p-p1', buttons: [btn('dribble', 'Yeniden sür')], options: ['b-dribble', ...mates.map((p) => `p-${p.id}`)],
             good: mates.filter((p) => !cutters(c.rivals, from, p).length).map((p) => `p-${p.id}`),
             wrong: (a) => (a === 'b-dribble'
               ? { code: 'E_PIVOT_PASS', text: 'Sürmeyi bitirip yeniden sürersen çift sürme hatası olur. Pas ver ya da şut at.', fx: { type: 'whistle' } }
@@ -589,9 +588,9 @@
 
   // L15: you hold the whistle — foul or clean? Then fair play. FIBA rules 2024, art. 33 (contact) and 36.1.2 (fair play).
   const CALLS = {
-    push: { foul: true, say: '7 numara, 8 numarayı elleriyle itti.', why: 'İtmek, rakibin hareketini engelleyen temastır: fauldür.', rival: [478, 292], pose: 'trip', arms: 'advantage' },
-    hold: { foul: true, say: '7 numara, koşan 8’in formasından tutuyor.', why: 'Tutmak rakibin hareket serbestliğini kısıtlar: fauldür.', rival: [398, 292], pose: 'run', arms: 'advantage' },
-    clean: { foul: false, say: '7 numara yerinde, dik duruyor; 8 numara yanından geçti. Temas yok.', why: 'Temas yok, rakip kendi yerinde duruyor: oyun sürer.', rival: [535, 345], pose: 'run', arms: 'idle' },
+    push: { foul: true, why: '7 numara iki eliyle itti: itmek rakibi engelleyen temastır, fauldür.', rival: [472, 282], pose: 'trip', arms: 'push' },
+    hold: { foul: true, why: '7 numara kollarıyla sarıp tuttu: tutmak rakibin hareketini kısıtlar, fauldür.', rival: [462, 282], pose: 'ready', arms: 'hug' },
+    clean: { foul: false, why: '7 numara kendi yerinde dik durdu, dokunmadı: temas yok, oyun sürer.', rival: [540, 350], pose: 'run', arms: 'idle' },
   };
   function L15(n) {
     const order = [['push', 'clean', 'hold'], ['clean', 'hold', 'clean'], ['hold', 'push', 'clean'], ['clean', 'push', 'clean']][n % 4];
@@ -606,19 +605,19 @@
     const moves = [];
     order.forEach((key, i) => {
       const k = CALLS[key];
-      moves.push(() => buttonMove([btn('foul', 'Düdük: faul!'), btn('play', 'Devam: temiz')], [k.foul ? 'b-foul' : 'b-play'], {
-        say: `Hakem sensin. ${k.say}`,
+      moves.push(() => ({ ...buttonMove([btn('foul', 'Düdük: faul!'), btn('play', 'Devam: temiz')], [k.foul ? 'b-foul' : 'b-play'], {
+        say: 'Hakem sensin. 7 ile 8 numaraya bak: düdük çalacak mısın?',
         wrong: () => ({ code: 'E_REF_CALL', text: k.why, fx: { type: 'whistle' } }),
         apply(a, cc) { if (!k.foul && order[i + 1]) scene(cc, i + 1); },
         ok: k.why,
-      }));
+      }), kind: 'ref' }));
       if (!k.foul) return;
       moves.push((c) => ({
-        say: 'Faul kimin? O oyuncuya dokun.', options: ['r-r3', 'r-r4', 'p-p1'], good: ['r-r3'],
+        say: 'Faul kimin? O oyuncuya dokun.', kind: 'who', options: ['r-r3', 'r-r4', 'p-p1'], good: ['r-r3'],
         wrong: () => ({ code: 'E_REF_WHO', text: 'Temasa kim sebep olduysa faul onundur.' }), apply() {}, ok: 'Faul yazıldı.',
       }));
       moves.push((c) => ({
-        say: 'Adil oyun zamanı: kimin yanına gidip elini uzatırsın?', options: ['p-p2', 'r-r4', 'p-p1'], good: ['p-p2'],
+        say: 'Adil oyun zamanı: kimin yanına gidip elini uzatırsın?', kind: 'care', options: ['p-p2', 'r-r4', 'p-p1'], good: ['p-p2'],
         wrong: () => ({ code: 'E_REF_HELP', text: 'Temastan etkilenen oyuncu yardım bekliyor. Önce ona bak.' }),
         apply(a, cc) { P(cc, 'p2').pose = 'cheer'; if (order[i + 1]) scene(cc, i + 1); }, ok: 'Elini uzattın, maç dostça sürüyor.',
       }));
@@ -640,7 +639,7 @@
         const me = P(c, ids[i]), mine = nearest(c.rivals, me);
         return {
           say: i ? `Peki ${nr(ids[i])} numara kimi tutacak?` : `Rakip şut attı! Herkes bir rakibi arkasında tutacak. ${nr(ids[i])} numara kimi tutsun?`,
-          who: ids[i], options: c.rivals.map((r) => `r-${r.id}`), good: [`r-${mine.id}`],
+          who: ids[i], options: c.rivals.map((r) => `r-${r.id}`), good: [`r-${mine.id}`], kind: 'boxout', actor: `p-${ids[i]}`,
           wrong: () => ({ code: 'E_REBOUND_MATCH', text: 'O rakip uzakta: oraya koşana kadar top düşer. Herkes kendi yanındaki rakibi tutsun.' }),
           apply(a, cc) { const r = nearest(cc.rivals, P(cc, ids[i])); Object.assign(P(cc, ids[i]), { x: r.x - 58, y: r.y + (280 - r.y) * 0.12 }); },
           ok: 'Arkasında tutuyor.',
@@ -652,7 +651,7 @@
         moves: [
           match(0), match(1), match(2),
           (c) => ({
-            say: 'Top çemberden sekti: sarı halkaya düşüyor! En yakın oyuncumuza dokun.', mark: [{ x: P(c, winner).x - 30, y: P(c, winner).y }],
+            say: 'Top çemberden sekti: sarı halkaya düşüyor! En yakın oyuncumuza dokun.', kind: 'loose', mark: [{ x: P(c, winner).x - 30, y: P(c, winner).y }],
             options: ids.map((id) => `p-${id}`), good: [`p-${winner}`],
             wrong: () => ({ code: 'E_REBOUND_BALL', text: 'O uzakta kaldı. Topun düştüğü yere en yakın arkadaşını seç.' }),
             apply(a, cc) { cc.ball = winner; }, ok: 'Ribaund bizde!',
@@ -664,29 +663,26 @@
     return [play(n), play(n + 1)];
   }
 
-  // L17: time-out talk. What the captain says changes the team. FIBA rules 2024, art. 36.1 (conduct, fair play).
+  // L17: time-out. Three friends show three different needs; which one needs this sentence? FIBA rules art. 36.1.
+  const NEEDS = {
+    sad: { line: '“Olsun, sıradaki girer.”', why: 'Başı önde duran arkadaş şutu kaçırdığına üzgün: bu söz ona.' },
+    tired: { line: '“Koça haber verelim, biraz dinlen.”', why: 'Ellerini dizine dayayan arkadaş yorgun: dinlenmesi gerek.' },
+    open: { line: '“Gözüm sende, boşa çık, atacağım.”', why: 'Kollarını açan arkadaş pas bekliyor: ona söz ver.' },
+  };
   function L17(n) {
-    const talks = [
-      { who: 'p2', say: '8 numara şutu kaçırdı, başı önde.', good: 'Olsun, sıradaki girer.', bad: ['Nasıl kaçırırsın onu, yine yaktın bizi!', 'Bir daha sana pas yok.'] },
-      { who: 'p4', say: '6 numara hakemin kararına kızdı.', good: 'Karar verildi, savunmaya dönelim.', bad: ['Git hakeme bağır, belki kararını değiştirir.', 'Hakem hep bize karşı.'] },
-      { who: 'p1', say: '4 numara yorulduğunu söylüyor.', good: 'İyi ki söyledin, koça haber verelim.', bad: ['Dayan.', 'Yorulduysan bir daha sahaya hiç çıkma o zaman.'] },
-      { who: 'p3', say: '12 numara hiç pas alamadığına üzülüyor.', good: 'Boşa çık, gözüm sende.', bad: ['Pas istiyorsan gidip topu kendin kapacaksın.', 'Sana pas vermek riskli.'] },
-    ];
-    const pick = [0, 1, 2].map((i) => talks[(n + i) % talks.length]);
-    const court = { players: team([[300, 110], [390, 90], [480, 110], [560, 90]]).map((p) => ({ ...p, pose: p.id === pick[0].who ? 'tired' : 'ready' })), rivals: [], ball: null, cam: { type: 'near', x: 430, y: 150, wide: true }, front: true };
+    const kinds = ['sad', 'tired', 'open'];
+    const who = ['p1', 'p2', 'p3'];
+    const poses = [kinds, ['open', 'sad', 'tired'], ['tired', 'open', 'sad']][n % 3];
+    const ask = [['tired', 'open', 'sad'], ['sad', 'tired', 'open'], ['open', 'sad', 'tired']][(n + Math.floor(n / 3)) % 3];
+    const court = { players: team([[300, 110], [430, 100], [560, 110]]).map((p, i) => ({ ...p, pose: poses[i] })), rivals: [], ball: null, cam: { type: 'near', x: 430, y: 150, wide: true }, front: true };
     return {
       court,
-      moves: pick.map((t, i) => () => {
-        const buttons = [btn('good', t.good), btn('x', t.bad[0]), btn('y', t.bad[1])];
-        return {
-          ...buttonMove(buttons, ['b-good'], {
-            say: `Mola! ${t.say} Kaptan olarak ne dersin?`,
-            wrong: () => ({ code: 'E_TALK_BLAME', text: 'Bu söz arkadaşını küstürür, takım dağılır. Cesaret veren ve ne yapacağını söyleyen sözü seç.' }),
-            apply(a, cc) { P(cc, t.who).pose = 'cheer'; if (pick[i + 1]) P(cc, pick[i + 1].who).pose = 'tired'; },
-            ok: 'Yüzü güldü, takım toparlandı.',
-          }), who: t.who,
-        };
-      }),
+      moves: ask.map((need) => () => ({
+        say: `Mola! Kaptan sensin. ${NEEDS[need].line} Bu sözü hangi arkadaşın duymalı? Ona dokun.`, kind: 'need', need,
+        options: who.map((id) => `p-${id}`), good: [`p-${who[poses.indexOf(need)]}`],
+        wrong: () => ({ code: 'E_TALK_BLAME', text: 'Güzel bir söz ama onun derdi başka. Duruşuna bak: üzgün mü, yorgun mu, pas mı bekliyor?' }),
+        apply() {}, ok: NEEDS[need].why,
+      })),
     };
   }
 
@@ -697,17 +693,22 @@
     const warm = [{ label: 'Hafif koşu', pose: 'run' }, { label: 'Hareketli germe', pose: 'wave' }, { label: 'Toplu çalışma', pose: 'dribble' }, { label: 'Maç temposu', pose: 'tackle' }];
     const places = turn(at, n % 4);
     const court = { players: warm.map((w, i) => ({ id: ['p1', 'p2', 'p3', 'p4'][i], x: places[i][0], y: places[i][1] - 40, pose: w.pose })), rivals: [], ball: null, front: true };
-    const stations = warm.map((w, i) => ({ id: 'abcd'[(i + n + 1) % 4], x: places[i][0], y: places[i][1] + 25, label: w.label }));
+    const mix = [[2, 0, 3, 1], [1, 3, 0, 2], [3, 1, 2, 0], [2, 3, 1, 0]][n % 4];
+    const stations = mix.map((w, i) => ({ id: 'abcd'[i], x: places[i][0], y: places[i][1] + 25, label: warm[w].label, step: w }));
+    court.players.forEach((p, i) => { p.pose = warm[mix[i]].pose; });
     const warmMove = (i) => () => ({
       say: i ? 'Sıradaki durak hangisi?' : 'Yedekler oyuna girmeden ısınacak. İlk durak hangisi? Kolaydan zora git.',
-      spots: stations, options: stations.map((s) => `s-${s.id}`), good: [`s-${stations[i].id}`],
+      kind: 'order', spots: stations.filter((s) => s.step >= i), options: stations.filter((s) => s.step >= i).map((s) => `s-${s.id}`), good: [`s-${stations.find((s) => s.step === i).id}`],
       wrong: () => ({ code: 'E_WARM_ORDER', text: 'Isınma yavaştan hızlıya gider: önce nabzı yükselt, sonra eklemleri hareketle aç, sonra topla, en son maç temposu.' }),
       apply() {}, ok: ['Nabız yükseldi.', 'Eklemler açıldı.', 'El topa alıştı.', 'Hazırlar: oyuna!'][i],
     });
-    const cool = [{ id: 'e', x: 300, y: 300, label: 'Yavaş yürüyüş' }, { id: 'f', x: 480, y: 300, label: 'Son sürat koşu' }, { id: 'g', x: 660, y: 300, label: 'Durarak germe' }];
+    const slots = [300, 480, 660];
+    const names = [{ id: 'e', label: 'Yavaş yürüyüş' }, { id: 'f', label: 'Son sürat koşu' }, { id: 'g', label: 'Durarak germe' }];
+    const cool = names.map((s, k) => ({ ...s, x: slots[[0, 1, 2, 1][(n + k * 2) % 3]], y: 300 }));
+    cool.forEach((s, k) => { s.x = slots[(k + n) % 3]; });
     const coolMove = (i) => () => ({
       say: i ? 'Ardından?' : 'Oyundan çıkan 8 numara soğuyacak. Önce hangisini yapsın?',
-      spots: n % 2 ? [...cool].reverse() : cool, options: cool.map((s) => `s-${s.id}`), good: [i ? 's-g' : 's-e'],
+      kind: 'order', spots: [[0, 1, 2], [2, 0, 1], [1, 2, 0], [2, 1, 0]][n % 4].map((k) => cool[k]).filter((s) => !i || s.id !== 'e'), options: [[0, 1, 2], [2, 0, 1], [1, 2, 0], [2, 1, 0]][n % 4].map((k) => cool[k].id).filter((id) => !i || id !== 'e').map((id) => `s-${id}`), good: [i ? 's-g' : 's-e'],
       wrong: () => ({ code: 'E_COOL_ORDER', text: 'Soğumada tempo düşer: önce yavaş yürüyüş, sonra durarak germe. Son sürat koşu soğutmaz.' }),
       apply() {}, ok: i ? 'Kaslar gevşedi.' : 'Nefes yavaşladı.',
     });
@@ -725,20 +726,20 @@
       court,
       moves: [
         (c) => ({
-          say: 'Sahadaki arkadaşlarına bak: kimin dinlenmesi gerekiyor?', options: ['p-p1', 'p-p2', 'p-p3', 'p-p4'], good: [`p-${tired}`],
+          say: 'Sahadaki arkadaşlarına bak: kimin dinlenmesi gerekiyor? Ona dokun.', kind: 'tired', options: ['p-p1', 'p-p2', 'p-p3', 'p-p4'], good: [`p-${tired}`],
           wrong: () => ({ code: 'E_SUB_WHO', text: 'O hâlâ dik ve hazır. Ellerini dizine dayamış, soluklanan arkadaşını bul.' }), apply() {}, ok: 'İyi gözlem.',
         }),
         (c) => ({
-          say: 'Yerine 9 numara girecek. 9 numara önce nereye başvurur?', who: 'p6', options: ['h-table', 'p-p7', 'r-r1'], good: ['h-table'],
+          say: 'Yerine 9 numara girecek. 9 numarayı önce gitmesi gereken yere sürükle.', who: 'p6', kind: 'table', actor: 'p-p6', options: ['h-table', 'p-p7', 'r-r1'], good: ['h-table'],
           wrong: () => ({ code: 'E_SUB_TIMING', text: 'Değişiklik isteyen yedek, skor masasına gidip bildirir.' }),
           apply(a, cc) { Object.assign(P(cc, 'p6'), { x: 500, y: 75 }); }, ok: 'Masaya bildirildi.',
         }),
-        (c) => buttonMove([btn('now', 'Top oyundayken hemen sahaya koş'), btn('dead', 'Hakemin işaretini bekle')], ['b-dead'], {
+        (c) => ({ ...buttonMove([btn('now', 'Top oyundayken hemen sahaya koş'), btn('dead', 'Hakemin işaretini bekle')], ['b-dead'], {
           say: 'Top hâlâ oyunda. 9 numara ne yapsın?',
           wrong: () => ({ code: 'E_SUB_TIMING', text: 'Oyun sürerken sahaya girilmez: top ölüp süre durunca, hakem işaret edince girilir.', fx: { type: 'whistle' } }),
           apply(a, cc) { Object.assign(P(cc, 'p6'), { x: P(cc, tired).x, y: P(cc, tired).y }); Object.assign(P(cc, tired), { x: 300, y: 55, pose: 'sit' }); cc.ball = null; },
           ok: 'Düdük! Değişiklik yapıldı.',
-        }),
+        }), kind: 'dead' }),
       ],
     };
   }
@@ -759,7 +760,7 @@
         court,
         moves: [
           () => ({
-            say: three ? 'Son hücum, 3 sayı gerideyiz: berabere için üçlük lazım. 6 numara nereye geçsin?' : 'Uzatmada 2 sayı yeter. 6 numara nereden en rahat atar?',
+            say: three ? 'Son hücum, 3 sayı geridesin. 6 numarayı şut atacağı yere sürükle.' : 'Uzatma: 2 sayı yeter. 6 numarayı en rahat atacağı yere sürükle.', kind: 'last', actor: 'p-p4',
             spots, options: spots.map((s) => `s-${s.id}`), good: [`s-${good}`],
             wrong(a) {
               const s = spots.find((x) => `s-${x.id}` === a);
@@ -770,11 +771,34 @@
             ok: 'Yerini aldı.',
           }),
           (c) => passMove(c, { say: 'Topu ona ulaştır!', only: 'p4', code: 'E_SCORE_COVERED', otherText: 'Şutu atacak olan 6 numara: pası ona ver.', ok: 'Top şutörde!' }),
-          () => buttonMove([btn('shot', 'Şutu at!')], ['b-shot'], { say: 'Ve...', wrong: () => ({ code: 'E_SCORE_COVERED', text: '' }), apply() {}, ok: three ? 'ÜÇLÜK! Salon ayakta!' : 'BASKET! Maç bizim!' }),
+          (c) => ({ say: 'Şimdi topu potaya sürükle: şutu at!', kind: 'finish', actor: `p-${c.ball}`, options: ['h-hoop'], good: ['h-hoop'], wrong: () => ({ code: 'E_SCORE_COVERED', text: '' }), apply() {}, ok: three ? 'ÜÇLÜK! Salon ayakta!' : 'BASKET! Maç bizim!' }),
         ],
       };
     };
     return [play(n, true), play(n + 1, false)];
+  }
+
+  // L21 (transfer): handball in the gym. Same ideas, new game, no help. MEB theme: attacking games.
+  function L21(n) {
+    const play = (k) => {
+      const lay = [
+        { p: [[250, 280], [430, 130], [520, 400]], r: [[320, 330], [465, 105], [600, 430]], good: [600, 130], bad: [440, 140] },
+        { p: [[300, 420], [450, 280], [500, 110]], r: [[370, 380], [500, 280], [600, 150]], good: [520, 470], bad: [540, 300] },
+        { p: [[220, 150], [420, 300], [600, 440]], r: [[310, 190], [470, 300], [640, 400]], good: [500, 120], bad: [350, 215] },
+      ][k % 3];
+      const court = { players: team(lay.p), rivals: rivals(lay.r), ball: 'p1', sport: 'hand' };
+      const spots = [{ id: 'a', x: lay.good[0], y: lay.good[1] }, { id: 'b', x: lay.bad[0], y: lay.bad[1] }];
+      if (k % 2) spots.reverse();
+      return {
+        court,
+        moves: [
+          (c) => spotMove(c, spots.map((s, i) => ({ ...s, id: 'ab'[i] })), { say: 'Yeni oyun: hentbol, top elde. 8 numara pas alabilsin: onu boş yere sürükle.', mover: 'p2', code: 'E_NEW_SPACE', wrong: (r) => `Orada ${r} numara dibinde. Aynı fikir: rakibin yetişemediği yere git.`, ok: 'Boş alan buldun.' }),
+          (c) => passMove(c, { say: 'Pas ver.', only: 'p2', code: 'E_NEW_PASS', otherText: '8 numara senin için boşa çıktı: pası ona ver.', ok: 'Pas geçti.' }),
+          (c) => pointMove(c, [{ x: lay.p[1][0], y: lay.p[1][1] }], { say: '8 numara ilk yerinde kalsaydı onu kim tutardı? Ona dokun.', code: 'E_NEW_REASON', ok: 'Basketboldaki fikir hentbolda da işe yaradı!' }),
+        ],
+      };
+    };
+    return [play(n), play(n + 1)];
   }
 
   // ---- levels and the one path through them -------------------------------------------------
@@ -785,27 +809,53 @@
     { title: 'Perde, kat, pas', phase: 'guided', phases: ['guided','independent'], make: L04, variants: 2, rule: 'K3', errors: ['E_SCREEN_ILLEGAL', 'E_CUT_THROUGH_SCREEN', 'E_PASS_COVERED'] },
     { title: 'Turnike: yol ve pano', phase: 'guided', phases: ['guided','independent'], make: L05, variants: 2, rule: 'K4', errors: ['E_SHOT_COVERED_WINDOW', 'E_SHOT_AIM'] },
     { title: 'Saha güvenliği kontrolü', phase: 'guided', phases: ['guided','independent'], make: L06, variants: 2, rule: 'K5', errors: ['E_SAFETY_FALSE_ALARM', 'E_SAFETY_ACTION_MISMATCH', 'E_SAFETY_REASON'], points: false },
-    { title: 'Planı film gibi izle', phase: 'guided', phases: ['guided','independent'], make: L07, variants: 3, rule: 'K6', errors: ['E_REVIEW_CHOSE_VALID_PLAN', 'E_REVIEW_MISLOCATED_BLOCKER', 'E_REVIEW_REPAIR_INTERCEPT'] },
+    { title: 'Pas türünü seç', phase: 'guided', phases: ['guided'], make: L07, variants: 3, rule: 'K6', errors: ['E_PASS_TYPE'] },
     { title: 'Oyunun yönünü değiştir', phase: 'independent', phases: ['independent'], make: L08, variants: 2, rule: 'K10', errors: ['E_OPEN_SPACE_PASS_BLOCKED', 'E_OPEN_SPACE_COVERED'] },
-    { title: 'Hareketle pas yolu aç', phase: 'guided', phases: ['guided'], make: L09, variants: 2, rule: 'K1', errors: ['E_MOVE_LANE_BLOCKED', 'E_MOVE_PASS_STILL_BLOCKED', 'E_MOVE_REASON'] },
-    { title: 'Yardım savunmasını zamanla', phase: 'guided', phases: ['guided','independent'], make: L10, variants: 2, rule: 'K7', errors: ['E_HELP_CUE_MISREAD', 'E_HELP_CUT_EARLY', 'E_HELP_CUT_LATE', 'E_HELP_PASS_BLOCKED', 'E_HELP_EVIDENCE_MISREAD', 'E_HELP_REASON_REVIEW'] },
+    { title: 'Serbest atış dizilişi', phase: 'guided', phases: ['guided'], make: L09, variants: 4, rule: 'K20', errors: ['E_FT_PLACE'], points: false },
+    { title: 'Yardım savunmasını zamanla', phase: 'guided', phases: ['guided','independent'], make: L10, variants: 4, rule: 'K7', errors: ['E_HELP_CUT_EARLY', 'E_HELP_CUT_LATE', 'E_HELP_PASS_BLOCKED', 'E_HELP_EVIDENCE_MISREAD'] },
     { title: 'Hızlı hücum: 3’e 2', phase: 'guided', phases: ['guided','independent'], make: L11, variants: 6, rule: 'K8', errors: ['E_FB_FREE_MISSED', 'E_FB_SAME_LANE', 'E_FB_PASS_EARLY', 'E_FB_PASS_LATE', 'E_FB_FORCED_SHOT', 'E_FB_COVERED_MATE'] },
     { title: 'Alan savunmasını çöz', phase: 'guided', phases: ['guided'], make: L12, variants: 2, rule: 'K11', errors: ['E_ZONE_GAP', 'E_ZONE_PASS', 'E_ZONE_COLLAPSE', 'E_ZONE_KICK'] },
     { title: 'Savunmada araya gir', phase: 'independent', phases: ['independent'], make: L13, variants: 3, rule: 'K12', errors: ['E_DEF_BETWEEN'], points: false },
     { title: 'Sabit ayak', phase: 'guided', phases: ['guided'], make: L14, variants: 4, rule: 'K13', errors: ['E_PIVOT_FOOT', 'E_PIVOT_DIRECTION', 'E_PIVOT_PASS'] },
     { title: 'Düdük sende', phase: 'guided', phases: ['guided'], make: L15, variants: 4, rule: 'K14', errors: ['E_REF_CALL', 'E_REF_WHO', 'E_REF_HELP'], points: false },
     { title: 'Ribaund ve çıkış', phase: 'independent', phases: ['independent'], make: L16, variants: 3, rule: 'K15', errors: ['E_REBOUND_MATCH', 'E_REBOUND_BALL'] },
-    { title: 'Mola: kaptanın sözü', phase: 'guided', phases: ['guided'], make: L17, variants: 4, rule: 'K16', errors: ['E_TALK_BLAME'], points: false },
+    { title: 'Mola: kim neyi duymalı?', phase: 'guided', phases: ['guided'], make: L17, variants: 6, rule: 'K16', errors: ['E_TALK_BLAME'], points: false },
     { title: 'Isın ve soğu', phase: 'guided', phases: ['guided'], make: L18, variants: 4, rule: 'K17', errors: ['E_WARM_ORDER', 'E_COOL_ORDER'], points: false },
     { title: 'Oyuncu değişikliği', phase: 'guided', phases: ['guided'], make: L19, variants: 4, rule: 'K18', errors: ['E_SUB_WHO', 'E_SUB_TIMING'], points: false },
     { title: 'Son saniyeler', phase: 'independent', phases: ['independent'], make: L20, variants: 4, rule: 'K19', errors: ['E_SCORE_COVERED', 'E_SCORE_POINTS'] },
+    { title: 'Yeni oyun: hentbol', phase: 'independent', phases: ['independent'], make: L21, variants: 3, rule: 'K21', errors: ['E_NEW_SPACE', 'E_NEW_PASS', 'E_NEW_REASON'], points: false },
+  ];
+  // What the coach explains before asking (the term is met on the court), and the reminder behind the hint button.
+  const TEACH = [
+    ['Pas yolu, toptan arkadaşına giden düz çizgidir. Çizgide rakip yoksa pas geçer.', 'Toptan arkadaşına düz bir çizgi düşün: üstünde rakip var mı?'],
+    ['Top sürmek, topu tek elle sektirerek ilerlemektir. Rakibin yetiştiği yerden uzak sür.', 'Yakın ve rakipsiz bir adım ara.'],
+    ['Gövdeni topla rakibin arasında tutarsan rakip topa uzanamaz. Top rakipten uzak elde olur.', 'Rakip hangi yanında? Top öbür elde olsun.'],
+    ['Perde: arkadaşın için rakibin yolunda kıpırdamadan durmaktır. Kat: boş yere hızlı koşu.', 'Perdeci, rakiple arkadaşının arasında durur.'],
+    ['Turnike, koşarak potanın dibinden atılan atıştır. Top panoya vurup çembere iner.', 'Boş yoldan gir; panoda kendi tarafını kullan.'],
+    ['Maçtan önce saha kontrol edilir: takılınacak ya da kayılacak şey oyun alanında kalmaz.', 'Çizginin içinde yere bak.'],
+    ['Üç pas vardır: göğüs pası düz gider, sektirme yerden seker, baş üstü yukarıdan aşar.', 'Rakibin kolları nerede? Boş kalan yerden geçir.'],
+    ['Topu bir yandan öbür yana paslarla taşımak savunmayı yorar: buna yön değiştirmek denir.', 'Her pasta bir sonraki pası da düşün.'],
+    ['Serbest atışta boyalı alanın kenarındaki yerler iki takım arasında birer atlayarak dolar.', 'En yakın yerde kim duruyor? Sıradaki yer öbür takımın.'],
+    ['Yardım savunması: bir rakip kendi adamını bırakıp topa gelir. Arkasında boşluk kalır.', 'Rakipler yerinde mi, biri topa mı geliyor?'],
+    ['Hızlı hücum, savunma yetişmeden koşmaktır. Üç koridora yayıl; rakip sana gelince pas ver.', 'Rakip henüz uzaktaysa sür; yanına geldiyse boş arkadaşı bul.'],
+    ['Alan savunması: rakipler adam değil bölge tutar. İki rakibin arasındaki boşluğa gir.', 'İki rakibin ortasını ara.'],
+    ['Savunmada yerin, rakiple kendi potanın arasıdır.', 'Rakipten potaya bir çizgi düşün: onun üstünde dur.'],
+    ['Sabit ayak: sürmeyi bitirince ilk yere basan ayaktır. Öbür ayakla dönersin.', 'Hangi ayak önce indi?'],
+    ['Hakem temasa bakar: itmek ve tutmak fauldür; dokunmadan yerinde durmak değildir.', 'İki oyuncu birbirine dokunuyor mu?'],
+    ['Ribaund, potadan dönen topu almaktır. Önce yanındaki rakibi arkanda tut.', 'Herkes kendine en yakın rakibi alır.'],
+    ['Mola, oyunun durduğu kısa konuşmadır. İyi kaptan arkadaşının duruşunu okur.', 'Başı önde: üzgün. Eller dizde: yorgun. Kollar açık: pas bekliyor.'],
+    ['Isınma yavaştan hızlıya gider; soğumada tempo yavaş yavaş düşer.', 'Sıradaki, bir öncekinden biraz daha zor olsun; soğurken biraz daha sakin.'],
+    ['Oyuncu değişikliği skor masasına bildirilir; top oyunda değilken hakem işaretiyle girilir.', 'Önce masa, sonra hakemin işareti.'],
+    ['Basket 2 sayıdır; büyük yayın (üçlük çizgisi) dışından atılırsa 3 sayıdır.', 'Kaç sayı lazım? Rakip nerede?'],
+    ['Bu kez yardım yok: basketbolda öğrendiğini yeni bir oyunda kullan.', 'Rakibin yetişemediği yeri ara.'],
   ];
   const LEVELS = DEFS.map((d, i) => ({ id: LID(i + 1), title: d.title, phase: d.phase, errors: d.errors }));
   // The match, in playing order (level numbers): first half, half-time warm-up and court check, second half.
-  const ORDER = [1, 2, 3, 4, 5, 7, 8, 9, 10, 12, 18, 6, 19, 11, 13, 14, 15, 16, 17, 20];
+  const ORDER = [1, 2, 3, 4, 5, 7, 8, 9, 10, 12, 18, 6, 19, 11, 13, 14, 15, 16, 17, 20, 21];
   const STEPS = ORDER.flatMap((n) => DEFS[n - 1].phases.map((phase) => ({ li: n - 1, levelId: LID(n), phase })));
   const HALF = STEPS.findIndex((s) => s.li === 17);
   const LAST = STEPS.length - 1;
+  const LAST_MATCH = STEPS.findIndex((s) => s.li === 19); // the last seconds of the basketball match
   const ERROR_TO_LEVEL = Object.fromEntries(DEFS.flatMap((d, i) => d.errors.map((code) => [code, LID(i + 1)])));
 
   // The plays (tasks) of one step. Variant: another layout first, then also mirrored top-bottom.
@@ -830,25 +880,48 @@
 
   const copy = (c) => ({ ...c, players: c.players.map((p) => ({ ...p })), rivals: c.rivals.map((p) => ({ ...p })), ...(c.things ? { things: c.things.map((t) => ({ ...t })) } : {}), ...(c.lanes ? { lanes: { ...c.lanes } } : {}) });
   const flipCourt = (c) => mirrored({ court: c, moves: [] }).court;
+  const DEMO_MOVES = 3;
   // The court before move `k` of task `t`, replayed from the start with the picks made so far.
+  function replay(play, picks) {
+    const court = copy(play.mirror ? flipCourt(play.court) : play.court); // rules always think unmirrored
+    for (let i = 0; i < picks.length; i += 1) play.moves[i](court).apply(picks[i], court);
+    return court;
+  }
+  // The coach shows the method first, on another layout than the one the child gets.
+  function demoScene(st) {
+    const list = plays(st.si, st.v + 1), play = list[0];
+    const length = Math.min(DEMO_MOVES, play.moves.length);
+    const picks = [];
+    for (let i = 0; i < st.demo; i += 1) picks.push(play.moves[i](replay(play, picks)).good[0]);
+    const court = replay(play, picks);
+    const next = st.demo < length ? play.moves[st.demo](court) : null;
+    const label = !st.demo ? '▶ Koç göstersin' : next ? 'Devam ▶' : 'Sıra bende ➜';
+    return {
+      court, mirror: !!play.mirror, tasks: list.length,
+      move: { say: '', kind: 'demo', spots: next?.spots || [], mark: next?.mark || [], reach: true, cam: next?.cam, lanes: next?.spots, options: ['b-demo'], good: ['b-demo'], buttons: [btn('demo', label)], apply() {}, wrong: () => null, next: next?.good[0], length },
+    };
+  }
   function scene(st) {
-    const play = plays(st.si, st.v)[st.t];
-    let court = copy(play.mirror ? flipCourt(play.court) : play.court); // rules always think unmirrored
-    for (let i = 0; i < st.picks.length; i += 1) play.moves[i](court).apply(st.picks[i], court);
+    if (st.demo !== null && st.demo !== undefined && !st.over) return demoScene(st);
+    const list = plays(st.si, st.v), play = list[st.t];
+    const court = replay(play, st.picks);
     const move = st.picks.length < play.moves.length && !st.over ? play.moves[st.picks.length](court) : null;
-    return { court, move, mirror: !!play.mirror, tasks: plays(st.si, st.v).length };
+    return { court, move, mirror: !!play.mirror, tasks: list.length };
   }
   const shown = (p, mirror) => (mirror ? { ...p, y: 560 - p.y } : p);
   // What the view draws: the court as seen, and the current decision.
   function view(st) {
     const { court, move, mirror, tasks } = scene(st);
     const m = (p) => shown(p, mirror);
-    const turn = move?.buttons ? (st.si + st.v + st.t) % move.buttons.length : 0;
+    const turn = move?.buttons ? (st.si + st.v + st.t + st.picks.length) % move.buttons.length : 0;
     return {
       players: court.players.map((p) => ({ ...m(p), number: nr(p.id) })), rivals: court.rivals.map((p) => ({ ...m(p), number: nr(p.id) })),
-      ball: court.ball, things: (court.things || []).map(m), focus: court.focus || null, lanes: court.lanes || null,
-      spots: (move?.spots || []).map(m), buttons: move?.buttons ? [...move.buttons.slice(turn), ...move.buttons.slice(0, turn)] : [], mark: (move?.mark || []).map(m), reach: !!move?.reach || st.helped,
+      ball: court.ball, held: !!court.held, sport: court.sport || null, things: (court.things || []).map(m), focus: court.focus || null, lanes: court.lanes || null,
+      spots: (move?.spots || []).map(m), buttons: move?.buttons ? [...move.buttons.slice(turn), ...move.buttons.slice(0, turn)] : [], mark: (move?.mark || []).map(m),
+      // Help fades: the reach rings show on the first task of a level only, or when the child asks.
+      reach: (!!move?.reach && (st.t === 0 || move.kind === 'demo')) || st.helped,
       who: move?.who || null, say: move?.say || '', options: move?.options || [], mirror, tasks,
+      kind: move?.kind || null, need: move?.need || null, actors: move?.actors || (move?.actor ? [move.actor] : []), from: move?.from || null,
       hoop: court.hoop || 1, wideHoop: !!court.wideHoop, front: !!court.front, cam: move?.cam || court.cam ? m(move?.cam || court.cam) : null,
       fx: st.fx ? { ...st.fx, ...(st.fx.x !== undefined ? m(st.fx) : {}) } : null,
     };
@@ -859,24 +932,24 @@
   const taskId = (st) => `${levelOf(st).id}-${stepOf(st).phase}-T${st.t + 1}-v${st.v}`;
   const emit = (st, type, payload) => st.events.push({ type, payload: { levelId: levelOf(st).id, ...payload } });
 
-  const blank = () => ({ game: GAME, ver: 2, si: 0, v: 0, t: 0, picks: [], over: false, dirty: false, helped: false, clean: 0, started: false, finished: false, unlocked: 0, completed: {}, mastered: {}, again: {}, us: 0, them: 0, fx: null, seq: 0, msg: { text: '', tone: 'info' }, events: [] });
+  const blank = () => ({ game: GAME, ver: 3, demo: null, queue: [], failed: [], flawed: [], scored: [], si: 0, v: 0, t: 0, picks: [], over: false, dirty: false, helped: false, clean: 0, started: false, finished: false, unlocked: 0, completed: {}, mastered: {}, again: {}, us: 0, them: 0, fx: null, seq: 0, msg: { text: '', tone: 'info' }, events: [] });
   function init(seed) {
     const st = blank();
     st.base = Math.abs(Math.floor(seed)) % 2;
     st.v = st.base;
     return st;
   }
-  function openStep(st, si, v, again = false) {
-    Object.assign(st, { si, v, t: 0, picks: [], over: false, dirty: false, helped: false, clean: 0, fx: null, repeat: false });
-    st.msg = { text: '', tone: 'info' };
+  function openStep(st, si, v) {
+    Object.assign(st, { si, v, t: 0, picks: [], over: false, dirty: false, helped: false, clean: 0, fx: null, failed: [], flawed: [], scored: [], demo: null });
+    st.queue = plays(si, v).map((_, i) => i);
     st.unlocked = Math.max(st.unlocked, STEPS[si].li);
-    if (si === HALF) st.msg = { text: `Devre arası! Skor ${st.us}-${st.them}. Sular içildi, ayakkabı bağlandı.`, tone: 'info' };
-    if (si === LAST) {
-      // The ending is played like a film: a second try rewinds the score to where it began.
-      if (again && st.before !== undefined) st.us = st.before; else st.before = st.us;
-      st.them = st.us + 3;
-      st.msg = { text: again ? 'Koç sahneyi başa sardı.' : 'Son dakika! Yıldızlar iki güzel hücumla 3 sayı öne geçti.', tone: 'info' };
+    st.msg = { text: si === HALF ? `Devre arası! Skor ${st.us}-${st.them}. Sular içildi, ayakkabı bağlandı.` : '', tone: 'info' };
+    const def = DEFS[STEPS[si].li];
+    if (STEPS[si].phase === def.phases[0]) {
+      st.demo = 0;
+      st.msg = { text: [st.msg.text, TEACH[STEPS[si].li][0]].filter(Boolean).join(' '), tone: 'info' };
     }
+    if (si === LAST_MATCH) { st.before = st.us; st.them = st.us + 3; st.msg = { text: `Son dakika! Yıldızlar iki güzel hücumla 3 sayı öne geçti. ${TEACH[STEPS[si].li][0]}`, tone: 'info' }; }
     emit(st, 'level_started', { phase: STEPS[si].phase });
   }
 
@@ -895,8 +968,23 @@
     if (id === 'coach') return;
     st.seq += 1;
     if (id === 'start') { st.started = true; openStep(st, st.si, st.v); return; }
-    if (id === 'hint') { if (!st.helped) { st.helped = true; st.dirty = true; emit(st, 'hint_used', { taskId: taskId(st), hintLevel: 1 }); } st.msg = { text: `İpucu: kırmızı halkalar rakiplerin yetişebildiği yer. ${scene(st).move.say}`, tone: 'info' }; st.fx = null; return; }
+    if (id === 'hint') {
+      if (!st.helped) { st.helped = true; st.dirty = true; emit(st, 'hint_used', { taskId: taskId(st), hintLevel: 1 }); }
+      const rings = scene(st).court.rivals.length ? ' Kırmızı halka, rakibin yetiştiği yerdir.' : '';
+      st.msg = { text: `İpucu: ${TEACH[stepOf(st).li][1]}${rings}`, tone: 'info' }; st.fx = null; return;
+    }
     if (id === 'next') { advance(st); return; }
+    if (id === 'b-demo') {
+      const { move } = scene(st);
+      if (st.demo >= move.length) { st.demo = null; st.msg = { text: 'Şimdi sıra sende.', tone: 'info' }; st.fx = null; return; }
+      st.demo += 1;
+      const list = plays(st.si, st.v + 1), picks = [];
+      for (let i = 0; i < st.demo - 1; i += 1) picks.push(list[0].moves[i](replay(list[0], picks)).good[0]);
+      const shownMove = list[0].moves[st.demo - 1](replay(list[0], picks));
+      st.msg = { text: `Koç: ${shownMove.ok || 'Bak, böyle.'}`, tone: 'info' };
+      st.fx = { type: 'demo', from: shownMove.good[0], n: st.seq };
+      return;
+    }
     const { move, tasks } = scene(st);
     const good = move.good.includes(id);
     emit(st, 'attempt', { taskId: taskId(st), stepId: `s${st.picks.length + 1}`, correct: good, errorCode: good ? null : move.wrong(id).code, hintLevel: st.helped ? 1 : 0, response: id });
@@ -909,17 +997,26 @@
       return;
     }
     st.picks.push(id);
-    if (st.si === LAST && id === 'b-shot') st.us += st.t ? 2 : 3;
-    st.fx = { type: 'ok', from: id, n: st.seq, ...(id === 'b-finish' || id === 'b-shot' ? { type: 'basket' } : {}) };
-    if (move.ok) st.msg = { text: move.ok, tone: 'success' };
-    else st.msg = { text: '', tone: 'info' };
-    const total = plays(st.si, st.v)[st.t].moves.length;
-    if (st.picks.length < total) return;
+    const shot = id === 'h-hoop';
+    if (st.si === LAST_MATCH && shot && !st.scored.includes(st.t)) { st.us += st.t ? 2 : 3; st.scored.push(st.t); }
+    st.fx = move.fx ? { ...move.fx, n: st.seq } : { type: shot ? 'basket' : 'ok', from: id, n: st.seq };
+    st.msg = move.ok ? { text: move.ok, tone: 'success' } : { text: '', tone: 'info' };
+    if (st.picks.length < plays(st.si, st.v)[st.t].moves.length) return;
     // One play is over.
-    if (!st.dirty) st.clean += 1;
-    if (st.t + 1 < tasks) {
-      st.t += 1; st.picks = []; st.dirty = false;
-      st.msg = { text: st.si === LAST ? `${move.ok} Berabere! Uzatma başlıyor.` : `${move.ok} Şimdi ikinci durum: yerler değişti.`, tone: 'success' };
+    if (st.dirty) { st.failed.push(st.t); if (!st.flawed.includes(st.t)) st.flawed.push(st.t); }
+    st.queue = st.queue.filter((i) => i !== st.t);
+    if (st.queue.length) {
+      Object.assign(st, { t: st.queue[0], picks: [], dirty: false, helped: false });
+      st.msg = { text: st.si === LAST_MATCH ? `${move.ok} Berabere! Uzatma başlıyor.` : `${move.ok} Şimdi yeni bir durum: yerler değişti.`, tone: 'success' };
+      return;
+    }
+    if (st.failed.length) {
+      // Only what was missed or helped comes back, once more, with the children standing elsewhere.
+      st.v += 1;
+      st.queue = st.failed.filter((i) => i < plays(st.si, st.v).length);
+      st.failed = [];
+      Object.assign(st, { t: st.queue[0], picks: [], dirty: false, helped: false });
+      st.msg = { text: `${move.ok} Yardım aldığın durumu bir de kendin yap: yerler değişti.`, tone: 'success' };
       return;
     }
     finishStep(st, tasks);
@@ -929,31 +1026,28 @@
   function finishStep(st, tasks) {
     st.over = true;
     const lv = levelOf(st), phase = stepOf(st).phase, def = DEFS[stepOf(st).li], last = st.si === LAST;
-    const repeat = st.clean < tasks, scores = def.points !== false;
-    if (scores && (stepOf(st).li !== 10 || st.fx.type !== 'basket')) st.fx = { type: 'basket', n: st.seq, quick: true };
+    const scores = def.points !== false;
+    if (scores && !['basket', 'passto'].includes(st.fx.type)) st.fx = { type: 'basket', n: st.seq, quick: true };
     if (phase === 'guided') emit(st, 'tutorial_completed', {});
-    emit(st, 'level_completed', { phase, tasksTotal: tasks, tasksCorrect: tasks, tasksIndependentCorrect: phase === 'independent' ? st.clean : 0 });
-    if (!repeat) {
-      st.mastered[lv.id] = true;
-      const list = st.completed[lv.id] || [];
-      if (!list.includes(phase)) st.completed[lv.id] = [...list, phase];
-    }
-    st.repeat = repeat;
+    emit(st, 'level_completed', { phase, tasksTotal: tasks, tasksCorrect: tasks, tasksIndependentCorrect: phase === 'independent' ? Math.max(0, tasks - st.flawed.length) : 0 });
+    if (!st.flawed.length) st.mastered[lv.id] = true; // mastery = the whole step solved without help
+    const list = st.completed[lv.id] || [];
+    if (!list.includes(phase)) st.completed[lv.id] = [...list, phase];
     let rival = 0;
-    if (scores && !last) {
-      st.us += 2 * st.clean;
+    if (scores && st.si !== LAST_MATCH) {
+      st.us += 2 * tasks;
       // Yıldızlar score with their own attacks, on their own rhythm: nothing to do with the child's mistakes.
-      if (!repeat) rival = st.si % 4 === 3 ? 2 * tasks - 2 : 2 * tasks;
+      rival = st.si % 4 === 3 ? 2 * tasks - 2 : 2 * tasks;
       st.them += rival;
     }
     const answer = rival ? ` Yıldızlar da hızlı bir hücumla ${rival} sayı buldu.` : '';
     st.msg = {
-      text: repeat ? `${st.msg.text} Bir de hatasız deneyelim: aynı fikir, başka diziliş.`
-        : last ? `MAÇ BİTTİ! Skor ${st.us}-${st.them}.`
+      text: st.si === LAST_MATCH ? `MAÇ BİZİM! Skor ${st.us}-${st.them}.`
+        : last ? 'Hentbolda da başardın: öğrendiğin fikir her takım oyununda işe yarar.'
           : `${scores ? 'SAYI!' : 'Harika!'} ${st.msg.text}${answer} Skor ${st.us}-${st.them}.`,
       tone: 'success',
     };
-    if (last && !repeat) st.events.push({ type: 'game_completed', payload: { levelsCompleted: Object.keys(st.completed).length, levelsTotal: LEVELS.length } });
+    if (last) st.events.push({ type: 'game_completed', payload: { levelsCompleted: Object.keys(st.completed).length, levelsTotal: LEVELS.length } });
   }
 
   // The next step of the match that is not finished yet; the ending always comes last.
@@ -963,7 +1057,6 @@
     return open ?? (done(st, LAST) ? -1 : LAST);
   }
   function advance(st) {
-    if (st.repeat) { openStep(st, st.si, st.v + 1, true); return; }
     const next = st.si === LAST ? -1 : nextStep(st, st.si);
     if (next < 0) { st.finished = true; st.fx = null; return; }
     openStep(st, next, st.base);
@@ -978,7 +1071,7 @@
   function tags(st, a) {
     if (!st.started || st.over || st.finished || ['coach', 'hint'].includes(a.id)) return [];
     const { move } = scene(st);
-    if (!move.options.includes(a.id)) return [];
+    if (move.kind === 'demo' || !move.options.includes(a.id)) return [];
     return [`${DEFS[stepOf(st).li].rule}:${move.good.includes(a.id) ? 'follow' : 'violate'}`];
   }
   function jumpTo(st, li) {
@@ -998,7 +1091,25 @@
 
   // Saves made by the first live build (version 1: levelId, phase, stage, completedLevelIds).
   // Everything before the saved step counts as finished; the saved step starts again.
+  // Version 2 (never published) kept the same level ids; its finished levels and score carry over.
+  function fromTwo(old) {
+    const st = init(1);
+    for (const [id, phases] of Object.entries(old.completed || {})) {
+      const li = LEVELS.findIndex((l) => l.id === id);
+      if (li < 0 || !Array.isArray(phases)) continue;
+      st.completed[id] = DEFS[li].phases.filter((p, i) => phases.includes(p) || (i === 0 && phases.length));
+    }
+    const was = [1, 2, 3, 4, 5, 7, 8, 9, 10, 12, 18, 6, 19, 11, 13, 14, 15, 16, 17, 20].flatMap((n) => Array(DEFS[n - 1].phases.length + (n === 7 ? 1 : 0)).fill(n - 1));
+    const li = was[old.si];
+    const si = STEPS.findIndex((s) => s.li === li && !done(st, STEPS.indexOf(s)));
+    st.si = si >= 0 ? si : Math.max(0, nextStep(st, LAST));
+    st.unlocked = STEPS[st.si].li;
+    st.us = Number(old.us) || 0; st.them = Number(old.them) || 0;
+    st.finished = false;
+    return st;
+  }
   function migrate(old) {
+    if (old?.game === GAME && old.ver === 2) return fromTwo(old);
     if (!old || old.gameId !== GAME || old.version !== 1) return null;
     const li = LEVELS.findIndex((l) => l.id === old.levelId);
     if (li < 0) return null;
@@ -1027,9 +1138,9 @@
   };
 
   (typeof window === 'undefined' ? globalThis : window).GAME_RULES = {
-    LEVELS, STEPS, ERROR_TO_LEVEL, LANES, NUM, PASS_R, PRESS_R, FREE_GAP_DRAW: FREE_GAP, FB_SHAPES, HALF,
+    LEVELS, STEPS, ERROR_TO_LEVEL, TEACH, LAST_MATCH, LANES, NUM, PASS_R, PRESS_R, FREE_GAP_DRAW: FREE_GAP, FB_SHAPES, HALF,
     init, actions, apply, goodActions, tags, jumpTo, solve, view, migrate, cleanNickname, plays, scene,
-    restorable: (s) => !!s && s.game === GAME && s.ver === 2 && !!STEPS[s.si] && Array.isArray(s.picks),
+    restorable: (s) => !!s && s.game === GAME && s.ver === 3 && !!STEPS[s.si] && Array.isArray(s.picks),
     status: (st) => (st.finished ? 'won' : 'playing'),
     progress,
     phase: (st) => (st ? `L${String(stepOf(st).li + 1).padStart(2, '0')}` : 'L01'),

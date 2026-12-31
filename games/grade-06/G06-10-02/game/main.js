@@ -26,17 +26,45 @@ function crowd(seconds, loud) {
   source.connect(filter).connect(gain).connect(audio.destination); source.start();
 }
 
+// Ball on the floor, pass, net: made here, no files.
+function blip(kind) {
+  if (muted || !acted || !window.AudioContext) return;
+  audio ??= new AudioContext();
+  const t = audio.currentTime, gain = audio.createGain();
+  gain.connect(audio.destination);
+  if (kind === 'bounce') {
+    const o = audio.createOscillator(); o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(60, t + 0.08);
+    gain.gain.setValueAtTime(0.16, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    o.connect(gain); o.start(t); o.stop(t + 0.11); return;
+  }
+  const length = kind === 'swish' ? 0.35 : 0.18, buffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * length), audio.sampleRate), data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / data.length);
+  const source = audio.createBufferSource(), filter = audio.createBiquadFilter(); source.buffer = buffer;
+  filter.type = 'bandpass'; filter.frequency.value = kind === 'swish' ? 3200 : 800; filter.Q.value = 0.8; gain.gain.value = 0.2;
+  source.connect(filter).connect(gain); source.start(t);
+}
+let seconds = 600, half = '', ticked = performance.now();
+function matchClock() {
+  const now = performance.now(), passed = Math.min(1, (now - ticked) / 1000); ticked = now;
+  const label = $('half').textContent;
+  if (label !== half) { half = label; seconds = 600; }
+  // It never runs while the child is thinking.
+  if (hall.busy()) seconds = Math.max(1, seconds - passed * 12);
+  $('clock').textContent = `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+}
+
 // ---- words: the coach's bubble. The child's name is only put on screen, never into the state.
 const comma = () => (nickname ? `, ${nickname}` : '');
 function words() {
   const S = K.S, level = R.level(S);
-  if (S.finished) return { text: `MAÇ BİTTİ! Skor ERA ${S.us}, Yıldızlar ${S.them}. Harika koçluk yaptın${comma()}! Takım seni omuzlarda taşımak istiyor.`, tone: 'success' };
+  if (S.finished) return { text: `MAÇ BİTTİ! Skor ERA ${S.us}, Yıldızlar ${S.them}. Harika koçluk yaptın${comma()}! Takım seni alkışlıyor!`, tone: 'success' };
   if (!S.started) {
     return S.si || Object.keys(S.completed).length
       ? { text: `Tekrar hoş geldin${comma()}! Maç kaldığı yerden sürüyor: ${level.title}.`, tone: 'info' }
       : { text: `Merhaba${comma()}! Ben koçun. Okul spor şenliğinde maçımız var: her doğru karar sayı demek. Sahaya!`, tone: 'info' };
   }
-  const text = [S.msg.text, view.say].filter(Boolean).join(' ');
+  // After a mistake only the reason is said; the task itself stays on the court and in the bar.
+  const text = S.msg.tone === 'error' && !S.over ? S.msg.text : [S.msg.text, view.say].filter(Boolean).join(' ');
   return { text: S.over && S.msg.tone === 'success' && nickname && S.si === R.STEPS.length - 1 ? `${text} Bravo ${nickname}!` : text, tone: S.msg.tone };
 }
 
@@ -47,14 +75,15 @@ function placeHall(list, snap) {
   const fast = !!view.lanes;
   hall.place(list.map((p) => ({
     id: p.id, number: p.number, team: p.team, at: p,
-    pose: p.pose || (p.id === holder ? 'dribble' : 'ready'), hand: p.hand,
-    face: view.front ? { x: p.x, y: 4000 } : p.team === 'rival' && holder && holder !== p.id ? at(holder) : undefined,
+    pose: p.pose || (p.id === holder ? (view.held ? 'hold' : 'dribble') : 'ready'), hand: p.hand,
+    face: view.front || p.front ? { x: p.x, y: 4000 } : p.team === 'rival' && holder && holder !== p.id ? at(holder) : undefined,
   })), { holder, snap, reach: view.reach ? (fast ? R.FREE_GAP_DRAW : R.PRESS_R) : false, hoop: view.hoop, showHoop: view.wideHoop || fast, view: view.cam });
 }
 function draw(action) {
   const S = K.S;
   view = R.view(S);
-  const key = `${S.si}.${S.v}.${S.t}`;
+  const key = `${S.si}.${S.v}.${S.t}.${S.demo === null}`;
+  hall.setSport(view.sport === 'hand');
   const snap = key !== shownKey || !action;
   const passed = !snap && shownBall && view.ball && shownBall !== view.ball;
   token += 1; clearTimeout(later);
@@ -72,6 +101,11 @@ function draw(action) {
     if (fx.type === 'block') { hall.jump(fx.rival); void hall.throwBall({ x: fx.x, y: fx.y }, { time: 0.35, arc: 0.6, height: 2.9, holderAfter: fx.rival }); }
     if (fx.type === 'steal') void hall.throwBall({ x: fx.x, y: fx.y }, { time: 0.7, holderAfter: fx.rival });
     later = setTimeout(() => { if (mine === token) { placeHall(list, false); if (view.ball) void hall.throwBall(view.ball, { time: 0.5 }); } }, 1700);
+  } else if (fx && fx.type === 'passto') {
+    const mine = token;
+    placeHall(list.map((p) => (p.id === fx.rival ? { ...p, x: fx.x, y: fx.y, pose: fx.pose } : p)), false);
+    void hall.throwBall(fx.to, { over: { time: 0.8, arc: 0.9, height: 1.5 }, bounce: { time: 0.7, arc: 0, bounce: true }, chest: { time: 0.45, arc: 0.1 } }[fx.style]);
+    later = setTimeout(() => { if (mine === token) { placeHall(list, false); if (view.ball) void hall.throwBall(view.ball, { time: 0.4, arc: 0.4 }); } }, 1500);
   } else {
     placeHall(list, snap);
     if (passed) void hall.throwBall(view.ball, { time: 0.55, arc: 0.9 });
@@ -89,19 +123,46 @@ function node(id, className, label) {
   if (!b) {
     b = document.createElement('button');
     b.type = 'button'; b.dataset.gaAction = id;
-    b.addEventListener('pointerdown', () => { drag = view?.who && id === `p-${view.who}` ? view.who : drag; });
     nodes.set(id, b);
     $('hits').append(b);
   }
   b.className = `hit ${className}`; b.setAttribute('aria-label', label); b.setAttribute('data-ga-world-object', id);
   return b;
 }
+const handles = new Map(); // player id -> the place a drag starts from
+function handle(actor) {
+  let el = handles.get(actor);
+  if (!el) {
+    el = document.createElement('div');
+    el.className = 'grip'; el.dataset.drag = actor; el.setAttribute('aria-hidden', 'true'); el.innerHTML = '<i>✋</i>';
+    el.addEventListener('pointerdown', (e) => { drag = { actor, x: e.clientX, y: e.clientY }; });
+    handles.set(actor, el);
+    $('hits').append(el);
+  }
+  return el;
+}
 let drag = null;
+const trail = $('trail');
+function drawTrail(e) {
+  const grip = handles.get(drag.actor);
+  if (!grip) return;
+  const g = grip.getBoundingClientRect(), w = $('world').getBoundingClientRect();
+  const x1 = g.x + g.width / 2 - w.x, y1 = g.y + g.height * 0.7 - w.y, x2 = e.clientX - w.x, y2 = e.clientY - w.y;
+  trail.removeAttribute('hidden');
+  trail.querySelector('line').setAttribute('x1', x1); trail.querySelector('line').setAttribute('y1', y1);
+  trail.querySelector('line').setAttribute('x2', x2); trail.querySelector('line').setAttribute('y2', y2);
+  trail.querySelector('circle').setAttribute('cx', x2); trail.querySelector('circle').setAttribute('cy', y2);
+}
+const dropped = () => { drag = null; trail.setAttribute('hidden', ''); };
+window.addEventListener('pointermove', (e) => { if (drag) drawTrail(e); });
+window.addEventListener('pointercancel', dropped);
 window.addEventListener('pointerup', (e) => {
   if (!drag) return;
-  drag = null;
-  const lane = document.elementsFromPoint(e.clientX, e.clientY).find((el) => el.classList?.contains('lane'));
-  if (lane) act(lane.dataset.gaAction);
+  const { actor, x, y } = drag;
+  dropped();
+  if (Math.hypot(e.clientX - x, e.clientY - y) < 24) return; // a tap on the player, not a drag
+  const target = document.elementsFromPoint(e.clientX, e.clientY).map((el) => el.dataset?.gaAction).find((id) => id && view.options.includes(id));
+  if (target && (!view.from?.[target] || view.from[target] === actor)) act(target);
 });
 const place = (el, a) => { el.style.transform = `translate(${Math.round(a.x - a.w / 2)}px, ${Math.round(a.y - a.h / 2)}px)`; el.style.width = `${Math.round(a.w)}px`; el.style.height = `${Math.round(a.h)}px`; };
 // Two children standing close in the picture must not share a touch area: cut both at the line between them.
@@ -174,11 +235,21 @@ function follow() {
     const id = `h-${t.id}`;
     if (!live.has(id)) continue;
     const c = ground(t);
-    areas.push({ el: node(id, 'thing', { bag: 'Top çantası', water: 'Yerdeki su', bottle: 'Kenardaki matara', line: 'Takım çizgisi bandı', table: 'Skor masası' }[t.id]), x: c.x, y: c.y - 14, w: 96, h: 76 });
+    areas.push({ el: node(id, 'thing', { bag: 'Top çantası', water: 'Yerdeki su', bottle: 'Kenardaki matara', line: 'Takım çizgisi bandı', table: 'Skor masası', teacher: 'Koç' }[t.id]), x: c.x, y: t.id === 'teacher' ? Math.max(62, c.y - 50) : c.y - 14, w: 96, h: t.id === 'teacher' ? 112 : 76 });
+  }
+  if (live.has('h-hoop')) { const c = hall.project(12.4 * hall.attack(), 3.05, 0); areas.push({ el: node('h-hoop', 'thing hoop', 'Pota'), x: c.x, y: Math.max(c.y, 118), w: 110, h: 100 }); }
+  // The one who acts: drag from here (the child, or the ball in the child's hands) to the answer.
+  const grips = K.S.started && !K.S.over && !K.S.finished ? view.actors : [];
+  for (const actor of grips) {
+    const at = hall.position(actor.slice(2));
+    if (!at || live.has(actor)) continue;
+    const head = hall.project(at.x, 2.45, at.z), feet = hall.project(at.x, 0, at.z), h = Math.max(92, feet.y - head.y + 20);
+    areas.push({ el: handle(actor), x: feet.x, y: (head.y + feet.y) / 2, w: Math.max(70, h * 0.62), h });
   }
   separate(areas);
   for (const a of areas) place(a.el, a);
   for (const [id, el] of nodes) el.hidden = !live.has(id);
+  for (const [id, el] of handles) el.hidden = !grips.includes(id) || live.has(id);
 }
 
 // ---- bar, bubble and buttons
@@ -190,7 +261,9 @@ function button(id, text, main) {
 function hud() {
   const S = K.S, acts = $('acts');
   $('ours').textContent = String(S.us); $('theirs').textContent = String(S.them);
-  $('half').textContent = S.finished || (S.over && S.si === R.STEPS.length - 1) ? 'MAÇ SONU' : S.si === R.HALF ? 'DEVRE ARASI' : S.si < R.HALF ? '1. YARI' : '2. YARI';
+  const half = S.finished || (S.over && S.si === R.STEPS.length - 1) ? 'MAÇ SONU' : view.sport === 'hand' ? 'HENTBOL' : S.si === R.HALF ? 'DEVRE ARASI' : S.si < R.HALF ? '1. YARI' : '2. YARI';
+  $('half').textContent = half;
+  $('clock').hidden = half !== '1. YARI' && half !== '2. YARI';
   const list = [];
   if (S.finished) { const b = button('again-match', 'Maçı baştan oyna', true); delete b.dataset.gaAction; b.setAttribute('data-ga-restart', ''); list.push(b); }
   else if (!S.started) { const b = button('start', S.si ? 'Maça devam' : 'Maça başla', true); b.setAttribute('data-ga-prompt', 'start'); list.push(b); }
@@ -199,7 +272,10 @@ function hud() {
   acts.replaceChildren(...list);
   $('hint').hidden = !S.started || S.over || S.finished;
   $('again').hidden = S.finished;
-  if (S.started) $('goal').textContent = `Hedef: ${R.level(S).title}`;
+  if (S.started) {
+    const n = R.view(S).tasks, left = S.demo !== null ? n : S.over ? 0 : S.queue.length;
+    $('goal').textContent = `${R.level(S).title} · ${S.demo !== null ? 'Koç gösteriyor' : '●'.repeat(Math.max(0, n - left)) + '○'.repeat(left)}`;
+  }
   const { text, tone } = words();
   $('say').textContent = text;
   $('bubble').dataset.tone = tone;
@@ -222,9 +298,12 @@ function load(snapshot) {
   K.api.restore({ ...K.api.state(), ...old });
   return true;
 }
+let acceptedAt = -1000;
 function act(id) {
+  // A second tap of the same finger must not count as an answer to the next question.
+  if (id !== 'hint' && id !== 'coach' && performance.now() - acceptedAt < 450) return;
   acted = true;
-  K.api.step(id);
+  if (K.api.step(id) && id !== 'hint' && id !== 'coach') acceptedAt = performance.now();
 }
 
 K.on((ev, action) => {
@@ -246,11 +325,22 @@ K.on((ev, action) => {
   store();
 });
 
-document.addEventListener('click', (e) => {
-  if (e.target.closest('[data-ga-restart]')) { acted = true; lastAction = ''; K.api.reset(K.S.seed + 1); store(); return; }
-  const b = e.target.closest('[data-ga-action]');
+function press(target) {
+  if (target.closest('[data-ga-restart]')) { acted = true; lastAction = ''; K.api.reset(K.S.seed + 1); store(); return; }
+  const b = target.closest('[data-ga-action]');
   if (b) act(b.dataset.gaAction);
+}
+// A finger is answered when it lifts: a browser may swallow the click of a tap that follows a quick drag.
+let finger = null, tappedAt = -1000;
+document.addEventListener('pointerdown', (e) => { finger = e.pointerType === 'mouse' ? null : { el: e.target.closest('[data-ga-action], [data-ga-restart]'), x: e.clientX, y: e.clientY }; });
+document.addEventListener('pointerup', (e) => {
+  const f = finger;
+  finger = null;
+  if (!f?.el || Math.hypot(e.clientX - f.x, e.clientY - f.y) > 24) return;
+  tappedAt = performance.now();
+  press(f.el);
 });
+document.addEventListener('click', (e) => { if (performance.now() - tappedAt > 700) press(e.target); });
 $('mute').addEventListener('click', () => syncMute(!muted));
 function syncMute(value) {
   muted = value;
@@ -271,6 +361,8 @@ bridge.on('pause', () => store());
 
 new ResizeObserver(() => { if (hall.sync()) follow(); }).observe($('world'));
 hall.onFrame(follow);
+hall.onFrame(matchClock);
+hall.onSound(blip);
 $('coach-face').src = hall.portrait();
 render();
 await window.GAI18n;

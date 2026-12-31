@@ -27,14 +27,15 @@ function merge(parts) {
   out.setIndex(idx);
   return out;
 }
-const ball = (r, w = 16, h = 12) => new THREE.SphereGeometry(r, w, h);
-const cap = (r, len, n = 12) => new THREE.CapsuleGeometry(r, len, 4, n);
+const Q = (n) => Math.max(5, Math.round(n * 0.62)); // the same shapes with about half the faces
+const ball = (r, w = 16, h = 12) => new THREE.SphereGeometry(r, Q(w), Q(h));
+const cap = (r, len, n = 12) => new THREE.CapsuleGeometry(r, len, 2, Q(n));
 const shade = (hex, k) => new THREE.Color(hex).multiplyScalar(k).getHex();
 
 // Döndürme gövdesi: [yarıçap, y] profili, aşağıdan yukarıya; fold(açı, y) kumaş kıvrımı ekler.
 function lathe(profile, seg = 22, fold) {
   const curve = new THREE.CatmullRomCurve3(profile.map(([r, y]) => new THREE.Vector3(r, y, 0)), false, 'catmullrom', 0.3);
-  const g = new THREE.LatheGeometry(curve.getPoints(profile.length * 2).map((q) => new THREE.Vector2(Math.max(0.0001, q.x), q.y)), seg);
+  const g = new THREE.LatheGeometry(curve.getPoints(Math.round(profile.length * 1.4)).map((q) => new THREE.Vector2(Math.max(0.0001, q.x), q.y)), Q(seg));
   if (fold) warp(g, (v) => { const k = 1 + fold(Math.atan2(v.x, v.z), v.y); v.x *= k; v.z *= k; });
   return g;
 }
@@ -51,7 +52,7 @@ function warp(g, fn) {
   }
   return g;
 }
-const sculpt = (w, h, fn) => warp(new THREE.SphereGeometry(1, w, h), (v) => { v.normalize(); fn(v); });
+const sculpt = (w, h, fn) => warp(new THREE.SphereGeometry(1, Q(w), Q(h)), (v) => { v.normalize(); fn(v); });
 
 // ——— kafa ———
 const HEAD = new THREE.Vector3(0, 0.175, 0);
@@ -114,7 +115,7 @@ function paintFace(o) {
 }
 // Kafanın önüne oturan yama: aynı yüzeyi izler, düz izdüşümle boyanır.
 function facePatch() {
-  const N = 26, g = new THREE.PlaneGeometry(2, 2, N, N), a = g.attributes.position, uv = g.attributes.uv, d = new THREE.Vector3();
+  const N = 16, g = new THREE.PlaneGeometry(2, 2, N, N), a = g.attributes.position, uv = g.attributes.uv, d = new THREE.Vector3();
   for (let i = 0; i < a.count; i++) {
     const x = a.getX(i) * 0.82, y = a.getY(i) * 0.82, q = Math.hypot(x, y), k = q > 0.93 ? 0.93 / q : 1;
     d.set(x * k, y * k, Math.sqrt(1 - q * q * k * k)); skull(d, 0.0016); a.setXYZ(i, d.x, d.y, d.z);
@@ -220,6 +221,8 @@ const POSES = {
   dribble: () => ({ torso: 0.16, tL: [-0.55, 0], kL: 0.55, tR: [0.4, 0], kR: 0.75, aL: [0.5, 0.35], aR: [-0.6, -0.35], eL: -0.9, eR: -0.9 }),
   // Öndeki ayak yere yakın uzanır: topa ya da rakibin ayağına değdiği açıkça görünür.
   tackle: () => ({ hipY: 0.44, torso: -0.3, tR: [-1.25, -0.02], kR: 0.05, tL: [0.3, 0.06], kL: 1.3, aL: [-0.5, 0.7], aR: [0.5, -0.7], eL: -0.5, eR: -0.5 }),
+  // Crouched low, both arms hanging down by the knees.
+  crouch: () => ({ hipY: 0.42, torso: 0.45, headX: -0.35, tL: [-1.05, 0.22], kL: 1.6, tR: [-1.05, -0.22], kR: 1.6, aL: [-0.55, 0.3], aR: [-0.55, -0.3], eL: -0.15, eR: -0.15 }),
   // Düşüş: bir diz yerde, gövde öne eğik, iki el öne uzanır; uzuvlar birbirine geçmez.
   trip: () => ({ hipY: 0.36, hip: 0.5, torso: 0.45, headX: -0.55, tL: [-0.5, 0.12], kL: 2.0, tR: [-1.5, -0.14], kR: 1.3, aL: [-1.5, 0.3], aR: [-1.5, -0.3], eL: -0.1, eR: -0.1 }),
   lie: () => ({ hipY: 0.17, hip: -1.5, headX: 0.1, tL: [0, 0.14], tR: [0, -0.14], aL: [0, 0.5], aR: [0, -0.5] }),
@@ -241,6 +244,8 @@ const POSES = {
   tired: () => ({ hipY: 0.55, torso: 0.75, headX: 0.3, tL: [-0.55, 0.08], kL: 0.7, tR: [-0.55, -0.08], kR: 0.7, aL: [-0.95, 0.1], aR: [-0.95, -0.1], eL: -0.05, eR: -0.05 }),
   // The same dribble with the other hand.
   dribbleLeft: () => ({ torso: 0.16, tR: [-0.55, 0], kR: 0.55, tL: [0.4, 0], kL: 0.75, aR: [0.5, -0.35], aL: [-0.6, 0.35], eL: -0.9, eR: -0.9 }),
+  // The ball held still in both hands.
+  hold: () => ({ hipY: 0.63, torso: 0.1, tL: [-0.2, 0.1], kL: 0.3, tR: [-0.1, -0.1], kR: 0.22, aL: [-0.75, -0.12], aR: [-0.75, 0.12], eL: -0.95, eR: -0.95 }),
   wheel: (t) => ({ hipY: 0.56, tL: [-1.55, 0.05], kL: 1.5, tR: [-1.55, -0.05], kR: 1.5, aL: [-0.25, 0.3], aR: [-0.25, -0.3], eL: -0.85, eR: -0.85, headY: Math.sin(t * 0.7) * 0.2 }),
   // Hentbolda top elde taşınır: sağ el topu önde tutar, bacaklar koşar.
   carry: (t) => { const s = Math.sin(t * 9); return { torso: 0.14, tL: [s * 0.6 - 0.1, 0], kL: 0.3 + Math.max(0, -Math.cos(t * 9)) * 0.8, tR: [-s * 0.6 - 0.1, 0], kR: 0.3 + Math.max(0, Math.cos(t * 9)) * 0.8, aR: [-1.0, -0.3], eR: -0.9, aL: [-s * 0.6, 0.3], eL: -0.9 }; },
@@ -282,7 +287,7 @@ export function makeKid(o) {
   // Tişört: bel kıvrımları, bol etek, omuza yumuşak geçiş.
   const trunk = [
     { g: lathe(SHIRT, 36, (a, y) => 0.022 * Math.sin(a * 3 + 1) * sat(0.5 - y * 2.6)), color: (x, y) => (y < -0.043 ? cloth : o.shirt), s: [1.06, 1, DEEP] },
-    { g: new THREE.TorusGeometry(0.063, 0.013, 8, 24), color: trim, p: [0, 0.442, 0.002], r: [Math.PI / 2 - 0.16, 0, 0], s: [1.04, 0.9, 1] },
+    { g: new THREE.TorusGeometry(0.063, 0.013, 5, 16), color: trim, p: [0, 0.442, 0.002], r: [Math.PI / 2 - 0.16, 0, 0], s: [1.04, 0.9, 1] },
     { g: lathe([[0.058, 0.4], [0.05, 0.45], [0.052, 0.53]], 16), color: shade(o.skin, 0.93) },
   ];
   for (const x of [-1, 1]) trunk.push({ g: ball(0.074, 16, 12), color: o.shirt, p: [x * 0.112, 0.362, 0], s: [1.5, 0.84, 1.02] });

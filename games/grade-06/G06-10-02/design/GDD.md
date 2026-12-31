@@ -1,6 +1,6 @@
 # Basketbol Koçu — Oyun tasarımı (G06-10-02)
 
-Sürüm 0.4 (2026-12-31). Oynanabilir 20 bölüm. Kalan bölümlerin planı: `KALAN_LEVELLER.md`. Spor bilgisinin kaynakları: `KAYNAK.md`.
+Sürüm 0.5 (2027-01-01). Oynanabilir 20 maç bölümü ve 1 aktarım görevi (L21, hentbol). Kalan bölümlerin planı: `KALAN_LEVELLER.md`. Spor bilgisinin kaynakları: `KAYNAK.md`.
 
 ## Oyuncuya söz
 
@@ -21,25 +21,30 @@ Tek maç, tek skor. Kayıt bitmiş bölümü bitmiş tutar.
 | | L03 Gövdeni kalkan yap | her adımda topu süreceği eli seçer |
 | | L04 Perde, kat, pas | perde yeri, koşu yeri, alıcı |
 | | L05 Turnike: yol ve pano | giriş yolu, panoda nişan noktası |
-| | L07 Planı film gibi izle | adım adım "Devam / Dur", bozanı gösterme |
+| | L07 Pas türünü seç | rakibin kollarına bakar, göğüs / sektirme / baş üstü pası atar |
 | | L08 Oyunun yönünü değiştir | üç paslık güvenli zincir |
-| | L09 Hareketle pas yolu aç | arkadaşı taşı, sonra pas |
-| | L10 Yardım savunmasını zamanla | bekle / kat et |
+| | L09 Serbest atış dizilişi | oyuncuyu sıradaki yere sürükler |
+| | L10 Yardım savunmasını zamanla | topu sürer ya da arkadaşını kat ettirir (sürükleme) |
 | | L12 Alan savunmasını çöz | aralığa koşu, iki kapanan rakip, dışarı pas |
 | Devre arası | L18 Isın ve soğu | durakları sıraya koyar |
-| 2. yarı | L06 Saha güvenliği kontrolü | riski bulur, önlem ve neden seçer |
+| 2. yarı | L06 Saha güvenliği kontrolü | riski bulur, koça söyler, söyleyecek kişiyi seçer |
 | | L19 Oyuncu değişikliği | yorulanı bulur, masaya gönderir, bekletir |
 | | L11 Hızlı hücum 3'e 2 | koridor, top sürme, pas anı, bitiriş |
 | | L13 Savunmada araya gir | savunmacıyı rakibin her hareketinde yerleştirir |
 | | L14 Sabit ayak | ayak, dönüş yönü, pas |
 | | L15 Düdük sende | faul / temiz, kimin faulü, adil davranış |
 | | L16 Ribaund ve çıkış | eşleşme, düşen top, uzun pas |
-| | L17 Mola: kaptanın sözü | arkadaşa söylenecek söz |
+| | L17 Mola: kim neyi duymalı? | sözü duruşu uyan arkadaşa götürür |
 | Son | L20 Son saniyeler | 3 mü 2 mi, atış yeri, pas, şut |
+| Maçtan sonra | L21 Yeni oyun: hentbol | boş yere sürükler, pas verir, boşu gösterir; yardım yok |
 
 ## Skor
 
 Hatasız biten her hücum oyunu 2 sayı. Yıldızlar kendi hücumlarıyla, kendi düzeninde sayı atar; çocuğun yanlışı rakibe sayı yazmaz. Saha turu, hakemlik, mola, ısınma, değişiklik ve savunma bölümleri skoru değiştirmez. Son bölümde Yıldızlar 3 sayı öndedir: önce üçlük, sonra uzatma basketi.
+
+## Koç gösterir, sonra çocuk yapar
+
+Her bölümün ilk durumunda koç başka bir dizilişte yöntemi oynatır ("Koç göstersin"); bu adımlar puanlanmaz. Sonra çocuk oyuncuyu parmağıyla sürükler, pas verir ya da sahadaki kişiye dokunur. İpucu ve yanlış açıklaması yalnız ekranda olan şeyi anar. Yalnız yanlış yapılan ya da yardım alınan durum, yeri değişmiş olarak bir kez daha gelir.
 
 ## Yanlış ve yardım
 

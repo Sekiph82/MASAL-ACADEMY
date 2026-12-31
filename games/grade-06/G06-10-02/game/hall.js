@@ -68,9 +68,6 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   scene.add(new THREE.HemisphereLight(0xffffff, 0xc89a62, 1.7));
   const sun = new THREE.DirectionalLight(0xfff1d6, 1.6);
   sun.position.set(-6, 22, 12);
-  Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 12, bottom: -14 });
-  ERA.configureDirectionalShadow(sun, settings);
-  sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.03;
   scene.add(sun);
 
   const mats = new Map();
@@ -107,17 +104,17 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   const crowd = [];
   for (let row = 0; row < 3; row += 1) {
     box(34, 0.6 + row * 0.7, 1.3, row % 2 ? 0x9c6b3f : 0xac7a4a, 0, (0.6 + row * 0.7) / 2, -11 - row * 1.4);
-    for (let i = 0; i < 30; i += 1) crowd.push({ x: -15.5 + i * 1.07 + (row % 2) * 0.4, y: 0.6 + row * 0.7, z: -11 - row * 1.4, phase: (i * 1.7 + row * 2.3) % 6.28, k: i * 7 + row * 3 });
+    for (let i = 0; i < 22; i += 1) crowd.push({ x: -15.2 + i * 1.45 + (row % 2) * 0.4, y: 0.6 + row * 0.7, z: -11 - row * 1.4, phase: (i * 1.7 + row * 2.3) % 6.28, k: i * 7 + row * 3 });
   }
   const inst = (geo, count, color) => { const m = new THREE.InstancedMesh(geo, new THREE.MeshStandardMaterial({ roughness: 0.8, ...(color === undefined ? {} : { color }) }), count); m.frustumCulled = false; scene.add(m); return m; };
-  const bodies = inst(new THREE.CapsuleGeometry(0.26, 0.42, 4, 10), crowd.length);
-  const heads = inst(new THREE.SphereGeometry(0.22, 14, 10), crowd.length);
-  const hairs = inst(new THREE.SphereGeometry(0.235, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), crowd.length);
-  const manes = inst(new THREE.CapsuleGeometry(0.17, 0.3, 3, 10), crowd.length);
-  const buns = inst(new THREE.SphereGeometry(0.11, 10, 8), crowd.length);
-  const arms = inst(new THREE.CapsuleGeometry(0.06, 0.45, 3, 8), crowd.length * 2);
-  const eyes = inst(new THREE.SphereGeometry(0.035, 8, 6), crowd.length * 2, 0x241710);
-  const mouths = inst(new THREE.TorusGeometry(0.065, 0.016, 5, 10, Math.PI), crowd.length, 0x8d2f28);
+  const bodies = inst(new THREE.CapsuleGeometry(0.3, 0.42, 2, 8), crowd.length);
+  const heads = inst(new THREE.SphereGeometry(0.22, 9, 7), crowd.length);
+  const hairs = inst(new THREE.SphereGeometry(0.235, 9, 4, 0, Math.PI * 2, 0, Math.PI * 0.42), crowd.length);
+  const manes = inst(new THREE.CapsuleGeometry(0.17, 0.3, 2, 7), crowd.length);
+  const buns = inst(new THREE.SphereGeometry(0.11, 7, 5), crowd.length);
+  const arms = inst(new THREE.CapsuleGeometry(0.06, 0.45, 1, 5), crowd.length * 2);
+  const eyes = inst(new THREE.SphereGeometry(0.035, 5, 4), crowd.length * 2, 0x241710);
+  const mouths = inst(new THREE.TorusGeometry(0.065, 0.016, 3, 7, Math.PI), crowd.length, 0x8d2f28);
   const SHIRTS = [0x1f6fe0, 0xffc531, 0x2e9e57, 0xd9442f, 0x8a5cc2, 0xff7aa8, 0x23b3c4, 0xf08a24, 0xffffff];
   const SKIN = [0xf0c3a0, 0xdca57c, 0xb87a52, 0xe2ac84, 0x9a6242];
   const HAIR = [0x3b2316, 0x17100b, 0x7a4a22, 0x24150e, 0xb5793f, 0x8c2f16];
@@ -162,9 +159,8 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   box(5.2, 0.14, 0.6, 0x8a5a2e, -5, 0.62, -9.2); box(5.2, 0.6, 0.1, 0x8a5a2e, -5, 1.05, -9.5);
   for (const x of [-7.2, -5, -2.8]) box(0.12, 0.6, 0.5, 0x44506b, x, 0.3, -9.2);
   // The bench wears its own numbers: no child in the hall shares one.
-  const extras = ['4', '8', '6'].map((n, i) => { const kid = makeKid({ ...LOOKS[n], number: ['13', '17', '18'][i], hairColor: [0x7a4a22, 0x17100b, 0x3b2316][i] }); kid.root.scale.setScalar(KID); kid.root.position.set(-6.6 + i * 1.6, 0.35, -9.05); kid.play('sit'); scene.add(kid.root); return kid; });
+  const extras = ['4', '8'].map((n, i) => { const kid = makeKid({ ...LOOKS[n], number: ['13', '17', '18'][i], hairColor: [0x7a4a22, 0x17100b, 0x3b2316][i] }); kid.root.scale.setScalar(KID); kid.root.position.set(-6.6 + i * 1.6, 0.35, -9.05); kid.play('sit'); scene.add(kid.root); return kid; });
   const coach = makeKid(COACH); coach.root.scale.setScalar(KID); coach.root.position.set(-1.2, 0, -8.5); coach.play('ready'); scene.add(coach.root); extras.push(coach);
-  for (const k of extras) k.root.traverse((o) => { o.castShadow = false; }); // the sideline costs no second (shadow) pass
 
   // ---- players and ball
   const players = new Map(); // id -> { kid, root, goal, pose, face }
@@ -176,15 +172,17 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     disc.rotation.x = -Math.PI / 2; disc.position.y = 0.02; kid.root.add(disc);
     const reach = new THREE.Mesh(new THREE.CircleGeometry(90 * 0.0335 / KID, 36), new THREE.MeshBasicMaterial({ color: 0xff4a32, transparent: true, opacity: 0.2, depthWrite: false }));
     reach.rotation.x = -Math.PI / 2; reach.position.y = 0.015; reach.visible = false; kid.root.add(reach);
+    shade(kid.root);
     scene.add(kid.root);
     const p = { kid, root: kid.root, reach, team, goal: null, speed: 7, pose: 'ready', face: null, jump: 0 };
     players.set(id, p);
     return p;
   }
   const ballMap = canvasTexture(256, 128, (g) => { g.fillStyle = '#ee7b1d'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#3a1d08'; g.lineWidth = 4; for (const x of [0, 64, 128, 192]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke(); } g.beginPath(); g.moveTo(0, 64); g.lineTo(256, 64); g.stroke(); });
-  const ball = add(new THREE.SphereGeometry(0.26, 24, 16), new THREE.MeshStandardMaterial({ map: ballMap, roughness: 0.55 }), 0, 0.3, 0);
+  const ball = add(new THREE.SphereGeometry(0.26, 18, 12), new THREE.MeshStandardMaterial({ map: ballMap, roughness: 0.55 }), 0, 0.3, 0);
   ball.castShadow = true;
-  const palm = V(0, 0, 0);
+  const palm = V(0, 0, 0), other = V(0, 0, 0);
+  let low = false, heard = null;
   let holder = null, flight = null, netSwing = 0, netSide = 1;
 
   // lanes
@@ -211,6 +209,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   function thing(id, x, z) {
     const g = new THREE.Group(); g.position.set(x, 0, z); marks.add(g);
     const solid = (geo, color, px, py, pz) => add(geo, mat(color), px, py, pz, g);
+    if (id === 'teacher') return; // the coach already stands there
     if (id === 'bag') { const bag = solid(new THREE.CapsuleGeometry(0.34, 0.8, 4, 14), 0x2e9e57, 0, 0.34, 0); bag.rotation.z = Math.PI / 2; solid(new THREE.TorusGeometry(0.24, 0.05, 8, 20, Math.PI), 0x14213d, 0, 0.66, 0); }
     else if (id === 'water') { for (const [px, pz, r] of [[0, 0, 0.75], [0.6, 0.25, 0.4], [-0.55, -0.2, 0.35]]) { const m = add(new THREE.CircleGeometry(r, 28), new THREE.MeshStandardMaterial({ color: 0x4fb6ff, roughness: 0.05, metalness: 0.5, transparent: true, opacity: 0.85 }), px, 0.015 + r * 0.004, pz, g); m.rotation.x = -Math.PI / 2; } }
     else if (id === 'bottle') { solid(new THREE.CylinderGeometry(0.14, 0.14, 0.62, 14), 0x35b6c9, 0, 0.31, 0); solid(new THREE.CylinderGeometry(0.07, 0.07, 0.14, 10), 0xffffff, 0, 0.69, 0); }
@@ -270,6 +269,10 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     fromCoach(x, z, d, cam.wantPos, cam.wantLook);
   }
 
+  // A soft dark patch under each child stands in for a second (shadow) rendering pass.
+  const blob = canvasTexture(64, 64, (g) => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 31); r.addColorStop(0, 'rgba(40,20,0,.45)'); r.addColorStop(1, 'rgba(40,20,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); });
+  const blobGeo = new THREE.PlaneGeometry(1.1, 1.1), blobMat = new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false });
+  function shade(root) { root.traverse((o) => { o.castShadow = false; }); const m = new THREE.Mesh(blobGeo, blobMat); m.rotation.x = -Math.PI / 2; m.position.y = 0.01; root.add(m); }
   const clock = { last: performance.now(), t: 0 };
   const listeners = [];
   let waiting = [];
@@ -297,8 +300,14 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       flight.k = reducedMotion ? 1 : Math.min(1, flight.k + dt / flight.time);
       ball.position.lerpVectors(flight.from, flight.to(), flight.k);
       ball.position.y += Math.sin(flight.k * Math.PI) * flight.arc;
+      // A bounce pass goes down to the floor and up again.
+      if (flight.bounce) ball.position.y = flight.k < 0.55 ? flight.from.y + (0.14 - flight.from.y) * (flight.k / 0.55) : 0.14 + (flight.to().y - 0.14) * ((flight.k - 0.55) / 0.45);
       ball.rotation.x += dt * 9;
       if (flight.k >= 1) flight = null;
+    } else if (holder && players.get(holder) && players.get(holder).pose === 'hold') {
+      // Held still in both hands: the dribble is over.
+      const p = players.get(holder); p.kid.hand(palm, false); p.kid.hand(other, true);
+      ball.position.copy(palm).add(other).multiplyScalar(0.5);
     } else if (holder && players.get(holder)) {
       const p = players.get(holder), a = p.root.rotation.y, moving = !!p.goal;
       const bounce = reducedMotion ? 0.55 : Math.abs(Math.sin(clock.t * (moving ? 9 : 5.5)));
@@ -306,6 +315,9 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       p.kid.hand(palm, p.hand < 0);
       ball.position.set(palm.x + Math.sin(a) * 0.12, 0.26 + bounce * Math.max(0, palm.y - 0.5), palm.z + Math.cos(a) * 0.12);
       ball.rotation.x += dt * 6;
+      const down = bounce < 0.25;
+      if (down && !low) heard?.('bounce');
+      low = down;
     }
     netSwing = Math.max(0, netSwing - dt);
     for (const side of [-1, 1]) { const s = side === netSide && netSwing > 0 ? Math.sin(netSwing * 18) * 0.22 * netSwing : 0; nets[side].scale.set(1 - s * 0.4, 1 + s, 1 - s * 0.4); }
@@ -348,6 +360,10 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     // Bring camera and children to their places at once, so overlay buttons can be laid out straight away.
     sync() { if (!resize()) return false; first = true; step(0); camera.updateMatrixWorld(); return true; },
     onFrame: (f) => listeners.push(f),
+    onSound: (f) => { heard = f; },
+    busy: () => !settled(),
+    attack: () => attack,
+    setSport(hand) { ball.scale.setScalar(hand ? 0.66 : 1); ball.material.color.set(hand ? 0x5aa9ff : 0xffffff); },
     project(x, y, z) { const p = V(x, y, z).project(camera); return { x: (p.x + 1) / 2 * canvas.clientWidth, y: (1 - p.y) / 2 * canvas.clientHeight }; },
     position: (id) => (players.get(id)?.root.visible ? players.get(id).root.position : null),
     // list: [{ id, number, team, at: {x,y} on the rules board, pose, face: id | {x,y} }]
@@ -370,14 +386,14 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     },
     settle: () => new Promise((resolve) => { waiting.push(resolve); }),
     // Ball flies to a player (pass), or to a point of the rules board at a height (steal, block, shot).
-    throwBall(target, { time = 0.55, arc = 0.8, height = 1.1, holderAfter = null } = {}) {
+    throwBall(target, { time = 0.55, arc = 0.8, height = 1.1, holderAfter = null, bounce = false } = {}) {
       const from = ball.position.clone();
       ball.visible = true;
       const to = typeof target === 'string'
         ? () => { const p = players.get(target).root.position; return V(p.x, height * KID, p.z); }
         : () => { const w = toWorld(target); return V(w.x, height, w.z); };
-      holder = null;
-      return new Promise((resolve) => { flight = { from, to, k: 0, time, arc }; waiting.push(() => { holder = holderAfter ?? (typeof target === 'string' ? target : null); resolve(); }); });
+      holder = null; heard?.('pass');
+      return new Promise((resolve) => { flight = { from, to, k: 0, time, arc, bounce }; waiting.push(() => { holder = holderAfter ?? (typeof target === 'string' ? target : null); resolve(); }); });
     },
     async shoot(id) {
       const p = players.get(id); p.jump = 1; p.pose = 'cheer';
@@ -385,7 +401,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       const from = ball.position.clone(), rim = V(attack * 12.4, 3.15, 0);
       holder = null; netSide = attack;
       await new Promise((resolve) => { flight = { from, to: () => rim, k: 0, time: 0.85, arc: 2.1 }; waiting.push(resolve); });
-      netSwing = 1; excitement = 4;
+      netSwing = 1; excitement = 4; heard?.('swish');
       await new Promise((resolve) => { flight = { from: rim.clone(), to: () => V(attack * 12.4, 0.3, 0.4), k: 0, time: 0.55, arc: 0 }; waiting.push(resolve); });
     },
     jump(id) { const p = players.get(id); if (p) p.jump = 1; },
