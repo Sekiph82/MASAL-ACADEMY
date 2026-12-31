@@ -8,18 +8,18 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const KID = 1.5; // drawn a little larger so 11-year-olds stay readable from the coach's seat
 export const toWorld = (p) => ({ x: (p.x - 450) * 0.0335, z: (p.y - 280) * 0.032 }); // rules board -> metres (court 28 x 15)
 const LOOKS = {
-  '4': { skin: 0xdca57c, hair: 'crop', hairColor: 0x3b2316, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0x23283a },
-  '8': { skin: 0xb87a52, hair: 'ponytail', hairColor: 0x24150e, girl: true, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0xe8e8ee },
-  '6': { skin: 0x9a6242, hair: 'curly', hairColor: 0x17100b, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0x23283a },
-  '2': { skin: 0xf0c3a0, hair: 'short', hairColor: 0x6b3f1f, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0x23283a },
-  '5': { skin: 0xd9a078, hair: 'bun', hairColor: 0x2b1a10, girl: true, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0xe8e8ee },
-  '12': { skin: 0xc99066, hair: 'bob', hairColor: 0x3b2316, girl: true, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0x23283a },
-  '15': { skin: 0xf0c3a0, hair: 'short', hairColor: 0xb5793f, glasses: true, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0xe8e8ee },
-  '7': { skin: 0x9a6242, hair: 'crop', hairColor: 0x17100b, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0x23283a },
-  '10': { skin: 0xb87a52, hair: 'hijab', hairColor: 0x5c1a14, girl: true, legs: 0x2b3147, sleeve: 0xd9442f, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0x23283a },
-  '11': { skin: 0xe2ac84, hair: 'curly', hairColor: 0x7a4a22, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0xe8e8ee },
-  '9': { skin: 0xc99066, hair: 'ponytail', hairColor: 0x6b3f1f, girl: true, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0x23283a },
-  '14': { skin: 0xe2ac84, hair: 'crop', hairColor: 0x17100b, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0xe8e8ee },
+  '4': { number: '4', eye: 0x3b2316, skin: 0xdca57c, hair: 'crop', hairColor: 0x3b2316, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0x23283a },
+  '8': { number: '8', eye: 0x4a2c18, skin: 0xb87a52, hair: 'ponytail', hairColor: 0x24150e, girl: true, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0xe8e8ee },
+  '6': { number: '6', eye: 0x2b1a10, skin: 0x9a6242, hair: 'curly', hairColor: 0x17100b, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0x23283a },
+  '2': { number: '2', eye: 0x2f6f8f, freckles: true, skin: 0xf0c3a0, hair: 'short', hairColor: 0x6b3f1f, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0x23283a },
+  '5': { number: '5', eye: 0x5a3a1a, skin: 0xd9a078, hair: 'bun', hairColor: 0x2b1a10, girl: true, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0xe8e8ee },
+  '12': { number: '12', eye: 0x3f6b3a, freckles: true, skin: 0xc99066, hair: 'bob', hairColor: 0x3b2316, girl: true, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0x23283a },
+  '15': { number: '15', eye: 0x2f5f9f, skin: 0xf0c3a0, hair: 'short', hairColor: 0xb5793f, glasses: true, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0xe8e8ee },
+  '7': { number: '7', eye: 0x2b1a10, skin: 0x9a6242, hair: 'crop', hairColor: 0x17100b, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0x23283a },
+  '10': { number: '10', eye: 0x4a2c18, scarf: 0x5c1a14, skin: 0xb87a52, hair: 'hijab', hairColor: 0x5c1a14, girl: true, legs: 0x2b3147, sleeve: 0xd9442f, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0x23283a },
+  '11': { number: '11', eye: 0x6b7a2a, freckles: true, skin: 0xe2ac84, hair: 'curly', hairColor: 0x7a4a22, shirt: 0xd9442f, shorts: 0x5c1a14, socks: 0xffffff, shoes: 0xe8e8ee },
+  '9': { number: '9', eye: 0x3b2316, skin: 0xc99066, hair: 'ponytail', hairColor: 0x6b3f1f, girl: true, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0x23283a },
+  '14': { number: '14', eye: 0x2b1a10, skin: 0xe2ac84, hair: 'crop', hairColor: 0x17100b, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0xe8e8ee },
 };
 const COACH = { skin: 0xc99470, hair: 'short', hairColor: 0x2a2a2e, shirt: 0x2e9e57, sleeve: 0x2e9e57, legs: 0x2b3147, shorts: 0x2b3147, socks: 0x2b3147, shoes: 0x20242f, whistle: true, scale: 1.25 };
 
@@ -161,8 +161,10 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   // bench, substitutes and the coach on the far sideline
   box(5.2, 0.14, 0.6, 0x8a5a2e, -5, 0.62, -9.2); box(5.2, 0.6, 0.1, 0x8a5a2e, -5, 1.05, -9.5);
   for (const x of [-7.2, -5, -2.8]) box(0.12, 0.6, 0.5, 0x44506b, x, 0.3, -9.2);
-  const extras = ['4', '8', '6'].map((n, i) => { const kid = makeKid({ ...LOOKS[n], hairColor: [0x7a4a22, 0x17100b, 0x3b2316][i] }); kid.root.scale.setScalar(KID); kid.root.position.set(-6.6 + i * 1.6, 0.35, -9.05); kid.play('sit'); scene.add(kid.root); return kid; });
+  // The bench wears its own numbers: no child in the hall shares one.
+  const extras = ['4', '8', '6'].map((n, i) => { const kid = makeKid({ ...LOOKS[n], number: ['13', '17', '18'][i], hairColor: [0x7a4a22, 0x17100b, 0x3b2316][i] }); kid.root.scale.setScalar(KID); kid.root.position.set(-6.6 + i * 1.6, 0.35, -9.05); kid.play('sit'); scene.add(kid.root); return kid; });
   const coach = makeKid(COACH); coach.root.scale.setScalar(KID); coach.root.position.set(-1.2, 0, -8.5); coach.play('ready'); scene.add(coach.root); extras.push(coach);
+  for (const k of extras) k.root.traverse((o) => { o.castShadow = false; }); // the sideline costs no second (shadow) pass
 
   // ---- players and ball
   const players = new Map(); // id -> { kid, root, goal, pose, face }
@@ -182,6 +184,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   const ballMap = canvasTexture(256, 128, (g) => { g.fillStyle = '#ee7b1d'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#3a1d08'; g.lineWidth = 4; for (const x of [0, 64, 128, 192]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke(); } g.beginPath(); g.moveTo(0, 64); g.lineTo(256, 64); g.stroke(); });
   const ball = add(new THREE.SphereGeometry(0.26, 24, 16), new THREE.MeshStandardMaterial({ map: ballMap, roughness: 0.55 }), 0, 0.3, 0);
   ball.castShadow = true;
+  const palm = V(0, 0, 0);
   let holder = null, flight = null, netSwing = 0, netSide = 1;
 
   // lanes
@@ -258,7 +261,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     const x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
     probe.copy(camera);
     let d = 12;
-    for (; d < 36; d += 0.5) {
+    for (; d < 48; d += 0.5) {
       fromCoach(x, z, d, probe.position, cam.wantLook);
       probe.lookAt(cam.wantLook); probe.updateMatrixWorld();
       // Room is left below for the choice buttons and above for the two help buttons.
@@ -271,7 +274,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   const listeners = [];
   let waiting = [];
   const settled = () => !flight && [...players.values()].every((p) => !p.goal);
-  function step(dt) {
+  function step(dt, elapsed = dt) {
     clock.t += dt;
     for (const p of players.values()) {
       if (!p.root.visible) continue;
@@ -282,7 +285,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
         else { p.root.position.x += dx / d * move; p.root.position.z += dz / d * move; p.root.rotation.y = Math.atan2(dx, dz); p.kid.play('run'); }
       }
       if (!p.goal) {
-        p.kid.play(p.pose);
+        p.kid.play(p.pose === 'dribble' && p.hand < 0 ? 'dribbleLeft' : p.pose);
         if (p.face) p.root.rotation.y = Math.atan2(p.face.x - p.root.position.x, p.face.z - p.root.position.z);
       }
       p.root.position.y = p.jump > 0 ? Math.sin(Math.min(1, p.jump) * Math.PI) * 0.7 : 0;
@@ -299,8 +302,9 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     } else if (holder && players.get(holder)) {
       const p = players.get(holder), a = p.root.rotation.y, moving = !!p.goal;
       const bounce = reducedMotion ? 0.55 : Math.abs(Math.sin(clock.t * (moving ? 9 : 5.5)));
-      if (p.hand) ball.position.set(p.root.position.x + 0.3, 0.26 + bounce * 0.75, p.root.position.z + p.hand * 0.85); // dribbled on the chosen side
-      else ball.position.set(p.root.position.x + Math.sin(a) * 0.6 + Math.cos(a) * 0.4, 0.26 + bounce * 0.8, p.root.position.z + Math.cos(a) * 0.6 - Math.sin(a) * 0.4);
+      // Bounced between the floor and the hand that dribbles.
+      p.kid.hand(palm, p.hand < 0);
+      ball.position.set(palm.x + Math.sin(a) * 0.12, 0.26 + bounce * Math.max(0, palm.y - 0.5), palm.z + Math.cos(a) * 0.12);
       ball.rotation.x += dt * 6;
     }
     netSwing = Math.max(0, netSwing - dt);
@@ -314,7 +318,8 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       }
       confetti.instanceMatrix.needsUpdate = true;
     }
-    const k = first || reducedMotion ? 1 : 1 - Math.exp(-dt * 2.6);
+    // The camera follows the clock, not the frame count: a slow tablet must not be left looking past a player.
+    const k = first || reducedMotion ? 1 : 1 - Math.exp(-elapsed * 2.6);
     cam.pos.lerp(cam.wantPos, k); cam.look.lerp(cam.wantLook, k); first = false;
     camera.position.copy(cam.pos);
     camera.lookAt(cam.look);
@@ -329,9 +334,9 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   }
   function loop(now) {
     requestAnimationFrame(loop);
-    const dt = Math.min(0.1, (now - clock.last) / 1000); clock.last = now;
+    const elapsed = Math.max(0, (now - clock.last) / 1000), dt = Math.min(0.1, elapsed); clock.last = now;
     if (!resize()) return;
-    step(dt);
+    step(dt, elapsed);
     renderer.render(scene, camera);
     listeners.forEach((f) => f());
   }
@@ -402,7 +407,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     portrait() {
       const size = renderer.getSize(new THREE.Vector2());
       const close = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
-      close.position.set(-1.2, 2.05, -5.9); close.lookAt(-1.2, 1.85, -8.5);
+      close.position.set(-1.2, 2.65, -5.6); close.lookAt(-1.2, 2.48, -8.5);
       coach.update(1, true);
       renderer.setSize(192, 192, false); renderer.render(scene, close);
       const url = canvas.toDataURL('image/png');

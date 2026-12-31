@@ -601,7 +601,7 @@
       Object.assign(Rv(cc, 'r3'), { x: k.rival[0], y: k.rival[1], pose: k.arms });
       cc.ball = 'p2'; cc.scene = i;
     };
-    const court = { players: [{ id: 'p2', x: 440, y: 280 }, { id: 'p1', x: 260, y: 160 }], rivals: [{ id: 'r3', x: 520, y: 370 }, { id: 'r4', x: 640, y: 180 }], ball: 'p2', cam: { type: 'near', x: 440, y: 290 } };
+    const court = { players: [{ id: 'p2', x: 440, y: 280 }, { id: 'p1', x: 260, y: 160 }], rivals: [{ id: 'r3', x: 520, y: 370 }, { id: 'r4', x: 575, y: 285 }], ball: 'p2', cam: { type: 'near', x: 440, y: 290 } };
     scene(court, 0);
     const moves = [];
     order.forEach((key, i) => {

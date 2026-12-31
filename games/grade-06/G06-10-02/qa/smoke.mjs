@@ -1,5 +1,6 @@
 // Silent play-through by touch inside a stand-in of the MASAL shell:
-//   node games/grade-06/G06-10-02/qa/smoke.mjs [shots-folder|-] [width x height, default 1400x876]
+//   node games/grade-06/G06-10-02/qa/smoke.mjs [shots-folder|-] [width x height, default 1400x876] [from-to]
+// On a slow machine the match can be run in several calls, each a range of match steps, e.g. 0-9, 9-18, 18-27.
 // Plays the whole match, makes the mistakes of the fast break, checks the greeting with a made-up name
 // and opens a save of the first live build.
 import fs from 'node:fs';
@@ -10,6 +11,7 @@ import { chromium } from 'playwright';
 const root = path.join(import.meta.dirname, '../../../..');
 const shots = process.argv[2] && process.argv[2] !== '-' ? process.argv[2] : null;
 const [width, height] = (process.argv[3] || '1400x876').split('x').map(Number);
+const [from, to] = process.argv[4] ? process.argv[4].split('-').map(Number) : [0, 99];
 if (shots) fs.mkdirSync(shots, { recursive: true });
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.ogg': 'audio/ogg' };
 const HOST = `<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,"><style>html,body{margin:0;height:100%}iframe{border:0;width:100%;height:100%}</style><iframe></iframe><script>
@@ -40,7 +42,7 @@ await page.evaluate(() => window.send('init', { locale: 'tr', muted: false, prof
 
 const shot = async (name) => { if (shots) { await page.waitForTimeout(1100); await page.screenshot({ path: path.join(shots, `${width}-${name}.png`) }); } };
 const read = () => game().evaluate(() => { const R = window.GAME_RULES, s = window.__GA__.state(); return { s, good: [...R.goodActions(s)], options: s.started && !s.over ? R.view(s).options : [], level: R.level(s).id.slice(-3), say: document.getElementById('say').textContent }; });
-const tap = (id) => game().locator(`[data-ga-action="${id}"]`).tap({ timeout: 30000 });
+const tap = (id) => game().locator(`[data-ga-action="${id}"]`).tap({ timeout: 90000 });
 // Every offered action must be a finger-sized target that nothing covers; the bubble must not scroll.
 const layout = (options) => game().evaluate((options) => {
   const bad = options.flatMap((id) => {
@@ -70,9 +72,18 @@ await tap('start');
 const first = await game().evaluate(() => window.__perf());
 let seen = '', moves = 0;
 const mistakes = new Set();
+if (from) await game().evaluate((from) => {
+  const R = window.GAME_RULES, save = window.__GA__.snapshot();
+  for (const step of R.STEPS.slice(0, from)) save.completed[step.levelId] = [...new Set([...(save.completed[step.levelId] || []), step.phase])];
+  save.us = 30; save.them = 28;
+  R.jumpTo(save, R.STEPS[from].li);
+  Object.assign(save, { si: from });
+  window.__GA__.restore(save);
+}, from);
 while (moves < 300) {
   const now = await read();
   if (now.s.finished) break;
+  if (now.s.si >= to) break;
   const key = `${now.level}-${now.s.si}-${now.s.t}-${now.s.picks.length}`;
   await page.waitForTimeout(700); // targets follow the children; judge them once they have arrived
   for (const bad of await layout(now.options)) problems.push(`${key}: ${bad}`);
@@ -92,8 +103,8 @@ const end = await read();
 const last = await game().evaluate(() => window.__perf());
 console.log(`memory at start ${JSON.stringify(first)}, at end ${JSON.stringify(last)}`);
 if (last.geometries > first.geometries + 250) problems.push('geometry keeps growing');
-if (!end.s.finished) problems.push('match not finished');
-if (!end.say.includes('Deniz')) problems.push('no name at the end');
+if (to > 26 && !end.s.finished) problems.push('match not finished');
+if (to > 26 && !end.say.includes('Deniz')) problems.push('no name at the end');
 await shot('zz-end');
 const events = await page.evaluate(() => window.events);
 if (JSON.stringify(events).includes('Deniz')) problems.push('the name left the game in an event');

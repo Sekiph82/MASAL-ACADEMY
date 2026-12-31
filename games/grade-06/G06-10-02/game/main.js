@@ -130,7 +130,7 @@ function follow() {
     let chip = chips.get(p.id);
     if (!chip) { chip = document.createElement('span'); chip.setAttribute('aria-hidden', 'true'); chip.textContent = p.number; chips.set(p.id, chip); $('hits').append(chip); }
     chip.hidden = false; used.add(p.id);
-    const head = hall.project(at.x, 2.15, at.z), feet = hall.project(at.x, 0, at.z);
+    const head = hall.project(at.x, 2.45, at.z), feet = hall.project(at.x, 0, at.z);
     chip.className = `tag ${ours ? 'ours' : 'rival'}${p.id === view.who ? ' next' : ''}`;
     // A player outside the close-up has no tag.
     if (head.x < 24 || head.x > $('world').clientWidth - 24 || head.y < 34 || head.y > $('world').clientHeight) chip.hidden = true;
