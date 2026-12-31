@@ -408,3 +408,32 @@ describe('fiş: metal noktalar yalıtkan halkanın aynı yanında', () => {
     expect(b - a).toBeGreaterThan(0.15); expect(d - c).toBeGreaterThan(0.15);
   });
 });
+
+describe('pazarda yalnız İletir/İletmez kararları geçme belirler', () => {
+  // Her eşyada önce yanlış yeri seçer (places), istenen sayıda kararı da ters verir (verdicts).
+  const market = (seed: number, places: boolean, verdicts: number) => {
+    const S = at('L10', seed); const missed = new Set<number>(), flipped = new Set<number>();
+    for (let n = 0; n < 1500 && S.step !== 'end'; n++) {
+      let id: string = R.expected(S); const it = S.sel === null ? null : S.items[S.sel];
+      if (places && it?.m && !it.plan && !S.probe.length && !missed.has(S.sel)) {
+        const other = R.KINDS[it.k].pts.map((_: any, q: number) => q).filter((q: number) => !R.gripOf(it).includes(q));
+        missed.add(S.sel); R.apply(S, { id: `probe-${other[0]}` }); R.apply(S, { id: `probe-${other[1]}` }); continue;
+      }
+      if (id.startsWith('shelf-') && flipped.size < verdicts && !flipped.has(S.sel)) { flipped.add(S.sel); id = id === 'shelf-il' ? 'shelf-ya' : 'shelf-il'; }
+      R.apply(S, { id });
+    }
+    return { S, missed: missed.size };
+  };
+  it('kararların hepsi doğruysa yerler ne olursa olsun geçer', () => {
+    for (let seed = 1; seed <= 20; seed++) {
+      const { S, missed } = market(seed, true, 0);
+      expect(missed).toBeGreaterThanOrEqual(3); expect(S.step).toBe('end'); expect(S.result.pass, `seed ${seed}`).toBe(true); expect(S.result.right).toBe(S.result.total);
+    }
+  });
+  it('kalınan kartta söylenecek sayı gerçek sayıdır, hiç 0 olmaz', () => {
+    for (let seed = 1; seed <= 20; seed++) for (const k of [0, 1, 3]) {
+      const { S } = market(seed, true, k), said = Object.values<any>(S.first).filter((x) => x.step === 'kanit' && !x.ok).length;
+      expect(said).toBe(k); expect(S.result.pass).toBe(k === 0);
+    }
+  });
+});

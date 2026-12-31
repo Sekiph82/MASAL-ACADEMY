@@ -130,11 +130,14 @@
     const box = h('div', { class: 'mode' }, h('span', {}, t('ui.fightMode')), h('div', { class: 'segs' }, one(true, 'ui.modeEasy'), one(false, 'ui.modeFast')), h('small', {}, t(pref.easy ? 'ui.modeEasyNote' : 'ui.modeFastNote')));
     return box;
   };
+  // Kabuk yalnız adı yollar (soyad yok). Ad yalnız ekrana yazılır; duruma, olaya, kayda girmez.
+  let childName = '', acted = false;
+  const hello = (key) => (childName ? t(`${key}.name`, { name: childName }) : t(key));
   function introView(S) {
     const go = act('start', 'go', t('ui.start')); if (S.li === 0 && !S.turn) go.dataset.gaPrompt = 'start';
     const L = S.li, id = sid(L);
     return h('section', { class: L ? 'card story' : 'card poster' }, L ? null : h('div', { class: 'art' }, h('img', { src: 'assets/title.webp', alt: '' })),
-      h('div', { class: 'text' }, h('p', { class: 'over' }, `${t('ui.chapter', { n: L + 1 })} · ${t(`phase.${R.LEVELS[L].phase}`)}`), L ? h('h2', {}, t(`story.${id}.t`)) : h('h2', { class: 'logo' }, t('title')),
+      h('div', { class: 'text' }, acted ? null : h('p', { class: 'hello' }, hello('ui.hello')), h('p', { class: 'over' }, `${t('ui.chapter', { n: L + 1 })} · ${t(`phase.${R.LEVELS[L].phase}`)}`), L ? h('h2', {}, t(`story.${id}.t`)) : h('h2', { class: 'logo' }, t('title')),
         h('p', { class: 'body' }, t(`story.${id}.b`)), L ? null : modeSwitch(), S.old && R.LEVELS.some((l) => !/L0[1-4]$/.test(l.id) && !S.completed[l.id]) ? h('p', { class: 'safe' }, t('ui.newLevels')) : null, h('div', { class: 'row' }, go), L ? null : h('p', { class: 'safe' }, t('ui.safety'))));
   }
   function roadView(S) {
@@ -291,6 +294,7 @@
     if (win) row.append(h('button', { type: 'button', class: 'minor', 'data-ga-restart': true, 'data-ga-ui': 'restart' }, t('ui.restart')));
     else { if (L.includes('onward')) row.append(act('onward', 'go', t('ui.next'))); if (L.includes('again')) row.append(act('again', L.includes('onward') ? 'minor' : 'go', t('ui.again'))); }
     row.append(h('button', { type: 'button', class: win ? 'go' : 'minor', 'data-map': true, on: () => openMenu('map') }, t('ui.map')));
+    const places = Object.values(S.first).filter((x) => x.step === 'yer' && !x.ok).length;
     const used = S.items.filter((x) => x.shelf || x.gone || (x.in && S.paths[x.in[0]].lit && fixes(S.paths[x.in[0]])));
     const chip = ([k, name]) => h('span', {}, icon(k), name);
     const side = (x) => x.shelf || (R.closesIt(x) ? 'il' : 'ya');
@@ -301,8 +305,8 @@
     const found = type === 'claim' ? h('ul', { class: 'found' }, ...S.paths.map((p) => h('li', {}, h('s', { class: p.claim === 'allmetal' ? 'held' : '' }, t(`claim.${p.claim}`)), ' ', p.by ? nameOfKind(S, p.by) : t('ui.stamp'))))
       : type === 'box' ? h('ul', { class: 'found' }, ...S.paths.map((p) => h('li', {}, `${t('ui.box')}: ${t('pairs', { a: END[p.cable[0]], b: END[p.cable[1]] })}`)))
         : h('div', { class: 'racks' }, shelf('il'), shelf('ya'));
-    return h('section', { class: `card report ${win ? 'win' : ''}` }, h('div', { class: 'text' }, h('p', { class: 'over' }, t('ui.chapter', { n: S.li + 1 })), h('h2', {}, t(win ? 'end.win' : r.pass === false ? 'end.again' : 'end.done')), h('p', { class: 'body' }, t(r.pass ? `end.${sid(S.li)}` : R.LEVELS[S.li].plan ? 'end.retryAll' : 'end.retry', { k: Object.values(S.first).filter((x) => x.step === 'kanit' && !x.ok).length })),
-      found, h('p', { class: 'score' }, t('ui.score', { r: r.right, t: r.total })), row, win ? h('p', { class: 'safe' }, t('ui.safety')) : null));
+    return h('section', { class: `card report ${win ? 'win' : ''}` }, h('div', { class: 'text' }, h('p', { class: 'hello' }, hello('ui.bye')), h('p', { class: 'over' }, t('ui.chapter', { n: S.li + 1 })), h('h2', {}, t(win ? 'end.win' : r.pass === false ? 'end.again' : 'end.done')), h('p', { class: 'body' }, t(r.pass ? `end.${sid(S.li)}` : R.LEVELS[S.li].plan ? 'end.retryAll' : 'end.retry', { k: Object.values(S.first).filter((x) => x.step === 'kanit' && !x.ok).length })),
+      places ? h('p', { class: 'safe' }, t('end.places', { n: places })) : null, found, h('p', { class: 'score' }, t('ui.score', { r: r.right, t: r.total })), row, win ? h('p', { class: 'safe' }, t('ui.safety')) : null));
   }
   function fightDock(S) {
     const box = h('section', { class: 'road' });
@@ -352,6 +356,7 @@
     document.body.dataset.step = S.step; document.body.dataset.poster = S.step === 'intro' && S.li === 0 ? '1' : '';
     $('level').textContent = `${t('ui.chapter', { n: S.li + 1 })} · ${t(`phase.${R.LEVELS[S.li].phase}`)}`; $('progress').textContent = String(S.li + 1);
     $('goal').textContent = goalText(S); $('goal').hidden = (S.step === 'intro' && S.li > 0) || S.step === 'end';
+    if (!acted && S.step !== 'intro' && S.step !== 'end') $('goal').prepend(h('strong', { class: 'hello' }, hello('ui.hello')));
     ui.replaceChildren(S.step === 'intro' ? introView(S) : S.step === 'road' ? roadView(S) : S.step === 'work' ? workView(S) : S.step === 'fight' ? fightDock(S) : endView(S));
     $('fight').hidden = S.step !== 'fight';
     if (S.step === 'fight' && R.dark(S) < 0) chip.dataset.gaAction = 'advance'; else delete chip.dataset.gaAction;
@@ -442,6 +447,7 @@
   function jump(li) { const snap = K.api.snapshot(); if (R.jumpTo(snap, li)) { K.api.restore(snap); relay(snap.events); } }
   bridge.on('init', (p) => {
     muted = !!p.muted; syncMute();
+    childName = String(p.profile?.nickname ?? '').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ').slice(0, 24); scheduleRender();
     if (usable(p.savedSnapshot)) { try { K.api.restore(p.savedSnapshot); } catch { /* bozuk kayıt: baştan */ } }
     if (p.startLevelId) { const li = R.LEVELS.findIndex((l) => l.id === p.startLevelId); if (li >= 0) jump(li); }
   });
@@ -449,7 +455,7 @@
   bridge.on('pause', () => { store(); if (K.S.step === 'fight') openMenu('set'); });
 
   function onStep(a) {
-    const S = K.S, f = S.fb; lastAction = a.id;
+    const S = K.S, f = S.fb; lastAction = a.id; acted = true;
     if (a.id !== 'listen') coach = null;
     if (a.id.startsWith('probe-') && S.reading) S.reading.lit ? world.tone(784, 1046, 0.3, 0.16) : world.tone(196, 150, 0.22, 0.12, 'triangle');
     else if (a.id.startsWith('t-') && S.reading) S.reading.lit ? world.tone(784, 1046, 0.3, 0.16) : world.tone(196, 150, 0.22, 0.12, 'triangle');

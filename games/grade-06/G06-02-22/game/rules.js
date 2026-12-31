@@ -13,7 +13,7 @@
     folyo: { ...two('aluminyum'), cond: ['aluminyum'] },
     kalem: { pts: [[0.09, 0.5, 'grafit'], [0.36, 0.5, 'tahta'], [0.64, 0.5, 'tahta'], [0.91, 0.5, 'grafit']], main: [0, 3], cond: ['grafit'], shell: 'tahta' },
     kablo: { pts: [[0.12, 0.5, 'tel'], [0.38, 0.5, 'kilif'], [0.62, 0.5, 'kilif'], [0.88, 0.5, 'tel']], main: [0, 3], cond: ['tel'], shell: 'kilif' },
-    tuzlu: { pts: [[0.36, 0.42, 'su'], [0.64, 0.42, 'su'], [0.16, 0.62, 'cam'], [0.84, 0.62, 'cam']], main: [0, 1], cond: ['su'], shell: 'cam' },
+    tuzlu: { pts: [[0.36, 0.42, 'su'], [0.64, 0.42, 'su'], [0.16, 0.62, 'cam'], [0.75, 0.62, 'cam']], main: [0, 1], cond: ['su'], shell: 'cam' },
     saf: { pts: [[0.36, 0.42, 'su'], [0.64, 0.42, 'su'], [0.16, 0.62, 'cam'], [0.84, 0.62, 'cam']], main: [0, 1], cond: [], shell: 'cam' },
     cetvel: { ...two('plastik'), cond: [] },
     tahta: { ...two('tahta'), cond: [] },
@@ -28,7 +28,7 @@
     cubukG: { ...two('grafit'), cond: ['grafit'], look: 'cubukX' },
     cubukP: { ...two('plastik'), cond: [], look: 'cubukX' },
     // Yağmurlu değirmen: saf suyla yapılmış şekerli su, yağ, kuru bez ve tuzlu suyla ıslanmış bez.
-    seker: { pts: [[0.36, 0.42, 'su'], [0.64, 0.42, 'su'], [0.17, 0.62, 'cam'], [0.83, 0.62, 'cam']], main: [0, 1], cond: [], shell: 'cam' },
+    seker: { pts: [[0.36, 0.42, 'su'], [0.64, 0.42, 'su'], [0.17, 0.62, 'cam'], [0.73, 0.62, 'cam']], main: [0, 1], cond: [], shell: 'cam' },
     yag: { pts: [[0.36, 0.42, 'yag'], [0.64, 0.42, 'yag'], [0.17, 0.62, 'cam'], [0.83, 0.62, 'cam']], main: [0, 1], cond: [], shell: 'cam' },
     bez: { ...two('bez', 0.3, 0.7), cond: [] },
     islakBez: { ...two('islakbez', 0.3, 0.7), cond: ['islakbez'] },
@@ -282,10 +282,11 @@
   /** Şalter kapanınca lamba yanar mı: seri yuvaların hepsi iletiyorsa (ve kaçak kolu yoksa). Sap kılıfı lambayı etkilemez. */
   const lampOn = (s, t) => t.put.every((i, g) => (inSeries(t, g) ? i !== null && closesIt(s.items[i]) : t.type === 'tool' || i === null || !closesIt(s.items[i])));
   function finish(s) {
-    const lv = level(s), f = Object.values(s.first), total = f.length, right = f.filter((x) => x.ok).length, clean = f.filter((x) => x.clean).length, indep = isIndep(s);
+    // Yuva yeri seçimi ('yer') puana ve geçme kuralına girmez: ayrı, dostça bir notla anılır.
+    const lv = level(s), f = Object.values(s.first).filter((x) => x.step !== 'yer'), total = f.length, right = f.filter((x) => x.ok).length, clean = f.filter((x) => x.clean).length, indep = isIndep(s);
     const count = {}; for (const x of f) if (x.err) count[ERROR_TO_LEVEL[x.err]] = (count[ERROR_TO_LEVEL[x.err]] || 0) + 1;
     // Pazarda her karar ilk denemede lambayla uyuşmalı: ölçüp yazı tura atarak geçilmesin.
-    const pass = (!indep || right >= Math.ceil(total * 0.8)) && (!lv.plan || f.every((x) => x.step !== 'kanit' || x.ok));
+    const pass = lv.plan ? f.every((x) => x.step !== 'kanit' || x.ok) : !indep || right >= Math.ceil(total * 0.8);
     s.result = { right, total, pass, repair: pass ? null : Object.keys(count).sort((a, b) => count[b] - count[a])[0] || null };
     const fresh = !s.completed[lv.id];
     if (indep && total && clean === total) s.mastered[lv.id] = true;
