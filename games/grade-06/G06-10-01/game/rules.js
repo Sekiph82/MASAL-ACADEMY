@@ -77,7 +77,7 @@
     const base = Math.abs(Math.floor(seed)) % 997;
     return {
       v: 2, base, ti: 0, round: 0, step: 'intro', sc: scenario(base, 0, 0), sel: null, resolved: [], ci: 0, view: null, moment: 0, call: null, choice: null,
-      aid: [], focus: null, wi: 0, typed: '', peek: false, si: 0, did: [], marks: [], seen: [], placed: {}, held: null, spot: null, hint: 0, helped: false, tries: 0, dirty: false, records: [], msg: { key: 'intro.ready' }, done: false, events: [],
+      aid: [], focus: null, wi: 0, typed: '', peek: false, cell: null, si: 0, did: [], marks: [], seen: [], placed: {}, held: null, spot: null, hint: 0, helped: false, tries: 0, dirty: false, records: [], msg: { key: 'intro.ready' }, done: false, events: [],
     };
   }
 
@@ -122,6 +122,25 @@
   };
 
   // ——— T05–T20 ortak adım motoru ———
+  // Adım adım götürme: ızgara üstünde dört yön. Saha kareleri ve engeller yanlış adımdır.
+  const DIRS = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] };
+  const same = (a, b) => a[0] === b[0] && a[1] === b[1];
+  const inGrid = (q, [c, r]) => c >= 0 && r >= 0 && c < q.cols && r < q.rows;
+  const stepTo = (at, d) => [at[0] + DIRS[d][0], at[1] + DIRS[d][1]];
+  function walkRoute(q, from) {
+    const seen = new Set([from.join()]), queue = [[from, null]];
+    while (queue.length) {
+      const [at, first] = queue.shift();
+      if (same(at, q.goal)) return first;
+      for (const d of Object.keys(DIRS)) {
+        const next = stepTo(at, d);
+        if (!inGrid(q, next) || seen.has(next.join()) || [...q.block, ...q.pitch].some((x) => same(x, next))) continue;
+        seen.add(next.join()); queue.push([next, first || d]);
+      }
+    }
+    return null;
+  }
+
   function genIds(s) {
     const q = stepOf(s), pick = (ids) => ids.map((i) => `pick-${i}`);
     if (q.type === 'menu') {
@@ -131,6 +150,7 @@
       return out;
     }
     if (q.type === 'watch') return ['okstep', 'stopstep'];
+    if (q.type === 'walk') return Object.keys(DIRS).filter((d) => inGrid(q, stepTo(s.cell || q.start, d))).map((d) => `mv-${d}`);
     if (q.type === 'dial') return [...q.keys.map((k) => `key-${k}`), ...(s.typed ? ['erase', 'call'] : [])];
     if (q.type === 'sort') {
       const free = q.sources.filter((i) => !s.placed[i] && i !== s.held);
@@ -167,6 +187,16 @@
         s.did.push(item.id); s.wi += 1;
         if (s.wi >= q.items.length) genStepDone(s);
       } else genWrong(s, stop ? q.code : item.code, `${item.id}:${id}`, stop ? `stop.${item.id}` : `no.${item.id}`);
+      return;
+    }
+    if (q.type === 'walk') {
+      const next = stepTo(s.cell || q.start, id.slice(3));
+      if (q.pitch.some((c) => same(c, next))) genWrong(s, q.code, next.join('-'), 'walk.pitch');
+      else if (q.block.some((c) => same(c, next))) genWrong(s, q.hit, next.join('-'), 'walk.block');
+      else {
+        s.cell = next; s.msg = { key: 'walk.ok' };
+        if (same(next, q.goal)) { attempt(s, null, 'ulasti'); s.msg = { key: 'walk.done' }; genStepDone(s); }
+      }
       return;
     }
     if (q.type === 'dial') {
@@ -268,6 +298,7 @@
       const n = needOpen(q, s).find((m) => met(m, s)), c = n.any[0], k = Object.keys(q.choices).find((key) => q.choices[key].includes(c));
       return [s.focus === k ? `opt-${c}` : `pick-${k}`];
     }
+    if (q.type === 'walk') return [`mv-${walkRoute(q, s.cell || q.start)}`];
     if (q.type === 'watch') return [q.items[s.wi].ok ? 'okstep' : 'stopstep'];
     if (q.type === 'dial') return [q.number.startsWith(s.typed) ? (s.typed === q.number ? 'call' : `key-${q.number[s.typed.length]}`) : 'erase'];
     if (q.type === 'sort') { const src = s.held && q.accept[s.held] ? s.held : q.required.find((i) => !s.placed[i]); return [s.held === src ? `pick-${q.accept[src][0]}` : `pick-${src}`]; }
@@ -312,7 +343,7 @@
 
   function startTask(s) {
     s.sc = scenario(s.base, s.ti, s.round);
-    Object.assign(s, { wi: 0, typed: '', peek: false, si: 0, did: [], marks: [], seen: [], placed: {}, held: null, spot: null, picked: null, bad: null, hint: 0, helped: false, tries: 0, dirty: false, sel: null, resolved: [], ci: 0, half: false, moment: 0, call: null, choice: null, view: null, aid: [], focus: null });
+    Object.assign(s, { wi: 0, typed: '', peek: false, cell: null, si: 0, did: [], marks: [], seen: [], placed: {}, held: null, spot: null, picked: null, bad: null, hint: 0, helped: false, tries: 0, dirty: false, sel: null, resolved: [], ci: 0, half: false, moment: 0, call: null, choice: null, view: null, aid: [], focus: null });
     const t = tid(s);
     s.step = t === 'T1' ? 'walk' : t === 'T3' ? 'spot' : t === 'T4' ? 'care' : 'clip';
     if (DEF[t]) s.step = 'gen';

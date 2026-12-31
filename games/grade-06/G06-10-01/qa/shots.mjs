@@ -72,7 +72,7 @@ try {
       if (q.type === 'clip' && s.moment === q.from) await once(`t${n}-${s.si}b-an`, 1800);
       if (!probed.has(k)) {
         if (q.type === 'dial' && !s.typed) { probed.add(k); await tap('key-2'); await tap('call'); await once(`t${n}-${s.si}c-yanlis`, 1000); continue; }
-        const wrong = await page.evaluate(() => { const st = window.__GA__.state(), g = window.GAME_RULES.goodActions(st); const step = st.sc.steps[st.si]; return window.__GA__.legalActions().map((a) => a.id).find((a) => (/^opt-|^(ok|stop)step$/.test(a) || (step.type !== 'menu' && step.type !== 'mark' && step.type !== 'clip' && /^pick-/.test(a) && (!['pair', 'sort'].includes(step.type) || st.held) && !step.sources?.includes(a.slice(5)) && !(step.look && !st.seen.includes(a.slice(5)))) || (step.type === 'clip' && a === 'whistle' && st.moment === 0)) && !g.has(a)); });
+        const wrong = await page.evaluate(() => { const st = window.__GA__.state(), g = window.GAME_RULES.goodActions(st); const step = st.sc.steps[st.si]; return window.__GA__.legalActions().map((a) => a.id).find((a) => (/^opt-|^(ok|stop)step$|^mv-/.test(a) || (step.type !== 'menu' && step.type !== 'mark' && step.type !== 'clip' && /^pick-/.test(a) && (!['pair', 'sort'].includes(step.type) || st.held) && !step.sources?.includes(a.slice(5)) && !(step.look && !st.seen.includes(a.slice(5)))) || (step.type === 'clip' && a === 'whistle' && st.moment === 0)) && !g.has(a)); });
         if (wrong) { probed.add(k); await tap(wrong); await once(`t${n}-${s.si}c-yanlis`, 1000); continue; }
       }
       if (q.type === 'clip' && id === 'tick') { if (await page.locator('#play.on').count()) await page.locator('#play').click(); await tap('tick'); await page.waitForTimeout(150); continue; }

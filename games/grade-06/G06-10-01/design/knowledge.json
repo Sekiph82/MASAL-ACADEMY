@@ -72,7 +72,7 @@
     {
       "id": "K7",
       "kind": "skill",
-      "statement": "Sıcakta zorlanan serin yere alınır; uykuya meyil ya da bilinç bozukluğunda 112 aranır; bilinci açık ve bulantısı yoksa maden suyu ya da tuzlu su verilir.",
+      "statement": "Sıcakta zorlanan serin yere alınır; uykuya meyil ya da bilinç bozukluğunda 112 aranır; bilinci açık ve bulantısı yoksa 1 litre suya 1 çay kaşığı karbonat ve 1 çay kaşığı tuz karışımı ya da maden suyu verilir.",
       "source": "MEB sıcak çarpmasında ilk yardım sunusu; MEB genel ilk yardım bilgileri (112 koşulları)",
       "boundary": "school-level",
       "misconception": "Dayanmak gerekir.",

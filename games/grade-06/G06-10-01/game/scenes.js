@@ -26,7 +26,28 @@ export function createScenes({ THREE, scene, people, balls, disc, yardEnv, mesh,
   }
   box(30, 6, 0.3, 0xe8ddc4, 0, 3, -9.6, hall, false); box(0.3, 6, 24, 0xddd0b3, -13.5, 3, 0, hall, false); box(0.3, 6, 24, 0xddd0b3, 13.5, 3, 0, hall, false);
   box(30, 1.2, 0.1, 0x4a6fa8, 0, 0.6, -9.4, hall, false);
-  for (let x = -10; x <= 10; x += 5) box(2.6, 1.3, 0.1, 0xa9d8f5, x, 4.1, -9.4, hall, false);
+  for (let x = -10; x <= 10; x += 5) box(2.6, 1.3, 0.1, 0xa9d8f5, x, 4.6, -9.4, hall, false);
+  // Tribün, seyirciler ve flamalar: arka duvar ile iki yan duvar boyunca (bir kez kurulur).
+  const CROWD = [0xe4574c, 0x3f7fd0, 0xf2b134, 0x8e5ab8, 0x2f9e8f, 0xf08a3c];
+  const fan = (x, y, z, i) => {
+    mesh(new THREE.CapsuleGeometry(0.23, 0.36, 4, 10), mat(CROWD[i % 6]), x, y + 0.42, z, hall);
+    mesh(new THREE.SphereGeometry(0.19, 14, 10), mat([0xe2ac84, 0xb87a52, 0xf0c3a0][i % 3]), x, y + 1.02, z, hall);
+    mesh(new THREE.SphereGeometry(0.2, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.45), mat([0x3b2316, 0x17100b, 0x6b3f1f, 0xc9a35f][i % 4]), x, y + 1.06, z - 0.02, hall);
+  };
+  for (const [row, y, z] of [[0, 0.45, -7.9], [1, 0.95, -8.7]]) {
+    box(22, y, 0.75, row ? 0x8a93a8 : 0xa7afc2, 0, y / 2, z, hall, false);
+    for (let i = 0; i < 17; i++) fan(-10 + i * 1.25 + row * 0.6, y, z, i + row * 2);
+  }
+  for (const sx of [-1, 1]) {
+    box(0.75, 0.6, 12, 0x8a93a8, sx * 12.6, 0.3, -1, hall, false);
+    for (let i = 0; i < 9; i++) fan(sx * 12.6, 0.6, -6.4 + i * 1.35, i + 3);
+  }
+  for (let x = -10, i = 0; x <= 10; x += 2.5, i++) {
+    box(1.6, 0.9, 0.06, CROWD[i % 6], x, 3.1, -9.36, hall, false);
+    const tip = mesh(new THREE.ConeGeometry(0.8, 0.5, 4), mat(CROWD[i % 6]), x, 2.4, -9.36, hall, false); tip.rotation.set(Math.PI, Math.PI / 4, 0); tip.scale.z = 0.08;
+    box(1.1, 0.14, 0.02, 0xffffff, x, 3.2, -9.31, hall, false);
+  }
+  box(21, 0.05, 0.05, 0x45506a, 0, 3.6, -9.36, hall, false);
 
   // ——— frizbi sahası ———
   const field = group();
@@ -99,7 +120,12 @@ export function createScenes({ THREE, scene, people, balls, disc, yardEnv, mesh,
     },
     card(g) { box(0.72, 0.08, 0.5, 0xfff2c4, 0, 0.05, 0, g); box(0.5, 0.02, 0.06, 0x4a6fa8, 0, 0.1, -0.08, g); box(0.4, 0.02, 0.06, 0x4a6fa8, -0.05, 0.1, 0.08, g); },
     basket(g, t) { floor(3.4, 1.8, t.id === 'yap' ? 0x3f9a4c : 0xc0453c, 0, 0, g, 0.018); if (t.id === 'yap') { const a = floor(0.18, 0.55, WHITE, -0.22, 0, g, 0.03); a.rotation.z = 0.8; const b = floor(0.18, 0.95, WHITE, 0.2, -0.05, g, 0.03); b.rotation.z = -0.65; } else for (const r of [-0.78, 0.78]) { const m = floor(0.18, 1, WHITE, 0, 0, g, 0.03); m.rotation.z = r; } },
-    phone(g) { box(0.3, 0.06, 0.52, 0x1b1f2e, 0, 0.05, 0, g); box(0.24, 0.02, 0.4, 0x7fd0f0, 0, 0.09, 0, g); },
+    phone(g) {
+      // Uzaktan seçilecek kadar iri, hafif kalkık bir telefon.
+      const p = group(g); p.position.y = 0.3; p.rotation.x = 0.5;
+      box(0.85, 0.12, 1.5, 0x1b1f2e, 0, 0, 0, p); box(0.73, 0.02, 0.6, 0x7fd0f0, 0, 0.075, -0.34, p); box(0.22, 0.02, 0.05, 0x1b1f2e, 0, 0.09, -0.66, p);
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) box(0.16, 0.03, 0.13, 0xf2f4f8, -0.22 + c * 0.22, 0.075, 0.14 + r * 0.19, p);
+    },
     sign(g) { cyl(0.05, 0.05, 0.7, 0x8a93a8, 0, 0.35, 0, g); box(0.9, 0.5, 0.08, 0xfff2c4, 0, 0.9, 0, g); },
     tool_sandbag(g) { for (const x of [-0.25, 0.25]) { const m = mesh(new THREE.CapsuleGeometry(0.16, 0.34, 4, 12), mat(0xc9a35f), x, 0.17, 0, g); m.rotation.x = Math.PI / 2; } },
     tool_netfix(g) { torus(0.28, 0.07, 0xf2f2f2, 0, 0.08, 0, g); torus(0.16, 0.05, 0xd23b2f, 0, 0.16, 0, g); },
@@ -134,7 +160,7 @@ export function createScenes({ THREE, scene, people, balls, disc, yardEnv, mesh,
   // Kurulan her grup, kaldırılırken geometrisini bırakır; kare başına yeni geometri üretilmez.
   const drop = (g) => { g.traverse((o) => o.geometry?.dispose()); scene.remove(g); };
   const extras = new Map();
-  let built = [], used = new Set(), builtKey = '', stepKey = '', stepFrom = 0;
+  let built = [], used = new Set(), builtKey = '', stepKey = '', stepFrom = 0, walker = null;
   // Aynı adlı ek parça bir kez kurulur; bu karede istenmeyen kaldırılır.
   function extra(key, build, x, z, ry = 0, y = 0) {
     let g = extras.get(key);
@@ -196,34 +222,42 @@ export function createScenes({ THREE, scene, people, balls, disc, yardEnv, mesh,
     const done = caught ? (play.none ? 11 : S.call ?? 11) : null;
     let camSet = false;
     const look = (lx, ly, lz, px, py, pz) => { cam.wantLook.set(lx, ly, lz); cam.wantPos.set(px, py, pz); camSet = true; };
-    if (play?.kind === 'push') {
-      const d = play.dir, c = play.contact, mm = caught ? done : m, none = play.none;
-      const att = person(thing('att').who), def2 = person(thing('def').who), mate = person(thing('mate').who), ref = people.ref;
-      let ax;
-      if (none) {
-        // Temas yok: savunmacı ayrı bir şeritten geçer, aralarındaki boşluk hep görünür.
-        ax = lerp(-5.5 * d, 4.2 * d, ramp(mm, 0, 11));
-        place(att, ax, 0.5, moving ? 'carry' : 'ready', Math.PI / 2 * d);
-        place(def2, lerp(-7.5 * d, 3 * d, ramp(mm, 0, 11)), -1.4, moving ? 'run' : 'ready', Math.PI / 2 * d);
-        place(mate, 5 * d, -2.2, 'ready', -Math.PI / 2 * d);
-      } else {
-        ax = mm < c ? lerp(-5.5 * d, 0, ramp(mm, 0, c)) : lerp(0, 0.7 * d, ramp(mm, c, c + 1.5));
-        place(att, ax, 0, mm > c + 0.3 ? 'trip' : moving ? 'carry' : 'ready', Math.PI / 2 * d);
-        const bx = mm < c ? lerp(-8.5 * d, -0.6 * d, ramp(mm, 0, c)) : -0.6 * d;
-        place(def2, bx, 0, mm >= c - 0.4 && mm < c + 2 ? 'push' : moving ? 'run' : 'ready', Math.PI / 2 * d);
-        place(mate, 3 * d, -1.8, 'ready', -Math.PI / 2 * d);
+    if (play?.kind === 'defend') {
+      const d = play.dir, att = person(thing('att').who), def2 = person(thing('def').who), mate = person(thing('mate').who), ref = people.ref;
+      const set = S.si > 0 || !playing, sealed = !playing;
+      // Kurulan savunmada hücumcu koşar ve savunmacının önünde durur; aralarında yalnız bükülü kollar kadar yer kalır.
+      const ax = sealed ? lerp(-2.6 * d, 0.95 * d, reducedMotion ? 1 : ramp(stageT - stepFrom, 0, 2.2)) : -0.2 * d;
+      place(att, ax, 0, 'carry', Math.PI / 2 * d);
+      if (set) place(def2, 1.7 * d, 0, 'ready', -Math.PI / 2 * d);
+      place(mate, -4 * d, -2.4, 'ready', Math.PI / 2 * d);
+      ref.at(-4.6, 3.4); ref.face(0, 0); ref.play(sealed ? 'point' : 'ready');
+      hold(0, att);
+      for (const t of sc.things.filter((x) => x.prop === 'spot')) prop(t.id).visible = step.type === 'pick' && playing;
+      look(0, 0.6, 0, 0, 5.2, 9.2);
+    } else if (play?.kind === 'guide') {
+      const q = sc.steps.find((x) => x.type === 'walk'), cell = S.cell || (playing ? q.start : q.goal), little = people.little;
+      const cx = (c) => -6 + c * 3, cz = (r) => 3.6 + r * 2.1;
+      const a = person(thing('a').who), b = person(thing('b').who), stopped = S.si > 0 || !playing;
+      const bx = stopped ? 0 : Math.sin(stageT * 1.4) * 1.8;
+      place(a, bx - 2, -0.8, stopped ? 'ready' : 'dribble', Math.PI / 2);
+      place(b, bx + 2, 0.2, stopped ? 'ready' : 'run', -Math.PI / 2);
+      balls.play.visible = true; balls.play.position.set(stopped ? 0 : bx - 1.4, 0.22, -0.6);
+      for (let c = 0; c < q.cols; c++) for (let r = 0; r < q.rows; r++) {
+        const onPitch = q.pitch.some((x) => x[0] === c && x[1] === r), goal = c === q.goal[0] && r === q.goal[1];
+        extra(`kare:${c}:${r}`, (g) => { floor(2.75, 1.9, onPitch ? 0x3f8f45 : goal ? 0xffd21f : 0xe9dcb8, 0, 0, g, 0.015); }, cx(c), cz(r));
       }
-      if (none || mm <= c + 0.3) hold(0, att);
-      else { hb[0].visible = true; const k = ramp(mm, c + 0.3, c + 3); hb[0].position.set((0.9 + k * 1.6) * d, 0.16 + Math.abs(Math.sin(k * 7)) * 0.5 * (1 - k), 0.3 + k * 1.6); }
-      const front = V(4.6 * d, 0, 0.15), side = V(0.2 * d, 0, 4.6), far = V(-9 * d, 0, -8);
-      for (const t of sc.things.filter((x) => x.prop === 'spot')) {
-        const at = { side, front, far }[t.kind]; where[t.id] = at; prop(t.id).position.copy(at);
-        prop(t.id).visible = step.type === 'spot' && playing;
-      }
-      const spot = S.spot ? where[S.spot] : null;
-      ref.at(spot ? spot.x : -5 * d, spot ? spot.z : 4.5); ref.face(0, 0); ref.play(caught && !none ? 'whistle' : 'ready');
-      if (!spot) look(0, 0, 0.6, 0, 13, 11);
-      else { ref.root.visible = false; const k = thing(S.spot).kind; if (k === 'side') look(-0.8 * d, 0.7, 0, -0.5 * d, 2.1, 7.2); else look(0, 0.7, 0, spot.x, 1.7, spot.z); }
+      q.block.forEach(([c, r], i) => extra(`engel:${i}`, (g) => { builders[i ? 'ob_bench' : 'bag'](g); g.scale.setScalar(i ? 1 : 1.4); }, cx(c), cz(r)));
+      // Küçük çocuk kareden kareye yürür; hakem yanında yürür.
+      // Varsayılan yerleştirme her karede çocuğu başa alır; yürüyüşün yeri ayrıca tutulur.
+      const lx = cx(cell[0]), lz = cz(cell[1]), from = walker?.key === key ? walker : { x: cx(q.start[0]), z: cz(q.start[1]) };
+      const dx = lx - from.x, dz = lz - from.z, far = Math.hypot(dx, dz), stride = first || reducedMotion || far < 0.05 ? far : Math.min(far, 5 * dt);
+      const nx = far ? from.x + dx / far * stride : lx, nz = far ? from.z + dz / far * stride : lz;
+      walker = { key, x: nx, z: nz };
+      little.root.visible = true; place(little, nx, nz, far > 0.06 ? 'walk' : 'idle', far > 0.06 ? Math.atan2(dx, dz) : 0);
+      if (S.si > 0 || !playing) { people.ref.at(nx - 0.8, nz - 0.3); people.ref.play(far > 0.06 ? 'walk' : 'ready'); people.ref.face(nx, nz); }
+      const t = thing('teacher'); people.hoca.at(t.at[0], t.at[1]); people.hoca.face(lx, lz); people.hoca.play(playing ? 'wave' : 'open');
+      look(0, 0.2, 3.8, 0, 9.2, 13);
+      where.little = V(nx, 0, nz);
     } else if (play?.kind === 'compare') {
       const clock = reducedMotion ? 7.5 : (stageT * 3.2) % 12;
       ['A', 'B'].forEach((s, i) => {
@@ -260,32 +294,13 @@ export function createScenes({ THREE, scene, people, balls, disc, yardEnv, mesh,
       people.ref.at(5.5, 3.6); people.ref.face(0, 0); people.ref.play(caught ? 'whistle' : 'ready');
       for (const t of sc.things.filter((x) => x.prop === 'spot' || x.prop === 'sign')) prop(t.id).visible = step.type === 'pick' && playing;
       look(0, 0.3, 0.2, 0, 8.6, 10.6);
-    } else if (play?.kind === 'sibling') {
-      const d = play.dir, e = play.enter, mm = caught ? (play.none ? 11 : S.call ?? 11) : m, none = play.none;
-      const a = person(thing('a').who), b = person(thing('b').who), little = people.little;
-      const bx = Math.sin(mm * 0.55) * 1.8;
-      place(a, bx - 0.8, -0.5, moving ? 'run' : 'dribble', Math.PI / 2);
-      place(b, bx + 1.6, 0.7, moving ? 'run' : 'ready', -Math.PI / 2);
-      balls.play.visible = true; balls.play.position.set(bx - 0.25, 0.22, -0.4);
-      // Çocuk karar anında ekranda ve çizginin hangi yanında olduğu belli: çizginin dışında beyaz kenar.
-      let lx = -5.2 * d, lz = mm < e ? lerp(7.4, 6.7, ramp(mm, 0, e)) : lerp(5.6, 3.4, ramp(mm, e, e + 2));
-      if (none) { lx = lerp(-6.4 * d, -3.6 * d, ramp(mm, 0, 11)); lz = 6.9; }
-      const last = step.route && [...S.did].reverse().map((id) => sc.things.find((t) => t.id === id)).find((t) => t?.late);
-      if (step.route && !none) { lx = -5.2 * d; lz = 4; }
-      if (last) { lx = last.at[0] + 0.7 * d; lz = last.at[1]; }
-      place(little, lx, lz, moving && !caught ? 'walk' : 'idle', last ? 0 : Math.PI);
-      extra('cizgi', (g) => { floor(18, 0.22, 0xffd21f, 0, 0, g, 0.02); }, 0, 6);
-      for (const t of sc.things.filter((x) => x.late)) prop(t.id).visible = !!step.route && playing;
-      people.hoca.at(d * -8, 6.6, 0.6 * d); people.hoca.play('idle');
-      people.ref.at(1.2, 3); people.ref.face(lx, lz); people.ref.play(caught && !none && !last ? 'whistle' : 'ready');
-      if (step.route) look(-d * 1.4, 0.4, 3, -d * 1.4, 11, 15); else look(-d * 1.6, 0.4, 2.6, -d * 1.6, 7.4, 14.5);
-      where.little = V(lx, 0, lz);
     }
 
     // Denetlenen arkadaş: yaptığı iş dünyada görülür.
     if (step.type === 'watch') {
       const h = thing('hurt'), helper = person(thing('friends').who), now = playing ? step.items[S.wi] : null;
       const shown = { wash: 'water', press: 'gauze', bandage: 'bandage', earlybandage: 'bandage' };
+      if (now?.id === 'touchblood') extra('el', (g) => { mesh(new THREE.SphereGeometry(0.11, 10, 8), mat(0xe2ac84), 0.13, 0.62, 0.5, g); mesh(new THREE.SphereGeometry(0.05, 8, 6), mat(0xc4332b), 0.16, 0.7, 0.52, g); }, h.at[0], h.at[1], h.face || 0);
       for (const id of [...S.did, ...(now ? [now.id] : [])]) {
         const real = shown[id] ? id : null;
         if (real) extra(`fx:${shown[real]}`, fx[shown[real]], h.at[0], h.at[1], h.face || 0);
@@ -293,7 +308,7 @@ export function createScenes({ THREE, scene, people, balls, disc, yardEnv, mesh,
       if (now?.id === 'dirtyshirt') extra('kirli', (g) => { box(0.34, 0.09, 0.28, 0xd23b2f, 0.13, 0.62, 0.45, g); box(0.1, 0.1, 0.1, 0x6b4a2a, 0.05, 0.66, 0.45, g); }, h.at[0], h.at[1], h.face || 0);
       if (now?.id === 'rubdirt') extra('toprak', (g) => { for (let i = 0; i < 7; i++) mesh(new THREE.DodecahedronGeometry(0.05), mat(0x5d3f20), 0.13 + Math.cos(i * 2.3) * 0.14, 0.6, 0.45 + Math.sin(i * 2.3) * 0.1, g); }, h.at[0], h.at[1], h.face || 0);
       if (now?.id === 'walkoff') place(helper, h.at[0] - 3.4, h.at[1] + 1.6, 'walk', -Math.PI / 2);
-      else if (now?.id === 'tell') place(helper, thing('teacher').at[0] + 1, thing('teacher').at[1] + 0.3, 'ready', -Math.PI / 2);
+      else if (now?.id === 'calladult') place(helper, thing('teacher').at[0] + 1, thing('teacher').at[1] + 0.3, 'ready', -Math.PI / 2);
       else place(helper, h.at[0] - 1.1, h.at[1] + 0.35, 'kneel', Math.PI / 2);
     }
     if (def.theme === 'yard' && sc.things.some((t) => t.id === 'staff' && !t.who) && !peek) people.hoca.root.visible = false;
@@ -350,7 +365,7 @@ export function createScenes({ THREE, scene, people, balls, disc, yardEnv, mesh,
     if (hurt) anchors.hurt = V(hurt.at[0], 1.4, hurt.at[1]);
 
     // Telefon kartları yalnız bilgi verme adımında ortadadır.
-    const tucked = (t) => t.prop === 'card' && sc.steps.some((q) => q.type === 'dial') && step.type !== 'mark';
+    const tucked = (t) => t.prop === 'card' && sc.steps.some((q) => q.type === 'dial') && step.type !== 'order';
     for (const t of sc.things) if (t.prop === 'card' && prop(t.id)) prop(t.id).visible = !tucked(t);
     if (!camSet) {
       const shown = sc.things.filter((t) => !tucked(t));

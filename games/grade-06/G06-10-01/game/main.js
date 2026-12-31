@@ -117,7 +117,7 @@ function render() {
   if (menuIds.includes('whistle') && !world.anchor('menu') && !world.anchor('whistle')) menuIds = menuIds.filter((id) => id !== 'whistle');
   for (const id of ids) {
     if (id === 'start' || spotIds.includes(id) || menuIds.includes(id)) continue;
-    const extra = id === 'whistle' ? 'whistle' : ['next', 'retry', 'done', 'call', 'okstep', 'stopstep'].includes(id) ? 'main' : id.startsWith('key-') ? 'quiet key' : 'quiet';
+    const extra = id === 'whistle' ? 'whistle' : ['next', 'retry', 'done', 'call', 'okstep', 'stopstep'].includes(id) ? 'main' : id.startsWith('mv-') ? `quiet mv ${id.slice(3)}` : id.startsWith('key-') ? 'quiet key' : 'quiet';
     ctrl.append(button(id, extra));
   }
   const menu = $('menu'); menu.replaceChildren(...menuIds.map((id) => {

@@ -84,8 +84,9 @@
     s.things[0].scrape = true;
     s.things[4].label = 'th.helper';
     s.things[4].at = [s.things[0].at[0] - 1.2, s.things[0].at[1] + 0.3];
-    const right = ['askknee', 'wash', 'press', 'bandage', 'tell'];
-    const slip = [[1, 'rubdirt', 'E_KIRLI'], [2, 'dirtyshirt', 'E_KIRLI'], [4, 'walkoff', 'E_YALNIZ'], null, [1, 'earlybandage', 'E_SIRA']][v % 5];
+    // Kana dokunulmaz, yetişkin çağrılır: bu adım her turda denetlenir. Yanlış adım, doğru adımın yerine geçer; hiçbir adım atlanmaz.
+    const right = ['askknee', 'calladult', 'wash', 'press', 'bandage'];
+    const slip = [[2, 'rubdirt', 'E_KIRLI'], [3, 'dirtyshirt', 'E_KIRLI'], [1, 'walkoff', 'E_YALNIZ'], null, [2, 'earlybandage', 'E_SIRA'], [1, 'touchblood', 'E_KIRLI']][v % 6];
     const items = right.map((id) => ({ id, ok: true }));
     if (slip) items[slip[0]] = { id: slip[1], ok: false, code: slip[2] };
     return {
@@ -104,22 +105,17 @@
     const accept = Object.fromEntries(faults.map(([p, t]) => [p, [t]]));
     return { things: [...parts, ...tools, REF(6, 0.6)], steps: [{ type: 'pair', sources: tools.map((t) => t.id), targets: parts.map((t) => t.id), accept, groups: parts.map((t) => [t.id]), code: 'E_ONLEM_TURU' }] };
   });
-  add('T10', 4, 'independent', 'hall', ['E_GORUS', 'E_ERKEN', 'E_GEC', 'E_GORMEDI', 'E_FAUL_YOK', 'E_GEREKSIZ_DURDURMA'], (v) => {
-    const kinds = rot(['side', 'front', 'far'], v % 3), dir = v % 2 ? 1 : -1;
-    const spots = kinds.map((k, i) => O(`spot${i + 1}`, 'spot', 0, 0, { kind: k, label: `spot.${i + 1}` }));
-    const att = kid(v), def = rival(att, v), mate = kid(v, 4) === def ? kid(v, 2) : kid(v, 4);
-    const contact = [3, 6, 8][v % 3];
-    const clip = (none) => ({
-      type: 'clip', targets: ['att', 'def', 'mate'], good: none ? [] : ['def'], none, from: contact, to: contact + 2,
-      early: 'E_ERKEN', late: 'E_GEC', miss: 'E_GORMEDI', wrong: 'E_FAUL_YOK', play: { kind: 'push', dir, contact, none },
-    });
-    const first = v % 4 < 2;
+  // Savunmayı kur: savunmacıyı kurallı yere koy, kollarının nasıl duracağını öğret.
+  add('T10', 4, 'independent', 'hall', ['E_FAUL_KACTI'], (v) => {
+    const dir = v % 2 ? 1 : -1, att = kid(v), def = rival(att, v), mate = kid(v, 4) === def ? kid(v, 2) : kid(v, 4);
+    const spots = rot([['front', 1.7, 0], ['back', -1.7, 0], ['beside', 0, -1.9]], v % 3).map(([id, x, z]) => O(id, 'spot', dir * x, z, { label: `spot.${id}` }));
     return {
-      vars: { name: att },
-      things: [...spots, P('att', att, 0, 0), P('def', def, 0, 0), P('mate', mate, 0, 0), REF(-5, 4)],
+      vars: { name: att, other: def },
+      play: { kind: 'defend', dir },
+      things: [...spots, P('att', att, -dir * 0.2, 0, { face: dir * Math.PI / 2 }), P('def', def, dir * 3.6, 1.8, { face: -dir * Math.PI / 2 }), P('mate', mate, -dir * 4, -2.4), REF(-4.6, 3.4)],
       steps: [
-        { type: 'spot', targets: spots.map((s) => s.id), good: spots.filter((s) => s.kind === 'side').map((s) => s.id), code: 'E_GORUS', play: { kind: 'push', dir, contact, none: !first } },
-        clip(!first), clip(first),
+        { type: 'pick', targets: spots.map((t) => t.id), good: ['front'], code: { back: 'E_FAUL_KACTI', beside: 'E_FAUL_KACTI' } },
+        menu({ def: rot(['armbent', ...some(['holdshirt', 'pusharm', 'hitball'], v, 2)], v % 3) }, [{ any: ['armbent'] }], { holdshirt: 'E_FAUL_KACTI', pusharm: 'E_FAUL_KACTI', hitball: 'E_FAUL_KACTI' }),
       ],
     };
   });
@@ -140,9 +136,10 @@
   });
   // Kart ayırma: MEB el-parmak yaralanması ve burkulma sunusundaki yapılır / yapılmaz işleri.
   add('T12', 4, 'independent', 'hall', ['E_SIRA', 'E_HAREKET', 'E_SICAK', 'E_YALNIZ'], (v) => {
-    const yes = some(['support', 'ringoff', 'softwrap', 'toclinic'], v, 3), no = some(['pullfinger', 'massage', 'hotfinger', 'keepplaying'], v, 3);
+    // Bütün yapılır ve yapılmaz işleri her turda gelir; yalnız sıraları değişir.
+    const yes = ['support', 'ringoff', 'softwrap', 'toclinic'], no = ['pullfinger', 'massage', 'hotfinger', 'keepplaying'];
     const code = { pullfinger: 'E_HAREKET', massage: 'E_SICAK', hotfinger: 'E_SICAK', keepplaying: 'E_HAREKET' };
-    const cards = rot([...yes, ...no], (v * 5 + 1) % 6).map((id, i) => O(id, 'card', -5 + i * 2, i % 2 ? 1.5 : 0.4));
+    const cards = rot([...yes, ...no], (v * 5 + 1) % 8).map((id, i) => O(id, 'card', -5.6 + i * 1.6, i % 2 ? 1.7 : 0.3));
     const who = kid(v);
     return {
       vars: { name: who },
@@ -190,15 +187,21 @@
   // Baş çarpması: bilinç, 112 tuşlama, doğru bilgi.
   add('T15', 5, 'independent', 'frisbee', ['E_SIRA', 'E_HAREKET', 'E_YALNIZ'], (v) => {
     const who = kid(v), x = [0.8, -2.2, 2.6][v % 3];
-    const say = some(['sayplace', 'saywhat', 'saycount', 'saystate', 'sayself'], v, 3), junk = some(['sayscore', 'saylater', 'sayblame'], v, 2);
-    const cards = rot([...say, ...junk], (v + 2) % 5).map((id, i) => O(id, 'card', -3.4 + i * 1.7, 2.6));
+    // 112'ye söylenecek beş bilginin beşi de her turda istenir; ilk söylenen yerdir.
+    const say = ['sayplace', 'saywhat', 'saycount', 'saystate', 'sayself'], junk = some(['sayscore', 'saylater', 'sayblame'], v, 2);
+    const cards = rot([...say, ...junk], (v * 3 + 2) % 7).map((id, i) => O(id, 'card', -4.8 + i * 1.6, i % 2 ? 3.4 : 2.3, { label: `th.${id}` }));
     return {
       vars: { name: who },
-      things: [P('hurt', who, x, 0, { pose: 'lie', face: 0.45 }), O('phone', 'phone', x + 2.4, 1.4), TEACHER(x - 2.6, -1.4), ...cards],
+      things: [P('hurt', who, x, 0, { pose: 'lie', face: 0.45 }), O('phone', 'phone', x + 2.2, 0.9), TEACHER(x - 2.6, -1.4), REF(x + 1.6, -1.2), ...cards],
       steps: [
         menu({ hurt: rot(['callname', ...some(['standup', 'shake', 'carry'], v, 2)], v % 3) }, [{ any: ['callname'] }], { standup: 'E_HAREKET', shake: 'E_HAREKET', carry: 'E_HAREKET' }),
         { type: 'dial', number: '112', keys: rot(['1', '2', '5', '0'], v % 4), code: 'E_YALNIZ' },
-        { type: 'mark', targets: cards.map((c) => c.id), must: say, may: [], miss: 'E_YALNIZ', extra: 'E_YALNIZ', noLook: true },
+        { type: 'order', phases: [['sayplace'], ['saywhat', 'saycount', 'saystate', 'sayself']], bad: Object.fromEntries(junk.map((c) => [c, 'E_YALNIZ'])), code: 'E_SIRA' },
+        // Yardım gelene kadar: hareketsiz kalsın, yanında dur, solunumunu izle.
+        menu({
+          hurt: rot(['keepstill', 'watchbreath', ...some(['situp', 'givewater'], v, 1)], v % 3),
+          ref: rot(['stayhere', ...some(['goplay', 'fetchbag'], v, 1)], v % 2),
+        }, [{ any: ['keepstill'] }, { any: ['watchbreath'] }, { any: ['stayhere'] }], { situp: 'E_HAREKET', givewater: 'E_HAREKET', goplay: 'E_YALNIZ', fetchbag: 'E_YALNIZ' }),
       ],
     };
   });
@@ -225,20 +228,22 @@
   });
 
   // ——— Bölüm: Turnuva finali (yeni durumlar) ———
-  add('T17', 6, 'transfer', 'yard', ['E_ERKEN', 'E_GEC', 'E_GORMEDI', 'E_GEREKSIZ_DURDURMA', 'E_YALNIZ', 'E_SINIR'], (v) => {
-    const dir = v % 2 ? 1 : -1;
-    const enter = [2, 5, 8][v % 3], first = v % 4 < 2;
-    const clip = (none) => ({
-      type: 'clip', targets: [], good: [], none, whistle: true, from: enter, to: enter + 2,
-      early: 'E_ERKEN', late: 'E_GEC', miss: 'E_GORMEDI', wrong: 'E_FAUL_YOK', play: { kind: 'sibling', dir, enter, none },
-    });
-    const way = (id, x, z) => O(id, 'mark', dir * x, z, { label: `th.${id}`, late: true });
+  // Küçük çocuğu götür: oyunu durdur, sonra adım adım sahanın dışından öğretmene ulaştır.
+  add('T17', 6, 'transfer', 'yard', ['E_GORMEDI', 'E_SINIR', 'E_YALNIZ'], (v) => {
+    const map = [
+      { start: [0, 1], goal: [4, 1], pitch: [], block: [[1, 1], [3, 2]] },
+      { start: [0, 2], goal: [4, 1], pitch: [[2, 1]], block: [[1, 1], [3, 1]] },
+      { start: [0, 1], goal: [4, 2], pitch: [], block: [[1, 2], [3, 1]] },
+    ][v % 3];
+    const flip = v % 2 === 1, m = ([c, r]) => [flip ? 4 - c : c, r];
+    const walk = { type: 'walk', cols: 5, rows: 3, start: m(map.start), goal: m(map.goal), block: map.block.map(m), pitch: [0, 1, 2, 3, 4].map((c) => [c, 0]).concat(map.pitch.map(m)), code: 'E_SINIR', hit: 'E_YALNIZ' };
+    const gx = -6 + walk.goal[0] * 3, gz = 3.6 + walk.goal[1] * 2.1;
     return {
-      things: [P('a', kid(v), -2, -0.5), P('b', kid(v, 2), 2, 0.6), { id: 'little', who: 'little', at: [0, 0], label: 'th.little' }, TEACHER(dir * -8, 6.6), REF(1, 2.4),
-        way('w1', -4.6, 6.8), way('w2', -6, 6.8), way('w3', -7.4, 6.6), way('x1', 0, -0.6), way('x2', -9.8, 0.4)],
+      play: { kind: 'guide' },
+      things: [P('a', kid(v), -2.4, -0.6), P('b', kid(v, 2), 2.4, 0.4), { id: 'little', who: 'little', at: [-6 + walk.start[0] * 3, 3.6 + walk.start[1] * 2.1], label: 'th.little' }, TEACHER(gx + (flip ? -1.1 : 1.1), gz), REF(0, 1.4)],
       steps: [
-        clip(!first), clip(first),
-        { type: 'order', route: true, phases: [['w1'], ['w2'], ['w3']], bad: { x1: 'E_SINIR', x2: 'E_SINIR' }, code: 'E_YALNIZ', play: { kind: 'sibling', dir, enter, none: false } },
+        menu({ ref: rot(['stopplay', 'playon', 'shout'], v % 3) }, [{ any: ['stopplay'] }], { playon: 'E_GORMEDI', shout: 'E_YALNIZ' }),
+        walk,
       ],
     };
   });

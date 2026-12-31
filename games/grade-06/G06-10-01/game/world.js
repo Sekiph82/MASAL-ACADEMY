@@ -355,22 +355,23 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
         const at = (along, depth) => V(P.x, 0, P.z).addScaledVector(u, along).addScaledVector(fwd, depth);
         // Karar verildikten sonra ayaklar yakından, yavaşça yeniden oynatılır.
         const contact = c.contact, replay = (S.step === 'result' || S.step === 'explain') && S.msg?.code !== 'E_GORUS';
-        const cm = !replay ? m : reducedMotion ? contact + 0.4 : contact - 2 + ((stageT * 0.9) % 4);
+        // Yavaş tekrar temas anında donar: ayakların değdiği (ya da değmediği) an ekranda kalır.
+        const cm = !replay ? m : reducedMotion ? contact : Math.min(contact, contact - 2 + stageT * 0.9);
         // Faulde savunmacının ayağı koşanın ayağına takılır; temizde yalnız topa değer ve arada boşluk kalır.
         const stopAt = c.foul ? -0.2 : -0.95;
         const aa = cm <= contact ? lerp(-4.4, stopAt, ramp(cm, 0, contact)) : lerp(stopAt, c.foul ? 0.6 : -1.15, ramp(cm, contact, contact + 1.4));
         // Düşen oyuncu savunmacıdan öteye, izleyene doğru devrilir: gövdeler birbirine girmez, yalnız ayaklar değer.
         const fall = c.foul ? ramp(cm, contact, contact + 1.4) : 0;
         const ap = at(aa - fall * 0.55, -fall * 0.8);
-        const dp = at(lerp(3.4, c.foul ? 0.68 : 0.55, ramp(cm, 1, contact)), lerp(1.4, c.foul ? 0.34 : 0.06, ramp(cm, 1, contact)));
+        const dp = at(lerp(3.4, c.foul ? 0.5 : 0.55, ramp(cm, 1, contact)), lerp(1.4, c.foul ? 0.2 : 0.06, ramp(cm, 1, contact)));
         const running = replay || moving;
         actor(a, ap.x, ap.z, c.foul && cm > contact + 0.2 ? 'trip' : !c.foul && cm > contact + 0.4 ? 'ready' : running && cm < contact - 0.6 ? 'run' : 'dribble', ap.x + u.x - fwd.x * fall * 1.3, ap.z + u.z - fwd.z * fall * 1.3);
         const aim = at(stopAt, 0);
         actor(d, dp.x, dp.z, cm >= contact - 0.5 ? 'tackle' : running ? 'run' : 'ready', c.foul ? aim.x : dp.x - u.x, c.foul ? aim.z : dp.z - u.z);
         balls.play.visible = true;
         const bp = cm <= contact - 1 ? at(aa + 0.55, 0)
-          : cm <= contact ? at(lerp(aa + 0.55, c.foul ? 0.35 : -0.05, ramp(cm, contact - 1, contact)), 0)
-          : c.foul ? at(0.35, -ramp(cm, contact, contact + 2) * 0.9)
+          : cm <= contact ? at(lerp(aa + 0.55, c.foul ? 0.95 : -0.05, ramp(cm, contact - 1, contact)), 0)
+          : c.foul ? at(0.95, -ramp(cm, contact, contact + 2) * 0.9)
             : at(lerp(-0.05, -0.5, ramp(cm, contact, contact + 3)), lerp(0, 3.2, ramp(cm, contact, contact + 3)));
         balls.play.position.set(bp.x, 0.22, bp.z); balls.play.rotation.z = -cm * 2.4;
         const touch = at(c.foul ? 0.05 : -0.05, c.foul ? 0.08 : 0);
@@ -384,6 +385,11 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
         const stand = V(bc.x, 0, bc.z).addScaledVector(dir, Math.hypot(P.x - bc.x, P.z - bc.z) * 0.52);
         ['can', 'sude', 'ali', 'deniz'].filter((k) => k !== attName && k !== defName).slice(0, 2).forEach((k, i) => {
           const q = stand.clone().addScaledVector(perp, i ? 0.3 : -0.26).addScaledVector(dir, i * 0.3);
+          // Pozisyon yaklaşırken izleyiciler kenara çekilir: hiçbir gövde düşen ya da kayan oyuncunun içinden geçmez.
+          for (const o of [ap, dp]) {
+            const dx = q.x - o.x, dz = q.z - o.z, gap = Math.hypot(dx, dz) || 0.01;
+            if (gap < 1.25) { q.x = o.x + dx / gap * 1.25; q.z = o.z + dz / gap * 1.25; }
+          }
           actor(people[k], q.x, q.z, 'idle', P.x, P.z);
         });
         if (choosing) {
@@ -404,7 +410,7 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
             ['can', 'sude', 'ali', 'deniz'].filter((k) => k !== attName && k !== defName).forEach((k) => { people[k].root.visible = false; });
             rings[0].visible = true; rings[0].position.set(touch.x, 0.02, touch.z); rings[0].scale.setScalar(0.6);
             cam.wantLook.set(touch.x, 0.55, touch.z); cam.wantPos.set(touch.x, 1.7, touch.z).addScaledVector(fwd, -3.7);
-            labels.push({ name: 'ui.replay', at: V(touch.x, -0.1, touch.z).addScaledVector(fwd, -1.1) });
+            labels.push({ name: 'ui.replay', at: V(touch.x, 1.1, touch.z).addScaledVector(u, -1.75) });
           } else if (S.step === 'clip') { ref.root.visible = false; cam.wantLook.set(P.x, 0.4, P.z); cam.wantPos.copy(camFor(where)); }
           else {
             const d2 = toP(where), side = V(-d2.z, 0, d2.x);
@@ -469,8 +475,6 @@ export async function createWorld(canvas, { reducedMotion = false } = {}) {
       camera.position.copy(cam.pos); camera.lookAt(cam.look);
       Object.values(people).forEach((p) => { if (p.root.visible) p.update(dt, first || reducedMotion); });
       first = false;
-      // Ad etiketleri
-      if (ref.root.visible && S.step !== 'intro' && S.step !== 'result' && task !== 'T4' && !window.GAME_RULES.DEF[task] && !S.done) labels.push({ name: 'ref', at: V(ref.pos.x, 1.85, ref.pos.z) });
       renderer.render(scene, camera);
     },
     wrong(kind) { wrongKind = kind; wrongT = 1.6; },

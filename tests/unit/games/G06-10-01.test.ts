@@ -103,12 +103,10 @@ describe('düdük anı', () => {
     for (const m of [0, 3, 7, 11]) { const S = clip(1, true); ticks(S, m); expect(attempt(act(S, 'whistle')).errorCode).toBe('E_GEREKSIZ_DURDURMA'); }
     const S = clip(1, true); ticks(S, R.LAST); expect(attempt(act(S, 'letgo')).correct).toBe(true);
   });
-  it('hep aynı anda düdük çalmak T2, T14 ve T17 görevlerini geçirmez', () => {
+  it('hep aynı anda düdük çalmak T2 ve T14 görevlerini geçirmez', () => {
     for (let base = 0; base < 30; base++) {
       const t2 = R.scenario(base, 1, 0).clips;
       expect(t2.map((c: any) => c.none).sort()).toEqual([false, true]);
-      const t17 = R.scenario(base, 16, 0).steps.filter((q: any) => q.type === 'clip');
-      expect(t17.map((q: any) => q.none).sort()).toEqual([false, true]);
     }
     const moments = new Set(Array.from({ length: 30 }, (_, b) => R.scenario(b, 1, 0).clips[0].enter));
     expect(moments.size).toBeGreaterThanOrEqual(3);
@@ -174,7 +172,9 @@ describe('ilk yardım', () => {
         ...Object.values(q.choices || {}).flatMap((l: any) => l), ...(q.items || []).map((i: any) => i.id), ...(q.sources || []), ...(q.type === 'mark' ? q.targets : []),
       ].sort()));
     };
-    for (let base = 0; base < 30; base++) for (const ti of [3, 7, 11, 14, 15, 18]) expect(options(base, ti, 0), `T${ti + 1} ${base}`).not.toBe(options(base, ti, 1));
+    for (let base = 0; base < 30; base++) for (const ti of [3, 7, 14, 15, 18]) expect(options(base, ti, 0), `T${ti + 1} ${base}`).not.toBe(options(base, ti, 1));
+    // T12: sekiz kartın hepsi her turda vardır; yerleri ve yaralanan arkadaş değişir.
+    for (let base = 0; base < 30; base++) expect(R.scenario(base, 11, 0).steps[0].sources).not.toEqual(R.scenario(base, 11, 1).steps[0].sources);
   });
   it('sıcakta içecek yalnız bilinci açık ve bulantısı olmayana verilir; uykuya meyilde 112 gerekir', () => {
     for (let base = 0; base < 30; base++) {
@@ -183,6 +183,36 @@ describe('ilk yardım', () => {
       expect(need.includes('sip'), state).toBe(state === 'dizzy');
       expect(need.includes('telladult'), state).toBe(state !== 'sleepy');
       expect(need).toContain('call112');
+    }
+  });
+  it('1000 tohumda hiçbir güvenlik adımı ya da bilgisi rastgele düşmez', () => {
+    const uniq = (list: string[]) => JSON.stringify([...list].sort());
+    for (let base = 0; base < 1000; base++) {
+      const of = (ti: number) => R.scenario(base, ti, 0);
+      const t8 = of(7).steps[0].items;
+      expect(t8.length).toBe(5);
+      for (const [i, id] of ['askknee', 'calladult', 'wash', 'press', 'bandage'].entries()) if (t8[i].ok) expect(t8[i].id).toBe(id);
+      expect(uniq(of(11).steps[0].required)).toBe(uniq(['support', 'ringoff', 'softwrap', 'toclinic', 'pullfinger', 'massage', 'hotfinger', 'keepplaying']));
+      const [call, dial, say, wait] = of(14).steps;
+      expect(call.need.flatMap((n: any) => n.any)).toEqual(['callname']);
+      expect(dial.number).toBe('112');
+      expect(say.phases[0]).toEqual(['sayplace']);
+      expect(uniq(say.phases.flat())).toBe(uniq(['sayplace', 'saywhat', 'saycount', 'saystate', 'sayself']));
+      expect(uniq(wait.need.flatMap((n: any) => n.any))).toBe(uniq(['keepstill', 'stayhere', 'watchbreath']));
+      const t16 = of(15).steps[1].need.length; expect(t16).toBe(4);
+      const t19 = of(18).steps;
+      expect(uniq(t19[0].required)).toBe(uniq(['j112', 'jstay', 'jwarm', 'jback']));
+      expect(uniq(t19[1].need.flatMap((n: any) => n.any))).toBe(uniq(['holdstill', 'watchoff']));
+    }
+  });
+  it('küçük çocuğu götürme: her haritada güvenli yol vardır; saha karesi kabul edilmez', () => {
+    for (let base = 0; base < 30; base++) {
+      const S = fresh(base); S.ti = 16; S.sc = R.scenario(base, 16, 0); S.step = 'gen'; S.si = 1; S.cell = null;
+      const q = S.sc.steps[1];
+      for (let n = 0; n < 20 && S.step === 'gen'; n++) act(S, [...R.goodActions(S)][0]);
+      expect(S.step, String(base)).toBe('result');
+      expect(S.dirty).toBe(false);
+      expect(q.pitch.length).toBeGreaterThanOrEqual(5);
     }
   });
   it('itme her zaman karşı takımdan gelir', () => {
