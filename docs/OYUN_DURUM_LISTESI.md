@@ -6,8 +6,8 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 25 |
-| 🟠 Yapılıyor | 7 |
+| 🟢 Oynanıyor, geliştiriliyor | 24 |
+| 🟠 Yapılıyor | 8 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 46 |
 | ⚪ Başlanmadı | 59 |
@@ -102,7 +102,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| [My Daily Adventure](https://era-academy.eraacademy.workers.dev/games/G06-04-01/game/) | Okul ve günlük yaşam rutinleri | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde 20 bölümün hepsi oynanıyor; karakterler yenileniyor, sonra bağımsız inceleme var. |
+| My Daily Adventure | Okul ve günlük yaşam rutinleri | 🟠 Yapılıyor | 2026-12-31 canlıdan kaldırıldı (sahip kararı): sorudaki nesneler sahnede yoktu ya da yuvarlakların altındaydı. Yeni 20 bölümlük sürüm incelemede 49/100 aldı; düzeltme sırasının başında, 75 geçince yayınlanır. |
 | Time Traveller | Günlük rutinlerin sıralanması, zaman ve sıra sayıları | 💡 Fikri seçildi | Örnek oyun seçildi: Sonic. Tasarımı ve yapımı başlamadı. |
 | Breakfast Café | Ülkelerin yemek kültürleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Restaurant Manager | Yemekler ve kültürler arası iletişim | 💡 Fikri seçildi | Örnek oyun seçildi: Papa’s yemek oyunları. Tasarımı ve yapımı başlamadı. |

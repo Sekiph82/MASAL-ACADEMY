@@ -1,3 +1,8 @@
+# 2026-12-31 — My Daily Adventure canlıdan kaldırıldı, grafik listesi 30 teknik
+- G06-04-01 sahip kararıyla canlıdan çıktı (sürüm d2491e39, 27 oyun; eski adres 404). Neden: sorudaki zil, ziyaretçi kartı ve harita sahnede yok ya da (+) yuvarlaklarının altında. Eski sürüm Codex'indi ve tam incelemeden geçmemişti; bu, sahibine zamanında söylenmedi. Yeni sürüm (0cbc08d6) 49/100; düzeltme sırasının başında.
+- `docs/ERA_GAME_GRAPHICS.md`: sahibin 26 maddelik listesinden 18 yeni teknik eklendi, 8'i zaten vardı. Yeni on sekizin ortak kitte hazır fonksiyonu yok.
+- Işık Dedektifi 1–6. bölümler (a47d6e0c), İyilik Şehri 20 görev (32b66258, incelemede), Termal Mühendis ilk parça başladı.
+
 # 2026-12-31 — Kelime Fabrikası yayında
 - G06-03-16 bf5d150a ilk kez yayınlandı (canlı sürüm af1bade2). Bağımsız inceleme 80/100, birim 56/56, canlıda robot 25 işi sonuna kadar oynadı, sayfa hatası yok. Yeni kart resmi. Takım Menajeri (basketbol) kartındaki futbol topu da düzeldi.
 - Bilinen küçük kusurlar: üç eski görevde rastgele "öğrenildi" olasılığı %6–11; "Tek kasa seç" tabelası düşen kasayı kısa süre örtüyor. Gerçek tablet, duyulan ses, öğrenci ve öğretmen denemesi yapılmadı.
