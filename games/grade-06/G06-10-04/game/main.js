@@ -596,7 +596,7 @@ import * as ERA from './era-graphics.js';
     puffs = puffs.filter((q) => now - q.at < 520);
     for (const q of puffs) {
       const k = (now - q.at) / 520, at = D.project(q.x + q.vx * k * 0.5, 0.08 + q.vy * k * 0.5, q.z);
-      g.fillStyle = `rgba(214,196,150,${0.5 * (1 - k)})`; g.beginPath(); g.arc(at.x, at.y, at.s * (0.07 + 0.14 * k), 0, 7); g.fill();
+      g.fillStyle = `rgba(214,196,150,${0.5 * (1 - k)})`; g.beginPath(); g.arc(at.x, at.y, Math.max(0, at.s * (0.07 + 0.14 * k)), 0, 7); g.fill(); // kameranın arkasındaki toz çizilmez
     }
     if (impact && now - impact.at < 130) {
       const at = D.project(impact.x, 0.3, impact.z), k = (now - impact.at) / 130;
@@ -1033,7 +1033,7 @@ import * as ERA from './era-graphics.js';
     const k = prefs.light === 'gece' ? 1 : 0.35;
     for (const [x, y, z, r] of [[-30, 7.6, -24.5, 3.4], [-7, 7.6, -24.5, 3.4], [17, 7.6, -24.5, 3.4], [40, 7.6, -24.5, 3.4], [-15, 2, -30, 5], [-10, 2, -30, 4]]) {
       const at = D.project(x, y, z), rad = r * at.s;
-      if (at.x < -rad || at.x > VW + rad) continue;
+      if (rad <= 0 || at.x < -rad || at.x > VW + rad) continue;
       const gr = g.createRadialGradient(at.x, at.y, 0, at.x, at.y, rad);
       gr.addColorStop(0, `rgba(255,205,110,${0.55 * k})`); gr.addColorStop(1, 'rgba(255,170,60,0)');
       g.fillStyle = gr; g.beginPath(); g.arc(at.x, at.y, rad, 0, 7); g.fill();
