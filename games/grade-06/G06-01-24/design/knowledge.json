@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "goal": "Karma problemler",
+  "learner": "Konuyu eksik bilen 6. sınıf öğrencisi.",
+  "rules": [
+    {
+      "id": "K1",
+      "kind": "skill",
+      "statement": "Uzunlukları aynı birime çevirip bir boşluğu tam kapatacak parçaları seçer.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-8",
+      "boundary": "exact",
+      "misconception": "Birimine bakmadan sayıları toplamak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Kalas uzunlukları",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "İki sayının en küçük ortak katını bir durumda bulur.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-4",
+      "boundary": "exact",
+      "misconception": "İki sayıyı çarpmayı her zaman en küçük sanmak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Obur'a meyve vermek",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Bir sayının 6 ile bölünebildiğini 2 ve 3 ölçütlerini birlikte kullanarak belirler.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-2",
+      "boundary": "exact",
+      "misconception": "Yalnız çift olmayı yeterli saymak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Sağlam taşa basmak",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "İki çokluğu artansız paylaştıracak en büyük grup sayısını bulur ve grubun içeriğini hesaplar.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-4",
+      "boundary": "exact",
+      "misconception": "Herhangi bir ortak böleni en büyük sanmak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Sepet sayısı kadar meyve vermek",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "statement": "Farklı birimle verilen toplam ve parçadan eksik uzunluğu bulup kurar.",
+      "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-8",
+      "boundary": "exact",
+      "misconception": "Birimleri çevirmeden çıkarmak.",
+      "misconceptionSource": "Ajan tasarım varsayımı; öğrenciyle doğrulanmadı",
+      "mechanic": "Yarım köprüyü tamamlamak",
+      "verification": "tests/unit/games/G06-01-24.test.ts"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "ui.hello": "Merhaba! Ada seni bekliyor.",
+  "ui.helloName": "Merhaba {name}! Ada seni bekliyor.",
+  "ui.again": "Baştan oyna",
+  "ui.pause": "Duraklat",
+  "ui.paused": "Oyun durdu",
+  "ui.resume": "Devam et",
+  "ui.soundOn": "Ses açık",
+  "ui.soundOff": "Ses kapalı",
+  "ui.voiceOn": "Okuma açık",
+  "ui.voiceOff": "Okuma kapalı",
+  "ui.smash": "Vur",
+  "ui.jump": "Zıpla",
+  "ui.wild": "COŞ",
+  "end.title": "Ada kurtuldu!",
+  "end.bye": "Güneşli Kuleler yeniden renklendi. Güle güle!",
+  "end.byeName": "Güneşli Kuleler yeniden renklendi. Güle güle {name}!",
+  "end.saved": "Kurtuldu",
+  "end.soon": "Yakında"
+}

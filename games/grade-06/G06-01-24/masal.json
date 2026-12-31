@@ -1,0 +1,162 @@
+{
+  "id": "G06-01-24",
+  "subjectId": "MAT",
+  "title": "Matematik Adası",
+  "topic": "Karma problemler",
+  "entry": "games/G06-01-24/game/index.html",
+  "status": "candidate_unverified",
+  "curriculumStatus": "unverified",
+  "curriculumNote": "Karma tekrar oyunu: kendi çıktısı yok (kapsam N/A). Görevler curriculum/grade-06/outcomes/MAT.json'daki doğrulanmış çıktıları kullanır; öğretmen incelemesi yapılmadı.",
+  "outcomeIds": [
+    "G6-MAT-2",
+    "G6-MAT-4",
+    "G6-MAT-7",
+    "G6-MAT-8"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-01-24-L01",
+      "title": "Köprü: metreyle santimetre",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-8"
+      ],
+      "errorCodes": [
+        "E_BIRIM",
+        "E_KISA",
+        "E_UZUN"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L02",
+      "title": "Köprü: tek başına",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-8"
+      ],
+      "errorCodes": [
+        "E_BIRIM",
+        "E_KISA",
+        "E_UZUN"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L03",
+      "title": "Obur: en küçük ortak kat",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-4"
+      ],
+      "errorCodes": [
+        "E_KAT_DEGIL",
+        "E_KAT_KUCUK_DEGIL"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L04",
+      "title": "Obur: tek başına",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-4"
+      ],
+      "errorCodes": [
+        "E_KAT_DEGIL",
+        "E_KAT_KUCUK_DEGIL"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L05",
+      "title": "Taşlar: 6 ile bölünme",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-2"
+      ],
+      "errorCodes": [
+        "E_BOL_UC",
+        "E_BOL_IKI",
+        "E_BOL_HIC"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L06",
+      "title": "Taşlar: tek başına",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-2"
+      ],
+      "errorCodes": [
+        "E_BOL_UC",
+        "E_BOL_IKI",
+        "E_BOL_HIC"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L07",
+      "title": "Sepetler: en büyük ortak bölen",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-4"
+      ],
+      "errorCodes": [
+        "E_BOL_DEGIL",
+        "E_BOL_BUYUK_DEGIL",
+        "E_SEPET_ICI"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L08",
+      "title": "Sepetler: tek başına",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-4"
+      ],
+      "errorCodes": [
+        "E_BOL_DEGIL",
+        "E_BOL_BUYUK_DEGIL",
+        "E_SEPET_ICI"
+      ]
+    },
+    {
+      "levelId": "G06-01-24-L09",
+      "title": "Yarım köprü: yeni durum",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-MAT-8"
+      ],
+      "errorCodes": [
+        "E_KALAN"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_BIRIM": "G06-01-24-L01",
+    "E_KISA": "G06-01-24-L01",
+    "E_UZUN": "G06-01-24-L01",
+    "E_KAT_DEGIL": "G06-01-24-L03",
+    "E_KAT_KUCUK_DEGIL": "G06-01-24-L03",
+    "E_BOL_UC": "G06-01-24-L05",
+    "E_BOL_IKI": "G06-01-24-L05",
+    "E_BOL_HIC": "G06-01-24-L05",
+    "E_BOL_DEGIL": "G06-01-24-L07",
+    "E_BOL_BUYUK_DEGIL": "G06-01-24-L07",
+    "E_SEPET_ICI": "G06-01-24-L07",
+    "E_KALAN": "G06-01-24-L09"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "ga-kernel.js",
+      "ga validate",
+      "Wildblocks 8bcd299e837c2d159eff400db7b9050f72bddc51 (MIT)"
+    ],
+    "customCodeRationale": "3B dünya, kahraman, canavarlar ve güçler Wildblocks'tan taşındı (MIT); MASAL öğrenme kuralları rules.js'te."
+  },
+  "assetLicenses": [
+    "MIT",
+    "OFL-1.1",
+    "CC0-1.0"
+  ],
+  "rulesDeps": [
+    "content.js"
+  ]
+}

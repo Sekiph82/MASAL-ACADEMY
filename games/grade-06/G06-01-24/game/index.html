@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-01-24" data-ga-flow="off" data-ga-state="playing">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Matematik Adası</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/look.css">
+<link rel="stylesheet" href="css/ada.css">
+</head>
+<body>
+<div id="world" data-ga-world data-ga-art-stage><canvas id="game" aria-label="Matematik Adası dünyası"></canvas></div>
+<div id="hurt"></div>
+<div id="hud">
+  <div id="tl"><div id="hearts" role="img" aria-label="Canlar"></div></div>
+  <div id="prog" hidden></div>
+  <div id="tr"><div id="gems"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10l5 7-10 12L2 10z" fill="#25cdf0"/><path d="M7 3h10l-2 7H9zM9 10h6l-3 12z" fill="#8ff0ff"/></svg><b>0</b></div></div>
+  <div id="stick"><i></i></div>
+  <button id="wild" data-quiet="1"><span data-i18n="ui.wild">COŞ</span></button>
+  <button id="smash" data-quiet="1" aria-label="Vur"></button>
+  <button id="jump" data-quiet="1" aria-label="Zıpla"></button>
+</div>
+<div id="corner">
+  <button id="voice" type="button" aria-pressed="false">Okuma kapalı</button>
+  <button id="mute" type="button" aria-pressed="false">Ses açık</button>
+  <button id="pause" type="button" data-ga-ui="pause" data-i18n="ui.pause">Duraklat</button>
+</div>
+<div id="powers" hidden></div>
+<div id="dock"><div id="combo" hidden></div><div id="hint" hidden></div><div id="ask" hidden></div></div>
+<div id="bubble" aria-live="polite"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="12" width="44" height="42" rx="12" fill="#ffd84a"/><rect x="22" y="26" width="7" height="12" rx="3" fill="#141a2b"/><rect x="36" y="26" width="7" height="12" rx="3" fill="#141a2b"/><path d="M26 44q6 5 12 0" stroke="#141a2b" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M2 24h9v7H2zM53 24h9v7h-9z" fill="#fffbe0"/></svg><p></p></div>
+<div id="banner"></div>
+<div id="toasts"></div>
+<div id="screen" hidden></div>
+<div id="pausebox" hidden role="dialog" aria-modal="true"><div class="panel"><h1 data-i18n="ui.paused">Oyun durdu</h1><button id="resume" class="btn" type="button" data-ga-ui="resume" data-i18n="ui.resume">Devam et</button></div></div>
+<div id="fade" class="on"></div>
+<script src="masal-bridge.js"></script>
+<script src="i18n.js"></script>
+<script src="content.js"></script>
+<script src="rules.js"></script>
+<script src="ga-kernel.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

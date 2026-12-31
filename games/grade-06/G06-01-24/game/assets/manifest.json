@@ -1,0 +1,857 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "fonts/OFL.txt",
+   "kind": "reference",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "fonts/display-latin-ext.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "fonts/display.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "kit/shared.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "Brandon Turner",
+    "license": "MIT",
+    "sha256": "b3c03b4d2416ce68e68e62d5f0e2584d314033fe1147fa88154d0d3fe6b7ef12",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "kit/w1.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "Brandon Turner",
+    "license": "MIT",
+    "sha256": "8ac70c08ebc3af27a7d199ba420d140afbcabc84e8443b0410c39ff2c5f43404",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "kit/w2.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "Brandon Turner",
+    "license": "MIT",
+    "sha256": "bfd582d3f56b24ea28166c0b408f1745bdb6b16b0cce6beff68db6459cfb7021",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "kit/w3.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "Brandon Turner",
+    "license": "MIT",
+    "sha256": "0399c038aaf4a4f36a4281ff985096f4634d85355a3d5717d3a85959b1da0b56",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "kit/w4.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "Brandon Turner",
+    "license": "MIT",
+    "sha256": "46b2e852ef26ec1d31f5a6b3fc5195231a7845db10b97e140a80355bb500fa3d",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "kit/w5.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "Brandon Turner",
+    "license": "MIT",
+    "sha256": "53608b9cb97460a516c46f4e69cd8e6063d0bd5904865dbd9f8252cfdba8be20",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "kit/w6.glb",
+   "kind": "model",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "Brandon Turner",
+    "license": "MIT",
+    "sha256": "2ca44ffafc6288ff513e10eb26eb5d695c3bfe7600c1beb9ca17f0451f7aaa99",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "sky/cloud_floor.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "e59afbd340dd9053efa19331fc50cb2762a456c57517ed29af7fd85f8c285f77",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "sky/cloud_heaps.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "398c0309e6c3b1da166fa26d21c77676e5a78467cd9fa64b8b1569da064c4142",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "sky/light.bin",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "da68d0a560967b672fe87736987e4d36197adf83650549907b119a83bb84abe7",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "sky/s0.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "c1512d60ef61943e27878d0eda65bf515eceddfe4a00e40d7781f60118246756",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "sky/s1.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "f23c10c748b7bdeb22ee6d41f5f8ec14abb4ed7a5c185efc4eaf828e29e1a4cb",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "sky/s2.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "0e437d0e30259393ce8d98ff9f94395733fcf8e4f0afcaebb3fdc517a3094a74",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "sky/s3.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "f046aa2f6dea0c5ba07016004dab9724d7503cc41e5d4826c459794ccb6a817c",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "sky/s4.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "83cc8bca6331ab0e00f71ce5334cbc5c7ca3a22f5063c4c3aa2e284c4ea08e90",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/m/grain.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "4e264c07c08b5e473f2d0617cfde7111d570ceb4856972a6994a2ced2d638917",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/m/leaf.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "f959cfff6829ff30b028d1f84a690542e8f1abb03b05a9940d3aaae0ffcbe279",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/m/stone.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "5898c53ed292b67aecb3664f83b28d4c5be8567d3e28806a61e4b43c4024daea",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/m/wood.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "bb20a43e5fc48e6c76e95a0b849436a4b11d9b42450d54476891fea5236c9abf",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/sea.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "f65058bc53807df65f1aa63f6d4fc4260f546f4a02d3eb7856bb85a71d8ca964",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w0/a.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "23bb58bd748aa6aaa9e66c3b64eb7cebfc85d835e125f8e66c3f87c6ee7c48c3",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w0/an.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "39a21d7395a3c79e2ff332854ba0ad913c83241c8ea0cb1bf2e0525cc2a4deb8",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w0/b.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "c9d735eb42b10cbf2b4d88f69d7fc60a676efd86ade6b588735274dc12a58a08",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w0/bn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "f2c22821deda03a7b807723f05e3e86413b3c939bf47e68aef5c1b4c88c688ed",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w0/c.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "10d95da34edbd6a1ec68749ff8f1bd5592af151733894fae8e922eb92deb1c06",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w0/cn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "624b36d4ab7bd12d76052c7c1d36b7f40c47a3b34214771045717a1aaef32738",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w0/p.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "476b725cf0342037c28739d268cd375bd650929b9d76dab4d14c953254932e42",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w0/pn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "18a97d1ab3fd9e4603b1d281aa6179834351d8ddbe573dac0f2f95d580ab81b2",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w1/a.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "302050e65c41eda26afd1342acbcca52a47ce8a4da5430b7067987aebabe46d7",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w1/an.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "727dc95572645217840bb891474b8d2eaab0469206ab9f1539d6923c3d97aad1",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w1/b.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "0e5a7b93f605aaef45f3fa89878c94f47cef4b006cf93075e32c439ef8c3e62b",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w1/bn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "b3392d95005c1e2373a76fc0e7ac262e1c20d2c17332f7ef2d03d9da13d3e0e2",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w1/c.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "4b072ff7dc4c93eda7b163d11b1a518e082d6f99bd825cc5ad98794fcf4545bb",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w1/cn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "73215a79da411ed500c6180b9ac6688f7f384761ffaac1107e6c7ac2733d698e",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w1/p.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "9ebebb4a1be2b1fe8a36268cd4b973865842e9c2b6c520506e002735bb4cd975",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w1/pn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "efa31d122a569beb58ce7be830ed0117e2bfcb68fb6f18618691afb7131dd486",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w2/a.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "6c4f135653bf654450cecaa41bab65f792d7c6996aee517a1143c7d617abd5f3",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w2/an.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "a637a827ba69acb463a54647f0d4a952bf9b59217f20e77a02afe89c7f888d78",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w2/b.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "4224e11610773b2a92aa995a3c5bad701284c905e8e194fd78e4b3471df388d3",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w2/bn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "f2c22821deda03a7b807723f05e3e86413b3c939bf47e68aef5c1b4c88c688ed",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w2/c.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "465587c476ac709b9698037c4a6f5d59e18029f04fde3a720b523ad46fedf21e",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w2/cn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "71099b80511a8e574ab68afc950c7dbe3ee6795ee39374b160e32a03a40ade47",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w2/p.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "3ac6d112865c30559cafa5003306465d6a1c3a6f3d7eb999e5bba121fcd1054f",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w2/pn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "e8402368936e417e029eb13af4d398d1da3f7714f6731a11769adf6c4ef72f84",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w3/a.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "aed117a4e3ffd681ead5d5082167548c3b7a552b0f459048a4686d0d01e424cb",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w3/an.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "8df64c998898ea77f51b2c07651a5c1b690c2dfa356398c61bea4e4a3f29029e",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w3/b.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "7b3e37180e48a2e3a9543dc324a9f9791868cd5928670cfab2148bc4e296dc18",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w3/bn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "ac9b51c7d56055becca1d8ec2a6d3cb65c1b380420da99ffb15b0022948c0b2e",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w3/c.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "b2625dab108526e1df6a0c351045df4bd4a011232c748548c806f7fe56f927b4",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w3/cn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "401a501dda5eb98af575ca1dbe8287af0d828089ef37df7c149b915da23b705f",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w3/p.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "6a1bcf0fa012984e4d1b0fe9c4c96b6b6045a5a84fc5a6c8a432947eb5604597",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w3/pn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "6a38b3cfcc7fcb8e87bcf6c9cf710089ed551760e94953a3b8328b5ac9cf1cc5",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w4/a.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "c6ac10c76a5f71d68abd255277ee8f54ed8e4716c6c161348d9b963bd5e63e5e",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w4/an.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "542d36caecf98e5dea9f34a5cdd23cef50f68732b3716aa5e7e247cd1cb0f2e4",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w4/b.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "d0192a1fd8b2b7d95f683c6784d9acb322790b909e231f6247418160ba6dc9d3",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w4/bn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "7b3f0a0d71098a017b9e1ce250d826762ba22b14e1fdf4104ae6c6c033cb0262",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w4/c.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "af822ba69ffc402b535570711ddba1cb3add4c749c7fd437c8fe467c87005712",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w4/cn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "8119f72afa2fb0bd698b2e6c1368b10067f6ac855027517b5d5f09c09cccbf34",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w4/p.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "baec6865f1f821895dac5004fc6ad705ac62fd0319a3caae3e51b2bac9b96806",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w4/pn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "8a48155fe006e8b08dc03447f828c240b1b81b4b9e7fbc60fb7986cf311636cf",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w5/a.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "93d9b57d886f6b444efa1b8ddf1d1e7e612d3bb6924f7da24c6a5c04829d3d08",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w5/an.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "4ef8c66507c23b6bf87f40cfb8de9dbde30eefaaa58708f45b5b26ad12f2402f",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w5/b.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "e2552c1c7fa69b6a07ef0960da8652a51708aa68c39c93c54936dd2a04134dbf",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w5/bn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "0ad0cd5a43d7efa8a61dcc334071d51dd9eaa0b591b6905533dcd437ec534956",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w5/c.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "5005c18a3550b17b7bf35feb8bd0226330bd1a22eb11a80f8aaf644961aefb56",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w5/cn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "7362293fe86968308f45161c9c53c13c25dfbc7910c972675ab9afc5a239ac1c",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w5/p.webp",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "2a7ae709e7860936f9db9df737ded8f8f7dc589447e0fa16de94b251e836c47f",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  },
+  {
+   "path": "tex/w5/pn.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "reuse",
+    "url": "https://github.com/a-better-life/wildblocks/tree/8bcd299e837c2d159eff400db7b9050f72bddc51",
+    "author": "ambientCG / Poly Haven (bkz. THIRD_PARTY/CREDITS.md)",
+    "license": "CC0-1.0",
+    "sha256": "a8e25c046c22e8f452333c2e94a62019396fbcd2f6932e9cb5a31b1b8656ff34",
+    "at": "2026-12-31T00:00:00.000Z"
+   }
+  }
+ ]
+}

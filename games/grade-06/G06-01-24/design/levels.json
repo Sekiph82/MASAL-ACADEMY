@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "beats": [
+    {
+      "id": "room-1",
+      "kind": "teach",
+      "intendedDifficulty": 1,
+      "rules": [
+        "K1"
+      ],
+      "newConcepts": [
+        "Metre köprüsü"
+      ],
+      "goal": "Uzunlukları aynı birime çevirip bir boşluğu tam kapatacak parçaları seçer.",
+      "minutes": 4
+    },
+    {
+      "id": "room-2",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "Obur'un ortak katı"
+      ],
+      "goal": "İki sayının en küçük ortak katını bir durumda bulur.",
+      "minutes": 4
+    },
+    {
+      "id": "room-3",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K3"
+      ],
+      "newConcepts": [
+        "6'ya bölünen taşlar"
+      ],
+      "goal": "Bir sayının 6 ile bölünebildiğini 2 ve 3 ölçütlerini birlikte kullanarak belirler.",
+      "minutes": 4
+    },
+    {
+      "id": "room-4",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K4"
+      ],
+      "newConcepts": [
+        "Ortak sepetler"
+      ],
+      "goal": "İki çokluğu artansız paylaştıracak en büyük grup sayısını bulur ve grubun içeriğini hesaplar.",
+      "minutes": 4
+    },
+    {
+      "id": "room-5",
+      "kind": "test",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K5"
+      ],
+      "newConcepts": [
+        "Yarım köprü"
+      ],
+      "goal": "Farklı birimle verilen toplam ve parçadan eksik uzunluğu bulup kurar.",
+      "minutes": 4
+    }
+  ]
+}
