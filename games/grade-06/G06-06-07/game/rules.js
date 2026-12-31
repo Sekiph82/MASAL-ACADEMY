@@ -9,7 +9,7 @@
   const LEVELS = C.TASKS.slice(0, N).map((t, i) => ({ id: `${GAME}-L${pad(i + 1)}`, n: i + 1, phase: t.phase, title: t.title }));
   const CODES = ['E_IHTIYAC', 'E_ONUR', 'E_BEKLE', 'E_SIRA', 'E_KANIT'];
   const ERROR_TO_LEVEL = Object.fromEntries(CODES.map((c) => [c, LEVELS[0].id]));
-  const VERSION = 3;
+  const VERSION = 4;
   const MIN_NOTES = 2;
   const GOAL = N + 4; // İmece: 20 ihtiyaç + 4 ayrı komşu
   const PEOPLE = ['nermin', 'dede', 'deniz', 'sevim'];
@@ -19,7 +19,7 @@
   const WISHES = { nermin: [['fig', 1], ['flower', 1], ['apple', 2]], dede: [['apple', 2], ['fish', 1], ['shell', 2]], deniz: [['shell', 2], ['apple', 1], ['fish', 1]], sevim: [['apple', 1], ['flower', 1], ['shell', 1]] };
   const fresh = () => ({ garden: Array.from({ length: PLOTS }, () => null), lost: {}, bugs: [] });
   /** Süren ihtiyaçta rol alan komşu o sırada istek dilemez. */
-  const busy = (S, id) => ['explore', 'result', 'card'].includes(S.stage) && C.TASKS[S.k].actors.some((a) => a.id === id);
+  const busy = (S, id) => ['explore', 'result', 'card'].includes(S.stage) && [...C.TASKS[S.k].actors, ...(C.TASKS[S.k].variants[S.vi].actors || [])].some((a) => a.id === id);
 
   const rnd = (S) => { S.r2 = (S.r2 + 0x6d2b79f5) >>> 0; let v = S.r2; v = Math.imul(v ^ (v >>> 15), v | 1); v ^= v + Math.imul(v ^ (v >>> 7), v | 61); return ((v ^ (v >>> 14)) >>> 0) / 4294967296; };
   const shuffle = (S, a) => { const x = a.slice(); for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(rnd(S) * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
@@ -37,27 +37,50 @@
   const noteText = (v, n) => (n.startsWith('s-') ? look(v, n.slice(2)) : ask(v, n.slice(2)))?.note;
   const has = (S, id) => S.notes.includes(`s-${id}`) || S.notes.includes(`a-${id}`);
   const evidence = (S) => variant(S).need.every((n) => has(S, n));
-  const spotOf = (S, item) => S.placed[item]?.s ?? '';
-  const itemsAt = (S, spot) => Object.keys(S.placed).filter((i) => S.placed[i].s === spot);
-  const capOf = (v, spot) => v.spots.find((s) => s.id === spot).cap || 1;
-  const turns = (v, spot, item) => (v.items.find((i) => i.id === item)?.flat ? 1 : v.spots.find((s) => s.id === spot).turn || 1);
-
-  /** İlk çiğnenen kural; hepsi tamamsa null. */
-  function failing(S) {
-    for (const r of variant(S).rules) {
-      if (r.item) { if (!r.in.includes(spotOf(S, r.item))) return r; continue; }
-      const here = itemsAt(S, r.at);
-      if (r.rot) { if (here.some((i) => r.is.includes(i) && !r.rot.includes(S.placed[i].r))) return r; continue; }
-      if (!r.is.some((i) => here.includes(i))) return r;
-    }
-    return null;
-  }
 
   function open(S) {
     const v = variant(S);
-    Object.assign(S, { stage: 'explore', notes: [], hold: null, look: null, hint: 0, result: null, say: null });
-    S.placed = Object.fromEntries(Object.entries(v.start || {}).map(([i, s]) => [i, { s, r: 0 }]));
-    S.order = shuffle(S, v.items.map((i) => i.id));
+    Object.assign(S, { stage: 'explore', notes: [], hold: null, look: null, hint: 0, result: null, say: null, did: [], reps: {}, placed: {}, slips: [] });
+    S.order = shuffle(S, v.things.map((i) => i.id));
+  }
+
+  // ------------------------------------------------------------ eylemler (deed): dünyada yapılan iş
+  const deedOf = (v, id) => v.deeds.find((d) => d.id === id);
+  /** Bu eylem şu an yapılabilir mi (elde ne var, daha önce yapıldı mı, aynı yerde başka karar verildi mi). */
+  const open2 = (S, d) => (d.with || null) === (S.hold || null) && !S.did.includes(d.id) && !(d.group && S.did.some((x) => deedOf(variant(S), x).group === d.group)) && (d.if || []).every((x) => got(S, x)) && !(d.unless && got(S, d.unless));
+  /** Dayanak bir eylem ya da “bunlardan biri” listesidir. */
+  const got = (S, n) => [].concat(n).some((x) => S.did.includes(x));
+  const wayDone = (S) => variant(S).ways.find((w) => w.need.every((n) => got(S, n)));
+  function act(S, d) {
+    // Zararı olmayan yanlış: sonucu görülür, iş sürer; ama bu deneme “kendi başına” sayılmaz.
+    if (d.soft) {
+      if (!S.slips.includes(d.id)) { S.slips.push(d.id); S.errors[d.soft.code] = (S.errors[d.soft.code] || 0) + 1; }
+      // “stays”: yanlışın izi dünyada kalır ve sonradan giderilir.
+      if (d.stays && !S.did.includes(d.id)) S.did.push(d.id);
+      S.say = { from: 'soft', id: d.id }; S.look = null;
+      return;
+    }
+    if (d.reps) { S.reps[d.id] = (S.reps[d.id] || 0) + 1; if (S.reps[d.id] < d.reps) return; }
+    S.did.push(d.id);
+    if (d.with && !d.keep) { S.placed[d.with] = d.id; S.hold = null; }
+    if (d.gives) S.hold = d.gives;
+    Object.assign(S, { say: null, look: null });
+    if (d.bad) return submit(S, d.bad);
+    const i = (d.after || []).findIndex((a) => !got(S, a));
+    if (i >= 0) return submit(S, d.early[[].concat(d.after[i])[0]] || d.early);
+    if (wayDone(S)) submit(S);
+  }
+  /** Tanığın yolu: önce dayanak, sonra ilk yolun eksik eylemi (gerekiyorsa eşyayı al ya da bırak). */
+  function nextDeed(S) {
+    const v = variant(S);
+    const first = (n) => [].concat(n).map((x) => deedOf(v, x)).find((x) => !(x.with && !x.keep && S.placed[x.with]) && !(x.unless && got(S, x.unless)));
+    let d = first(v.ways[0].need.find((n) => !got(S, n)) ?? []);
+    for (let pre; d && (pre = [...(d.if || []), ...(d.after || [])].find((a) => !got(S, a))); ) d = first(pre);
+    if (!d) return null;
+    if ((d.with || null) === (S.hold || null)) return `do-${d.id}`;
+    if (S.hold) return 'drop';
+    const giver = v.deeds.find((x) => x.gives === d.with);
+    return giver && !S.did.includes(giver.id) ? `do-${giver.id}` : `take-${d.with}`;
   }
   function init(seed) {
     const S = { v: VERSION, seed, r2: (seed >>> 0) || 1, k: 0, vi: 0, tries: 0, streak: 0, done: [], errors: {}, count: { total: 0, correct: 0, independent: 0 }, events: [],
@@ -68,28 +91,43 @@
   }
   /** Kayıt: sürüm ve içerik uyuyorsa aynen; uymuyorsa null. */
   function migrate(old) {
-    if (!old || old.v !== VERSION || !old.pocket || !old.wish || !Array.isArray(old.helped) || !(old.k >= 0 && old.k < N) || !Array.isArray(old.notes) || !Array.isArray(old.done) || !old.count || !old.errors || !old.placed) return null;
-    const v = C.TASKS[old.k]?.variants[old.vi];
-    if (!v || old.notes.some((n) => !noteText(v, n))) return null;
-    if (Object.entries(old.placed).some(([i, p]) => !v.items.some((x) => x.id === i) || !v.spots.some((s) => s.id === p.s))) return null;
-    const S = { ...fresh(), ...JSON.parse(JSON.stringify(old)), events: [] };
-    S.pocket = { ...Object.fromEntries(GOODS.map((g) => [g, 0])), ...S.pocket };
+    const obj = (o) => o && typeof o === 'object' && !Array.isArray(o);
+    if (!obj(old) || ![3, VERSION].includes(old.v) || !obj(old.pocket) || !obj(old.wish) || !obj(old.wishNo) || !Array.isArray(old.helped) || !Array.isArray(old.done)
+      || !(Number.isInteger(old.k) && old.k >= 0 && old.k < N) || !obj(old.count) || !obj(old.errors) || !Number.isFinite(old.stones)
+      || !['explore', 'result', 'card', 'map', 'free', 'done'].includes(old.stage)) return null;
+    if (old.done.some((d) => !C.TASKS[d?.k]?.variants[d.vi])) return null;
+    const v = C.TASKS[old.k].variants[old.vi];
+    if (!v) return null;
+    const base = init(Number(old.seed) || 1);
+    const S = { ...base, ...JSON.parse(JSON.stringify(old)), events: [] };
+    for (const k of Object.keys(fresh())) if (!S[k] || typeof S[k] !== typeof base[k]) S[k] = base[k];
+    if (!Array.isArray(S.garden) || !Array.isArray(S.bugs)) return null;
+    S.pocket = { ...base.pocket, ...S.pocket };
+    const sound = old.v === VERSION && Array.isArray(S.notes) && S.notes.every((n) => typeof n === 'string' && noteText(v, n))
+      && Array.isArray(S.slips) && S.slips.every((d) => deedOf(v, d)?.soft) && Array.isArray(S.did) && S.did.every((d) => deedOf(v, d)) && obj(S.placed) && obj(S.reps) && Array.isArray(S.order) && S.order.every((i) => v.things.some((t) => t.id === i))
+      && (S.hold === null || v.things.some((t) => t.id === S.hold))
+      && (S.stage !== 'result' || (obj(S.result) && typeof S.result.text === 'string'));
+    S.v = VERSION;
+    // Eski sürüm ya da bozuk iş durumu: ilerleme korunur, süren iş baştan açılır.
+    if (!sound) { if (['explore', 'result'].includes(S.stage)) open(S); else if (S.stage === 'card') { S.stage = 'map'; S.stones += 1; } else Object.assign(S, { notes: [], did: [], slips: [], placed: {}, reps: {}, hold: null, result: null, order: v.things.map((t) => t.id) }); }
     // Dört işlik eski kayıt: ada büyüdü, sıradaki işten sürer.
-    if ((S.stage === 'free' || S.stage === 'done') && S.done.length < N && S.k < N - 1) { Object.assign(S, { k: S.k + 1, vi: 0, tries: 0, streak: 0 }); open(S); S.events = []; }
+    if (['free', 'done', 'map'].includes(S.stage) && S.done.length < N && S.k < N - 1) { Object.assign(S, { k: S.k + 1, vi: 0, tries: 0, streak: 0 }); open(S); }
+    S.events = [];
     return S;
   }
 
-  function submit(S) {
-    const v = variant(S), bad = failing(S), ok = !bad;
+  function submit(S, bad) {
+    const v = variant(S), ok = !bad, way = ok ? wayDone(S) : null;
     const r = ok
-      ? { ok: true, code: null, text: v.good.text, why: v.good.why, seen: evidence(S) }
+      ? { ok: true, code: null, text: [way.text, ...(v.quiet ? [] : S.did.map((d) => deedOf(v, d).say))].filter(Boolean).join(' '), why: way.why, way: v.ways.indexOf(way), seen: evidence(S) }
       : { ok: false, code: bad.code, text: bad.text, why: bad.why, seen: evidence(S) };
     if (ok && !r.seen) { r.code = 'E_KANIT'; r.why = 'İş oldu; ama karar verdiren şeye bakmamış ya da sormamıştın. Yeni durumda önce bak.'; }
     // “Kendi başına”: yardımsız, ipuçsuz ve dayanağı toplanmış. Yanlıştan sonra art arda iki farklı durum gerekir.
-    r.clean = ok && r.seen && !guided(S) && S.hint === 0;
+    r.clean = ok && r.seen && !guided(S) && S.hint === 0 && !S.slips.length;
+    r.slip = ok && S.slips.length ? deedOf(v, S.slips[0]).soft.why : null;
     r.pass = guided(S) ? ok : r.clean && (S.tries === 0 || S.streak >= 1);
     r.first = S.tries === 0;
-    emit(S, 'attempt', { levelId: levelId(S), taskId: taskId(S), stepId: 'help', correct: ok && (guided(S) || r.seen), errorCode: r.code, hintLevel: guided(S) ? Math.max(1, S.hint) : S.hint, response: Object.entries(S.placed).map(([i, p]) => `${i}@${p.s}:${p.r}`).sort().join(',') });
+    emit(S, 'attempt', { levelId: levelId(S), taskId: taskId(S), stepId: 'help', correct: ok && (guided(S) || r.seen), errorCode: r.code, hintLevel: guided(S) ? Math.max(1, S.hint) : S.hint, response: S.did.join(',') });
     if (r.code) S.errors[r.code] = (S.errors[r.code] || 0) + 1;
     Object.assign(S, { stage: 'result', result: r, hold: null, say: null, look: null });
   }
@@ -131,25 +169,12 @@
       const owner = v.looks.find((l) => l.asks.some((q) => q.id === miss));
       return new Set([S.look === owner.id ? `ask-${miss}` : `look-${owner.id}`]);
     }
-    const want = Object.fromEntries(v.solve.map(([i, s, r]) => [i, { s, r: r || 0 }]));
-    if (S.hold && !want[S.hold]?.s) return new Set(['drop']);
-    const wrong = Object.keys(S.placed).find((i) => { const w = want[i]; if (w) return !w.s; return !v.start?.[i]; });
-    if (wrong) return new Set(S.hold === wrong ? ['drop'] : [`take-${wrong}`]);
-    for (const [i, w] of Object.entries(want)) {
-      if (!w.s) continue;
-      const p = S.placed[i];
-      if (!p || p.s !== w.s) {
-        const squatter = itemsAt(S, w.s).length >= capOf(v, w.s) ? itemsAt(S, w.s).find((x) => want[x]?.s !== w.s) : null;
-        if (squatter) return new Set([S.hold === squatter ? 'drop' : `take-${squatter}`]);
-        return new Set(S.hold === i ? [`put-${w.s}`] : [`take-${i}`]);
-      }
-      if (turns(v, p.s, i) > 1 && p.r !== w.r) return new Set(S.hold ? ['drop'] : [`turn-${i}`]);
-    }
-    return new Set(['try']);
+    const n = nextDeed(S);
+    return new Set(n ? [n] : []);
   }
 
   const RULES = {
-    LEVELS, CODES, ERROR_TO_LEVEL, VERSION, MIN_NOTES, GOAL, PEOPLE, GOODS, PLOTS, LOST, BUGS, busy, task, variant, noteText, failing, evidence, init, migrate, goodActions,
+    LEVELS, CODES, ERROR_TO_LEVEL, VERSION, MIN_NOTES, GOAL, PEOPLE, GOODS, PLOTS, LOST, BUGS, busy, task, variant, noteText, deedOf, evidence, init, migrate, goodActions,
     actions(S) {
       const a = [];
       if (S.stage === 'explore') {
@@ -157,15 +182,9 @@
         for (const l of v.looks) a.push({ id: `look-${l.id}`, type: 'look' });
         for (const q of look(v, S.look)?.asks || []) a.push({ id: `ask-${q.id}`, type: 'ask' });
         if (ready) {
-          for (const i of S.order) if (i !== S.hold) a.push({ id: `take-${i}`, type: 'take' });
-          if (S.hold) {
-            for (const s of v.spots) if (spotOf(S, S.hold) !== s.id) a.push({ id: `put-${s.id}`, type: 'put' });
-            a.push({ id: 'drop', type: 'drop' });
-          } else {
-            for (const [i, p] of Object.entries(S.placed)) if (turns(v, p.s, i) > 1) a.push({ id: `turn-${i}`, type: 'turn' });
-            const changed = v.start ? Object.keys(v.start).length !== Object.keys(S.placed).length : Object.keys(S.placed).length > 0;
-            if (changed && !task(S).auto) a.push({ id: 'try', type: 'try' });
-          }
+          for (const i of S.order) if (i !== S.hold && !(i in S.placed) && !S.hold && !v.things.find((x) => x.id === i).given) a.push({ id: `take-${i}`, type: 'take' });
+          if (S.hold) a.push({ id: 'drop', type: 'drop' });
+          for (const d of v.deeds) if (open2(S, d)) a.push({ id: `do-${d.id}`, type: 'do' });
         }
         if (!guided(S) && S.hint < (S.tries ? 2 : 1)) a.push({ id: 'hint', type: 'hint' });
       } else if (S.stage === 'result') a.push({ id: 'next', type: 'next' });
@@ -209,16 +228,9 @@
       const rest = id.slice(id.indexOf('-') + 1);
       if (id.startsWith('look-')) { note(`s-${rest}`); S.look = rest; S.say = { from: 'look', id: `s-${rest}` }; }
       else if (id.startsWith('ask-')) { note(`a-${rest}`); S.say = { from: 'ask', id: rest }; }
-      else if (id.startsWith('take-')) { delete S.placed[rest]; Object.assign(S, { hold: rest, say: null, look: null }); }
-      else if (id === 'drop') Object.assign(S, { hold: null, say: null });
-      else if (id.startsWith('put-')) {
-        const here = itemsAt(S, rest);
-        if (here.length >= capOf(v, rest)) delete S.placed[here[0]];
-        S.placed[S.hold] = { s: rest, r: turns(v, rest, S.hold) > 1 ? 1 : 0 };
-        Object.assign(S, { hold: null, say: null, look: null });
-        if (task(S).auto) submit(S);
-      } else if (id.startsWith('turn-')) { const p = S.placed[rest]; p.r = (p.r + 1) % turns(v, p.s, rest); Object.assign(S, { say: null, look: null }); }
-      else if (id === 'try') submit(S);
+      else if (id.startsWith('take-')) Object.assign(S, { hold: rest, say: null, look: null });
+      else if (id === 'drop') { S.did = S.did.filter((x) => deedOf(v, x).gives !== S.hold); Object.assign(S, { hold: null, say: null }); }
+      else if (id.startsWith('do-')) act(S, deedOf(v, rest));
       else if (id === 'hint') {
         S.hint += 1; S.look = null;
         S.say = { from: 'hint', id: v.hints[S.hint - 1] };
@@ -238,7 +250,7 @@
     phase(S) { return S.stage === 'done' ? 'done' : S.stage === 'free' ? 'free' : task(S).phase; },
     progress(S) { return S.stage === 'done' ? 1 : Math.min(0.99, S.stones / GOAL); },
     tags(S, a) {
-      if (!['take', 'put', 'try'].includes(a.type)) return [];
+      if (!['take', 'do'].includes(a.type)) return [];
       return [`K1:${goodActions(S).has(a.id) ? 'follow' : 'violate'}`];
     },
     solve(S0, limit = 900) {

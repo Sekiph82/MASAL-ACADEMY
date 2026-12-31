@@ -13,7 +13,7 @@ Programın adını verdiği ilişkili kavramlar: vicdan, şefkat, sevgi, saygı.
 
 ## Kavram tanımları (TDK Güncel Türkçe Sözlük, https://sozluk.gov.tr, 2026-12-31'de okundu)
 - merhamet: "Bir kimsenin veya bir başka canlının karşılaştığı kötü durumdan dolayı duyulan üzüntü, acıma" (?ara=merhamet)
-- saygı (1. anlam): "Değeri, üstünlüğü, yaşlılığı, yararlılığı, kutsallığı dolayısıyla bir kimseye, bir şeye karşı dikkatli, özenli, ölçülü davranmaya sebep olan sevgi duygusu; hürmet, ihtiram" (?ara=sayg%C4%B1; kartta son iki eş anlamlı çıkarıldı)
+- saygı (1. anlam): "Değeri, üstünlüğü, yaşlılığı, yararlılığı, kutsallığı dolayısıyla bir kimseye, bir şeye karşı dikkatli, özenli, ölçülü davranmaya sebep olan sevgi duygusu; hürmet, ihtiram" (?ara=sayg%C4%B1; kartta tam alıntı)
 - şefkat: "sevecenlik" (?ara=%C5%9Fefkat)
 - sevgi: "İnsanı bir şeye veya bir kimseye karşı yakın ilgi ve bağlılık göstermeye yönelten duygu; muhabbet" (?ara=sevgi)
 
@@ -21,7 +21,7 @@ Not: TDK'ye göre merhamet üzüntü ve acımayı içerir. Oyun "acımak merhame
 Kartlardaki "burada ne yaptın" cümleleri yapımcının uygulamasıdır; öğretmen onayı bekliyor.
 
 ## Açık (doğrulanmadı, oyunda yok)
-vatan, millet, bayrak, şehitlik, gazilik tanımları ve DKAB.6.3.2 b metinleri MEB ders kitabı ya da Diyanet’ten sayfa numarasıyla doğrulanmadı. 5-20. levellerin kartlarında tanım alıntısı yoktur; yalnız “Oyunun cümlesi” vardır. 1-4. kartlardaki TDK alıntıları korunur.
+vatan, millet, bayrak, şehitlik, gazilik tanımları ve DKAB.6.3.2 b metinleri MEB ders kitabı ya da Diyanet’ten sayfa numarasıyla doğrulanmadı. TDK alıntısı taşımayan kartlarda yalnız “Oyunun cümlesi” vardır.
 
 ## Din içeriği
 Bu oyunda ayet, hadis, dua, peygamber, melek ya da kutsal kişi yoktur. DKAB.6.3.2 b (İslam ahlakındaki yeri) henüz işlenmedi; eklenecekse metinler yalnız MEB ders kitabından ya da kuran.diyanet.gov.tr / hadislerleislam.diyanet.gov.tr adresinden aynen alınacak.

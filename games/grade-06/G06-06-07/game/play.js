@@ -1,7 +1,7 @@
 // İyilik Şehri — işlerin arasındaki oyun: olta, böcek filesi, dikip sulama, çiçek toplama, kayıp eşyayı sahibine götürme.
 // Düzen mintdotgg/mint-playground “boulder-cove” (MIT, 6d6f979d) oyunundan uyarlandı; lisans: THIRD_PARTY/. Öğrenme kanıtı değildir.
 const FISHING = [[9.4, 8, 1, 0], [-3, 29, 0, 1]]; // durulan yer ve suyun yönü
-const FLOWERS = [[-18, -14], [-2, -19], [19, 18], [-22, 14], [6, 19]];
+const FLOWERS = [[-23, -11], [-2, -19], [19, 18], [-22, 14], [6, 19]];
 const PLOTS = [[-6.6, 13.2], [-4.6, 15.4], [-7, 17]];
 const LOST = { gozluk: [-20, 9], oyuncak: [5.5, -19], atki: [22, 10.5] };
 const BUGS = { kelebek: [-9, 9], ugurbocegi: [7, -10], cekirge: [-18, 3] };
@@ -90,7 +90,7 @@ export function makePlay(x) {
         thing.g.visible = !st;
         thing.g.rotation.y = now;
         if (!st && moving && dist(thing.x, thing.z) < 1) K.api.step(`find-${thing.k}`);
-        if (st === 1) { const q = x.folk[x.R.LOST[thing.k]].root.position; if (dist(q.x, q.z) < 1.8) K.api.step(`return-${thing.k}`); }
+        if (st === 1 && !x.R.busy(K.S, x.R.LOST[thing.k])) { const q = x.folk[x.R.LOST[thing.k]].root.position; if (dist(q.x, q.z) < 1.8) K.api.step(`return-${thing.k}`); }
       }
       bugs.forEach((b, i) => {
         if (b.back && now > b.back) b.back = 0;

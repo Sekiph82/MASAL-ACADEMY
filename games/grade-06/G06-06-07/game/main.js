@@ -4,7 +4,7 @@ import * as THREE from './assets/three/three.module.js';
 import * as ERA from './era-graphics.js';
 import { makeKid } from './kid.js';
 import * as W from './world.js';
-import { SPOTS, itemModel, PEOPLE_ITEMS } from './sets.js';
+import { SPOTS, itemModel } from './sets.js';
 import { makePlay } from './play.js';
 import { makeAmbience } from './ambience.js';
 
@@ -20,9 +20,13 @@ let childName = '', lastAction = '';
 
 // ------------------------------------------------------------ ses
 let muted = params.has('mute'), audio = null;
+const loaded = (v) => { $('load-bar').value = v; };
+loaded(60);
 fetch('assets/audio/audio-manifest.json').then((r) => r.json()).then((manifest) => { audio = window.MasalAudio.create({ base: 'assets/audio/', manifest, muted, captionEl: $('sound-caption') }); }).catch(() => {});
 const ambience = makeAmbience();
-const play = (n) => audio?.play(n);
+let captionT = 0;
+// Ses altyazısı kısa süre görünür, sonra silinir.
+const play = (n) => { audio?.play(n); clearTimeout(captionT); captionT = setTimeout(() => { $('sound-caption').textContent = ''; }, 2500); };
 addEventListener('pointerdown', () => ambience.start());
 addEventListener('keydown', () => ambience.start());
 const syncMute = () => { const b = $('mute'); b.setAttribute('aria-pressed', String(muted)); b.textContent = t(muted ? 'ui.soundOff' : 'ui.soundOn'); audio?.setMuted(muted); ambience.setMuted(muted); };
@@ -81,7 +85,7 @@ const HOME = { nermin: [3.4, -11.2, -0.3], dede: [-9.6, 4.2, 0.6], deniz: [-12.2
 const blob = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1d2a10, transparent: true, opacity: 0.28, depthWrite: false }));
 const person = (key, parent) => { const kid = makeKid({ ...LOOKS[key], low: key !== 'player' }); kid.root.traverse((o) => { o.castShadow = false; }); const b = blob.clone(); b.position.y = 0.04; kid.root.add(b); parent.add(kid.root); return { key, kid, root: kid.root, face: 0 }; };
 const player = person('player', scene);
-player.root.position.set(-4.4, 0, 5.4); player.root.rotation.y = Math.PI * 0.85;
+player.root.position.set(-0.8, 0, 3.6); player.root.rotation.y = Math.PI * 0.85;
 const folk = Object.fromEntries(Object.keys(HOME).map((k) => { const p = person(k, scene); p.root.position.set(HOME[k][0], 0, HOME[k][1]); p.root.rotation.y = HOME[k][2]; return [k, p]; }));
 // Sevim Hanım tekerlekli sandalye kullanır: her yerde sandalyesindedir.
 {
@@ -92,29 +96,7 @@ const folk = Object.fromEntries(Object.keys(HOME).map((k) => { const p = person(
   const play0 = folk.sevim.kid.play; folk.sevim.kid.play = () => play0('wheel'); folk.sevim.kid.play();
 }
 
-// ------------------------------------------------------------ görsel parçalar
-const texLoader = new THREE.TextureLoader(), texCache = new Map();
-const ICON = {
-  'i-kucak': '<path fill="#e9a06a" stroke="#6b3d0c" stroke-width="3" d="M6 34c6 2 10 10 18 12h14c6 0 6-7 0-7H28c8-2 24-6 28-2 4 6-12 20-22 21H20L6 52z"/><circle cx="32" cy="20" r="11" fill="#d8dde2" stroke="#6b3d0c" stroke-width="3"/>',
-  'i-cagir': '<path fill="#f3c04b" stroke="#6b3d0c" stroke-width="3" d="M10 24h12l22-14v44L22 40H10z"/><path fill="none" stroke="#6b3d0c" stroke-width="4" d="M50 22q8 10 0 20"/>',
-  'i-bekle': '<path fill="none" stroke="#2f635e" stroke-width="6" d="M16 8v28h30v10H16M16 36v22M46 46v12"/>',
-  'i-zil': '<rect x="14" y="8" width="36" height="48" rx="8" fill="#e8d3a8"/><circle cx="32" cy="34" r="11" fill="#f3c04b"/>',
-};
-const iconURL = (a) => `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="256" height="256">${ICON[a]}</svg>`)}`;
-const ART = new Set('anne-kedi dede-bak dede-kirgin dede-mutlu deniz-mutlu deniz-top deniz-utanmis deniz-uzgun fidan-iyi fidan-kuru fidan-yatik i-araba i-cit i-elma i-ip i-iz i-kap i-kazik i-kova i-kutu i-simit i-su i-top i-torba kedi-islak kedi-kuru nermin-bak nermin-selam'.split(' '));
-const artURL = (a) => (ICON[a] ? iconURL(a) : `assets/${a}.webp`);
-function texture(art) {
-  if (!texCache.has(art)) { const tx = texLoader.load(artURL(art)); tx.colorSpace = THREE.SRGBColorSpace; texCache.set(art, tx); }
-  return texCache.get(art);
-}
-/** Elle boyanmış nesne resmi, dünyada dik duran kart olarak. h: yükseklik. */
-function sprite(art, h) {
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: texture(art), transparent: true, alphaTest: 0.05 }));
-  s.center.set(0.5, 0); s.scale.set(h, h, 1);
-  const fix = () => { const i = s.material.map.image; if (i?.width) s.scale.set((h * i.width) / i.height, h, 1); else setTimeout(fix, 120); };
-  fix();
-  return s;
-}
+// ------------------------------------------------------------ simgeler
 const GOOD_ICON = {
   apple: '<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="8" fill="#e2453c"/><path d="M12 7V3" stroke="#6b4526" stroke-width="2"/><ellipse cx="16" cy="5" rx="3.5" ry="1.8" fill="#5aa84a"/></svg>',
   fig: '<svg viewBox="0 0 24 24"><path d="M12 3c1 3 8 7 8 12s-4 7-8 7-8-2-8-7 7-9 8-12z" fill="#7a4a9a"/><path d="M12 2v4" stroke="#6f8b3a" stroke-width="2.4"/></svg>',
@@ -127,94 +109,67 @@ const gname = (g) => t(`good.${g}`);
 
 // ------------------------------------------------------------ ihtiyaç yerleri
 const CENTERS = C.TASKS.map((task) => SPOTS[task.id].c);
-/** content.js'teki düz sahne ölçüsünü (x%, y%) adadaki yere çevirir. */
-const spot = (k, x, y) => ({ x: CENTERS[k][0] + (x - 50) * 0.15, z: CENTERS[k][1] + (y - 68) * 0.2 });
-const local = (k, p) => ({ x: CENTERS[k][0] + p[0], z: CENTERS[k][1] + p[1], y: p[2] });
-const setOf = (k) => SPOTS[C.TASKS[k].id];
-const spotPos = (k, s) => (setOf(k).spots?.[s.id] ? local(k, setOf(k).spots[s.id]) : { ...spot(k, s.x, s.y + 8), y: 0 });
+/** İş merkezine göre [dx, dz] → ada konumu. */
+const local = (k, p) => ({ x: CENTERS[k][0] + p[0], z: CENTERS[k][1] + p[1] });
 const PERSONS = new Set(Object.keys(HOME));
+/** Komşuların güler yüzlü resmi (balon, kart, albüm). */
+const FACE = { dede: 'dede-mutlu', deniz: 'deniz-mutlu', nermin: 'nermin-selam' };
+const actorsOf = (task, v) => [...(task.actors || []), ...(v.actors || [])];
+/** Bir şeyin yeri: komşunun yanı ya da işe göre ölçü. */
+const posOf = (k, o) => (o.who ? { x: folk[o.who].root.position.x, z: folk[o.who].root.position.z } : local(k, o.at));
 const needGroups = new Map();
 const tickers = [];
-let actorMove = null;
-function actorModel(a, art) {
-  if (a.id === 'kedi') return W.cat(art === 'kedi-islak' ? 0x9a8a80 : 0xf0a654, 0.85);
-  if (a.id === 'fidan') return W.sapling(art === 'fidan-kuru' ? 'kuru' : art === 'fidan-yatik' ? 'yatik' : 'iyi');
-  return null;
-}
-const itemPos = (k, i, n) => ({ x: CENTERS[k][0] + (i - (n - 1) / 2) * 1.75, z: CENTERS[k][1] + 2.8 });
-/** Yerinde duran, sırada bekleyen ya da karenin dışına çıkan eşyanın yeri. */
-function itemSpot(S, k, v, id) {
-  const i = v.items.findIndex((x) => x.id === id), set = setOf(k), pl = S.placed[id];
-  if (pl) {
-    const s = v.spots.find((x) => x.id === pl.s), p = spotPos(k, s), mates = Object.keys(S.placed).filter((x) => S.placed[x].s === pl.s), m = mates.indexOf(id);
-    return { x: p.x + (mates.length > 1 ? (m - (mates.length - 1) / 2) * 0.75 : 0), z: p.z + (mates.length > 2 && m % 2 ? 0.4 : 0), y: p.y || 0.02, r: pl.r };
-  }
-  if (set.rest && v.start?.[id]) { const n = Object.keys(v.start).indexOf(id); return { x: CENTERS[k][0] + set.rest[0] + (n % 2) * 0.5 - 0.25, z: CENTERS[k][1] + set.rest[1] + Math.floor(n / 2) * 0.4, y: 0.5, r: 0 }; }
-  return { ...itemPos(k, i, v.items.length), y: 0.02, r: 0 };
-}
-const turnAngle = (task, r) => (task.id === 'ruzgar' ? [Math.PI / 2, 0, -Math.PI / 2][r] : r * (Math.PI / 2));
-const turnable = (v, pl, id) => (v.items.find((i) => i.id === id)?.flat ? 1 : v.spots.find((s) => s.id === pl.s).turn || 1) > 1;
 let carried = null;
-/** İşin adadaki görüntüsü: bitmiş işler değişmiş hâliyle kalır. */
-function needScene(k, vi, state, S) {
-  const task = C.TASKS[k], v = task.variants[vi], g = new THREE.Group(), set = SPOTS[task.id];
-  const happy = state === 'ok', live = S && state !== 'kept';
-  const poses = happy || state === 'kept' ? v.good.poses : {};
-  for (const a of task.actors) {
-    const art = poses[a.id] ?? v.actorArt?.[a.id] ?? a.art, m = actorModel(a, art);
-    if (!m) continue;
-    const p = set.actors?.[a.id] ? local(k, set.actors[a.id]) : spot(k, a.x, a.y); m.position.set(p.x, 0, p.z); g.add(m);
+const shownBy = (p, did) => (!p.from || [].concat(p.from).some((d) => did.includes(d))) && !(p.until && [].concat(p.until).some((d) => did.includes(d)));
+/** İşin adadaki görüntüsü: eylemler dünyayı değiştirir; bitmiş işler değişmiş hâliyle kalır. */
+function needScene(k, vi, S) {
+  const task = C.TASKS[k], v = task.variants[vi], g = new THREE.Group();
+  // Bitmiş işte tanığın yolu yapılmış sayılır.
+  const did = S ? S.did : v.ways[0].need.map((n) => [].concat(n)[0]);
+  const place = (model, at, o = {}) => {
+    const m = itemModel(model, (f) => S && tickers.push({ f, at: clock })), q = local(k, at);
+    m.position.set(q.x, o.y || 0, q.z); if (o.s) m.scale.setScalar(o.s); if (o.ry) m.rotation.y = o.ry; g.add(m); return m;
+  };
+  for (const p of v.props || []) if (shownBy(p, did) && (S || (p.from && !p.once))) place(p.model, p.at, p);
+  if (!S) return g;
+  for (const th of v.things) {
+    if (S.hold === th.id) {
+      if (th.person) continue;
+      const m = itemModel(th.model); m.position.set(0, 0.8, 0.75); m.scale.setScalar(0.6); carried = m; player.root.add(m); continue;
+    }
+    if (!th.given && !th.person && !(th.id in S.placed)) place(th.model, th.at);
   }
-  const put = (art, x, y, h) => { if (!ART.has(art)) return; const p = spot(k, x, y), s = sprite(art, h); s.position.set(p.x, 0.02, p.z); g.add(s); };
-  if (state !== 'kept') for (const p of v.props || []) if (!(happy && task.id === 'merdiven')) put(p.art, p.x, p.y, 0.55);
-  if (happy || state === 'kept') for (const p of v.good.shows) {
-    if (p.art === 'anne-kedi') { const q = spot(k, p.x, p.y), m = W.cat(0xd98a3c, 1.2); m.position.set(q.x, 0, q.z); g.add(m); } else put(p.art, p.x, p.y, Math.max(0.55, p.h * 0.055));
+  // Konan nesne konduğu yerde durur (bırakılan eylem onu saklamadıysa).
+  for (const [id, d] of Object.entries(S.placed)) {
+    const deed = v.deeds.find((x) => x.id === d), th = v.things.find((x) => x.id === id);
+    if (deed.hide || !deed.at || th.person) continue;
+    const q = local(k, deed.at); const m = itemModel(th.model); m.position.set(q.x, deed.y || 0.05, q.z); g.add(m);
   }
-  if (!live) return g;
-  // İşe özgü sahne ve sonuç hareketi.
-  if (set.build) {
-    const scenery = new THREE.Group(); const moving0 = tickers.length;
-    const solved = Object.fromEntries(v.solve.map(([i, s]) => [i, { s }]));
-    set.build(scenery, { S: state === 'ok' && S.stage === 'card' && !Object.keys(S.placed).length ? null : S, v, vi, state, solved, tick: (f) => tickers.push({ f, at: clock }) });
-    if (tickers.length === moving0) W.mergeStatic(scenery, new Set()); // hareketsiz sahne: az çizim çağrısı
-    scenery.position.set(CENTERS[k][0], 0, CENTERS[k][1]); g.add(scenery);
-  }
-  if (set.actorMove) actorMove = { at: clock, f: (tm) => set.actorMove({ vi, state }, tm), k };
-  const shown = S.stage !== 'explore' || S.notes.length >= R.MIN_NOTES;
-  for (const it of v.items) {
-    const pl = S.placed[it.id];
-    if (PEOPLE_ITEMS[it.id] || (!pl && !shown)) continue;
-    const m = itemModel(it);
-    if (S.hold === it.id) { m.position.set(0, 0.85, 0.75); m.scale.setScalar(it.card ? 0.55 : 0.6); carried = m; player.root.add(m); continue; }
-    const p = itemSpot(S, k, v, it.id);
-    m.position.set(p.x, p.y, p.z); if (pl && turnable(v, pl, it.id)) m.rotation.y = turnAngle(task, pl.r); g.add(m);
-  }
-  if (S.stage === 'explore' && S.hold) for (const s of v.spots) { const p = spotPos(k, s), ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.07, 8, 32), W.mat(0xffe28a, { emissive: 0xffa51e, emissiveIntensity: 0.8 })); ring.rotation.x = Math.PI / 2; ring.position.set(p.x, (p.y || 0) + 0.08, p.z); ring.userData.pulse = 1; g.add(ring); }
+  // Sahnenin kımıldamayan parçaları tek ağlarda toplanır (çizim çağrısı azalır).
+  W.mergeStatic(g, new Set(g.children.filter((c) => c.userData.live)));
   return g;
 }
 /** Sahneyi kurallardaki duruma göre yeniden kurar; komşuları işin başına ya da evine gönderir. */
 let sceneKey = '';
 function syncScene(S) {
-  const key = [S.stage, S.k, S.vi, S.hold, S.notes.length >= R.MIN_NOTES, JSON.stringify(S.placed), S.done.length].join('|');
+  const key = [S.stage, S.k, S.vi, S.hold, S.did.join(), S.done.length].join('|');
   if (key === sceneKey) return; sceneKey = key;
-  for (const g of needGroups.values()) scene.remove(g);
-  needGroups.clear(); tickers.length = 0; actorMove = null;
+  for (const g of needGroups.values()) { scene.remove(g); g.traverse((o) => o.geometry?.dispose()); }
+  needGroups.clear(); tickers.length = 0;
   if (carried) { player.root.remove(carried); carried = null; }
-  // Bitmiş işlerin izi kalır (yalnız hayvan, fidan, küçük eşya).
-  for (const d of S.done) if (d.k !== S.k) { const g = needScene(d.k, d.vi, 'kept'); needGroups.set(d.k, g); scene.add(g); }
+  // Bitmiş işin izi, süren işin yerine taşmıyorsa görünür.
+  for (const d of S.done) if (d.k !== S.k && Math.hypot(CENTERS[d.k][0] - CENTERS[S.k][0], CENTERS[d.k][1] - CENTERS[S.k][1]) > 10) { const g = needScene(d.k, d.vi); needGroups.set(d.k, g); scene.add(g); }
   const active = ['explore', 'result', 'card'].includes(S.stage);
-  if (active) { const state = S.stage === 'card' || (S.stage === 'result' && S.result.ok) ? 'ok' : S.stage === 'result' ? 'bad' : 'open'; const g = needScene(S.k, S.vi, state, S); needGroups.set(S.k, g); scene.add(g); }
-  const task = C.TASKS[S.k], v = R.variant(S), set = setOf(S.k);
+  if (active) { const g = needScene(S.k, S.vi, S); needGroups.set(S.k, g); scene.add(g); }
+  const task = C.TASKS[S.k], v = R.variant(S), ok = S.stage === 'card' || (S.stage === 'result' && S.result.ok);
+  const cast = active ? Object.fromEntries(actorsOf(task, v).map((a) => [a.id, a])) : {};
   for (const [id, p] of Object.entries(folk)) {
-    const a = active && task.actors.find((x) => x.id === id);
-    const item = active && PEOPLE_ITEMS[id] && v.items.find((i) => i.id === id), shown = item && (S.placed[id] || S.notes.length >= R.MIN_NOTES || S.stage !== 'explore');
-    if (a) {
-      const o = set.actors?.[id], q = o ? local(S.k, o) : spot(S.k, a.x, a.y), ok = S.stage === 'card' || (S.stage === 'result' && S.result.ok);
-      p.root.position.set(q.x, 0, q.z); p.root.rotation.y = o ? o[2] : a.x > 55 ? -0.5 : 0.5;
-      const art = (ok ? v.good.poses[id] : null) ?? v.actorArt?.[id] ?? a.art;
-      p.kid.play(o?.[3] ?? (/uzgun|utanmis|kirgin/.test(art) ? (id === 'deniz' && !ok ? 'sit' : 'sad') : ok && /mutlu|top/.test(art) ? 'cheer' : S.stage === 'result' ? 'sad' : 'idle'));
-    } else if (shown) {
-      if (S.hold !== id) { const q = itemSpot(S, S.k, v, id); p.root.position.set(q.x, 0, q.z); p.root.rotation.y = 0; p.kid.play('idle'); }
+    const a = cast[id], item = active && v.things.find((t) => t.person === id);
+    if (item) {
+      if (S.hold !== item.id) { const deed = v.deeds.find((d) => d.id === S.placed[item.id]), q = local(S.k, deed?.at || item.at); p.root.position.set(q.x, 0, q.z); p.root.rotation.y = 0; p.kid.play(ok ? 'cheer' : 'idle'); }
+    } else if (a) {
+      const q = local(S.k, a.at); p.root.position.set(q.x, 0, q.z); p.root.rotation.y = a.ry;
+      p.kid.play(ok ? v.good.poses[id] || 'idle' : S.stage === 'result' ? 'sad' : a.pose || 'idle');
     } else {
       p.root.position.set(HOME[id][0], 0, HOME[id][1]); p.root.rotation.y = HOME[id][2]; p.kid.play('idle');
     }
@@ -256,6 +211,10 @@ function firework(now) {
 
 // ------------------------------------------------------------ yürüme
 let inside = null, fading = 0, goal = null, moving = 0;
+// Bekleme: o yerde gerçekten durmak gerekir; yürüyünce bozulur.
+let dwell = null;
+const dwellRing = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.09, 8, 40), W.mat(0xffe28a, { emissive: 0xffa51e, emissiveIntensity: 0.9 }));
+dwellRing.rotation.x = Math.PI / 2; dwellRing.visible = false; scene.add(dwellRing);
 const keys = { up: false, down: false, left: false, right: false };
 const blocked = (x, z) => {
   if (inside) return Math.abs(x - inside.x0) > 4.4 || z < -3.1 || z > 3.6 || inside.room.solid.some((b) => Math.hypot(x - b.x, z - b.z) < b.r);
@@ -300,7 +259,7 @@ function step(dt, now) {
   }
   moving -= dt;
   p.y = bridgeY(p.x, p.z);
-  const hold = K.S.hold && K.S.stage === 'explore' && !PEOPLE_ITEMS[K.S.hold];
+  const hold = K.S.hold && K.S.stage === 'explore' && !R.variant(K.S).things.find((x) => x.id === K.S.hold)?.person;
   player.kid.play(moving > 0 ? (hold ? 'holdwalk' : 'run') : hold ? 'hold' : 'idle');
 }
 
@@ -312,32 +271,31 @@ const HAND = '<i class="mag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#
 const NEAR = 3.4;
 /** Uzaktayken yalnız küçük bir iğne (nesneyi örtmez), yaklaşınca adı yazar. */
 const tag = (m, label, icon) => { const near = dist(m.x, m.z) < NEAR; return { ...m, cls: `${m.cls}${near ? '' : ' pin'}`, aria: label, html: near ? `${icon || ''}<span>${esc(label)}</span>` : icon || (/^\d/.test(label) ? `<b>${esc(label)}</b>` : HAND) }; };
-function markers(S) {
-  const out = [], v = R.variant(S), task = C.TASKS[S.k], set = setOf(S.k), legal = new Set(R.actions(S).map((a) => a.id));
+function allMarkers(S) {
+  const out = [], v = R.variant(S), task = C.TASKS[S.k], legal = new Set(R.actions(S).map((a) => a.id));
   if (inside) return inside.exit;
   const add = (m) => { if (legal.has(m.id) || m.run) out.push(m); };
   if (S.stage === 'explore') {
-    if (!S.hold) for (const l of v.looks) {
-      const actor = task.actors.find((a) => a.id === l.id) || task.actors.find((a) => Math.abs(a.x - l.x) < 3 && Math.abs(a.y - l.y) < 26 && a.id !== 'nermin');
-      const o = set.looks?.[l.id];
-      const q = o ? local(S.k, o) : actor ? spot(S.k, actor.x, actor.y) : spot(S.k, l.x, l.y + 8);
-      const person = PERSONS.has(l.id) && folk[l.id];
-      const tall = o ? o[2] : actor ? (PERSONS.has(actor.id) ? 2.15 * LOOKS[actor.id].scale : actor.id === 'fidan' ? (l.id === 'govde' ? 1 : l.id === 'toprak' ? 0.1 : 2.6) : 1.5) : l.y > 70 ? 0.1 : 0.9 + Math.max(0, 62 - l.y) * 0.06;
-      const px = person && task.actors.some((a) => a.id === l.id) ? person.root.position : q;
-      add(tag({ id: `look-${l.id}`, x: px.x, z: px.z, y: tall, cls: `look${seen(S, l.id) ? ' seen' : ''}`, stand: 1.5 }, l.label, MAG));
+    for (const l of v.looks) {
+      if (S.hold && !l.who) continue;
+      if (S.hold && v.deeds.some((d) => d.who === l.who && legal.has(`do-${d.id}`))) continue;
+      const q = posOf(S.k, l);
+      add(tag({ id: `look-${l.id}`, x: q.x, z: q.z, y: l.y ?? (l.who ? 2.15 * LOOKS[l.who].scale + 0.3 : 1.5), cls: `look${seen(S, l.id) ? ' seen' : ''}`, stand: 1.5 }, l.label, MAG));
     }
-    if (!S.hold && S.notes.length >= R.MIN_NOTES) for (const id of S.order) {
-      if (S.placed[id]) continue;
-      const i = v.items.findIndex((x) => x.id === id), p = itemSpot(S, S.k, v, id);
-      add(tag({ id: `take-${id}`, x: p.x, z: p.z, y: -0.1, cls: 'item', stand: 0.9, low: i % 2 }, v.items[i].label));
+    if (!S.hold) for (const [i, th] of v.things.entries()) {
+      if (S.placed[th.id] || th.given) continue;
+      const q = th.person ? posOf(S.k, { who: th.person }) : local(S.k, th.at);
+      add(tag({ id: `take-${th.id}`, x: q.x, z: q.z, y: th.person ? 1.2 : -0.1, cls: 'item', stand: 0.9, low: i % 2 }, th.label));
     }
-    if (S.hold) for (const s of v.spots) { const p = spotPos(S.k, s); add(tag({ id: `put-${s.id}`, x: p.x, z: p.z, y: (p.y || 0) + 0.45, cls: 'put', stand: 0.9 }, s.label)); }
-    if (!S.hold) for (const [id, pl] of Object.entries(S.placed)) {
-      const p = itemSpot(S, S.k, v, id), label = v.items.find((i) => i.id === id).label, here = dist(p.x, p.z) < NEAR;
-      if (here && turnable(v, pl, id)) add({ id: `turn-${id}`, x: p.x, z: p.z, y: p.y + 1.7, cls: 'put', stand: 1.2, html: `<span>${esc(t('ui.turn', { how: task.turnNames?.[pl.r] ?? '' }))}</span>` });
-      add(tag({ id: `take-${id}`, x: p.x, z: p.z, y: p.y + 0.9, cls: 'item', stand: 0.9 }, `${t('ui.takeBack')}: ${label}`));
+    // Yapılacak iş yerinde yazar: uzaktayken küçük el, yaklaşınca adı.
+    const stack = {};
+    for (const d of v.deeds) {
+      if (!legal.has(`do-${d.id}`)) continue;
+      const q = d.stay ? local(S.k, d.at) : posOf(S.k, d), spot = `${Math.round(q.x * 2)}|${Math.round(q.z * 2)}`, n = (stack[spot] = (stack[spot] || 0) + 1) - 1;
+      const count = d.reps && S.reps[d.id] ? ` ${S.reps[d.id]}/${d.reps}` : '';
+      const m = { id: `do-${d.id}`, x: q.x, z: q.z, y: (d.who ? 2.15 * LOOKS[d.who].scale + 0.9 : 0.45) + n * 0.6, cls: `put${d.stay ? ' wait' : ''}`, stand: d.stay ? 0.1 : d.who ? 1.4 : 1, dwell: d.stay, act: d.stay ? t('act.wait') : t('act.do') };
+      add(tag(m, `${d.label}${count}`));
     }
-    if (!task.auto && legal.has('try')) { const p = local(S.k, [0, 1.2, 0.6]); add({ id: 'try', x: p.x, z: p.z, y: 0.6, cls: 'try', stand: 0.6, html: `<span>${esc(task.go || t('ui.try'))}</span>` }); }
   }
   for (const id of R.PEOPLE) { const w = S.wish[id]; if (w && legal.has(`give-${id}`)) { const p = nbrPos(id); add({ id: `give-${id}`, x: p.x, z: p.z, y: 2.3, cls: 'give', html: `${gicon(w.t)}<span>${esc(t('ui.give', { who: NAME[id] }))}</span>`, stand: 1.3 }); } }
   island.fruitTrees.forEach((tr, i) => { if (stock[i].n > 0 && dist(tr.x, tr.z) < 7 && legal.has(`get-${tr.kind}`)) out.push({ id: `get-${tr.kind}`, key: `tree${i}`, x: tr.x, z: tr.z, y: 2.3, cls: 'tree', html: `${gicon(tr.kind)}<span>${esc(t('ui.shake'))}</span>`, stand: 1.4, tree: i }); });
@@ -346,13 +304,31 @@ function markers(S) {
   out.push(...games.markers(S, legal));
   return out;
 }
+/** Ekranda en çok üç yazılı balon: en yakın olanlar. Ötekiler küçük büyüteç; ağaç, kapı ve dilek balonu yalnız yanındayken. */
+function markers(S) {
+  const list = allMarkers(S).filter((m) => m.cls.startsWith('tree') ? dist(m.x, m.z) < 2.8 : m.cls.startsWith('door') && !inside ? dist(m.x, m.z) < 3.5 : true);
+  const rank = (m) => (/^(look|item|put)/.test(m.cls) ? 0 : 10) + dist(m.x, m.z);
+  const named = list.filter((m) => !/\bpin\b/.test(m.cls)).sort((a, b) => rank(a) - rank(b));
+  const work = named.some((m) => /^(look|item|put)/.test(m.cls));
+  let n = 0;
+  return list.map((m) => {
+    // Uzaktaki eylem ve eşya hiç balon açmaz: yaklaşınca görünür.
+    if (/^(put|item)/.test(m.cls) && dist(m.x, m.z) > 6) return null;
+    if (!named.includes(m)) return { ...m, html: MAG };
+    const side = /^(tree|door|give)/.test(m.cls);
+    if (!(side && work) && named.indexOf(m) < 3 && n++ < 3) return m;
+    return side ? null : { ...m, cls: `${m.cls} pin`, html: MAG };
+  }).filter(Boolean);
+}
 const MAG = '<i class="mag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2f635e" stroke-width="3" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></i>';
 
 /** Bir dokunuş: oraya yürü, sonra yap. Ağaç ve kabukta toplama yürüyerek olur. */
 function activate(m) {
   if (!started) begin();
+  dwell = null;
   const act = () => {
     const p = player.root.position;
+    if (m.dwell) { dwell = { id: m.id, left: m.dwell, x: p.x, z: p.z }; toast(t('toast.wait')); return; }
     if (Math.hypot(m.x - p.x, m.z - p.z) > 0.3) player.root.rotation.y = Math.atan2(m.x - p.x, m.z - p.z);
     if (m.run) return m.run();
     if (m.after) { if (K.api.step(m.id)) m.after(); return; }
@@ -419,11 +395,12 @@ function hud() {
   let text = '';
   if (active) {
     if (S.say?.from === 'hint') text = S.say.id;
-    else if (S.hold) text = t('fb.hold', { item: v.items.find((i) => i.id === S.hold).label });
-    else if (S.notes.length >= R.MIN_NOTES) text = !task.auto && Object.keys(S.placed).length ? t('fb.try', { go: task.go || t('ui.try') }) : t('fb.items');
+    else if (S.say?.from === 'soft') { const d = v.deeds.find((x) => x.id === S.say.id).soft; text = `${d.text} ${d.why}`; }
+    else if (S.hold) { const h = v.things.find((i) => i.id === S.hold); text = t(h.person ? 'fb.lead' : 'fb.hold', { item: h.label }); }
+    else if (S.notes.length >= R.MIN_NOTES) text = t('fb.items');
     else text = S.tries ? t('fb.repeat') : v.intro;
   } else if (S.stage === 'free') text = t('fb.free');
-  $('feedback').textContent = text; $('say').hidden = !text; $('say').dataset.tone = S.say?.from === 'hint' ? 'hint' : '';
+  $('feedback').textContent = text; $('say').hidden = !text; $('say').dataset.tone = ['hint', 'soft'].includes(S.say?.from) ? 'hint' : '';
   $('hint').hidden = !R.actions(S).some((a) => a.id === 'hint');
   $('drop').hidden = !(active && S.hold);
   // Sonuç ve söz kartı.
@@ -432,10 +409,10 @@ function hud() {
     const r = S.result, guided = task.phase === 'guided';
     const head = !r.ok ? 'res.no' : r.pass ? 'res.ok' : r.seen || guided ? 'res.again' : 'res.unseen';
     const why = r.pass || !r.ok ? r.why : r.seen ? t(S.hint ? 'res.aided' : 'res.twice') : r.why;
-    out.innerHTML = `<div><h3>${esc(t(head))}</h3><p>${esc(r.text)}</p><p class="why">${esc(why)}</p><button type="button" class="big" data-ga-action="next">${esc(t(r.pass ? 'ui.next' : guided ? 'ui.tryAgain' : 'ui.retry'))}</button></div>`;
+    out.innerHTML = `<div><h3>${esc(t(head))}</h3><p>${esc(r.text)}</p><p class="why">${esc(why)}</p>${r.slip ? `<p class="why">${esc(t('res.slip', { why: r.slip }))}</p>` : ''}<button type="button" class="big" data-ga-action="next">${esc(t(r.pass ? 'ui.next' : guided ? 'ui.tryAgain' : 'ui.retry'))}</button></div>`;
   } else if (S.stage === 'card') {
-    const c = task.card, a = task.actors[0], art = v.good.poses[a.id] ?? v.actorArt?.[a.id] ?? a.art;
-    out.innerHTML = `${ART.has(art) ? portrait(art) : ''}<div><h3>${esc(t('card.head', { word: c.word }))}</h3>${c.def ? `<p>“${esc(c.def)}” <small>${esc(t('card.src'))}</small></p>` : ''}<p class="why"><small>${esc(t('card.ours'))}</small> ${esc(c.ours)}</p><button type="button" class="big" data-ga-action="map">${esc(t('ui.stone'))}</button></div>`;
+    const c = task.card, art = FACE[actorsOf(task, v)[0]?.id];
+    out.innerHTML = `${art ? portrait(art) : ''}<div><h3>${esc(t('card.head', { word: c.word }))}</h3>${c.def ? `<p>“${esc(c.def)}” <small>${esc(t('card.src'))}</small></p>` : ''}<p class="why"><small>${esc(t('card.ours'))}</small> ${esc(c.ours)}</p><button type="button" class="big" data-ga-action="map">${esc(t('ui.stone'))}</button></div>`;
   } else out.innerHTML = '';
   out.hidden = !out.innerHTML;
   if (S.stage !== 'done') over(false);
@@ -443,21 +420,20 @@ function hud() {
 }
 function bubble(S) {
   const el = $('bubble'), v = R.variant(S);
-  const l = S.stage === 'explore' && S.look && S.say && S.say.from !== 'hint' && v.looks.find((x) => x.id === S.look);
+  const l = S.stage === 'explore' && S.look && S.say && ['look', 'ask'].includes(S.say.from) && v.looks.find((x) => x.id === S.look);
   if (!l) { el.hidden = true; el.dataset.key = ''; return; }
   $('say').hidden = true;
   const key = `${S.k}|${S.vi}|${S.look}|${S.say.id}|${S.notes.length}`;
   if (el.dataset.key === key) return; el.dataset.key = key;
-  const task = C.TASKS[S.k], a = task.actors.find((x) => x.id === l.id);
-  const line = S.say.from === 'ask' ? `“${l.asks.find((q) => q.id === S.say.id).a}”` : l.note;
-  el.innerHTML = `<header>${a && ART.has(v.actorArt?.[a.id] ?? a.art) && PERSONS.has(a.id) ? portrait(v.actorArt?.[a.id] ?? a.art) : ''}<b>${esc(l.label)}</b><button type="button" id="shut" aria-label="${esc(t('ui.close'))}">✕</button></header><p data-ga-feedback data-ga-confirmed="${esc(lastAction)}">${esc(line)}</p>`;
+    const line = S.say.from === 'ask' ? `“${l.asks.find((q) => q.id === S.say.id).a}”` : l.note;
+  el.innerHTML = `<header>${FACE[l.who] ? portrait(FACE[l.who]) : ''}<b>${esc(l.label)}</b><button type="button" id="shut" aria-label="${esc(t('ui.close'))}">✕</button></header><p data-ga-feedback data-ga-confirmed="${esc(lastAction)}">${esc(line)}</p>`;
   for (const q of l.asks) { const b = document.createElement('button'); b.type = 'button'; b.className = `ask${S.notes.includes(`a-${q.id}`) ? ' asked' : ''}`; b.dataset.gaAction = `ask-${q.id}`; b.textContent = q.q; el.append(b); }
   el.hidden = false;
 }
 function finish(S) {
   $('end-title').textContent = t('ending.won', { name: childName ? ` ${childName}` : '' });
   $('end-sum').textContent = t('ending.sum', { n: S.done.length, clean: S.count.independent });
-  $('album').replaceChildren(...S.done.map((d) => { const task = C.TASKS[d.k], v = task.variants[d.vi], a = task.actors[0], li = document.createElement('li'); const art = v.good.poses[a.id] ?? a.art; li.innerHTML = `${ART.has(art) ? portrait(art) : ART.has(a.art) ? portrait(a.art) : '<i class="star" aria-hidden="true">★</i>'}<b>${esc(task.card.word)}</b><span>${esc(task.title)}</span>`; return li; }));
+  $('album').replaceChildren(...S.done.map((d) => { const task = C.TASKS[d.k], art = FACE[actorsOf(task, task.variants[d.vi])[0]?.id], li = document.createElement('li'); li.innerHTML = `${art ? portrait(art) : '<i class="star" aria-hidden="true">★</i>'}<b>${esc(task.card.word)}</b><span>${esc(task.title)}</span>`; return li; }));
   over(true);
 }
 /** Bitiş albümü açıkken arkadaki düğmeler gizlenir. */
@@ -478,15 +454,14 @@ function onStep(action) {
   if (action.type === 'look') play('reveal');
   else if (action.type === 'ask') play('select');
   else if (action.type === 'take' || action.type === 'get') { play('pop'); if (action.type === 'get') toast(t('toast.got', { what: gname(rest) })); }
-  else if (action.type === 'put') play('drop');
+  else if (action.type === 'do') { const said = R.variant(S).quiet && R.variant(S).deeds.find((d) => d.id === rest)?.say; if (said) toast(said); play(S.say?.from === 'soft' ? 'try-again' : 'drop'); if (S.stage === 'explore' && S.say?.from !== 'soft') player.kid.play('holdwalk'); }
   else if (action.type === 'hint') play('hint');
   else if (action.type === 'give') { play('level-complete'); folk[rest].kid.play('cheer'); setTimeout(() => folk[rest].kid.play('idle'), 2400); say(NAME[rest], t(`thanks.${rest}`)); toast(t('toast.helped', { who: NAME[rest] })); wishAt[rest] = clock + 14; }
   else if (action.type === 'map') { play('correct'); toast(t('toast.stone')); }
   relay(S.events);
-  if (action.type === 'turn') play('select');
-  else if (action.type === 'drop') play('pop');
+  if (action.type === 'drop') play('pop');
   else games.onStep(action);
-  if (S.stage === 'result' && (action.type === 'put' || action.type === 'try')) play(S.result.ok ? 'correct' : 'try-again');
+  if (S.stage === 'result' && action.type === 'do') play(S.result.ok ? 'correct' : 'try-again');
   if (action.type === 'map') { K.api.step('go'); return; }
   if (action.type === 'go' && S.stage === 'explore') toast(t('toast.next', { place: C.TASKS[S.k].place }));
   syncScene(S); hud(); save();
@@ -496,7 +471,7 @@ K.on((ev, action) => { if (ev === 'step') onStep(action); else { if (K.S.stones 
 
 // ------------------------------------------------------------ dokunma, tuşlar
 document.addEventListener('click', (e) => {
-  if (e.target.closest('[data-ga-restart]')) { over(false); player.root.position.set(-4.4, 0, 5.4); K.api.reset(Number(params.get('seed')) || 1); relay(K.S.events); save(); return; }
+  if (e.target.closest('[data-ga-restart]')) { over(false); player.root.position.set(-0.8, 0, 3.6); K.api.reset(Number(params.get('seed')) || 1); relay(K.S.events); save(); return; }
   if (e.target.closest('#keep')) { over(false); return; }
   if (e.target.closest('#start-go')) { begin(); return; }
   if (e.target.closest('#shut')) { $('bubble').hidden = true; $('say').hidden = !$('feedback').textContent; return; }
@@ -528,6 +503,7 @@ const doNear = () => { if (near) activate(near); };
 $('act').addEventListener('click', doNear);
 
 // ------------------------------------------------------------ döngü
+const shooting = params.has('load'); // yükleme ekranını görmek için
 let drawn = 0, snap = true, clock = 0, last = performance.now(), frames = [];
 const cam = new THREE.Vector3(), aim = new THREE.Vector3(), look = new THREE.Vector3(), v3 = new THREE.Vector3();
 const marks = new Map();
@@ -535,6 +511,13 @@ function drawMarkers() {
   const S = K.S, W0 = canvas.clientWidth, H0 = canvas.clientHeight, list = $('end').hidden && !fading ? markers(S) : [];
   const keep = new Set(), placed = [];
   for (const id of ['say', 'bubble', 'outcome', 'start', 'wishes', 'side', 'pad', 'act', 'pocket', 'drop', 'sound-caption', 'banter']) { const el = $(id); if (el && !el.hidden) placed.push(el.getBoundingClientRect()); }
+  // Balonlar insanların üstüne de binmesin.
+  for (const kid of [player, ...Object.values(folk)]) {
+    const r = kid.root.position;
+    if (!kid.root.visible || dist(r.x, r.z) > 13) continue;
+    const top = v3.set(r.x, 1.9, r.z).project(camera).y, low = v3.set(r.x, 0.2, r.z).project(camera), x = ((low.x + 1) / 2) * W0;
+    if (low.z < 1) placed.push({ left: x - 26, right: x + 26, top: ((1 - top) / 2) * H0, bottom: ((1 - low.y) / 2) * H0 });
+  }
   near = null; let nearD = 2.6;
   for (const m of list) {
     const d = dist(m.x, m.z);
@@ -570,7 +553,7 @@ function drawMarkers() {
   const c = CENTERS[S.k], g = $('guide');
   g.hidden = !(S.stage === 'explore' && !inside && started && dist(c[0], c[1]) > 9);
   if (!g.hidden) { v3.set(c[0], 1, c[1]).project(camera); const behind = v3.z > 1; const dx = c[0] - player.root.position.x; g.textContent = `${dx > 3 ? '▶ ' : dx < -3 ? '◀ ' : c[1] < player.root.position.z ? '▲ ' : '▼ '}${task.place}`; if (behind) g.textContent = `▼ ${task.place}`; }
-  $('act').textContent = !near ? '●' : near.id.startsWith('look') ? t('act.look') : near.id.startsWith('take') ? t('act.take') : near.id.startsWith('put') ? t('act.put') : near.id.startsWith('give') ? t('act.give') : near.id === 'try' ? t('act.try') : near.id.startsWith('turn') ? t('act.turn') : near.act ? near.act : near.tree !== undefined ? t('act.shake') : near.run ? t('act.go') : '●';
+  $('act').textContent = !near ? '●' : near.id.startsWith('look') ? t('act.look') : near.id.startsWith('take') ? t('act.take') : near.id.startsWith('give') ? t('act.give') : near.act ? near.act : near.tree !== undefined ? t('act.shake') : near.run ? t('act.go') : '●';
   $('act').classList.toggle('ready', !!near);
 }
 function frame(now) {
@@ -582,21 +565,30 @@ function frame(now) {
   for (const f of Object.values(folk)) f.kid.update(dt);
   island.update(clock, dt);
   for (const k of tickers) k.f(clock - k.at);
-  if (actorMove) { const m = actorMove.f(clock - actorMove.at); if (m) { const c = CENTERS[actorMove.k], f = folk[m.id]; f.root.position.set(c[0] + m.x, m.y || 0, c[1] + m.z); f.root.rotation.y = m.ry; f.kid.play(m.pose); } }
   // Götürülen komşu arkadan yürür.
-  if (S.stage === 'explore' && PEOPLE_ITEMS[S.hold]) { const f = folk[S.hold].root.position, dx = p.x - f.x, dz = p.z - f.z, d = Math.hypot(dx, dz); if (d > 1.3) { const s = Math.min(d - 1.3, 6 * dt); f.x += (dx / d) * s; f.z += (dz / d) * s; if (d > 9) { f.x = p.x; f.z = p.z + 1.3; } folk[S.hold].root.rotation.y = Math.atan2(dx, dz); folk[S.hold].kid.play('walk'); } else folk[S.hold].kid.play('idle'); }
+  const led = S.stage === 'explore' && S.hold && R.variant(S).things.find((t) => t.id === S.hold)?.person;
+  if (led) { const f = folk[led].root.position, dx = p.x - f.x, dz = p.z - f.z, d = Math.hypot(dx, dz); if (d > 1.3) { const s = Math.min(d - 1.3, 6 * dt); f.x += (dx / d) * s; f.z += (dz / d) * s; if (d > 9) { f.x = p.x; f.z = p.z + 1.3; } folk[led].root.rotation.y = Math.atan2(dx, dz); folk[led].kid.play('walk'); } else folk[led].kid.play('idle'); }
   for (const f of Object.values(folk)) f.root.visible = Math.hypot(f.root.position.x - p.x, f.root.position.z - p.z) < 22;
+  if (dwell) {
+    if (Math.hypot(p.x - dwell.x, p.z - dwell.z) > 0.5 || S.stage !== 'explore') dwell = null;
+    else if ((dwell.left -= dt) <= 0) { const id = dwell.id; dwell = null; K.api.step(id); }
+  }
+  dwellRing.visible = !!dwell;
+  if (dwell) { dwellRing.position.set(p.x, 0.1, p.z); dwellRing.scale.setScalar(0.4 + Math.max(0, dwell.left) * 0.45); }
   games.update(clock, dt);
   ambience.update(moving > 0);
   island.see(camera.position, p);
   for (const g of needGroups.values()) g.traverse((o) => { if (o.userData.pulse) o.scale.setScalar(1 + 0.08 * Math.sin(clock * 4)); });
   if (inside) { inside.room.ring.material.emissiveIntensity = 0.7 + 0.3 * Math.sin(clock * 4); if (!fading && dist(inside.room.exit.x, inside.room.exit.z) < 0.6 && moving > 0) travel(null); }
-  else if (!fading && moving > 0) for (const d of DOORS) if (dist(d.at[0], d.at[1]) < 0.7) travel(d);
+  // Yalnız tuşla yürürken kapıdan girilir: yere dokunup giden çocuk yol üstündeki eve dalmaz (kapı etiketine dokunmak yine girer).
+  else if (!fading && moving > 0 && !goal) for (const d of DOORS) if (dist(d.at[0], d.at[1]) < 0.7) travel(d);
   // Ağaçlar: değince sallanır; meyveler yeniden çıkar.
   island.fruitTrees.forEach((tr, i) => {
     const st = stock[i];
     if (!inside && moving > 0 && dist(tr.x, tr.z) < 1.15) shake(i, clock);
     const k = clock - st.shake;
+    // Kamera ile çocuk arasındaki ağacın tepesi çekilir.
+    tr.crown.visible = !(tr.z > player.root.position.z + 0.5 && tr.z - player.root.position.z < 9 && Math.abs(tr.x - player.root.position.x) < 2.6);
     tr.crown.rotation.z = st.shake && k < 0.7 ? Math.sin(k * 30) * 0.08 * (1 - k / 0.7) : 0;
     if (!st.n && clock > st.back) { st.n = 3; tr.fruit.forEach((f) => { f.visible = true; }); }
   });
@@ -638,13 +630,18 @@ function frame(now) {
   if (inside) { const x0 = inside.x0; cam.set(x0 + (p.x - x0) * 0.4, 5.2, p.z * 0.4 + 7.4); aim.set(x0 + (p.x - x0) * 0.5, 1, p.z * 0.3 - 0.8); }
   else if (show) { cam.set(PLOT.x, 5.5, PLOT.z - 15); aim.set(PLOT.x, 3, PLOT.z); }
   else if (S.stage === 'result' || S.stage === 'card') { const c = CENTERS[S.k]; cam.set(c[0], 4.6, c[1] + 9.6); aim.set(c[0], -0.9, c[1]); } // sonuç, panelin üstünde görünsün
-  else { cam.set(p.x, p.y + 6, p.z + 9.9); aim.set(p.x, p.y + 1.1, p.z - 2.6); }
+  else {
+    // Araya ev girerse kamera yukarıdan bakar.
+    const tall = island.solid.some((b) => b.r > 2 && Math.abs(b.x - p.x) < 3.5 && b.z > p.z && b.z - p.z < 8);
+    cam.set(p.x, p.y + (tall ? 11 : 6), p.z + (tall ? 6.5 : 9.9)); aim.set(p.x, p.y + 1.1, p.z - (tall ? 0.8 : 2.6));
+  }
   if (snap) { camera.position.copy(cam); look.copy(aim); snap = false; } else { const k = 1 - Math.pow(0.002, dt); camera.position.lerp(cam, k); look.lerp(aim, k); }
   camera.lookAt(look);
   camera.updateMatrixWorld();
   // Yazılımla çizimde her üç kareden biri çizilir; dokunuşlar beklemede kalmaz.
   if (!soft || (drawn++ % 3) === 0) renderer.render(scene, camera);
   drawMarkers();
+  if ($('loading') && !shooting) $('loading').remove();
   requestAnimationFrame(frame);
 }
 function resize() {
@@ -669,7 +666,7 @@ const greet = () => { $('start-title').textContent = t('start.hello', { name: ch
 K.api.reset(Number(params.get('seed')) || 1);
 window.__GA__ = K.api;
 window.__IS__ = {
-  where: (id) => { const S = K.S, v = R.variant(S), rest = id.slice(id.indexOf('-') + 1); if (id.startsWith('put-')) { const p = spotPos(S.k, v.spots.find((x) => x.id === rest)); return [p.x, p.z + 1]; } if (id.startsWith('turn-') || id.startsWith('take-')) { const p = itemSpot(S, S.k, v, rest); return [p.x, p.z + 1]; } return [CENTERS[S.k][0], CENTERS[S.k][1] + (id === 'try' ? 1.8 : 2.2)]; },
+  where: (id) => { const S = K.S, v = R.variant(S), rest = id.slice(id.indexOf('-') + 1); const o = id.startsWith('do-') ? v.deeds.find((x) => x.id === rest) : id.startsWith('take-') ? v.things.find((x) => x.id === rest) : v.looks.find((x) => x.id === rest); if (!o) return [CENTERS[S.k][0], CENTERS[S.k][1] + 2.2]; const q = o.person ? posOf(S.k, { who: o.person }) : posOf(S.k, o); return [q.x, q.z + 1]; },
   sound: () => ambience.running,
   frames: () => { const a = [...frames].sort((x, y) => x - y); return { n: a.length, p50: a[a.length >> 1], p95: a[Math.floor(a.length * 0.95)], tris: renderer.info.render.triangles, calls: renderer.info.render.calls }; },
   resetFrames: () => { frames = []; },
@@ -677,8 +674,11 @@ window.__IS__ = {
   get pos() { return { x: player.root.position.x, z: player.root.position.z, inside }; },
   walking: () => !!goal || fading > 0,
   walkTo: (x, z) => { begin(); walkTo(x, z); },
+  trees: () => island.fruitTrees.map((t) => [t.kind, t.x, t.z]),
 };
 greet(); resize(); syncScene(K.S); hud();
+if (window.__preMute) { muted = true; syncMute(); }
+loaded(85);
 requestAnimationFrame(frame);
 document.documentElement.dataset.ready = '1';
 bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });

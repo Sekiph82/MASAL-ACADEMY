@@ -5,7 +5,7 @@ Sen küçük bir şehirde mahalle gönüllüsü olarak komşuların derdini anl�
 Yol gösteren: manav Nermin Abla (özgün karakter). Oyuncu çocuğun cinsiyeti belirtilmez.
 
 ## 2. Çekirdek döngü
-Adada yürü → komşuya yaklaş, yakından bak, sor (balon kişinin ihtiyacını söyletir) → sandıktan nesneyi al, elinde taşı, yerine koy → sonuç adada görünür → komşu İmeceye taş koyar. Arada: ağaç salla, meyve ve kabuk topla, dileği olan komşuya götür.
+Adada yürü → komşuya yaklaş, yakından bak, sor (balon kişinin ihtiyacını söyletir) → nesneyi yerden al, elinde taşı, yerine koy → sonuç adada görünür → komşu İmeceye taş koyar. Arada: ağaç salla, meyve ve kabuk topla, dileği olan komşuya götür.
 
 ## 3. Orta ve uzun döngü
 İmece sayacı 24 (20 iş + 4 ayrı komşu dileği). Dolunca komşular toplanır, oyuncunun evi yükselir, havai fişek; sonra serbest dolaşma sürer. Para, puan, süre ve hız ödülü yok. Gün 240 saniyede akşama döner (yalnız hava).
@@ -33,4 +33,4 @@ Yirmi iş adada sırayla açılır: 1 örnek, 2 yardımlı, sonrası yeni durumd
 Olta, böcek filesi (bak ve bırak), dikip sulama, çiçek ve meyve toplama, kayıp eşyayı sahibine götürme, üç eve girme. Komşu dileklerini besler; İmece taşı yalnız iş ve komşu yardımıyla gelir.
 
 ## 11. Her işin kendi hareketi
-Komşuyu yanına alıp fotoğraf karesi kurma, zorluğu kare dışına taşıma, adım taşları, üç uzak hedefe kart götürme, rampayı koyup çevirme, rüzgârı okuyup yuvayı çevirme, kapıda sessiz teslim, sofrada tabak, işaret dizip komşuyu yürütme, sızıntıyı bulup onarma, suyun yolunu fidanla kesme, rafı onarıp dizme, ustayı izleyip sıralama, kartı iple kişiye bağlama, ziyaret hazırlığı, gerekçe kürsüleri.
+Cevap tabela ya da numaralı halka değildir; dünyada bir iştir: eşyayı taşıyıp ver, koyacağın yeri seç, yanında otur, geri çekilip bekle, süpür, kaz, doldur, dik, as, yıka, ör, onar, zili çalıp mahalleyi çağır, komşuyu yanına alıp götür, yardım ettiğin şeyleri meydana getir. Yanlışın izi sahnede görülür (ör. 7. işte çalıya itilen parçalara yavru kedi basar, parçalar geri süpürülür). Sandal oyunu yoktur: kıyıdaki su yalnız manzara; yürünemeyen denizde ikinci bir sürüş düzeni bu dilimde yapılmadı.

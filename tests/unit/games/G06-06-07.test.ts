@@ -12,6 +12,7 @@ const TASKS = win.IS_CONTENT.TASKS as any[];
 const step = (S: any, id: string) => { R.apply(S, { id }); return S; };
 const legal = (S: any): string[] => R.actions(S).map((a: any) => a.id);
 const solveUntil = (S: any, stop: (s: any) => boolean) => { for (let i = 0; i < 900 && !stop(S); i++) step(S, [...R.goodActions(S)][0] as string); return S; };
+const open = (k: number, vi: number) => { const S = at(k); S.vi = vi; Object.assign(S, { notes: [], did: [], reps: {}, slips: [], placed: {}, hold: null, look: null, order: TASKS[k].variants[vi].things.map((x: any) => x.id) }); return S; };
 const at = (k: number, seed = 5) => solveUntil(R.init(seed), (s) => s.k === k && s.stage === 'explore');
 
 describe(`${ID} kurallar`, () => {
@@ -22,48 +23,94 @@ describe(`${ID} kurallar`, () => {
     expect(S.count).toEqual({ total: 20, correct: 20, independent: 19 });
     expect([S.stones, S.helped.length, S.done.length]).toEqual([24, 4, 20]);
   });
-  it('adada 20 iş oynanır; kimlikleri ve eylemleri farklı', () => {
+  it('adada 20 iş; kılavuz dışında her işin üç çeşidi var; cevap tabela ya da numaralı halka değil, iştir', () => {
     expect(TASKS).toHaveLength(20);
     expect(R.LEVELS.map((l: any) => l.id)).toEqual(TASKS.map((_, i) => `${ID}-L${String(i + 1).padStart(2, '0')}`));
-    expect(new Set(TASKS.map((t) => t.id)).size).toBe(20);
-    expect(new Set(TASKS.map((t) => t.act)).size).toBe(20);
-    for (const t of TASKS) expect(t.variants.length, t.id).toBeGreaterThanOrEqual(t.phase === 'guided' ? 1 : 2);
-    // 5-20: hiçbir iş “dört nesneden birini seç” değildir; en az iki yerleştirme ya da çıkarma ister.
-    for (const t of TASKS.slice(4)) for (const v of t.variants) expect(v.solve.length, t.id).toBeGreaterThanOrEqual(1);
-    for (const t of TASKS.slice(4)) expect(t.variants.some((v: any) => v.solve.length >= 2), t.id).toBe(true);
+    for (const t of TASKS) expect(t.variants.length, t.id).toBe(t.phase === 'guided' ? 1 : 3);
+    const verbs = new Set(TASKS.flatMap((t) => t.variants.flatMap((v: any) => v.ways[0].need.map((n: any) => v.deeds.find((d: any) => d.id === [n].flat()[0]).verb))));
+    expect(verbs.size).toBeGreaterThanOrEqual(12);
+    expect(readFileSync(join(dir, 'game', 'sets.js'), 'utf8')).not.toMatch(/fillText|function sign|const ring/);
   });
-  it('her durum çözülebilir; kuralların nesne ve yerleri gerçek; gerekli bilgiler var', () => {
+  it('her çeşit dokunuşla çözülebilir; eylem, nesne ve gereken bilgiler gerçek', () => {
     TASKS.forEach((t, k) => t.variants.forEach((v: any, vi: number) => {
-      const S = at(k); S.vi = vi; Object.assign(S, { notes: [], hold: null, look: null, placed: Object.fromEntries(Object.entries(v.start || {}).map(([i, s]) => [i, { s, r: 0 }])), order: v.items.map((i: any) => i.id) });
+      const S = open(k, vi);
       for (let n = 0; n < 120 && S.stage === 'explore'; n++) { const id = [...R.goodActions(S)][0] as string; expect(legal(S), `${t.id}/${vi} ${id}`).toContain(id); step(S, id); }
       expect(S.result, `${t.id}/${vi}`).toMatchObject({ ok: true, seen: true });
+      const ids = v.deeds.map((d: any) => d.id);
+      expect(new Set(ids).size, t.id).toBe(ids.length);
+      for (const d of v.deeds) if (d.with) expect(v.things.map((x: any) => x.id), `${t.id} ${d.with}`).toContain(d.with);
       for (const n of v.need) expect(v.looks.some((l: any) => l.id === n || l.asks.some((q: any) => q.id === n)), `${t.id} ${n}`).toBe(true);
-      for (const r of v.rules) {
-        expect(R.CODES).toContain(r.code);
-        expect(r.text && r.why, `${t.id} kural metni`).toBeTruthy();
-        for (const i of r.item ? [r.item] : r.is) expect(v.items.map((x: any) => x.id), `${t.id} ${i}`).toContain(i);
-        for (const s of r.item ? r.in.filter(Boolean) : [r.at]) expect(v.spots.map((x: any) => x.id), `${t.id} ${s}`).toContain(s);
+    }));
+  });
+  it('her yanlış seçim kendi sonucunu ve gerekçesini gösterir; gerekçe o seçim için doğrudur', () => {
+    let tried = 0;
+    TASKS.forEach((t, k) => t.variants.forEach((v: any, vi: number) => {
+      // Tanık yolunun her adımında, o an yapılabilen her yanlış eylem ayrı ayrı denenir.
+      const S = open(k, vi);
+      for (let n = 0; n < 120 && S.stage === 'explore'; n++) {
+        for (const id of legal(S).filter((x) => x.startsWith('do-'))) {
+          const d = v.deeds.find((x: any) => x.id === id.slice(3)), w = d.bad || d.soft;
+          if (!w) continue;
+          const T = JSON.parse(JSON.stringify(S)); step(T, id); tried++;
+          expect(w.text && w.why, `${t.id}/${vi} ${d.id}`).toBeTruthy();
+          expect(R.CODES).toContain(w.code);
+          if (d.bad) expect(T.result, `${t.id}/${vi} ${d.id}`).toMatchObject({ ok: false, text: w.text, why: w.why });
+          else expect([T.stage, T.say, T.slips.includes(d.id), T.did], `${t.id}/${vi} ${d.id}`).toEqual(['explore', { from: 'soft', id: d.id }, true, d.stays ? [...S.did, d.id] : S.did]);
+          // “Suyu kesmeden”, “kazmadan”, “suyken” gibi önkoşul gerekçeleri yalnız o koşul gerçekten yokken çıkar.
+          for (const u of d.unless || []) expect(S.did).not.toContain(u);
+        }
+        step(S, [...R.goodActions(S)][0] as string);
       }
     }));
+    expect(tried).toBeGreaterThan(250);
+  });
+  it('gerekçe sözleri: sofra konuğun kendi sözünü, fotoğraf başka bir yeri, sözler başka bir sözü söyler', () => {
+    const tr = (x: string) => x.toLocaleLowerCase('tr');
+    for (const v of TASKS.find((t) => t.id === 'sofra').variants) for (const d of v.deeds.filter((x: any) => x.soft)) {
+      const [guest] = d.id.split('-'), said = v.looks.find((l: any) => l.id === guest).asks[0].a;
+      expect(d.soft.why).toContain(said);
+    }
+    for (const v of TASKS.find((t) => t.id === 'yol').variants) {
+      const wanted = v.ways[0].need.map((n: string) => n.split('-')[0]);
+      for (const d of v.deeds.filter((x: any) => x.soft)) { const [place, i] = d.id.split('-'); expect(place).not.toBe(wanted[Number(i)]); }
+    }
+    for (const v of TASKS.find((t) => t.id === 'kare').variants) {
+      const asked = tr(v.looks[0].asks[0].a);
+      for (const d of v.deeds.filter((x: any) => x.soft)) expect(v.ways[0].need).not.toContain(d.id);
+      expect(asked).toMatch(/merhamet|saygı|sevgi|şefkat/);
+    }
+  });
+  it('yanlış sıranın sonucu görünür; iki makul yol da kabul edilir, sonucu ayrıdır', () => {
+    const k = TASKS.findIndex((t) => t.id === 'yagmur');
+    const run = (ids: string[]) => { const S = open(k, 0); for (const id of ['look-yavru', 'look-nermin', 'ask-nasil', ...ids]) step(S, id); return S.result; };
+    const own = run(['take-kutu', 'do-sacak', 'do-geri']), called = run(['do-cagir', 'do-geri']), early = run(['do-geri']);
+    expect([own.ok, called.ok, early.ok]).toEqual([true, true, false]);
+    expect(own.text).not.toBe(called.text);
   });
   it('nesneler en az iki bilgiden sonra açılır; alıp geri koymak yanlış sayılmaz', () => {
     const S = R.init(1);
-    expect(legal(S).some((i) => i.startsWith('take-'))).toBe(false);
-    expect(legal(S).some((i) => i.startsWith('ask-'))).toBe(false); // soru, kişiye dokununca yanında açılır
-    step(S, 'look-dede'); expect(legal(S)).toContain('ask-nasil');
-    step(S, 'ask-nasil'); step(S, 'take-araba'); step(S, 'drop');
+    expect(legal(S).some((i) => /^(take|do|ask)-/.test(i))).toBe(false);
+    step(S, 'look-dede'); step(S, 'ask-nasil'); step(S, 'look-yer'); step(S, 'take-araba'); step(S, 'drop');
     expect([S.stage, S.hold, S.errors]).toEqual(['explore', null, {}]);
   });
   it('yanlış, ipuçlu ya da bakmadan çözüm ustalık vermez: başka durum gelir ve art arda iki doğru ister', () => {
-    for (const how of ['wrong', 'hint', 'unseen']) {
-      const S = at(1);
+    for (const how of ['wrong', 'hint', 'unseen', 'slip']) {
+      const k = 1, S = at(k), v = TASKS[k].variants[0];
       if (how === 'hint') step(S, 'hint');
-      if (how === 'unseen') { step(S, 'look-yer'); step(S, 'look-alan'); } else { step(S, 'look-yer'); step(S, 'look-yuz'); step(S, 'ask-otur'); }
-      step(S, how === 'wrong' ? 'take-top' : 'take-simit'); step(S, 'put-yan');
+      if (how === 'unseen') { step(S, 'look-yer'); step(S, 'look-deniz'); } else { step(S, 'look-yer'); step(S, 'look-deniz'); step(S, 'ask-otur'); }
+      if (how === 'wrong') step(S, 'do-seslen');
+      else if (how === 'unseen') { for (const id of ['do-otur', 'take-simit', 'do-ver-simit']) step(S, id); }
+      else {
+        if (how === 'slip') { step(S, 'take-top'); step(S, 'do-ver-top'); }
+        if (how === 'slip') step(S, 'drop');
+        solveUntil(S, (s) => s.stage === 'result');
+      }
+      expect(S.result.pass, how).toBe(false);
       step(S, 'next');
-      expect([S.k, S.vi, S.stage, S.notes.length], how).toEqual([1, 1, 'explore', 0]);
-      solveUntil(S, (s) => s.stage === 'result'); expect(S.result.pass, how).toBe(how === 'hint' ? false : false);
-      step(S, 'next');
+      expect([S.k, S.vi, S.stage, S.notes.length, S.did.length], how).toEqual([k, 1, 'explore', 0, 0]);
+      expect(v.intro).not.toBe(TASKS[k].variants[S.vi].intro);
+      solveUntil(S, (s) => s.stage === 'result'); expect(S.result.pass, how).toBe(false);
+      step(S, 'next'); expect(S.vi).toBe(2);
       solveUntil(S, (s) => s.stage === 'card');
       expect(S.count.independent).toBe(0);
     }
@@ -74,8 +121,8 @@ describe(`${ID} kurallar`, () => {
     for (const [t, n] of [['level_started', 20], ['tutorial_completed', 1], ['level_completed', 20], ['attempt', 20]] as const) expect(types.filter((x) => x === t), t).toHaveLength(n);
     expect(JSON.stringify(S)).not.toMatch(/nickname|profile/);
   });
-  it('her hata kodu bir kuralda kullanılır', () => {
-    const used = new Set(TASKS.flatMap((t) => t.variants.flatMap((v: any) => v.rules.map((r: any) => r.code))));
+  it('her hata kodu bir yanlışta kullanılır', () => {
+    const used = new Set(TASKS.flatMap((t) => t.variants.flatMap((v: any) => v.deeds.flatMap((d: any) => [d.bad?.code, d.soft?.code, d.early?.code, ...Object.values(d.early || {}).map((x: any) => x?.code)]))).filter(Boolean));
     expect([...used].sort()).toEqual(R.CODES.filter((c: string) => c !== 'E_KANIT').sort());
   });
   it('her şeyi deneyen biri hiçbir bağımsız işi %20’den sık “öğrenmiş” bitiremez (150 rastgele dokunuş)', () => {
@@ -103,11 +150,18 @@ describe(`${ID} kurallar`, () => {
     step(S, 'wish-sevim'); step(S, `get-${S.wish.sevim.t}`); step(S, 'give-sevim');
     expect(S.stones).toBe(1);
   });
-  it('kayıt aynen döner; bozuk ya da eski kayıt reddedilir', () => {
-    const S = at(2, 9); step(S, 'look-kedi'); step(S, 'get-shell');
-    const back = R.migrate(JSON.parse(JSON.stringify(S)));
-    expect(back).toEqual({ ...S, events: [] });
-    for (const bad of [null, {}, { ...S, v: 2 }, { ...S, k: 20 }, { ...S, notes: ['s-yok'] }, { ...S, pocket: undefined }]) expect(R.migrate(bad)).toBeNull();
+  it('kayıt aynen döner; bozuk kayıt ya reddedilir ya süren işi baştan açar, asla çökmez', () => {
+    const S = at(2, 9); step(S, 'look-yavru'); step(S, 'get-shell');
+    expect(R.migrate(JSON.parse(JSON.stringify(S)))).toEqual({ ...S, events: [] });
+    for (const bad of [null, {}, { ...S, v: 2 }, { ...S, k: 20 }, { ...S, pocket: undefined }, { ...S, vi: 9 }, { ...S, done: [{ k: 0, vi: 7 }] }]) expect(R.migrate(bad)).toBeNull();
+    const broken: any[] = [{ order: undefined }, { notes: ['s-yok'] }, { did: ['yok'] }, { did: undefined }, { placed: null }, { reps: 3 }, { hold: 'yok' }, { slips: [1] }, { garden: null }, { lost: null }, { bugs: null }, { stage: 'result', result: null }, { stage: 'card', did: 5 }, { v: 3 }];
+    for (const patch of broken) {
+      const back = R.migrate({ ...JSON.parse(JSON.stringify(S)), ...patch });
+      expect(back, JSON.stringify(patch)).not.toBeNull();
+      for (let i = 0; i < 80 && back.stage !== 'done'; i++) step(back, [...R.goodActions(back)][0] as string);
+      expect(() => R.actions(back)).not.toThrow();
+      expect(back.done.length, JSON.stringify(patch)).toBeGreaterThan(2);
+    }
   });
   it('eski dört işlik kayıt açılır ve beşinci işten sürer', () => {
     const S = at(3); solveUntil(S, (s) => s.stage === 'card');
@@ -121,15 +175,10 @@ describe(`${ID} kurallar`, () => {
     expect([S.garden[0], S.lost.gozluk, S.bugs, S.pocket.fish, S.stones]).toEqual([{ kind: 'apple', water: 2 }, 2, ['kelebek'], 1, 0]);
     expect(legal(S)).not.toContain('water-0');
   });
-  it('görseller, sesler ve dil anahtarları yerinde', () => {
-    const arts = new Set<string>();
-    for (const t of TASKS.slice(0, 4)) for (const v of t.variants) {
-      for (const a of t.actors) if (!['kedi', 'fidan'].includes(a.id)) arts.add(a.art);
-      for (const i of v.items) if (!['i-bekle', 'i-kucak', 'i-cagir', 'i-zil'].includes(i.art)) arts.add(i.art);
-      for (const p of [...(v.props ?? []), ...v.good.shows]) if (p.art !== 'anne-kedi') arts.add(p.art);
-      for (const [id, a] of Object.entries({ ...v.good.poses, ...(v.actorArt ?? {}) })) if (!['kedi', 'fidan'].includes(id)) arts.add(a as string);
-    }
-    expect([...arts].filter((a) => !existsSync(join(dir, 'game', 'assets', `${a}.webp`)))).toEqual([]);
+  it('görseller, biçimler, sesler ve dil anahtarları yerinde', () => {
+    const sets = readFileSync(join(dir, 'game', 'sets.js'), 'utf8');
+    for (const t of TASKS) for (const v of t.variants) for (const m of [...v.props, ...v.things.filter((x: any) => !x.person)].map((x: any) => x.model)) expect(new RegExp(`(['\\s{,])${m}'?: \\(p`).test(sets), `${t.id} ${m}`).toBe(true);
+    for (const a of ['dede-mutlu', 'deniz-mutlu', 'nermin-selam']) expect(existsSync(join(dir, 'game', 'assets', `${a}.webp`)), a).toBe(true);
     const main = readFileSync(join(dir, 'game', 'main.js'), 'utf8') + readFileSync(join(dir, 'game', 'index.html'), 'utf8');
     const tr = JSON.parse(readFileSync(join(dir, 'game', 'i18n', 'tr.json'), 'utf8'));
     for (const m of main.matchAll(/(?:t\('|data-i18n(?:-label)?=")([a-z]+\.[A-Za-z]+)/g)) expect(tr[m[1]!], m[1]).toBeTruthy();

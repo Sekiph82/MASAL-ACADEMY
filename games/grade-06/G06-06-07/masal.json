@@ -92,7 +92,7 @@
     },
     {
       "levelId": "G06-06-07-L06",
-      "title": "Bir parçayı çıkar",
+      "title": "Hangisi merhamet ister?",
       "phase": "independent",
       "outcomeIds": [
         "G6-DKAB-10"
@@ -122,7 +122,7 @@
     },
     {
       "levelId": "G06-06-07-L08",
-      "title": "Mahalle panosu",
+      "title": "Tek başına mı, birlikte mi?",
       "phase": "independent",
       "outcomeIds": [
         "G6-DKAB-10"
@@ -197,7 +197,7 @@
     },
     {
       "levelId": "G06-06-07-L13",
-      "title": "Yeni komşu",
+      "title": "Yeni komşuya sözler",
       "phase": "transfer",
       "outcomeIds": [
         "G6-DKAB-10"
@@ -272,7 +272,7 @@
     },
     {
       "levelId": "G06-06-07-L18",
-      "title": "Meydan duvarı",
+      "title": "Hatıra köşesi",
       "phase": "transfer",
       "outcomeIds": [
         "G6-DKAB-12"
@@ -302,7 +302,7 @@
     },
     {
       "levelId": "G06-06-07-L20",
-      "title": "Öneri kürsüsü",
+      "title": "Meydanda öneri",
       "phase": "assessment",
       "outcomeIds": [
         "G6-DKAB-12"

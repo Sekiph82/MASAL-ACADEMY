@@ -45,10 +45,11 @@ export function seeThrough(m) {
       vec3 ray = uKid - cameraPosition;
       float along = dot(vSee - cameraPosition, ray) / dot(ray, ray);
       if (along > 0.0 && along < 0.9) {
-        float off = length(vSee - cameraPosition - ray * along);
-        // Çocuğun epey önündeki yüksek yapılar (çatı, ağaç tepesi) daha geniş bir alanda seyrelir.
-        float near = step(along, 0.78) * smoothstep(1.3, 2.2, vSee.y);
-        float keep = smoothstep(1.0 + 3.6 * near, 2.1 + 4.8 * near, off);
+        vec3 away = vSee - cameraPosition - ray * along;
+        away.y *= 0.45; // çocuğun boyu kadar: ince direkler de baştan ayağa seyrelir
+        float off = length(away);
+        // Yalnız çocuğun çevresinde dar bir pencere; büyük engellerde kamera yükselir, ağaç tepesi gizlenir.
+        float keep = smoothstep(0.75, 1.25, off);
         if (fract(dot(floor(gl_FragCoord.xy), vec2(0.7548776662, 0.5698402910))) > keep + 0.14) discard;
       }
     }`)}`;
@@ -270,6 +271,10 @@ export function buildIsland(scene, keepClear = []) {
   plaza(-4, 2.6, 4); plaza(-14.5, 7, 4.6); plaza(2, -9.5, 4); plaza(20, 3.5, 4.4);
 
   const solid = []; const block = (x, z, r) => solid.push({ x, z, r });
+  // Küçük eşya bir iş yerinin içine ya da kamera önüne düşüyorsa en yakın boş yere kayar.
+  const taken = (x, z) => keepClear.some(([cx, cz]) => Math.abs(x - cx) < 6.2 && z - cz > -3.6 && z - cz < 9.5);
+  const free = (x, z) => !taken(x, z) && Math.hypot(x, z) < 26.5 && !(x > RIVER.x0 - 1.5 && x < RIVER.x1 + 1.5) && !solid.some((b) => Math.hypot(x - b.x, z - b.z) < b.r + 1);
+  const shift = (x, z) => { for (let r = 0; r < 24; r += 0.8) for (let a = 0; a < 16; a++) { const px = x + Math.cos(a * 0.3927) * r, pz = z + Math.sin(a * 0.3927) * r; if (free(px, pz)) return [px, pz]; } return [x, z]; };
   // Evler.
   house(root, { x: -8.6, z: -1.6, ry: 0.55, wall: 0xfbe6c2, roof: 0xc9583f, steps: true }); block(-8.6, -1.6, 2.6);
   house(root, { x: -16, z: -0.5, ry: 0.15, w: 6.6, h: 3, wall: 0xf6d9a6, roof: 0x4f8f8a, sign: 'OKUL' }); block(-17.6, -0.5, 2.3); block(-14.4, -0.5, 2.3);
@@ -278,15 +283,15 @@ export function buildIsland(scene, keepClear = []) {
   house(root, { x: -9, z: 22, ry: 2.9, wall: 0xd8e6f4, roof: 0xb5684a }); block(-9, 22, 2.6);
   house(root, { x: 23, z: -8, ry: -0.5, wall: 0xfff1d8, roof: 0x4f8f8a }); block(23, -8, 2.6);
   stall(root, -2.2, -11.4, 0.25); block(-2.2, -11.4, 1.3);
-  well(root, 3.4, 4.2); block(3.4, 4.2, 1.2);
-  fountain(root, 23.2, 2.4); block(23.2, 2.4, 1.5);
-  for (const [x, z, ry] of [[-13, 4.6, 0], [6.6, -6, -1.2], [18, 9, 2.6], [-1, 14, 3.1]]) { bench(root, x, z, ry); block(x, z, 0.8); }
-  const lamps = [[-1.6, 0.4], [7.6, -3.6], [-10.4, 10.6], [18.2, -3.4], [1.4, -6]].map(([x, z]) => { block(x, z, 0.25); return lamp(root, x, z); });
+  { const [x, z] = shift(3.4, 4.2); well(root, x, z); block(x, z, 1.2); }
+  { const [x, z] = shift(23.2, 2.4); fountain(root, x, z); block(x, z, 1.5); }
+  for (const [x0, z0, ry] of [[-13, 4.6, 0], [6.6, -6, -1.2], [18, 9, 2.6], [-1, 14, 3.1]]) { const [x, z] = shift(x0, z0); bench(root, x, z, ry); block(x, z, 0.8); }
+  const lamps = [[-1.6, 0.4], [7.6, -3.6], [-10.4, 10.6], [18.2, -3.4], [1.4, -6]].map(([x0, z0]) => { const [x, z] = shift(x0, z0); block(x, z, 0.25); return lamp(root, x, z); });
   fence(root, -12.6, -3.6, -10.4, -4.8); fence(root, -20, 3, -20, 9); fence(root, 6, 17.6, 12.6, 17); fence(root, 17, -10.6, 20.4, -11.6);
   // Ağaçlar.
-  const fruitTrees = [[-2, 12.5, 'apple'], [-20, -7, 'apple'], [7.5, 6, 'apple'], [9, -6, 'fig'], [19, -13, 'fig'], [-22, 6, 'fig']].map(([x, z, k]) => { block(x, z, 0.6); return fruitTree(root, x, z, k); });
-  for (let i = 0; i < 46; i++) { const a = i * 2.39996, r = 24 + (i % 5) * 1.05, x = Math.cos(a) * r, z = Math.sin(a) * r; if (x > RIVER.x0 - 1.5 && x < RIVER.x1 + 1.5) continue; if (z > 17 && Math.abs(x) < 16) continue; if (!open(x, z)) continue; cypress(root, x, z, 0.8 + rnd() * 0.5); block(x, z, 0.55); }
-  for (const [x, z] of [[-22, -13], [-6, -20], [8, -21], [20, 15], [6, -18], [-23, 12]]) { if (!open(x, z)) continue; cypress(root, x, z, 1.1); block(x, z, 0.6); }
+  const fruitTrees = [[-2, 12.5, 'apple'], [-20, -7, 'apple'], [7.5, 6, 'apple'], [9, -6, 'fig'], [19, -13, 'fig'], [-22, 6, 'fig']].map(([x0, z0, k]) => { const [x, z] = shift(x0, z0); block(x, z, 0.6); return fruitTree(root, x, z, k); });
+  for (let i = 0; i < 46; i++) { const a = i * 2.39996, r = 24 + (i % 5) * 1.05, x = Math.cos(a) * r, z = Math.sin(a) * r; if (x > RIVER.x0 - 1.5 && x < RIVER.x1 + 1.5) continue; if (z > 17 && Math.abs(x) < 16) continue; if (!open(x, z) || taken(x, z)) continue; cypress(root, x, z, 0.8 + rnd() * 0.5); block(x, z, 0.55); }
+  for (const [x, z] of [[-22, -13], [-6, -20], [8, -21], [20, 15], [6, -18], [-23, 12]]) { if (!open(x, z) || taken(x, z)) continue; cypress(root, x, z, 1.1); block(x, z, 0.6); }
   // Çiçek ve ot kümeleri (tek çizim çağrısı).
   const clear = (x, z) => !(x > RIVER.x0 - 0.6 && x < RIVER.x1 + 0.6) && Math.hypot(x, z) < 28 && !solid.some((b) => Math.hypot(x - b.x, z - b.z) < b.r + 0.3);
   const scatter = (geo, color, n, y, s0, s1, clump) => { const im = new THREE.InstancedMesh(geo, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.9 })), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0, cx = 0, cz = 0; for (let guard = 0; k < n && guard < n * 6; guard++) { if (guard % clump === 0) { cx = (rnd() - 0.5) * 54; cz = (rnd() - 0.5) * 54; } const x = cx + (rnd() - 0.5) * 2.2, z = cz + (rnd() - 0.5) * 2.2; if (!clear(x, z)) continue; const s = s0 + rnd() * (s1 - s0); q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s)); im.setMatrixAt(k++, m); } im.count = k; im.receiveShadow = true; root.add(im); };

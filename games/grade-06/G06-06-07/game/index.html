@@ -10,6 +10,11 @@
 </head>
 <body>
 <main id="app" data-ga-world data-ga-art-stage>
+  <div id="loading">
+    <img class="world" src="assets/loading.jpg" alt="">
+    <div class="panel"><img class="logo" src="assets/era/logo-era.webp" alt="ERA Academy"><h2>İyilik Şehri</h2><progress id="load-bar" max="100" value="10" aria-label="Yükleniyor"></progress></div>
+    <button id="load-mute" type="button" aria-pressed="false">Sesi kapat</button>
+  </div>
   <canvas id="view" role="img" aria-label="İyilik Şehri adası"></canvas>
   <div id="marks"></div>
   <header id="top">
@@ -55,6 +60,7 @@
 <script src="rules.js"></script>
 <script src="ga-kernel.js"></script>
 <script src="masal-audio.js"></script>
+<script>document.getElementById('load-bar').value = 45; document.getElementById('load-mute').onclick = (e) => { window.__preMute = !window.__preMute; e.target.setAttribute('aria-pressed', window.__preMute); e.target.textContent = window.__preMute ? 'Ses kapalı' : 'Sesi kapat'; };</script>
 <script type="module" src="main.js"></script>
 </body>
 </html>
