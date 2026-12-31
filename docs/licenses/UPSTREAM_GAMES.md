@@ -29,6 +29,7 @@ Tam metinler: [gokayfem](upstream/gokayfem-aerie-hanamori-MIT.txt) · [LinusKon]
 - Bicycle Kicks (Guido Rosso, Rive; kopyaları leomarston/bicycle-kicks fb3aed50 ve aya3690/bicycle-kicks 9070393d, lisans yok): G06-10-04 yalnız oynanış fikrini alır; kod, görsel ve ses kopyalanmaz.
 - ASHLINE (woodxbt.xyz/volcano, açık deposu ve lisansı bulunamadı): G06-02-18 yalnız kuralları ve oynanışı örnek alır; kod, model, görsel, ses ve metin kopyalanmaz. Yapım rehberini yapımcısı wood (@woodxbt) serbest kullanıma verdi ("It is all yours. Use it any way you like"): `docs/game-plans/kaynak/VOLKAN_OYUNU_WOODXBT.md`; oyun bu rehbere göre yapılır, yapımcının adı oyunda anılır.
 - Otterly Guilty (woodxbt.xyz/otter): yapım rehberini yapımcısı wood (@woodxbt) serbest kullanıma verdi ("It is all yours. Use it any way you like"): `docs/game-plans/kaynak/SU_SAMURU_OYUNU_WOODXBT.md`. Sitedeki kod, model ve sesler için lisans görülmedi; bunlar kopyalanmaz. Yapımcının adı oyunda anılır.
+- No Chute (woodxbt.xyz/nochute): yapım rehberini yapımcısı wood (@woodxbt) serbest kullanıma verdi ("It is all yours. Use it any way you like"): `docs/game-plans/kaynak/PARASUT_OYUNU_WOODXBT.md`. Sitedeki kod, model ve sesler için lisans görülmedi; bunlar kopyalanmaz. Yapımcının adı oyunda anılır.
 - Sunwind / Sunward (TokenGremlin, lisans yok): G06-02-06 yalnız oynanış ve yöntem fikrini alır; kod, model, görsel ve ses kopyalanmaz.
 
 ## Kod kaynağı olarak seçildi, henüz kullanılmadı (31 Aralık 2026)
