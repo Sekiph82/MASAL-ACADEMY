@@ -25,3 +25,5 @@ Kaynak: TDK Güncel Türkçe Sözlük (sozluk.gov.tr, madde başı; 2026-12-31 s
 | kapılar | kapı | -lar | çekim (çoğul) | kapı |
 
 Tuzak parçalar (anlam bağı yok): bal (balık), kaz (kazak), pas (pasta), masa (masal). Tartışmalı köklü kelimeler (kaşık, tarak, yağmur, damla) bilerek kullanılmadı.
+
+Adım 2 (20 iş): güncel kelime listesi ve TDK dayanağı games/grade-06/G06-03-16/design/KAYNAK.md, oyun verisi game/content.js.

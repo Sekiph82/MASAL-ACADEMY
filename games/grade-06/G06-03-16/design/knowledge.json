@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "goal": "Kelimede kökü ve eki ayırır; ekin anlama katkısını görür.",
+  "goal": "Kök ve eki ayırır, yapım-çekim ekini ve ses olaylarını ayırt eder.",
   "learner": "Konuyu hiç bilmeyen ya da eksiği olan 6. sınıf öğrencisi.",
   "rules": [
     {
@@ -12,6 +12,50 @@
       "misconception": "Kelimenin içinde bildiğim bir kelime görüyorsam kök odur (bal+ık).",
       "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
       "mechanic": "Harf bağını kesme ya da iki ipi kesip bütün indirme",
+      "verification": "tests/unit/games/G06-03-16.test.ts"
+    },
+    {
+      "id": "K2",
+      "kind": "skill",
+      "statement": "Yapım eki yeni bir kelime yapar; çekim eki kelimenin anlattığı şeyi değiştirmez.",
+      "source": "curriculum/grade-06/outcomes: G6-TR-93 (DYS.DO.6.2)",
+      "boundary": "approximate",
+      "misconception": "Her ek yeni kelime yapar.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Yeni kelimeleri gönderme, çekim ekini koparma, ekleri sırayla indirme",
+      "verification": "tests/unit/games/G06-03-16.test.ts"
+    },
+    {
+      "id": "K3",
+      "kind": "skill",
+      "statement": "Yapım ekinin işlevi türeyen kelimenin anlamından anlaşılır; anlam bağı yoksa kelime aileden değildir.",
+      "source": "curriculum/grade-06/outcomes: G6-TR-94 (DYS.DO.6.3); design/KAYNAK.md",
+      "boundary": "approximate",
+      "misconception": "Harfleri benzeyen kelimeler aynı ailedendir.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Resmi indirme, kök/ek seçme, yabancıyı indirme",
+      "verification": "tests/unit/games/G06-03-16.test.ts"
+    },
+    {
+      "id": "K4",
+      "kind": "skill",
+      "statement": "Ünlü ve ünsüzlerin nitelikleri ayırt edilir; kalın ünlüden sonra kalın, inceden sonra ince ünlü gelir.",
+      "source": "curriculum/grade-06/outcomes: G6-TR-96 (DYS.DO.6.5)",
+      "boundary": "approximate",
+      "misconception": "Her ek her köke aynı biçimde gelir.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Ses kasalarını seçip gönderme, bozuk kasayı indirme",
+      "verification": "tests/unit/games/G06-03-16.test.ts"
+    },
+    {
+      "id": "K5",
+      "kind": "skill",
+      "statement": "Ekle birleşirken araya y, ş, s, n girebilir; ünsüz yumuşayabilir ya da sertleşebilir, ünlü düşebilir.",
+      "source": "curriculum/grade-06/outcomes: G6-TR-97 (DYS.DO.6.6), G6-TR-103 (DYS.KY.6.2)",
+      "boundary": "approximate",
+      "misconception": "Kök ek alınca hiç değişmez.",
+      "misconceptionSource": "Yapımcı varsayımı; öğretmen onayı bekliyor.",
+      "mechanic": "Araya harf takma, harf değiştirme/koparma, ek kasası seçme",
       "verification": "tests/unit/games/G06-03-16.test.ts"
     }
   ]

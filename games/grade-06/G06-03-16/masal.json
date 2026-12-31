@@ -6,11 +6,14 @@
   "entry": "games/G06-03-16/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "2026-2027 Türkçe programı Ek 1 (s.199): DYS.DO.6.1, 6.3 (yapım eklerinin işlevi, ezber yok) ve 6.5 (büyük ünlü uyumu). Vardiya 1 bu üçünün bir bölümüne dokunur; 6.2, 6.6 ve DYS.KY.6.2 planlandı (design/LEVEL_PLAN.md), yapılmadı. Kelime çözümlemeleri TDK maddeleriyle denetlendi. Öğretmen incelemesi yapılmadı.",
+  "curriculumNote": "2026-2027 Türkçe programı Ek 1 (s.199): DYS.DO.6.1, 6.2, 6.3, 6.5, 6.6 ve DYS.KY.6.2. 20 işin her biri bu kazanımların bir bölümüne dokunur; ayrıntı design/LEVEL_PLAN.md, kelime dayanağı design/KAYNAK.md (TDK). Yazma/konuşma üretimi ölçülmez (KY.6.2 yalnız seçme-takma eylemiyle). Öğretmen incelemesi yapılmadı.",
   "outcomeIds": [
     "G6-TR-92",
+    "G6-TR-93",
     "G6-TR-94",
-    "G6-TR-96"
+    "G6-TR-96",
+    "G6-TR-97",
+    "G6-TR-103"
   ],
   "rulesDeps": [
     "content.js"
@@ -18,30 +21,237 @@
   "levels": [
     {
       "levelId": "G06-03-16-L01",
-      "title": "İlk Vardiya",
+      "title": "Kök ve ek",
       "phase": "guided",
       "outcomeIds": [
-        "G6-TR-92",
+        "G6-TR-92"
+      ],
+      "errorCodes": [
+        "E_KOK_PARCALANDI",
+        "E_EK_PARCALANDI"
+      ]
+    },
+    {
+      "levelId": "G06-03-16-L02",
+      "title": "Anlamı veren ek",
+      "phase": "guided",
+      "outcomeIds": [
         "G6-TR-94",
         "G6-TR-96"
       ],
       "errorCodes": [
-        "E_KOK_PARCALANDI",
-        "E_EK_PARCALANDI",
-        "E_BOLUNMEZ",
-        "E_EK_VAR",
         "E_ANLAM",
         "E_UYUM"
+      ]
+    },
+    {
+      "levelId": "G06-03-16-L03",
+      "title": "Ek var mı?",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-92"
+      ],
+      "errorCodes": [
+        "E_BOLUNMEZ",
+        "E_EK_VAR"
+      ]
+    },
+    {
+      "levelId": "G06-03-16-L04",
+      "title": "İki ek",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-92"
+      ],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-16-L05",
+      "title": "Yeni kelime mi?",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-93"
+      ],
+      "errorCodes": [
+        "E_YAPIM_CEKIM"
+      ]
+    },
+    {
+      "levelId": "G06-03-16-L06",
+      "title": "Yalnız çekim eki",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-93"
+      ],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-16-L07",
+      "title": "Eklerin sırası",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-93"
+      ],
+      "errorCodes": [
+        "E_SIRA"
+      ]
+    },
+    {
+      "levelId": "G06-03-16-L08",
+      "title": "Bozuk sipariş",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-94"
+      ],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-16-L09",
+      "title": "Cümlede anlam",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-94"
+      ],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-16-L10",
+      "title": "Eke uygun kök",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-94"
+      ],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-16-L11",
+      "title": "Müşteri siparişi",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-94"
+      ],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-16-L12",
+      "title": "Aileye yabancı",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-92"
+      ],
+      "errorCodes": [
+        "E_AKRABA"
+      ]
+    },
+    {
+      "levelId": "G06-03-16-L13",
+      "title": "Ünlü nitelikleri",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-96"
+      ],
+      "errorCodes": [
+        "E_UNLU_NITELIK"
+      ]
+    },
+    {
+      "levelId": "G06-03-16-L14",
+      "title": "Uyumu bozan",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-96"
+      ],
+      "errorCodes": []
+    },
+    {
+      "levelId": "G06-03-16-L15",
+      "title": "Sert ve yumuşak",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-96"
+      ],
+      "errorCodes": [
+        "E_UNSUZ_NITELIK"
+      ]
+    },
+    {
+      "levelId": "G06-03-16-L16",
+      "title": "Pekiştirme",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-97",
+        "G6-TR-103"
+      ],
+      "errorCodes": [
+        "E_PEKISTIRME"
+      ]
+    },
+    {
+      "levelId": "G06-03-16-L17",
+      "title": "Araya giren harf",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-TR-97",
+        "G6-TR-103"
+      ],
+      "errorCodes": [
+        "E_KAYNASTIRMA"
+      ]
+    },
+    {
+      "levelId": "G06-03-16-L18",
+      "title": "Yumuşayan harf",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-TR-97",
+        "G6-TR-103"
+      ],
+      "errorCodes": [
+        "E_YUMUSAMA"
+      ]
+    },
+    {
+      "levelId": "G06-03-16-L19",
+      "title": "Düşen ses",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-TR-97",
+        "G6-TR-103"
+      ],
+      "errorCodes": [
+        "E_UNLU_DUSMESI"
+      ]
+    },
+    {
+      "levelId": "G06-03-16-L20",
+      "title": "Sert ses kardeşliği",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-TR-97",
+        "G6-TR-103"
+      ],
+      "errorCodes": [
+        "E_BENZESME"
       ]
     }
   ],
   "errorToLevel": {
     "E_KOK_PARCALANDI": "G06-03-16-L01",
     "E_EK_PARCALANDI": "G06-03-16-L01",
-    "E_BOLUNMEZ": "G06-03-16-L01",
-    "E_EK_VAR": "G06-03-16-L01",
-    "E_ANLAM": "G06-03-16-L01",
-    "E_UYUM": "G06-03-16-L01"
+    "E_ANLAM": "G06-03-16-L02",
+    "E_UYUM": "G06-03-16-L02",
+    "E_BOLUNMEZ": "G06-03-16-L03",
+    "E_EK_VAR": "G06-03-16-L03",
+    "E_YAPIM_CEKIM": "G06-03-16-L05",
+    "E_SIRA": "G06-03-16-L07",
+    "E_AKRABA": "G06-03-16-L12",
+    "E_UNLU_NITELIK": "G06-03-16-L13",
+    "E_UNSUZ_NITELIK": "G06-03-16-L15",
+    "E_PEKISTIRME": "G06-03-16-L16",
+    "E_KAYNASTIRMA": "G06-03-16-L17",
+    "E_YUMUSAMA": "G06-03-16-L18",
+    "E_UNLU_DUSMESI": "G06-03-16-L19",
+    "E_BENZESME": "G06-03-16-L20"
   },
   "upstream": {
     "commit": "6f511d446949b0e8c6c85d8f7e5a15ebc3fd1c5b",
@@ -49,7 +259,7 @@
       "engine/plain: game/ga-kernel.js",
       "MASAL bridge"
     ],
-    "customCodeRationale": "İpte asılı harf kasaları ve kesme eylemi upstream şablonlarında yok; küçük Verlet benzetimi (game/sim.js) yazıldı."
+    "customCodeRationale": "İpte asılı harf kasaları, kesme, kasa indirme ve harf değiştirme eylemleri upstream şablonlarında yok; küçük Verlet benzetimi (game/sim.js) yazıldı."
   },
   "assetLicenses": [
     "OFL-1.1",

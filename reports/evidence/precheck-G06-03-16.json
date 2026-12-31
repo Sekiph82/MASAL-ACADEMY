@@ -1,8 +1,8 @@
 {
   "gameId": "G06-03-16",
-  "date": "2026-12-31T02:15:02.521Z",
+  "date": "2026-12-31T03:51:43.803Z",
   "seed": 1,
-  "runtimeMs": 9501,
+  "runtimeMs": 89329,
   "declares3D": false,
   "viewports": [
     {
@@ -19,7 +19,7 @@
     }
   ],
   "solver": {
-    "steps": 20,
+    "steps": 116,
     "finished": "won",
     "notes": []
   },
@@ -35,12 +35,72 @@
       "status": "WARN",
       "reasons": [
         {
-          "msg": "Bağımsız aşamalı seviye yok (LEVELS[].phase ∈ independent/transfer/exam/assessment/advanced)",
-          "loc": "rules.js LEVELS"
+          "msg": "G06-03-16-L05: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L05"
+        },
+        {
+          "msg": "G06-03-16-L06: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L06"
+        },
+        {
+          "msg": "G06-03-16-L07: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L07"
+        },
+        {
+          "msg": "G06-03-16-L08: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L08"
+        },
+        {
+          "msg": "G06-03-16-L09: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L09"
+        },
+        {
+          "msg": "G06-03-16-L10: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L10"
+        },
+        {
+          "msg": "G06-03-16-L11: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L11"
+        },
+        {
+          "msg": "G06-03-16-L12: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L12"
+        },
+        {
+          "msg": "G06-03-16-L13: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L13"
+        },
+        {
+          "msg": "G06-03-16-L14: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L14"
+        },
+        {
+          "msg": "G06-03-16-L15: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L15"
+        },
+        {
+          "msg": "G06-03-16-L16: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L16"
+        },
+        {
+          "msg": "G06-03-16-L17: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L17"
+        },
+        {
+          "msg": "G06-03-16-L18: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L18"
+        },
+        {
+          "msg": "G06-03-16-L19: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L19"
+        },
+        {
+          "msg": "G06-03-16-L20: durumda ustalık işareti bulunamadı; hatalı çözüm de sonraki seviyeyi açıyor (kabuk yalnız level_completed sayılarına bakıyorsa sorun yok)",
+          "loc": "G06-03-16-L20"
         }
       ],
       "data": {
-        "levels": 0
+        "levels": 16
       }
     },
     {
@@ -49,7 +109,28 @@
       "status": "WARN",
       "reasons": [
         {
-          "msg": "Bağımsız seviye yok; tekrar ölçüm denenemedi"
+          "msg": "G06-03-16-L05: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-03-16-L05"
+        },
+        {
+          "msg": "G06-03-16-L06: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-03-16-L06"
+        },
+        {
+          "msg": "G06-03-16-L08: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-03-16-L08"
+        },
+        {
+          "msg": "G06-03-16-L11: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-03-16-L11"
+        },
+        {
+          "msg": "G06-03-16-L13: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-03-16-L13"
+        },
+        {
+          "msg": "G06-03-16-L20: farklı tohumla da aynı görev kimlikleri (tekrar oynamada aynı sorular)",
+          "loc": "G06-03-16-L20"
         }
       ]
     },
@@ -92,12 +173,12 @@
       "status": "PASS",
       "reasons": [],
       "data": {
-        "groups": 7,
+        "groups": 44,
         "skipped": 0,
         "skippedSample": [],
-        "measured": 7,
-        "longestRate": 0,
-        "shortestRate": 0,
+        "measured": 44,
+        "longestRate": 0.091,
+        "shortestRate": 0.068,
         "contentQa": null
       }
     },
@@ -108,8 +189,8 @@
       "reasons": [],
       "data": {
         "states": {
-          "sm-x810-landscape": 9,
-          "sm-x810-chrome-ui": 9
+          "sm-x810-landscape": 15,
+          "sm-x810-chrome-ui": 15
         }
       }
     },

@@ -1,0 +1,33 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-03-16/art/drafts",
+ "max_jobs": 6,
+ "jobs": [
+  {
+   "name": "bg-paint.png",
+   "prompt": "One wide landscape game background 1536x1024, same cheerful old word-workshop factory, seen straight from the front: the paint shop: open paint tins, brushes, colourful splashes on pipes near the left and right edges only, bright daylight from a skylight, pale teal centre wall. An iron ceiling rail runs across the very top, a wooden floor or work ledge across the bottom fifth. The whole centre is a calm, softly blurred, evenly lit surface with nothing on it, so that hanging game pieces stand out clearly. No characters, no hooks or ropes in the middle. Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-store.png",
+   "prompt": "One wide landscape game background 1536x1024, same cheerful old word-workshop factory, seen straight from the front: the warehouse: tall shelves with stacked wooden crates and sacks only near the left and right edges, warm lantern light, plain sandy centre wall. An iron ceiling rail runs across the very top, a wooden floor or work ledge across the bottom fifth. The whole centre is a calm, softly blurred, evenly lit surface with nothing on it, so that hanging game pieces stand out clearly. No characters, no hooks or ropes in the middle. Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-roof.png",
+   "prompt": "One wide landscape game background 1536x1024, same cheerful old word-workshop factory, seen straight from the front: the factory rooftop on a clear afternoon: brick chimneys, a weather vane and pipes only near the left and right edges, red tiled roof at the bottom, open pale blue sky with a few soft clouds in the centre. An iron ceiling rail runs across the very top, a wooden floor or work ledge across the bottom fifth. The whole centre is a calm, softly blurred, evenly lit surface with nothing on it, so that hanging game pieces stand out clearly. No characters, no hooks or ropes in the middle. Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "bg-night.png",
+   "prompt": "One wide landscape game background 1536x1024, same cheerful old word-workshop factory, seen straight from the front: the night shift: the workshop at night, round window with a moon at one side, glowing lanterns and resting gears only near the left and right edges, calm deep blue centre wall that is evenly lit. An iron ceiling rail runs across the very top, a wooden floor or work ledge across the bottom fifth. The whole centre is a calm, softly blurred, evenly lit surface with nothing on it, so that hanging game pieces stand out clearly. No characters, no hooks or ropes in the middle. Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  },
+  {
+   "name": "icons4.png",
+   "prompt": "One image 1536x1024: an exact grid of 3 equal columns and 1 row of single picture-dictionary objects. (1) an optician man in a white shirt and apron repairing a pair of eyeglasses with a tiny screwdriver; (2) a friendly bookseller woman standing behind a small counter stacked with books, holding one book out; (3) a tall wooden bookcase piece of furniture with glass doors, filled with books, no person. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadow and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a wide clear magenta margin and touches nothing else. No grid lines, no frames. Art style: polished semi-realistic hand-painted 2.5D mobile-game illustration, soft volumetric shading, rich brass, wood and teal enamel materials, clean readable silhouettes, appealing for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no watermark, no UI.",
+   "references": []
+  }
+ ]
+}

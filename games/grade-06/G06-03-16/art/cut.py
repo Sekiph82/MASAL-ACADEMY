@@ -38,6 +38,12 @@ sheet('icons1.png',4,3,['p-goz','p-gozluk','p-sut','p-sutcu','p-dis','p-disci','
 sheet('icons2.png',4,3,['p-kulak','p-kulaklik','p-balik','p-bal','p-balikci','p-pasta','p-pastaci','p-kazak','p-kaz','p-pas','p-masal','p-masa'],300)
 sheet('icons3.png',3,2,['p-kitaplar','p-ev','p-yol',None,'p-corba','p-kapilar'],300)
 sheet('parts.png',3,1,['machine','block','crate'],{'_':700,'block':192,'machine':800})
-p=os.path.join(HERE,'drafts','bg.png')
-if os.path.exists(p): Image.open(p).convert('RGB').resize((1536,1024),Image.LANCZOS).save(os.path.join(OUT,'bg.webp'),quality=80,method=6)
+sheet('icons4.png',3,1,['p-gozlukcu','p-kitapci','p-kitaplik'],300)
+for nm in ['bg','bg-paint','bg-store','bg-roof','bg-night']:
+    p=os.path.join(HERE,'drafts',nm+'.png')
+    if os.path.exists(p): Image.open(p).convert('RGB').resize((1536,1024),Image.LANCZOS).save(os.path.join(OUT,nm+'.webp'),quality=80,method=6)
+# iki resimde macenta kenar kaldı: kenarı bir tık içeri al
+from PIL import ImageFilter
+for nm in ['p-goz','p-kulak']:
+    f=os.path.join(OUT,nm+'.webp'); c=Image.open(f).convert('RGBA'); c.putalpha(c.getchannel('A').filter(ImageFilter.MinFilter(7)).filter(ImageFilter.GaussianBlur(0.8))); c.save(f,quality=88,method=6)
 print(sorted(os.listdir(OUT)))

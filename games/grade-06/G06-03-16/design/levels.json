@@ -12,7 +12,63 @@
         "kök",
         "ek"
       ],
-      "goal": "Vardiya 1: kes, ek indir, bütün bırak, çekim ekli kelimeyi ayır.",
+      "goal": "Vardiya 1: Ana Atölye, dört ayrı iş.",
+      "minutes": 8
+    },
+    {
+      "id": "shift-2",
+      "kind": "teach",
+      "intendedDifficulty": 2,
+      "rules": [
+        "K2"
+      ],
+      "newConcepts": [
+        "yapım eki",
+        "çekim eki"
+      ],
+      "goal": "Vardiya 2: Boya Atölyesi, dört ayrı iş.",
+      "minutes": 8
+    },
+    {
+      "id": "shift-3",
+      "kind": "teach",
+      "intendedDifficulty": 3,
+      "rules": [
+        "K3"
+      ],
+      "newConcepts": [
+        "anlam",
+        "aile"
+      ],
+      "goal": "Vardiya 3: Depo, dört ayrı iş.",
+      "minutes": 8
+    },
+    {
+      "id": "shift-4",
+      "kind": "teach",
+      "intendedDifficulty": 4,
+      "rules": [
+        "K4"
+      ],
+      "newConcepts": [
+        "ünlü uyumu",
+        "sert ünsüz"
+      ],
+      "goal": "Vardiya 4: Çatı, dört ayrı iş.",
+      "minutes": 8
+    },
+    {
+      "id": "shift-5",
+      "kind": "teach",
+      "intendedDifficulty": 5,
+      "rules": [
+        "K5"
+      ],
+      "newConcepts": [
+        "ses olayı",
+        "kaynaştırma"
+      ],
+      "goal": "Vardiya 5: Gece Vardiyası, dört ayrı iş.",
       "minutes": 8
     }
   ]

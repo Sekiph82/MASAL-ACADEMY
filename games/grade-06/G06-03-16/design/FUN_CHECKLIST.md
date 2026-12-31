@@ -1,4 +1,4 @@
-# Eğlence denetimi (vardiya 1)
+# Eğlence denetimi (5 vardiya, 20 iş; yapımcı denetimi)
 | Soru | Durum |
 |---|---|
 | İlk 60 sn oynanabilir, metin duvarı yok | Evet: ilk ekranda asılı kelime ve tek sipariş cümlesi |

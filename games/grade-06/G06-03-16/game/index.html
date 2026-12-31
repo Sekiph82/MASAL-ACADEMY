@@ -22,11 +22,13 @@
       <button type="button" id="mute" class="tool" aria-pressed="false"></button>
     </header>
     <div id="hot"></div>
-    <section id="screenbox" aria-live="polite"><img id="pic" alt=""><p id="mean"></p></section>
+    <section id="screenbox" aria-live="polite"><img id="pic" alt=""><p id="mean"></p><ul id="made" hidden></ul></section>
     <div id="bubble"><p id="feedback" role="status" aria-live="polite" data-ga-feedback></p></div>
     <button type="button" id="next" data-ga-action="next" data-i18n="ui.next" hidden></button>
     <button type="button" id="retie" data-ga-action="retie" data-i18n="ui.retie" hidden></button>
-    <section id="end" hidden><h2 id="endTitle"></h2><p id="endSum"></p><button type="button" data-ga-restart data-ga-ui="restart" data-i18n="ui.again"></button></section>
+    <button type="button" id="send" data-ga-action="send" data-i18n="ui.send" hidden></button>
+    <button type="button" id="keep" data-ga-action="keep" hidden></button>
+    <section id="end" hidden><h2 id="endTitle"></h2><p id="endSum"></p><button type="button" id="again" data-ga-restart data-ga-ui="restart" data-i18n="ui.again"></button><button type="button" id="go" data-i18n="ui.go"></button></section>
     <p id="caption" data-masal-caption aria-live="polite" hidden></p>
   </div>
 </main>

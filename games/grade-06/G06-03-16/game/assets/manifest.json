@@ -2,6 +2,50 @@
  "version": 1,
  "assets": [
   {
+   "path": "bg-night.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "572e6e2a1828efe19cca9db072f311cde1a7617a7a080a6896fa28921af4449c"
+   }
+  },
+  {
+   "path": "bg-paint.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "ed3a863fa6e1ab14233ef194056490fef49b1b1c07b6cf7dde0befd97af1ff6e"
+   }
+  },
+  {
+   "path": "bg-roof.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "23146fb7a01c07a2f6aa0716f9f174507ddaa9557bf7e84052bd441b85ab2e33"
+   }
+  },
+  {
+   "path": "bg-store.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "299eeb835f3b141a3a21d9806c6400de057f2f608fe45efbc688b448d9c75f91"
+   }
+  },
+  {
    "path": "bg.webp",
    "kind": "image",
    "source": {
@@ -211,6 +255,17 @@
    }
   },
   {
+   "path": "p-gozlukcu.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "0f3e274cbfe882786bc42651cb58a1233a2685240faf698f1e1775c5e63f9dc3"
+   }
+  },
+  {
    "path": "p-kapilar.webp",
    "kind": "image",
    "source": {
@@ -244,6 +299,17 @@
    }
   },
   {
+   "path": "p-kitapci.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "de6e28b93e38b204d1d9a7dc0e11da5b90887b570f24c562e0814cf410903c31"
+   }
+  },
+  {
    "path": "p-kitaplar.webp",
    "kind": "image",
    "source": {
@@ -252,6 +318,17 @@
     "manifest": "art/imagegen-1.json",
     "license": "codex-imagegen-owner",
     "sha256": "3c79645d8f980042a5a8ace8c9d2db179c50a50eda5fa996472eb4c85ef1220a"
+   }
+  },
+  {
+   "path": "p-kitaplik.webp",
+   "kind": "image",
+   "source": {
+    "kind": "generated",
+    "tool": "codex-imagegen",
+    "manifest": "art/imagegen-2.json",
+    "license": "codex-imagegen-owner",
+    "sha256": "c89ddfdb8191e72931f8c5cf1765138c6a6c8598fb56dc82f1dc4bd0a9e687c1"
    }
   },
   {

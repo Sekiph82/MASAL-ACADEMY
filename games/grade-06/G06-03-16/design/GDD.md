@@ -57,3 +57,11 @@ Her vardiya bitince ortak MEB durağı (köprü, `level_started`) açılır. Öz
 
 ## Yasaklar
 Süre baskısı, kayıp durumu, sohbet, satın alma, reklam, kişisel veri yok. Takma ad yalnız ekranda, başta ve sonda.
+
+## Adım 2: beş vardiya, 20 ayrı iş (2026-12-31)
+- Mekânlar: Ana Atölye, Boya Atölyesi, Depo, Çatı, Gece Vardiyası. Her birinde kendi arka planı, küçük canlısı (boya damlası, fare, güvercin, ateş böceği) ve Çivi'nin bir şakası.
+- Eylemler: bağ kesme, iki ip kesme, tek kasa indirme, seçip “Gönder”, sırayla indirme, bozuk eki koparıp onarma, resim indirme, harfe dokunup değiştirme/koparma, ön parçaya harf takma.
+- Vardiya sonunda Anlam Makinesi o vardiyada yapılan bütün kelimeleri listeler.
+- Kök yalnız en baştaki örnekte, yanlıştan sonra ya da ikinci ipucunda parlar. Makine karar verilmeden kelimenin anlamını yazmaz.
+- Vardiya 2-5 yerleşimi 1. vardiyayla aynı kuralı izler; iş listesi `LEVEL_PLAN.md`.
+

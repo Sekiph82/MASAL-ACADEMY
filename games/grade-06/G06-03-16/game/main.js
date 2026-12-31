@@ -19,7 +19,7 @@ const img = (name) => {
   return images[name];
 };
 const ready = (i) => i.complete && i.naturalWidth > 0;
-for (const n of ['bg', 'civi-idle', 'civi-cheer', 'civi-puzzled', 'civi-point', 'machine', 'block', 'crate']) img(n);
+for (const n of ['bg', 'bg-paint', 'bg-store', 'bg-roof', 'bg-night', 'civi-idle', 'civi-cheer', 'civi-puzzled', 'civi-point', 'machine', 'block', 'crate']) img(n);
 
 // ------------------------------------------------------------ ses
 let muted = params.has('mute'), audio = null;
@@ -42,17 +42,17 @@ function resize() {
   ERA.configureCanvas2D(canvas, g, vw, vh, { quality: 'HIGH', reducedMotion: reduced.matches });
   canvas.style.width = `${vw}px`; canvas.style.height = `${vh}px`;
   world.style.width = `${W}px`; world.style.transform = `translate(${ox}px, ${oy}px) scale(${scale})`;
-  const mw = 360;
+  const mw = 430;
   L = {
     civi: { x: 8, y: 540, w: 210, h: 250 },
-    bubble: { x: 228, y: 646, w: Math.min(W - mw - 240, 760), h: 146 },
-    machine: { x: W - mw - 4, y: 290, w: mw, h: 508 },
-    wordCx: (W - mw) / 2 + 40,
+    bubble: { x: 228, y: W < 1500 ? 610 : 646, w: Math.min(W - mw - 240, 760), h: W < 1500 ? 182 : 146 }, // dar ekranda yazı daha çok satır tutar
+    machine: { x: W - mw - 2, y: 170, w: mw, h: 626 },
+    wordCx: (W - mw) / 2 + 12,
     bin: { y: 540 },
   };
   const b = L.bubble; Object.assign($('bubble').style, { left: `${b.x}px`, top: `${b.y}px`, width: `${b.w}px`, height: `${b.h}px` });
-  place($('next'), b.x + b.w - 244, b.y + b.h / 2 - 38); place($('retie'), b.x + b.w - 244, b.y + b.h / 2 - 38);
-  Object.assign($('end').style, { left: `${W / 2 - 340}px`, top: '190px', width: '680px' });
+  for (const id of ['next', 'retie', 'send', 'keep']) place($(id), b.x + b.w - 244, b.y + b.h / 2 - 38);
+  Object.assign($('end').style, { left: `${Math.max(20, (W - mw) / 2 - 310)}px`, top: '190px', width: '620px' });
   built = null; back = null; sprites.clear(); dirty = true;
 }
 const place = (el, x, y) => { el.style.left = `${x}px`; el.style.top = `${y}px`; };
@@ -65,36 +65,24 @@ const itemKey = (S) => `${S.i}:${S.queue[S.i].key}:${W}`;
 
 function build(S) {
   clearTimers();
-  const it = R.item(S);
+  const it = R.item(S), list = R.cratesAt(S);
   built = itemKey(S);
-  V = { it, sim: null, crates: [], falling: false, bad: 0, sleep: 0, sparks: [] };
-  if (it.kind === 'word') {
-    const n = Array.from(it.word).length, pitch = Math.min(100, 700 / n);
+  V = { it, list, sim: null, crates: [], sparks: [], row: null };
+  if (S.stage === 'shift' || S.done) { V.over = true; buildButtons(S); return; }
+  if (it.kind === 'word' || (it.kind === 'repair' && !S.step)) {
+    const n = Array.from(it.word).length, pitch = Math.min(100, (W - L.machine.w - 90) / n);
     V.tile = pitch * 0.94;
     V.sim = S0.settle(S0.makeWord({ n, pitch, cx: L.wordCx, railY: RAIL, ropeLen: 190 }));
     V.rest = V.sim.pts.map((p) => ({ x: p.x, y: p.y }));
     if (S.stage === 'solved') {
-      if (!it.cuts.length) { V.sim.pts.forEach((p) => { p.y = p.py = L.bin.y; }); S0.cutRope(V.sim, 0); S0.cutRope(V.sim, 1); V.binned = true; }
+      if (!it.cuts.length) { V.sim.pts.forEach((p) => { p.y = p.py = L.bin.y; }); S0.cutRope(V.sim, 0); S0.cutRope(V.sim, 1); }
       else { for (const k of it.cuts) S0.cut(V.sim, k); V.sim.pts.forEach((p, i) => { const q = apart(i, it.cuts); p.x = p.px = q.x; p.y = p.py = q.y; }); S0.winch(V.sim, targets(it.cuts)); }
     } else {
       for (const k of S.cuts) S0.cut(V.sim, k);
       S.ropes.forEach((on, i) => { if (!on) S0.cutRope(V.sim, i); });
       if (S.ropes.some((on) => !on)) S0.settle(V.sim, 900, L.bin.y + 4);
     }
-  } else {
-    const n = Array.from(it.root).length, p = 78;
-    const xs = [0.2, 0.47, 0.74].map((f) => Math.round((W - L.machine.w) * f + 90));
-    V.tile = p * 0.94;
-    V.rootPts = Array.from({ length: n }, (_, i) => ({ x: L.wordCx - ((n + 2) * p) / 2 + p / 2 + i * p, y: 500 }));
-    V.dock = { x: V.rootPts[n - 1].x + p / 2 + 74, y: 500 };
-    V.crates = it.options.map((_, i) => i).map((slot) => {
-      const o = it.options[S.order[slot]];
-      const ax = xs[slot], len = 190, a = -0.42;
-      const c = { slot, s: o.s, ax, ay: RAIL, len, x: ax + Math.sin(a) * len, y: RAIL + Math.cos(a) * len, held: true, vx: 0, vy: 0, a };
-      c.hx = c.x; c.hy = c.y; return c;
-    });
-    if (S.stage === 'solved') { const c = V.crates[S.picked]; if (c) { c.held = false; c.docked = true; c.x = V.dock.x; c.y = V.dock.y; } }
-  }
+  } else buildScene(S);
   buildButtons(S);
 }
 /** Kesilen parçaların ayrı ve düz duracağı yerler. */
@@ -103,6 +91,59 @@ function apart(i, cuts) {
   return { x: V.rest[i].x + (part - cuts.length / 2) * 84, y: V.rest[i].y + 10 };
 }
 const targets = (cuts) => V.sim.pts.map((_, i) => apart(i, cuts));
+
+// ---------- kasalı sahne: yuvadaki harfler, boş yuvalar, asılı kasalar
+const measure = (text, px) => { g.font = `600 ${px}px KF, system-ui`; return g.measureText(text).width; };
+function buildScene(S) {
+  const it = V.it, list = V.list, mode = it.kind === 'crates' ? it.mode : 'one';
+  const free = W - L.machine.w;
+  V.mode = mode;
+  const rootText = it.row || (it.kind === 'repair' || it.kind === 'letter' ? it.root : '');
+  const slotCount = mode === 'seq' ? list.filter((c) => c.ok).length : mode === 'set' ? 0 : it.kind === 'letter' ? 0 : 1;
+  const pics = !!list && list.some((c) => c.pic);
+  V.pics = pics;
+  if (mode !== 'set' && !pics) {
+    const root = Array.from(rootText), head = Array.from(it.head || ''), tail = Array.from(it.tail || (it.kind === 'letter' ? it.suffix : ''));
+    const slotW = it.head ? 100 : slotCount ? Math.max(110, ...list.map((c) => measure(c.s, 46) + 44)) : 0;
+    const n = root.length + head.length + tail.length;
+    const tile = Math.min(76, (free - 120 - slotW * slotCount - 30) / Math.max(n, 1));
+    const total = n * tile + slotW * slotCount + (it.kind === 'letter' ? 30 : 0);
+    let x = L.wordCx - total / 2;
+    const y = it.kind === 'letter' ? 440 : 516;
+    const row = { y, tile, letters: [], slots: [], x0: x };
+    const put = (ch, role, i) => { row.letters.push({ x: x + tile / 2, y, ch, role, i }); x += tile; };
+    const slot = () => { for (let j = 0; j < slotCount; j++) { row.slots.push({ x: x + slotW / 2, y, w: slotW - 10 }); x += slotW; } };
+    head.forEach((c, i) => put(c, 'head', i));
+    if (it.head) slot();
+    root.forEach((c, i) => put(c, 'root', i));
+    if (!it.head) slot();
+    if (it.kind === 'letter') x += 30;
+    tail.forEach((c, i) => put(c, 'tail', i));
+    row.x1 = x; V.row = row;
+  }
+  if (list) {
+    const n = list.length, gap = Math.min(250, (free - 100) / n);
+    const widest = Math.max(132, ...list.map((c) => (c.pic ? 160 : measure(c.s, 40) + 40)));
+    V.cw = Math.min(widest, gap - 14); V.ch = V.pics ? 160 : 76;
+    const y = it.kind === 'letter' ? 250 : V.pics ? 340 : 300;
+    V.crates = list.map((_, slotNo) => {
+      const i = S.order[slotNo], c = list[i];
+      const x = L.wordCx - (gap * (n - 1)) / 2 + gap * slotNo;
+      return { slot: slotNo, i, s: c.s, pic: c.pic, ax: x, ay: RAIL, len: y - RAIL, x, y: y + (slotNo % 2 ? 14 : 0), hx: x, hy: y + (slotNo % 2 ? 14 : 0), a: 0, held: true, scale: 1 };
+    });
+    for (const c of V.crates) {
+      const at = S.done_.indexOf(c.i);
+      if (at >= 0 && V.row) dock(c, V.row.slots[at] || V.row.slots[0], true);
+      if (S.sel.includes(c.i)) dock(c, basketSpot(S.sel.indexOf(c.i), S.sel.length), true);
+      if (S.dim === c.i) c.dim = true;
+    }
+  }
+}
+function basketSpot(k, n) { const w = Math.min(150, V.cw + 8); return { x: L.wordCx - (w * (n - 1)) / 2 + w * k, y: L.bin.y + (V.pics ? -20 : 2), scale: Math.min(1, (w - 8) / V.cw) }; }
+function dock(c, at, now) {
+  c.to = { x: at.x, y: at.y, scale: at.scale || 1 }; c.held = false; c.docked = now; c.back = false;
+  if (now) Object.assign(c, { x: at.x, y: at.y, scale: at.scale || 1 });
+}
 
 // ------------------------------------------------------------ dokunma hedefleri (benzetim noktalarını izler)
 let buttons = [];
@@ -115,18 +156,31 @@ function buildButtons(S) {
     hot.append(b); const o = { b, w, h, at }; buttons.push(o); return o;
   };
   const it = V.it, legal = new Set(K.api.legalActions().map((a) => a.id));
-  if (it.kind === 'word') {
+  if (V.sim) {
     const ch = Array.from(it.word);
-    for (let k = 1; k < ch.length; k++) if (legal.has(`cut-${k}`)) add(`cut-${k}`, t('ui.cutGap', { a: ch[k - 1], b: ch[k] }), Math.min(88, V.sim.pitch), V.tile + 36,
-      () => mid(V.sim.pts[k - 1], V.sim.pts[k], 0, -14));
+    for (let k = 1; k < ch.length; k++) if (legal.has(`cut-${k}`)) add(`cut-${k}`, t('ui.cutGap', { a: ch[k - 1], b: ch[k] }), cutWidth(k), V.tile + 36,
+      () => (V.busy ? mid(V.rest[k - 1], V.rest[k], 0, -14) : mid(V.sim.pts[k - 1], V.sim.pts[k], 0, -14))); // parçalar sallanırken hedefler yerinde kalır
     for (const [side, key] of [['L', 'ui.ropeL'], ['R', 'ui.ropeR']]) if (legal.has(`rope-${side}`)) add(`rope-${side}`, t(key), 84, 84, () => ropeTag(side === 'L' ? 0 : 1));
-  } else for (const c of V.crates) add(`drop-${c.slot}`, t('ui.crate', { s: c.s }), 176, 190, () => ({ x: c.x, y: c.y - 38 }));
-  // Yalnız en baştaki rehberli örnekte, hiç yanlış yokken: kesilecek bağın üstünde yanıp sönen parmak izi.
+  } else {
+    for (const c of V.crates) {
+      const w = Math.max(64, V.cw), h = V.ch + 70;
+      if (legal.has(`drop-${c.slot}`)) add(`drop-${c.slot}`, t('ui.crate', { s: c.s }), w, h, () => ({ x: c.ax, y: c.hy - 30 })); // asılı kasanın yeri: sallanırken ya da geri dönerken hedefler üst üste binmez
+      if (legal.has(`hang-${c.slot}`)) add(`hang-${c.slot}`, t('ui.hang', { s: c.s }), Math.max(64, V.cw * c.scale), V.ch + 10, () => ({ x: c.x, y: c.y }));
+    }
+    if (it.kind === 'letter' && !S.step) for (const l of V.row.letters) if (l.role === 'root' && legal.has(`pick-${l.i}`)) add(`pick-${l.i}`, t('ui.pick', { ch: l.ch }), V.row.tile, 100, () => l);
+  }
+  // Yalnız en baştaki örnekte, hiç yanlış yokken: kesilecek bağın altında yanıp sönen parmak izi.
   if (S.i === 0 && S.wrong === 0) for (const k of it.cuts || []) {
     const b = hot.querySelector(`[data-ga-action="cut-${k}"]`); if (!b) continue;
     const cue = document.createElement('span'); cue.className = 'cue'; cue.dataset.gaFirstCue = `cut-${k}`; b.append(cue);
   }
   syncButtons();
+}
+// Uçlara doğru ip sarkınca bağlar yatayda yaklaşır: hedef genişliği komşu bağa göre daraltılır (üst üste binmez).
+function cutWidth(k) {
+  const x = (i) => (V.rest[i - 1].x + V.rest[i].x) / 2;
+  const near = [k - 1, k + 1].filter((i) => i >= 1 && i < V.rest.length).map((i) => Math.abs(x(i) - x(k)));
+  return Math.min(88, Math.max(Math.ceil(50 / scale), Math.floor(Math.min(...near, 100) - 3)));
 }
 const mid = (a, b, dx = 0, dy = 0) => ({ x: (a.x + b.x) / 2 + dx, y: (a.y + b.y) / 2 + dy });
 const ropeTag = (i) => { const r = V.sim.ropes[i], p = V.sim.pts[r.p]; return { x: r.ax + (p.x - r.ax) * 0.3, y: r.ay + (p.y - r.ay) * 0.3 }; };
@@ -136,37 +190,60 @@ function syncButtons() {
 
 // ------------------------------------------------------------ kural adımına görsel karşılık
 function react(S, id) {
-  if (!V) return;
-  if (id.startsWith('cut-')) {
-    const k = Number(id.slice(4)); spark(mid(V.sim.pts[k - 1], V.sim.pts[k])); play('cut');
-    S0.winch(V.sim, null); S0.cut(V.sim, k); V.sleep = 0;
+  if (!V || V.over) return;
+  const [verb, raw] = id.split('-');
+  if (verb === 'cut') {
+    const k = Number(raw); if (!V.sim) return;
+    spark(mid(V.sim.pts[k - 1], V.sim.pts[k])); play('cut');
+    S0.winch(V.sim, null); S0.cut(V.sim, k);
     // Kesilen uçlar birbirinden itilir: sallanma görülsün.
     for (let i = 0; i < V.sim.pts.length; i++) V.sim.pts[i].px += i < k ? 1.6 : -1.6;
-    if (R.item(S).cuts.includes(k)) {
-      if (S.stage === 'solved') later(reduced.matches ? 0 : 1100, () => { S0.winch(V.sim, targets(V.it.cuts)); V.sleep = 0; play('join'); });
-    } else later(1500, () => { S0.join(V.sim, k); S0.winch(V.sim, V.rest); V.sleep = 0; play('join'); later(900, () => { S0.winch(V.sim, null); }); });
-  } else if (id.startsWith('rope-')) {
-    const side = id === 'rope-L' ? 0 : 1; spark(ropeTag(side)); play('cut'); S0.winch(V.sim, null); S0.cutRope(V.sim, side); V.sleep = 0;
-    if (S.stage === 'solved') { V.binned = true; later(700, () => play('clack')); }
-    else if (S.ropes[0] && S.ropes[1]) { V.bounce = true; later(1000, () => { V.bounce = false; S0.tieAll(V.sim); for (const k of V.it.cuts) S0.join(V.sim, k); S0.winch(V.sim, V.rest); V.sleep = 0; play('join'); later(1100, () => S0.winch(V.sim, null)); }); }
-  } else if (id === 'retie') { S0.tieAll(V.sim); S0.winch(V.sim, V.rest); V.sleep = 0; later(800, () => S0.winch(V.sim, null)); play('join'); }
-  else if (id.startsWith('drop-')) {
-    const c = V.crates[Number(id.slice(5))]; if (!c) return;
-    spark({ x: c.x - 55, y: c.y }); play('cut'); c.held = false; c.w = 0; c.t = 0; V.sleep = 0;
-    c.back = S.stage !== 'solved';
-    later(reduced.matches ? 0 : 520, () => play('clack'));
+    if (V.it.cuts.includes(k)) {
+      const sim = V.sim, cuts = V.it.cuts;
+      if (S.stage === 'solved') later(reduced.matches ? 0 : 1100, () => { S0.winch(sim, targets(cuts)); play('join'); });
+      else if (V.it.kind === 'repair' && S.step) later(1200, () => { built = null; render(); });
+    } else { V.busy = true; later(1500, () => { S0.join(V.sim, k); S0.winch(V.sim, V.rest); play('join'); later(900, () => { S0.winch(V.sim, null); V.busy = false; }); }); }
+  } else if (verb === 'rope') {
+    const side = raw === 'L' ? 0 : 1; spark(ropeTag(side)); play('cut'); S0.winch(V.sim, null); S0.cutRope(V.sim, side);
+    if (S.stage === 'solved') later(700, () => play('clack'));
+    else if (S.ropes[0] && S.ropes[1]) { V.bounce = V.busy = true; later(2400, () => { V.busy = false; }); later(1000, () => { V.bounce = false; S0.tieAll(V.sim); for (const k of V.it.cuts) S0.join(V.sim, k); S0.winch(V.sim, V.rest); play('join'); later(1100, () => S0.winch(V.sim, null)); }); }
+  } else if (id === 'retie') { S0.tieAll(V.sim); S0.winch(V.sim, V.rest); later(800, () => S0.winch(V.sim, null)); play('join'); }
+  else if (verb === 'drop') {
+    const c = V.crates[Number(raw)]; if (!c) return;
+    spark({ x: c.x, y: c.y - V.ch / 2 - 30 }); play('cut'); later(reduced.matches ? 0 : 520, () => play('clack'));
+    if (V.mode === 'set') dock(c, basketSpot(S.sel.indexOf(c.i), S.sel.length));
+    else {
+      const right = S.done_.includes(c.i);
+      const at = right ? (V.row?.slots[S.done_.indexOf(c.i)] || { x: L.wordCx, y: L.bin.y }) : (V.row?.slots[S.done_.length] || { x: L.wordCx, y: L.bin.y - 20 });
+      dock(c, at); c.back = !right; c.t = 0;
+    }
+    if (V.mode === 'set') S.sel.forEach((i, k) => dock(V.crates.find((x) => x.i === i), basketSpot(k, S.sel.length)));
+  } else if (verb === 'hang') {
+    const c = V.crates[Number(raw)]; if (!c) return;
+    play('join'); c.to = { x: c.hx, y: c.hy, scale: 1 }; c.back = false; c.docked = false; c.held = false; c.home = true;
+    S.sel.forEach((i, k) => dock(V.crates.find((x) => x.i === i), basketSpot(k, S.sel.length)));
+  } else if (id === 'send') {
+    if (S.stage === 'solved') { play('clack'); return; }
+    later(900, () => { for (const c of V.crates) if (!c.held) { c.to = { x: c.hx, y: c.hy, scale: 1 }; c.docked = false; c.home = true; } play('join'); });
+  } else if (verb === 'pick' || id === 'keep') {
+    play(S.fb.tone === 'warn' ? 'clack' : 'cut');
+    if (verb === 'pick' && S.fb.tone !== 'warn') spark(V.row.letters.find((l) => l.role === 'root' && l.i === Number(raw)));
+    V.fell = S.stage === 'solved' || S.step ? { t: 0 } : null;
+    if (S.step) later(500, () => { built = null; render(); });
   }
 }
 function spark(p) { V.sparks.push({ x: p.x, y: p.y, t: 0 }); }
 
 function stepCrates() {
   for (const c of V.crates) {
-    if (c.held) continue;
-    c.t += S0.DT;
-    if (c.docked) continue;
-    if (c.t < 0.45) { c.w += (-2000 / c.len) * Math.sin(c.a) * S0.DT; c.a += c.w * S0.DT; c.x = c.ax + Math.sin(c.a) * c.len; c.y = c.ay + Math.cos(c.a) * c.len; }
-    else if (!c.back || c.t < 1.7) { c.x += (V.dock.x - c.x) * 0.09; c.y += (V.dock.y - c.y) * 0.09; if (!c.back && Math.abs(c.x - V.dock.x) < 1) c.docked = true; }
-    else { c.x += (c.hx - c.x) * 0.08; c.y += (c.hy - c.y) * 0.08; if (Math.abs(c.x - c.hx) < 1 && Math.abs(c.y - c.hy) < 1) { c.held = true; c.a = -0.42; c.x = c.hx; c.y = c.hy; } }
+    if (c.held || c.docked) continue;
+    c.t = (c.t || 0) + S0.DT;
+    const to = c.back && c.t > 1.6 ? { x: c.hx, y: c.hy, scale: 1 } : c.to;
+    c.x += (to.x - c.x) * 0.07; c.y += (to.y - c.y) * 0.07; c.scale += (to.scale - c.scale) * 0.07;
+    if (Math.abs(c.x - to.x) < 1 && Math.abs(c.y - to.y) < 1) {
+      if (c.home || (c.back && c.t > 1.6)) { c.held = true; c.home = false; c.back = false; c.x = c.hx; c.y = c.hy; c.scale = 1; c.t = 0; }
+      else if (!c.back) { c.docked = true; c.x = to.x; c.y = to.y; c.scale = to.scale; }
+    }
   }
 }
 
@@ -209,9 +286,9 @@ function block(x, y, size, angle, letter, glow) {
   g.save(); g.translate(x, y); g.rotate(angle); g.drawImage(c, -box / 2, -box / 2, box, box); g.restore();
 }
 let back = null;
-function backdrop(dpr) {
-  const bg = img('bg');
-  if (back && back.ok === ready(bg)) return back.c;
+function backdrop(dpr, name) {
+  const bg = img(name);
+  if (back && back.ok === ready(bg) && back.name === name) return back.c;
   const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;
   const x = c.getContext('2d'); x.scale(dpr, dpr); x.fillStyle = '#241a14'; x.fillRect(0, 0, innerWidth, innerHeight);
   if (ready(bg)) { const k = Math.max(innerWidth / bg.naturalWidth, innerHeight / bg.naturalHeight); x.drawImage(bg, (innerWidth - bg.naturalWidth * k) / 2, (innerHeight - bg.naturalHeight * k) / 2, bg.naturalWidth * k, bg.naturalHeight * k); }
@@ -219,7 +296,7 @@ function backdrop(dpr) {
   const gr = x.createLinearGradient(0, RAIL - 14, 0, RAIL + 8); gr.addColorStop(0, '#8d98a3'); gr.addColorStop(1, '#3c444d');
   x.fillStyle = gr; x.fillRect(-400, RAIL - 14, W + 800, 20);
   x.fillStyle = '#c9913a'; for (let px = 40; px < W; px += 120) { x.beginPath(); x.arc(px, RAIL - 4, 5, 0, 7); x.fill(); }
-  back = { c, ok: ready(bg) };
+  back = { c, ok: ready(bg), name };
   return c;
 }
 function tag(x, y, text) {
@@ -232,95 +309,133 @@ function platform(x, y, w) {
   const gr = g.createLinearGradient(0, y, 0, y + 30); gr.addColorStop(0, '#b98a4e'); gr.addColorStop(1, '#6d4a22');
   g.fillStyle = gr; g.beginPath(); g.roundRect(x, y, w, 28, 10); g.fill();
 }
+// ---------- vardiyaların küçük canlıları (yalnız süs; dokunulmaz)
+function ambient(shift, now) {
+  const s = reduced.matches ? 0 : now / 1000, free = W - L.machine.w;
+  g.save();
+  if (shift === 2) for (let i = 0; i < 4; i++) { // tavandan damlayan boya
+    const x = 200 + i * (free - 260) / 3, k = (s * 0.35 + i * 0.27) % 1;
+    g.fillStyle = ['#2f7fd0', '#d9493c', '#3f9d5a', '#e8a62a'][i];
+    g.beginPath(); g.arc(x, RAIL + 6 + k * k * 60, 6, 0, 7); g.fill(); g.beginPath(); g.ellipse(x, RAIL + 4, 12, 6, 0, 0, 7); g.fill();
+  } else if (shift === 3) { // depoda koşan fare
+    const k = (s / 11) % 1, x = 230 + k * (free - 300), y = 634;
+    g.fillStyle = '#8b8490'; g.beginPath(); g.ellipse(x, y, 17, 10, 0, 0, 7); g.arc(x + 17, y - 3, 8, 0, 7); g.arc(x + 14, y - 11, 5, 0, 7); g.fill();
+    g.strokeStyle = '#8b8490'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 16, y); g.quadraticCurveTo(x - 34, y - 14 + Math.sin(s * 8) * 4, x - 44, y - 2); g.stroke();
+  } else if (shift === 4) for (let i = 0; i < 2; i++) { // raydaki güvercinler
+    const x = free - 90 - i * 70, y = RAIL - 14 - Math.abs(Math.sin(s * 3 + i * 2)) * 5;
+    g.fillStyle = '#9aa6b6'; g.beginPath(); g.ellipse(x, y, 19, 12, -0.3, 0, 7); g.fill(); g.beginPath(); g.arc(x + 15, y - 11, 8, 0, 7); g.fill();
+    g.fillStyle = '#e8a62a'; g.beginPath(); g.moveTo(x + 22, y - 12); g.lineTo(x + 31, y - 9); g.lineTo(x + 22, y - 7); g.fill();
+  } else if (shift === 5) for (let i = 0; i < 9; i++) { // ateş böcekleri
+    const x = 80 + ((i * 197) % (free - 100)) + Math.sin(s + i) * 18, y = 180 + ((i * 131) % 380) + Math.cos(s * 0.8 + i * 2) * 14;
+    g.fillStyle = `rgba(255,232,120,${0.25 + 0.3 * Math.abs(Math.sin(s * 1.7 + i))})`; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
+  }
+  g.restore();
+}
 function draw(now) {
   const S = K.S, it = V.it;
   g.setTransform(1, 0, 0, 1, 0, 0);
   const dpr = canvas.width / innerWidth;
   g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.fillStyle = '#241a14'; g.fillRect(0, 0, innerWidth, innerHeight);
-  g.drawImage(backdrop(dpr), 0, 0, innerWidth, innerHeight);
+  const shift = C.SHIFTS[R.task(S).shift - 1];
+  g.drawImage(backdrop(dpr, shift.bg), 0, 0, innerWidth, innerHeight);
   g.translate(ox, oy); g.scale(scale, scale);
+  ambient(shift.n, now);
   // Çivi ve makine
-  const pose = S.done ? 'cheer' : S.fb.tone === 'warn' ? 'puzzled' : S.stage === 'solved' ? 'cheer' : S.fb.tone === 'hint' || S.queue[S.i].guided ? 'point' : 'idle';
+  const pose = S.done || S.stage === 'shift' ? 'cheer' : S.fb.tone === 'warn' ? 'puzzled' : S.stage === 'solved' ? 'cheer' : S.fb.tone === 'hint' || S.queue[S.i].guided ? 'point' : 'idle';
   const bob = reduced.matches ? 0 : Math.sin(now / 600) * 3;
   fit(`civi-${pose}`, L.civi.x, L.civi.y + bob, L.civi.w, L.civi.h - bob);
   const m = fit('machine', L.machine.x, L.machine.y, L.machine.w, L.machine.h);
   if (m) Object.assign($('screenbox').style, { left: `${m.x + m.w * SCREEN.x}px`, top: `${m.y + m.h * SCREEN.y}px`, width: `${m.w * SCREEN.w}px`, height: `${m.h * SCREEN.h}px` });
-  if (m && !S.done) tag(m.x + m.w / 2, m.y + 8, t('ui.machine'));
-  if (it.kind === 'word') drawWord(S, it); else drawBuild(S, it);
+  if (m) tag(m.x + m.w / 2, m.y + 8, t(V.over ? 'ui.made' : 'ui.machine'));
+  if (V.over) return;
+  if (V.sim) drawWord(S, it); else drawScene(S, it);
   for (const s of V.sparks) {
     const k = s.t / 0.45; if (k >= 1) continue;
     g.strokeStyle = `rgba(255,222,110,${1 - k})`; g.lineWidth = 5;
     for (let a = 0; a < 6.2; a += 0.785) { g.beginPath(); g.moveTo(s.x + Math.cos(a) * (10 + 30 * k), s.y + Math.sin(a) * (10 + 30 * k)); g.lineTo(s.x + Math.cos(a) * (22 + 50 * k), s.y + Math.sin(a) * (22 + 50 * k)); g.stroke(); }
   }
 }
-const SCREEN = { x: 0.115, y: 0.33, w: 0.77, h: 0.43 };
+const SCREEN = { x: 0.115, y: 0.32, w: 0.77, h: 0.45 };
 function drawWord(S, it) {
   const w = V.sim, p = w.pts, ch = Array.from(it.word);
   const work = S.stage === 'work';
   // bütün kelime sandığı: her kelime işinde aynı yerde durur
-  const binW = ch.length * w.pitch + 90;
-  const c = img('crate'); if (ready(c)) g.drawImage(c, L.wordCx - binW / 2, L.bin.y - 6 + (V.bounce ? -10 : 0), binW, 96);
+  if (it.kind === 'word') { const binW = ch.length * w.pitch + 90; const c = img('crate'); if (ready(c)) g.drawImage(c, L.wordCx - binW / 2, L.bin.y - 6 + (V.bounce ? -10 : 0), binW, 96); }
   for (let i = 0; i < w.ropes.length; i++) {
     const r = w.ropes[i], q = p[r.p];
     g.fillStyle = '#c9913a'; g.beginPath(); g.arc(r.ax, r.ay, 12, 0, 7); g.fill();
     if (r.on && !w.winch) rope(r.ax, r.ay, q.x, q.y - V.tile / 2 + 8);
     else if (r.on) rope(r.ax, r.ay, q.x, q.y - V.tile / 2 + 8, 10);
     else rope(r.ax, r.ay, r.ax + Math.sin(performance.now() / 300) * 8, r.ay + 60);
-    if (r.on && work) { const m = ropeTag(i); scissors(m.x, m.y, 21); }
+    if (r.on && work && it.kind === 'word') { const m = ropeTag(i); scissors(m.x, m.y, 21); }
   }
   for (let i = 0; i < w.links.length; i++) if (w.links[i].on) {
     const a = p[i], b = p[i + 1];
     g.strokeStyle = '#5b3b1c'; g.lineWidth = 9; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
   }
   const rootLen = Array.from(it.root).length;
-  const glow = work && (S.queue[S.i].guided && it.cuts.length || S.hint >= 2);
+  // Kök yalnız en baştaki örnekte, yanlıştan sonra ya da ikinci ipucunda parlar; yoksa cevap verilmiş olur.
+  const glow = work && it.kind === 'word' && it.cuts.length > 0 && (S.i === 0 || S.wrong > 0 || S.hint >= 2);
   p.forEach((q, i) => {
     const a = i > 0 && w.links[i - 1].on ? i - 1 : i, b = a === i && i < p.length - 1 ? i + 1 : i;
     const ang = a === b ? 0 : Math.atan2(p[b].y - p[a].y, p[b].x - p[a].x);
     block(q.x, q.y, V.tile, ang * 0.35, ch[i], glow && i < rootLen);
   });
   if (work && w.links.every((l) => l.on) && w.ropes.every((r) => r.on)) for (let k = 1; k < ch.length; k++) { const m = mid(p[k - 1], p[k]); scissors(m.x, m.y - V.tile / 2 - 22, 15); g.strokeStyle = 'rgba(255,244,220,.9)'; g.setLineDash([5, 6]); g.lineWidth = 3; g.beginPath(); g.moveTo(m.x, m.y - V.tile / 2 - 7); g.lineTo(m.x, m.y + V.tile / 2); g.stroke(); g.setLineDash([]); }
-  if (S.stage !== 'work') {
+  if (!work) {
     const parts = [0, ...it.cuts, ch.length];
     for (let j = 0; j < parts.length - 1; j++) {
       const a = parts[j], b = parts[j + 1];
       const x = (p[a].x + p[b - 1].x) / 2, y = Math.max(p[a].y, p[b - 1].y) + V.tile / 2 + 30;
-      tag(x, y, it.cuts.length ? (j === 0 ? `${t('ui.root')}: ${ch.slice(a, b).join('')}` : `${t('ui.suffix')}: -${ch.slice(a, b).join('')}`) : t('ui.whole'));
+      tag(x, y, it.cuts.length ? (j === 0 ? `${t('ui.root')}: ${ch.slice(a, b).join('')}` : `-${ch.slice(a, b).join('')}`) : t('ui.whole'));
     }
   }
 }
-function drawBuild(S, it) {
-  const rootCh = Array.from(it.root);
-  const x0 = V.rootPts[0].x - V.tile / 2 - 20;
-  platform(x0, V.rootPts[0].y + V.tile / 2, rootCh.length * 78 + 200);
-  // kenetlenme yuvası
-  g.strokeStyle = '#fff4dc'; g.setLineDash([9, 8]); g.lineWidth = 4; g.beginPath(); g.roundRect(V.dock.x - 70, V.dock.y - 42, 140, 84, 14); g.stroke(); g.setLineDash([]);
-  V.rootPts.forEach((q, i) => block(q.x, q.y, V.tile, 0, rootCh[i], false));
-  tag((V.rootPts[0].x + V.rootPts.at(-1).x) / 2, V.rootPts[0].y + V.tile / 2 + 52, `${t('ui.root')}: ${it.root}`);
+function drawScene(S, it) {
+  const row = V.row, work = S.stage === 'work';
+  if (V.mode === 'set') { const c = img('crate'); const w = Math.min(W - L.machine.w - 260, Math.max(360, V.crates.length * (V.cw + 8))); if (ready(c)) g.drawImage(c, L.wordCx - w / 2, L.bin.y - 2, w, 96); }
+  if (V.pics) { const c = img('crate'); if (ready(c)) g.drawImage(c, L.wordCx - 130, L.bin.y - 14, 260, 104); }
+  if (row) {
+    platform(row.x0 - 24, row.y + row.tile / 2, row.x1 - row.x0 + 48);
+    for (const s of row.slots) { g.strokeStyle = '#fff4dc'; g.setLineDash([9, 8]); g.lineWidth = 4; g.beginPath(); g.roundRect(s.x - s.w / 2, s.y - 42, s.w, 84, 14); g.stroke(); g.setLineDash([]); }
+    let ls = row.letters;
+    if (it.kind === 'letter' && S.stage === 'solved') { // yeni hâl: harf değişti, düştü ya da aynı kaldı
+      const out = Array.from(it.made), x0 = L.wordCx - (out.length * row.tile) / 2;
+      ls = out.map((ch, i) => ({ x: x0 + i * row.tile + row.tile / 2, y: row.y, ch, role: i === it.change && it.to ? 'new' : 'done' }));
+      if (it.change >= 0 && !it.to && V.fell && V.fell.t < 1) { V.fell.t += 0.012; const l = row.letters[it.change]; block(l.x, l.y + V.fell.t * V.fell.t * 260, row.tile * 0.94, V.fell.t * 2, l.ch, false); }
+    }
+    for (const l of ls) {
+      const chosen = it.kind === 'letter' && S.step && l.role === 'root' && l.i === S.picked;
+      block(l.x, l.y - (chosen ? 22 : 0), row.tile * 0.94, chosen ? -0.12 : 0, l.ch, l.role === 'new' || chosen);
+    }
+    if (it.kind === 'letter' && S.stage === 'work') { const a = row.letters.find((l) => l.role === 'tail'); g.fillStyle = '#fff4dc'; g.font = '600 44px KF, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('+', a.x - row.tile / 2 - 16, a.y); }
+    const roots = row.letters.filter((l) => l.role === 'root');
+    if (it.kind === 'repair' && roots.length) tag((roots[0].x + roots.at(-1).x) / 2, row.y + row.tile / 2 + 52, `${t('ui.root')}: ${it.root}`);
+  }
   for (const c of V.crates) {
     g.fillStyle = '#c9913a'; g.beginPath(); g.arc(c.ax, c.ay, 12, 0, 7); g.fill();
-    if (c.held) {
-      rope(c.ax, c.ay, c.x, c.y - 36);
-      const hx = c.x - 112, hy = c.y - 34;
-      g.fillStyle = '#4a5560'; g.fillRect(hx - 8, RAIL, 10, hy - RAIL + 8); g.beginPath(); g.arc(hx - 3, hy, 11, 0, 7); g.fill();
-      rope(hx, hy, c.x - 66, c.y);
-      if (S.stage === 'work') scissors(c.x - 90, c.y - 17, 21);
-    } else if (!c.docked) rope(c.ax, c.ay, c.ax + Math.sin(performance.now() / 300) * 8, c.ay + 60);
-    board(c);
+    if (c.held) { rope(c.ax, c.ay, c.x, c.y - V.ch / 2 + 2); if (work && !c.dim) scissors(c.x, (c.ay + c.y - V.ch / 2) / 2, 21); }
+    else rope(c.ax, c.ay, c.ax + Math.sin(performance.now() / 300) * 8, c.ay + 60);
+    if (!(it.kind === 'letter' && S.stage === 'solved')) board(c);
   }
-  if (S.stage !== 'work') tag(V.dock.x, V.dock.y + V.tile / 2 + 52, `${t('ui.suffix')}: -${V.crates[S.picked]?.s ?? it.answer}`);
 }
 function board(c) {
-  const sp = sprite(`c|${c.s}`, 180, 124, (p) => {
+  const w = V.cw, h = V.ch, pic = c.pic ? img(`p-${c.pic}`) : null;
+  const sp = sprite(`c|${c.pic || c.s}|${Math.round(w)}|${h}|${pic && ready(pic) ? 1 : 0}`, w + 40, h + 44, (p) => {
     p.shadowColor = 'rgba(0,0,0,.45)'; p.shadowBlur = 10; p.shadowOffsetY = 8;
-    const gr = p.createLinearGradient(0, -38, 0, 38); gr.addColorStop(0, '#f2d9a6'); gr.addColorStop(1, '#c99655');
-    p.fillStyle = gr; p.beginPath(); p.roundRect(-66, -38, 132, 76, 13); p.fill(); p.shadowColor = 'transparent';
+    const gr = p.createLinearGradient(0, -h / 2, 0, h / 2); gr.addColorStop(0, '#f2d9a6'); gr.addColorStop(1, '#c99655');
+    p.fillStyle = gr; p.beginPath(); p.roundRect(-w / 2, -h / 2, w, h, 13); p.fill(); p.shadowColor = 'transparent';
     p.strokeStyle = '#7a5327'; p.lineWidth = 5; p.stroke();
-    p.fillStyle = '#c9913a'; for (const [dx, dy] of [[-54, -26], [54, -26], [-54, 26], [54, 26]]) { p.beginPath(); p.arc(dx, dy, 4, 0, 7); p.fill(); }
-    p.fillStyle = '#2b1c14'; p.font = '600 46px KF, system-ui'; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillText(c.s, 0, 2);
+    p.fillStyle = '#c9913a'; for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { p.beginPath(); p.arc(dx * (w / 2 - 11), dy * (h / 2 - 11), 4, 0, 7); p.fill(); }
+    if (pic) { if (ready(pic)) { const k = Math.min((w - 20) / pic.naturalWidth, (h - 20) / pic.naturalHeight); p.drawImage(pic, -pic.naturalWidth * k / 2, -pic.naturalHeight * k / 2, pic.naturalWidth * k, pic.naturalHeight * k); } return; }
+    let px = c.s.length < 3 ? 48 : 40; p.font = `600 ${px}px KF, system-ui`;
+    while (p.measureText(c.s).width > w - 20 && px > 22) p.font = `600 ${--px}px KF, system-ui`;
+    p.fillStyle = '#2b1c14'; p.textAlign = 'center'; p.textBaseline = 'middle'; p.fillText(c.s, 0, 2);
   });
-  g.drawImage(sp, c.x - 90, c.y - 62, 180, 124);
+  g.save(); g.globalAlpha = c.dim ? 0.35 : 1;
+  g.drawImage(sp, c.x - (w + 40) * c.scale / 2, c.y - (h + 44) * c.scale / 2, (w + 40) * c.scale, (h + 44) * c.scale);
+  g.restore();
 }
 
 // ------------------------------------------------------------ HUD ve metin
@@ -328,35 +443,55 @@ let lastAction = null;
 function render() {
   const S = K.S;
   if (built !== itemKey(S)) build(S); else buildButtons(S);
-  const it = R.item(S), sk = R.skill(S), q = S.queue[S.i];
-  $('shift').textContent = t('ui.shift');
-  $('order').textContent = it.kind === 'build' ? it.order : t(`order.${sk.id}`, { word: it.word });
-  const dots = $('dots'); dots.replaceChildren(...S.queue.map((_, i) => { const li = document.createElement('li'); li.className = i < S.i || (i === S.i && S.stage !== 'work') ? 'done' : i === S.i ? 'now' : ''; return li; }));
+  const it = R.item(S), task = R.task(S), q = S.queue[S.i], shift = C.SHIFTS[task.shift - 1];
+  const over = S.done || S.stage === 'shift';
+  if (over !== !!V.over) { build(S); }
+  $('shift').textContent = t('ui.shift', { n: shift.n, name: shift.name });
+  $('order').textContent = over ? t('ui.shiftOver', { n: shift.n }) : it.order || t(`order.${it.cuts.length > 1 ? 'iki' : task.id === 'butun' ? 'butun' : 'ayir'}`, { word: it.word });
+  // noktalar: yalnız bu vardiyanın siparişleri
+  const mine = S.queue.map((e, i) => ({ e, i })).filter(({ e }) => C.TASKS[e.t].shift === task.shift);
+  $('dots').replaceChildren(...mine.map(({ i }) => { const li = document.createElement('li'); li.className = i < S.i || (i === S.i && S.stage !== 'work') ? 'done' : i === S.i ? 'now' : ''; return li; }));
   const legal = new Set(K.api.legalActions().map((a) => a.id));
   $('hint').disabled = !legal.has('hint');
-  $('next').hidden = !legal.has('next'); $('retie').hidden = !legal.has('retie');
-  $('bubble').classList.toggle('with-button', legal.has('next') || legal.has('retie'));
+  $('next').hidden = !legal.has('next') || over; $('retie').hidden = !legal.has('retie'); $('send').hidden = !legal.has('send'); $('keep').hidden = !legal.has('keep');
+  $('keep').textContent = t(it.code === 'E_UNLU_DUSMESI' ? 'ui.noFall' : 'ui.noChange');
+  $('bubble').classList.toggle('with-button', ['next', 'retie', 'send', 'keep'].some((id) => !$(id).hidden));
   // İlk siparişten sonraki yönlendirme: sıradaki sipariş düğmesi.
-  const first = S.i === 0 && !S.done;
-  if (first && S.stage === 'solved') $('next').dataset.gaPrompt = 'next'; else delete $('next').dataset.gaPrompt;
+  if (S.i === 0 && !S.done && S.stage === 'solved') $('next').dataset.gaPrompt = 'next'; else delete $('next').dataset.gaPrompt;
   const fb = S.fb;
-  let text = t(fb.key, { tip: sk.tip, name: childName ? ` ${childName}` : '', ...(fb.vars || {}) });
-  if (S.i === 0 && S.cuts.length === 0 && fb.key === 'fb.guided' && S.wrong === 0) text = t('fb.hello', { name: childName ? ` ${childName}` : '', tip: sk.tip });
+  const hello = childName ? ` ${childName}` : '';
+  let text = t(fb.key, { tip: task.tip, name: hello, ...(fb.vars || {}) });
+  if (fb.key === 'fb.guided' && S.wrong === 0) {
+    if (S.i === 0 && S.cuts.length === 0) text = t('fb.hello', { name: hello, tip: task.tip });
+    else if (C.TASKS[S.queue[S.i - 1]?.t]?.shift !== task.shift) text = `${shift.say} ${task.tip}`;
+  }
   $('feedback').textContent = text.replace(/“-/g, '“-\u2060');
   $('bubble').dataset.tone = fb.tone;
+  $('feedback').classList.toggle('long', text.length > 150);
   if (lastAction) $('feedback').dataset.gaConfirmed = lastAction; else delete $('feedback').dataset.gaConfirmed;
-  // Anlam Makinesi: çalışırken kökün/kelimenin resmi, çözülünce anlam cümlesi, tuzakta parçanın resmi.
-  const solved = S.stage !== 'work';
+  // Anlam Makinesi: çalışırken en çok kökün resmi (yazı yok), çözülünce anlam cümlesi, tuzakta parçanın resmi.
+  const solved = S.stage === 'solved';
   const trapPic = !solved && fb.pic;
-  const pic = trapPic || (it.kind === 'build' ? (solved ? it.pic : it.rootPic) : it.pic);
-  const el = $('pic'); const src = `assets/p-${pic}.webp`;
-  if (el.getAttribute('src') !== src) el.src = src;
-  el.style.height = solved ? '42%' : '68%';
-  $('mean').textContent = solved ? it.mean.replace(/“-/g, '“-\u2060') : trapPic ? t('ui.cutWas', {}) : it.kind === 'build' ? `${it.root}` : it.word;
+  const pic = trapPic || (solved ? it.solvedPic || it.pic : it.pic);
+  const el = $('pic');
+  el.hidden = !pic || over;
+  if (pic) { const src = `assets/p-${pic}.webp`; if (el.getAttribute('src') !== src) el.src = src; }
+  el.style.height = solved ? '42%' : '74%';
+  $('mean').hidden = over || !(solved || trapPic || !pic);
+  $('mean').textContent = solved ? it.mean.replace(/“-/g, '“-\u2060') : trapPic ? t('ui.cutWas') : t('ui.wait');
+  $('made').hidden = !over;
+  $('made').replaceChildren(...(over ? S.made : []).map((w) => { const li = document.createElement('li'); li.textContent = w; return li; }));
+  $('made').classList.toggle('many', S.made.length > 6);
   $('screenbox').classList.toggle('warn', !!trapPic);
-  const end = $('end'); end.hidden = !S.done;
-  if (S.done) { $('endTitle').textContent = t('ending.won', { name: childName ? ` ${childName}` : '' }); $('endSum').textContent = t('ending.sum', { total: S.run.total, clean: S.run.independent }); $('bubble').hidden = true; $('screenbox').hidden = true; }
-  else { $('bubble').hidden = false; $('screenbox').hidden = false; }
+  $('end').hidden = !over;
+  if (over) {
+    $('endTitle').textContent = S.done ? t('ending.won', { name: hello }) : t('shift.title', { n: shift.n, name: shift.name });
+    $('endSum').textContent = S.done ? t('ending.sum', { total: S.total.total, clean: S.total.independent }) : t('shift.body', { name: hello });
+    $('again').hidden = !S.done; $('go').hidden = S.done;
+  }
+  $('go').dataset.gaAction = S.stage === 'shift' ? 'next' : '';
+  $('next').dataset.gaAction = S.stage === 'shift' ? '' : 'next';
+  $('bubble').hidden = over;
   dirty = true;
 }
 
@@ -367,7 +502,7 @@ function save() { if (!bridge.embedded) return; clearTimeout(saveTimer); saveTim
 bridge.on('init', (p) => {
   muted = !!p.muted; syncMute();
   childName = String(p.profile?.nickname || '').trim();
-  if (p.savedSnapshot?.queue) { try { K.api.restore(p.savedSnapshot); built = null; } catch { /* bozuk kayıt: baştan */ } }
+  if (p.savedSnapshot?.queue && p.savedSnapshot.total) { try { K.api.restore(p.savedSnapshot); built = null; } catch { /* bozuk kayıt: baştan */ } }
   render();
 });
 bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });
@@ -381,8 +516,9 @@ function onStep(action) {
   if (ev.some((e) => e.type === 'served')) later(700, () => play('correct'));
   else if (S.fb.tone === 'warn') later(500, () => play('try-again'));
   else if (action.id === 'hint') play('hint');
-  if (ev.some((e) => e.type === 'level_completed')) { play('level-complete'); relay(ev); bridge.emit('game_completed', { levelsCompleted: 1, levelsTotal: 1 }); }
-  else relay(ev);
+  if (ev.some((e) => e.type === 'level_completed')) later(1200, () => play('level-complete'));
+  relay(ev);
+  if (action.id === 'next' && S.done) { play('level-complete'); bridge.emit('game_completed', { levelsCompleted: R.LEVELS.length, levelsTotal: R.LEVELS.length }); }
   save();
 }
 let swiped = false, from = null;
@@ -394,9 +530,9 @@ document.addEventListener('click', (e) => {
 });
 const toWorld = (e) => ({ x: (e.clientX - ox) / scale, y: (e.clientY - oy) / scale });
 const crosses = (a, b, c, d) => { const s = (p, q, r) => Math.sign((q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x)); return s(a, b, c) !== s(a, b, d) && s(c, d, a) !== s(c, d, b); };
-addEventListener('pointerdown', (e) => { from = e.target.closest('#bar, #next, #retie, #end') ? null : toWorld(e); swiped = false; });
+addEventListener('pointerdown', (e) => { from = e.target.closest('#bar, #next, #retie, #send, #keep, #end') ? null : toWorld(e); swiped = false; });
 addEventListener('pointerup', (e) => {
-  if (!from || !V) return;
+  if (!from || !V || V.over) return;
   const a = from, b = toWorld(e); from = null;
   if (Math.hypot(b.x - a.x, b.y - a.y) < 40 || K.S.stage !== 'work') return;
   swiped = true; setTimeout(() => { swiped = false; }, 0);
@@ -405,7 +541,7 @@ addEventListener('pointerup', (e) => {
     const p = V.sim.pts;
     for (let k = 1; k < p.length; k++) { const m = mid(p[k - 1], p[k]); lines.push([`cut-${k}`, { x: m.x, y: m.y - V.tile / 2 - 30 }, { x: m.x, y: m.y + V.tile / 2 }]); }
     V.sim.ropes.forEach((r, i) => lines.push([`rope-${i ? 'R' : 'L'}`, { x: r.ax, y: r.ay }, { x: p[r.p].x, y: p[r.p].y - V.tile / 2 }]));
-  } else for (const c of V.crates) lines.push([`drop-${c.slot}`, { x: c.x - 115, y: c.y - 34 }, { x: c.x - 66, y: c.y }]);
+  } else for (const c of V.crates) if (c.held) lines.push([`drop-${c.slot}`, { x: c.ax, y: c.ay }, { x: c.x, y: c.y - V.ch / 2 }]);
   const legal = new Set(K.api.legalActions().map((x) => x.id));
   const hit = lines.find(([id, c, d]) => legal.has(id) && crosses(a, b, c, d));
   if (hit) K.api.step(hit[0]);

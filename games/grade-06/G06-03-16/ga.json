@@ -4,22 +4,22 @@
   "tagline": "Bağı kes, kelimeyi kur",
   "knowledgeGoal": "Kökü ekten ayır, ekin kelimeye kattığı anlamı gör.",
   "genre": "bulmaca",
-  "minutes": 8,
+  "minutes": 35,
   "entry": "game/index.html",
   "viewport": {
     "width": 1400,
     "height": 876
   },
   "playtest": {
-    "episodes": 6,
-    "randomEpisodes": 12,
+    "episodes": 3,
+    "randomEpisodes": 4,
     "idleEpisodes": 3,
-    "maxSteps": 800,
+    "maxSteps": 2000,
     "minWinSteps": 8,
     "rollouts": 2,
     "rolloutDepth": 6
   },
-  "version": "0.1.0",
+  "version": "0.2.0",
   "i18n": {
     "locales": [
       "tr"
