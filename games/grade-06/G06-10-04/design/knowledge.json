@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "goal": "Top ayağında kalırken hızlanmak; kaleciden uzak köşeyi doğru anda vurmak",
+ "learner": "Futbolu hiç oynamamış 6. sınıf öğrencisi.",
+ "rules": [
+  {
+   "id": "K1",
+   "kind": "decision",
+   "statement": "Top sürerken top ayağa yakın tutulur, engelin yanından geçilir, yol açılınca hızlanılır.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.2 ve BES.6.5.3; design/GDD.md",
+   "misconception": "Hızlı gitmek için baştan sona en hızlı koşulur.",
+   "mechanic": "Çocuk yön kolu ile topu işarete sürer, koşarken Hız'a basar.",
+   "verification": "game/saha.js; tests/unit/games/G06-10-04.test.ts"
+  },
+  {
+   "id": "K2",
+   "kind": "decision",
+   "statement": "Şut, kalecinin yetişemeyeceği köşeye, vuruş dengelendiği anda atılır.",
+   "source": "curriculum/grade-06/outcomes/BES.json BES.6.5.3 ve BES.6.5.4; design/GDD.md",
+   "misconception": "En sert ya da tam ortaya vurulan şut en iyisidir.",
+   "mechanic": "Çocuk Şut'u basılı tutar, yıldızı köşeye götürür, gösterge altınken bırakır.",
+   "verification": "game/saha.js; tests/unit/games/G06-10-04.test.ts"
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+{
+ "id": "g06-10-04",
+ "title": "Takım Menajeri",
+ "tagline": "Mahalle sahasında öğren, sonra maça çık",
+ "knowledgeGoal": "Futbolda topu yakın sürmek, boş alanı görmek ve doğru anda doğru köşeye şut atmak",
+ "genre": "yan kameralı mahalle futbolu",
+ "minutes": 12,
+ "entry": "game/index.html",
+ "viewport": {
+  "width": 1400,
+  "height": 876
+ },
+ "playtest": {
+  "episodes": 3,
+  "randomEpisodes": 4,
+  "idleEpisodes": 2,
+  "maxSteps": 500,
+  "minWinSteps": 10,
+  "rollouts": 1,
+  "rolloutDepth": 4
+ },
+ "version": "0.1.0",
+ "i18n": {
+  "locales": [
+   "tr"
+  ],
+  "default": "tr",
+  "dir": "game/i18n"
+ },
+ "onboarding": {
+  "firstAction": "level-1"
+ },
+ "engine": "plain",
+ "platforms": [
+  "tablet"
+ ],
+ "orientation": "landscape",
+ "claims": {
+  "knowledge": true,
+  "agents": false
+ },
+ "ux": {
+  "loss": "none",
+  "numericMeters": false,
+  "turnLimits": false,
+  "consequences": "reaction"
+ },
+ "look": {
+  "dimension": "2.5d",
+  "style": "painted neighbourhood park",
+  "stylisation": "painted children and houses with a perspective lawn",
+  "palette": [
+   "#17948f",
+   "#e2582f",
+   "#ffc531",
+   "#101c38",
+   "#fbf3df"
+  ],
+  "camera": "side view that follows the ball",
+  "conceit": "after school match in the neighbourhood park"
+ },
+ "inputWitness": {
+  "version": 2,
+  "cases": [
+   {
+    "id": "open-first-drill",
+    "events": [
+     {
+      "kind": "click",
+      "target": "[data-ga-action=\"level-1\"]"
+     }
+    ],
+    "expect": {
+     "source": "state",
+     "path": [
+      "screen"
+     ],
+     "equals": "drill"
+    }
+   },
+   {
+    "id": "dribble-to-mark",
+    "events": [
+     {
+      "kind": "click",
+      "target": "[data-ga-action=\"level-1\"]"
+     },
+     {
+      "kind": "key",
+      "key": "ArrowRight",
+      "phase": "down",
+      "when": {
+       "source": "state",
+       "path": [
+        "screen"
+       ],
+       "equals": "drill"
+      }
+     }
+    ],
+    "expect": {
+     "source": "state",
+     "path": [
+      "w",
+      "drill",
+      "stage"
+     ],
+     "equals": "hiz"
+    }
+   },
+   {
+    "id": "start-match",
+    "events": [
+     {
+      "kind": "click",
+      "target": "[data-ga-action=\"hizli\"]"
+     },
+     {
+      "kind": "click",
+      "target": "[data-ga-action=\"mac-orta\"]"
+     }
+    ],
+    "expect": {
+     "source": "state",
+     "path": [
+      "screen"
+     ],
+     "equals": "match"
+    }
+   }
+  ]
+ }
+}

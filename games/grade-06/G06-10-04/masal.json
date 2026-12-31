@@ -1,0 +1,68 @@
+{
+ "id": "G06-10-04",
+ "subjectId": "BED",
+ "title": "Takım Menajeri",
+ "topic": "Futbolda top sürme, pas, şut, boş alan ve takım taktiği",
+ "entry": "games/G06-10-04/game/index.html",
+ "status": "in_development",
+ "curriculumStatus": "partially_verified",
+ "curriculumNote": "BES.6.5.1–6.5.4 (Hücum Oyunları) kazanımları curriculum/grade-06/outcomes/BES.json içinde doğrulanmış kayıtlardır; seviye eşlemesi aday olup beden eğitimi öğretmeni onayı bekler. Ekrandaki hamle bedensel beceri kanıtı değildir. Bu konu için kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı. Bu sürüm yalnız 1. ve 4. seviyeyi içeren ilk dilimdir.",
+ "outcomeIds": [
+  "G6-BES-15",
+  "G6-BES-16",
+  "G6-BES-17"
+ ],
+ "levels": [
+  {
+   "levelId": "G06-10-04-L01",
+   "title": "İlk dokunuş",
+   "phase": "guided",
+   "outcomeIds": [
+    "G6-BES-15",
+    "G6-BES-16"
+   ],
+   "errorCodes": [
+    "E_TOP_KACTI",
+    "E_KONI"
+   ]
+  },
+  {
+   "levelId": "G06-10-04-L04",
+   "title": "Köşeni seç",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-BES-16",
+    "G6-BES-17"
+   ],
+   "errorCodes": [
+    "E_SUT_ERKEN",
+    "E_SUT_GEC",
+    "E_SUT_KALECI",
+    "E_SUT_AUT"
+   ]
+  }
+ ],
+ "errorToLevel": {
+  "E_TOP_KACTI": "G06-10-04-L01",
+  "E_KONI": "G06-10-04-L01",
+  "E_SUT_ERKEN": "G06-10-04-L04",
+  "E_SUT_GEC": "G06-10-04-L04",
+  "E_SUT_KALECI": "G06-10-04-L04",
+  "E_SUT_AUT": "G06-10-04-L04"
+ },
+ "rulesDeps": [
+  "saha.js"
+ ],
+ "upstream": {
+  "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+  "components": [
+   "ga-kernel.js (ga init kopyası)",
+   "ga validate"
+  ],
+  "customCodeRationale": "Upstream şablonlarında gerçek zamanlı 4'e 4 futbol, yan kamera ve dokunmatik şut/pas yoktur. Saha benzetimi, çizici ve görseller bu oyun için yazılmıştır. Referans oyunun kodu, resmi, sesi ve adı kullanılmamıştır."
+ },
+ "assetLicenses": [
+  "project-original",
+  "OFL-1.1"
+ ]
+}

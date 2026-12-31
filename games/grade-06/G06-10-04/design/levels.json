@@ -1,0 +1,45 @@
+{
+ "version": 2,
+ "beats": [
+  {
+   "id": "L01",
+   "levelId": "G06-10-04-L01",
+   "kind": "teach",
+   "intendedDifficulty": 1,
+   "rules": [
+    "K1"
+   ],
+   "newConcepts": [
+    "top sürme",
+    "hız atağı"
+   ],
+   "goal": "Topu işarete sür, koşarken hızlan.",
+   "minutes": 3,
+   "errorCodes": [
+    "E_TOP_KACTI",
+    "E_KONI"
+   ]
+  },
+  {
+   "id": "L04",
+   "levelId": "G06-10-04-L04",
+   "kind": "practice",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K2"
+   ],
+   "newConcepts": [
+    "boş köşe",
+    "vuruş anı"
+   ],
+   "goal": "Kaleciden uzak köşeyi seç, altında bırak.",
+   "minutes": 4,
+   "errorCodes": [
+    "E_SUT_ERKEN",
+    "E_SUT_GEC",
+    "E_SUT_KALECI",
+    "E_SUT_AUT"
+   ]
+  }
+ ]
+}
