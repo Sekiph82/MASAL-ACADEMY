@@ -86,7 +86,7 @@ export function toEvidence(attempts: readonly Attempt[], learnerId: string): Evi
       taskKey: key,
       skillId,
       outcomeIds: [...new Set(g.flatMap((a) => a.outcomeIds))],
-      familyId: first.variantFamilyId ?? key.slice(key.indexOf('|') + 1),
+      familyId: first.variantFamilyId ?? `${key.split('|')[1]}|${cut(first.questionId, first.stepId ?? '')}`,
       phase: first.phase,
       context: first.context,
       correct,

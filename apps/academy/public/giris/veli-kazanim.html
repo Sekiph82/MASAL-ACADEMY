@@ -31,6 +31,7 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
   import { mountParent, loadChild, weekRange, labels, el, toaster } from './veli.js';
+  import { OLD_NOTE } from './ustalik.js';
   import { ring } from './ekran.js';
   const W = 1671, H = 941, st = document.getElementById('stage');
   (await import('./mobil-bolge.js')).autoMobile(st, W, H);
@@ -89,9 +90,9 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
     el(layer, W, H, 'div', [676, 486, 1062, 508], {}, 'bar').innerHTML = `<i style="width:${Math.round(v * 100)}%"></i>`;
     const pages = Math.max(1, Math.ceil(os.length / 5)); page = Math.min(page, pages - 1);
     os.slice(page * 5, page * 5 + 5).forEach((o, i) => {
-      const y = 593 + i * 59.5, [ic, nm, col] = SN[status(o)];
+      const y = 593 + i * 59.5, [ic, nm, col] = SN[status(o)], eski = c.mastered.old.has(o.id);
       el(layer, W, H, 'div', [660, y - 26, 1198, y + 26], {}, 'oc');
-      L([[o.code, 670, y, { s: 15, w: 800, ...DK }], [o.topic, 772, y, { s: 17, w: 700, max: 280, ...DK }], [ic, 1087, y, { s: 22, a: 'c' }], [nm, 1106, y, { s: 14, w: 800, c: col, max: 94 }]]);
+      L([[o.code, 670, y, { s: 15, w: 800, ...DK }], [o.topic, 772, y, { s: 17, w: 700, max: 280, ...DK }], [ic, 1087, y, { s: 22, a: 'c' }], [nm, 1106, eski ? y - 9 : y, { s: 14, w: 800, c: col, max: 94 }], ...(eski ? [[OLD_NOTE, 1106, y + 10, { s: 13, w: 700, c: '#5a6590', max: 94 }]] : [])]);
     });
     if (pages > 1) {
       const nb = el(layer, W, H, 'button', [1120, 530, 1200, 560], { pointerEvents: 'auto', border: 0, borderRadius: '1cqw', background: '#3d5ce0', color: '#fff', font: '800 1cqw system-ui,sans-serif', cursor: 'pointer' });

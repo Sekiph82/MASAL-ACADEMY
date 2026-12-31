@@ -5,6 +5,7 @@
 import { sha256, rosterOf, ROSTER_KEY, parentState } from './kimlik.js';
 import { openPanel, fillItems, teacherMail, dot } from './panel.js';
 import { GAME_LEVELS, progressOf } from './ogrenci-veri.js';
+import { brief } from './ustalik.js';
 
 const TKEY = 'era.teacher';
 const enc = new TextEncoder();
@@ -160,7 +161,7 @@ export async function loadClass(games) {
       active: d.saves.length > 0,
       week: d.saves.filter((r) => Date.parse(r.savedAt) >= weekAgo).length,
       games: played.map((g) => g.id), unfinished: played.filter((g) => !saves[g.id].snapshot?.done).map((g) => g.id),
-      att: d.attempts.map((x) => ({ t: Date.parse(x.at), ok: !!x.correct, oc: x.outcomeIds || [], help: x.helpLevel || 0, novel: !!x.novel })),
+      att: d.attempts.map(brief),
       saves: Object.fromEntries(d.saves.map((r) => [r.gameId, { snap: r.snapshot, at: Date.parse(r.savedAt) }])),
       weekGames: games.filter((g) => saves[g.id] && Date.parse(saves[g.id].savedAt) >= weekAgo).map((g) => g.id),
     };

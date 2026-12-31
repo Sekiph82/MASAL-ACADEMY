@@ -7,3 +7,4 @@ export * from './skills';
 export * from './evidence';
 export * from './learner';
 export * from './adaptive';
+export * from './outcomes';

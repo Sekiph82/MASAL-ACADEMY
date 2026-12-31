@@ -21,8 +21,8 @@ Kaynak: [Wildblocks](https://github.com/a-better-life/wildblocks), `js/math.js` 
 | K-5 içeriği, yapay zekâ öğretmeni, aile kaydı, çizim, ses | yok | alınmadı |
 
 ## Denetimde bulunan sorunlar
-1. **İki ustalık kuralı var.** Öğrenci, öğretmen ve veli ekranları `giris/ustalik.js` ile 2 doğruyu yeterli sayıyor; motor 3 bağımsız kanıt ve ≥ %80 istiyor. Henüz birleştirilmedi (ADAPT-03).
-2. **"Yeni görev" işareti geçmişe bakmıyor.** `attempts.ts` işareti yalnız aşamadan veriyor; aynı görevi yeniden çözmek yeni sayılıyor. Yeni motor bu işareti kullanmıyor, geçmişten hesaplıyor. Ekranlar henüz eski işareti kullanıyor.
+1. **İki ustalık kuralı vardı.** Öğrenci, öğretmen ve veli ekranları 2 doğruyu yeterli sayıyordu. Düzeltildi: bütün ekranlar motorun kuralını kullanıyor (3 bağımsız kanıt, yeni ailelerde ≥ %80). Sahip kararı 2026-12-31: eski işaretler "eski kayıt" notuyla kalır, yeni kural bundan sonrasına uygulanır.
+2. **"Yeni görev" işareti geçmişe bakmıyordu.** "Öğrenildi" artık geçmişten hesaplanan yeniliği kullanıyor; başka oturumda aynı görevi yeniden çözmek yeni sayılmıyor. Rozet sayısı ve veli raporundaki "yeni görev" sayıları hâlâ eski işareti kullanıyor.
 3. **Bir görevin adımları ayrı kanıt sayılıyordu.** Yeni motor görev başına, beceri başına tek kanıt üretir.
 4. **500'den çok bekleyen kayıt buluta hiç gitmiyordu** (sunucu sınırı). Düzeltildi: 400'lük parçalar. Test önce kırmızıydı (`too-many`).
 5. **Yeni cihaza indirirken kayıt atlanabiliyordu** (2000'lik sayfa aynı saatli grubu bölünce). Düzeltildi; eski kodda test 4700 kaydın 200'ünü kaybediyordu.
@@ -33,9 +33,13 @@ Kaynak: [Wildblocks](https://github.com/a-better-life/wildblocks), `js/math.js` 
 
 ## ADAPT-03: başlayan kısım
 Kabuk artık her denemeye oyun, seviye, adım ve oynanış kimliği yazıyor. SDK v1 ve oyun paketleri değişmedi.
-**Kalan:** oyunun görev ailesi ve alt beceri bildirmesi, motoru kullanan ekranlar, tek ustalık kuralı, izinli bağlamın oyuna verilmesi.
+**Tek ustalık kuralı:** `packages/learning-engine/src/outcomes.ts`; tarayıcı dosyası `giris/ogrenme-motoru.js`, `node scripts/build-learning-engine.mjs` ile üretilir (motor değişince yeniden çalıştırılır). Örnek öğrenciyle 14 ekran ve Excel raporu açıldı: konsol hatası yok; eski işaret notlu, yeni işaret notsuz, 2 doğru "öğrenildi" değil.
+
+**Bilinen sonuç:** bağımsız seviyelerinin hepsi birden çok çıktı bildiren oyunlar yeni kuralla "öğrenildi" üretemez, çünkü hangi adımın hangi çıktıyı ölçtüğü belli değildir: 02-01, 02-04, 02-09, 02-17, 02-23, 04-12, 10-01; kısmen 01-07, 01-17, 01-22, 02-13, 02-14, 07-12, 10-02. 02-21 ve 09-07'de bağımsız seviye tanımlı değil. Çözüm (ADAPT-05): `masal.json` içinde adım → çıktı eşlemesi.
+
+**Kalan:** adım → çıktı eşlemesi, oyunun görev ailesi ve alt beceri bildirmesi, motorun önerilerini gösteren ekranlar, izinli bağlamın oyuna verilmesi.
 
 ## Testler (yerel)
 `npx vitest run packages apps/academy/src tests/unit/server-sync.test.ts`: sonuç aşağıda.
  Test Files  10 passed (10)
-      Tests  88 passed (88)
+      Tests  90 passed (90)

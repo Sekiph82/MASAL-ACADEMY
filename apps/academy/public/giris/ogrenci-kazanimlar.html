@@ -21,18 +21,19 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
 import { page, h, pct, prog, empty, catalog } from './ogrenci-sayfa.js';
+import { MASTERY_MIN, OLD_NOTE } from './ustalik.js';
 const q = new URLSearchParams(location.search);
 const [cat, P] = await Promise.all([catalog(), page({ title: 'Kazanımlarım', sub: 'Açık oyunların öğrettiği resmî öğrenme çıktıları', icon: '🎯' })]);
 const { body, c } = P;
 const subs = cat.subjects.filter((s) => s.games.length && (!q.get('d') || s.id === q.get('d')));
-body.append(h('p', { class: 'card' }, '🎯 Bir kazanım, ', h('b', {}, 'yeni görevlerde en az iki kez ipucusuz'), ' doğru çözünce ve ', h('b', {}, 'son denemen de doğruysa'), ' "Öğrendim" olur. Tek bir şanslı doğru sayılmaz.'));
+body.append(h('p', { class: 'card' }, '🎯 Bir kazanım, ', h('b', {}, `en az ${MASTERY_MIN} yeni görevi`), ' kendi başına çözer ve ', h('b', {}, 'çoğunu ilk denemede, ipucusuz'), ' doğru yaparsan "Öğrendim" olur. Tek bir şanslı doğru sayılmaz.', c.mastered.old.size ? ` "${OLD_NOTE}" yazanları daha önce kazandın; yeni görevlerle tazeleyebilirsin.` : ''));
 if (!subs.length) body.append(empty('📚', 'Bu derste henüz kazanım yok', 'Dersin oyunu açılınca kazanımları burada görünür.'));
 for (const s of subs) {
   const outs = [...new Set(s.games.flatMap((g) => [...(g.outcomeIds || []), ...(g.levels || []).flatMap((l) => l.outcomeIds || [])]))];
   body.append(h('h2', { class: 'sec' }, `${s.name} (${outs.filter((o) => c.mastered.has(o)).length} / ${outs.length})`));
   body.append(h('div', { class: 'grid', style: { '--cols': 2 } }, outs.map((id) => {
     const o = c.outcome(id), A = c.att.filter((a) => a.oc.includes(id)), ind = A.filter((a) => a.novel), r = c.rate(A);
-    const st = c.mastered.has(id) ? h('span', { class: 'chip ok' }, '✓ Öğrendim') : A.length ? h('span', { class: 'chip warn' }, 'Çalışıyorum') : h('span', { class: 'chip lock' }, 'Başlamadım');
+    const st = c.mastered.has(id) ? h('span', { class: 'chip ok' }, `✓ Öğrendim${c.mastered.old.has(id) ? ` (${OLD_NOTE})` : ''}`) : A.length ? h('span', { class: 'chip warn' }, 'Çalışıyorum') : h('span', { class: 'chip lock' }, 'Başlamadım');
     const gs = s.games.filter((g) => [...(g.outcomeIds || []), ...(g.levels || []).flatMap((l) => l.outcomeIds || [])].includes(id));
     return h('div', { class: 'card' }, h('div', { class: 'row' }, h('h3', {}, o.code || id), h('span', { class: 'sp' }), st),
       h('p', {}, o.topic || o.theme || 'Konu etiketi yok'), o.verified === false ? h('p', { class: 'muted' }, 'Kazanım metni doğrulama bekliyor.') : null,

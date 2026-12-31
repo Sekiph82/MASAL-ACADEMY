@@ -52,6 +52,10 @@ describe('kanıt', () => {
     expect(state(l).ev.map((e) => e.novel)).toEqual([true, false, false, false]);
     expect(state(l).st.skills.get('A')!.mastered).toBe(false);
   });
+  it('ailesi bildirilmeyen görev ayrı oturumda yeniden çözülünce yeni sayılmaz', () => {
+    const l = [1, 2, 3].map(() => at('A', { variantFamilyId: undefined, questionId: 'ayni:s' }));
+    expect(state(l).ev.map((e) => e.novel)).toEqual([true, false, false]);
+  });
   it('her beceri yalnız kendi adımından etkilenir', () => {
     const t = { taskInstanceId: 'x', variantFamilyId: 'x' };
     const { ev } = state([at('A', { ...t, stepId: 'a', correct: false, errorCodes: ['E_A'] }), at('B', { ...t, stepId: 'b' })]);

@@ -1,3 +1,9 @@
+# 2026-12-31 — tek "öğrenildi" kuralı, yeni kaynak sırası
+- Bütün ekranlar aynı kuralı kullanıyor; eski işaretler "eski kayıt" notuyla kalıyor (sahip kararı). 90 test geçti, 14 ekran örnek öğrenciyle açıldı. Canlıya sonraki yayınla gider.
+- Yedi oyun, adımları çıktılara bağlanana kadar yeni "öğrenildi" işareti üretemez: `reports/evidence/ADAPTIVE-LEARNING.md`.
+- Sıradaki iki yeni oyun: Matematik Adası (Wildblocks), Işık Dedektifi (Solstice Crypt).
+- Baş Editör'e 5 Fruit Ninja, Kelime Fabrikası'na 5 Cut the Rope tarzı bölüm eklenecek. İyilik Şehri'nin 3D adası kabul edildi, 20 göreve büyüyor.
+
 # 2026-12-31 — ortak adaptif öğrenme başladı, iki eşitleme hatası düzeltildi
 - ADAPT-01 bitti, ADAPT-02 motoru yazıldı ve test edildi, ADAPT-03 kayıt kısmı başladı. Ayrıntı: `reports/evidence/ADAPTIVE-LEARNING.md`.
 - Eşitleme: 500'den çok bekleyen kayıt artık parçalar hâlinde gidiyor; yeni cihaza inerken kayıt atlanmıyor. Canlıya henüz alınmadı.

@@ -1,27 +1,52 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest';
-// @ts-expect-error — düz JS modülü (public/giris), tip bildirimi yok
-import { masteredSet, brief } from '../public/giris/ustalik.js';
+// @ts-expect-error — düz JS modülü, tip bildirimi yok
+import { masteredSet, only, brief, MASTERY_MIN } from '../public/giris/ustalik.js';
+// @ts-expect-error — düz JS betiği, tip bildirimi yok
+import { bundle, current } from '../../../scripts/build-learning-engine.mjs';
 
-type A = { t: number; ok: boolean; oc: string[]; help: number; novel: boolean };
-const a = (t: number, ok: boolean, o: Partial<A> = {}): A => ({ t, ok, oc: ['K1'], help: 0, novel: true, ...o });
+let n = 0;
+const rec = (o: Record<string, unknown> = {}) => {
+  n++;
+  return { attemptId: `a${n}`, learnerId: 'L', questionId: `t${n}:s`, familyId: 'L1:s', outcomeIds: ['K1'], context: 'game', phase: 'independent', correct: true, errorCodes: [], helpLevel: 0, novel: true, durationMs: 0, testVersion: null, at: new Date(Date.UTC(2027, 0, 4, 9, 0, n)).toISOString(), ...o };
+};
+const yeni = (o: Record<string, unknown> = {}) => rec({ gameId: 'G', levelId: 'L1', stepId: 's', taskInstanceId: `i${n}`, ...o });
+const wrong = { correct: false, errorCodes: ['E_X'] };
+const run = (...l: unknown[]) => masteredSet(l.map(brief)) as Set<string> & { old: Set<string> };
 
-describe('kazanım ustalığı (rastgele deneme ustalık vermez)', () => {
-  it('tek bir bağımsız doğru yetmez', () => {
-    expect(masteredSet([a(1, true)]).has('K1')).toBe(false);
+describe('kazanım ustalığı (bütün ekranlarda tek kural)', () => {
+  it('yeni kayıtta üç farklı bağımsız doğru gerekir, iki yetmez', () => {
+    expect(MASTERY_MIN).toBe(3);
+    expect(run(yeni(), yeni()).has('K1')).toBe(false);
+    const s = run(yeni(), yeni(), yeni());
+    expect([s.has('K1'), s.old.has('K1')]).toEqual([true, false]);
   });
-  it('iki ipucusuz bağımsız doğru + son deneme doğru → öğrenildi', () => {
-    expect(masteredSet([a(1, true), a(2, false), a(3, true)]).has('K1')).toBe(true);
+  it('aynı görevi yeniden çözmek, ipucu ya da ikinci denemede bulmak yetmez', () => {
+    expect(run(yeni({ questionId: 'x:s' }), yeni({ questionId: 'x:s' }), yeni({ questionId: 'x:s' })).size).toBe(0);
+    expect(run(yeni({ helpLevel: 1 }), yeni({ helpLevel: 1 }), yeni({ helpLevel: 1 })).size).toBe(0);
+    const twice = (i: string) => [yeni({ taskInstanceId: i, questionId: `${i}:s`, ...wrong }), yeni({ taskInstanceId: i, questionId: `${i}:s` })];
+    expect(run(...twice('a'), ...twice('b'), ...twice('c')).size).toBe(0);
   });
-  it('son bağımsız deneme yanlışsa öğrenilmiş sayılmaz', () => {
-    expect(masteredSet([a(1, true), a(2, true), a(3, false)]).has('K1')).toBe(false);
+  it('eski işaret "eski kayıt" olarak kalır, yeni yanlış onu silmez', () => {
+    const s = run(rec(), rec(), yeni(wrong));
+    expect([s.has('K1'), s.old.has('K1')]).toEqual([true, true]);
   });
-  it('ipuculu ya da rehberli (bağımsız olmayan) doğrular sayılmaz', () => {
-    expect(masteredSet([a(1, true, { help: 1 }), a(2, true, { novel: false }), a(3, true)]).has('K1')).toBe(false);
+  it('eski kural yalnız eski kayda uygulanır ve eskisi gibi işler', () => {
+    expect(run(rec()).size).toBe(0);
+    expect(run(rec(), rec(), rec(wrong)).size).toBe(0);
+    expect(run(rec(), yeni()).size).toBe(0);
   });
-  it('sıra zamana göre: kayıt sırası önemsiz', () => {
-    expect(masteredSet([a(3, true), a(1, false), a(2, true)]).has('K1')).toBe(true);
+  it('yeni kuralla da kazanılınca "eski kayıt" notu kalkar', () => {
+    const s = run(rec(), rec(), yeni(), yeni(), yeni());
+    expect([s.has('K1'), s.old.size]).toEqual([true, 0]);
   });
-  it('ham deneme kaydını kısa biçime çevirir', () => {
-    expect(brief({ at: '2026-12-16T10:00:00Z', correct: true, outcomeIds: ['K1'], helpLevel: 0, novel: true })).toEqual({ t: Date.parse('2026-12-16T10:00:00Z'), ok: true, oc: ['K1'], help: 0, novel: true });
+  it('süzgeç notu korur; ekranın düzelttiği kazanım kodu kullanılır', () => {
+    const l = [rec(), rec()].map((r) => brief(r) as object).map((b) => ({ ...b, oc: ['K2'] }));
+    const s = only(masteredSet(l), (o: string) => o === 'K2');
+    expect([[...s], [...s.old]]).toEqual([['K2'], ['K2']]);
+    expect(only(s, () => false).old.size).toBe(0);
+  });
+  it('sayfaların kullandığı motor kopyası günceldir (node scripts/build-learning-engine.mjs)', async () => {
+    expect(current()).toBe(await bundle());
   });
 });

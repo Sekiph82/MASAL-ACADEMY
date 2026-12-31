@@ -115,7 +115,7 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
   import './durum.js';
-  import { masteredSet, brief } from './ustalik.js';
+  import { masteredSet, brief, OLD_NOTE } from './ustalik.js';
   import { SID, loadStudent, fillTopBar, toaster, progressOf, fit } from './ogrenci-veri.js';
   import { catalog } from './ogrenci-sayfa.js';
   (await import('./mobil-bolge.js')).autoMobile(document.querySelector('main.stage'), 1672, 941);
@@ -194,7 +194,7 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
     // Ünite kazanımları: ders dosyasındaki bu temanın resmî öğrenme çıktıları; öğrenilen = yeni görevde ipucusuz ustalık
     const outs = u.i == null ? [] : kzj.outcomes.filter((o) => o.id.startsWith(pre) && themeOf(o) === TH[u.i]?.ad).sort((a, b) => +a.id.slice(pre.length) - +b.id.slice(pre.length));
     $('kz').replaceChildren(...(outs.length ? outs.map((o) => el('div', { class: 'kzrow', role: 'listitem', title: o.code },
-      el('span', { class: `box${mastered.has(o.id) ? ' ok' : ''}`, 'aria-label': mastered.has(o.id) ? 'Öğrenildi' : 'Henüz öğrenilmedi' }, mastered.has(o.id) ? '✓' : ''), el('span', {}, o.topic)))
+      el('span', { class: `box${mastered.has(o.id) ? ' ok' : ''}`, 'aria-label': mastered.has(o.id) ? 'Öğrenildi' : 'Henüz öğrenilmedi' }, mastered.has(o.id) ? '✓' : ''), el('span', {}, mastered.old.has(o.id) ? `${o.topic} (${OLD_NOTE})` : o.topic)))
       : [el('div', { class: 'kzrow' }, u.i == null ? 'Ek oyunlar resmî kazanıma bağlı değildir.' : 'Kazanım kaydı yok.')]));
     // İstatistikler: ünitenin açık oyunlarının denemeleri
     const ids = new Set(outs.map((o) => o.id));

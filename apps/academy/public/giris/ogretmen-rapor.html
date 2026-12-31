@@ -36,7 +36,7 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
 </main>
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
-  import { masteredSet, MASTERY_MIN } from './ustalik.js';
+  import { masteredSet, only, MASTERY_MIN, MASTERY_PCT, OLD_NOTE } from './ustalik.js';
   import { mountTeacher, loadClass, loadGames } from './ogretmen.js';
   import { labels, el, barCls, ring, shortSubj } from './ekran.js';
   import { toaster, GAME_LEVELS, progressOf } from './ogrenci-veri.js';
@@ -140,7 +140,7 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
     const A = rows.map((r) => {
       const termAtt = r.att.filter((a) => inTerm(a.t)), att = termAtt.filter((a) => !narrowed || a.oc.some((id) => ids.has(id)));
       const by = new Map(); for (const a of att) for (const id of a.oc) if (ids.has(id) || !narrowed) by.set(id, [...(by.get(id) || []), a]);
-      const ms = new Set([...masteredSet(termAtt)].filter((id) => ids.has(id)));
+      const ms = only(masteredSet(termAtt), (id) => ids.has(id));
       return { r, att, by, ms };
     });
     const stats = outs.map((o) => {
@@ -229,7 +229,8 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
   // ── .xlsx raporları (yalnız bu cihaza indirilir) ──
   const DASH = '—', P = (v) => (v == null ? DASH : { v, f: 'pct' }), D = (t) => (t ? { v: t, f: 'date' } : DASH);
   const lvOf = (g, r) => Math.round(progressOf(g.id, r.saves[g.id]?.snap) * (GAME_LEVELS[g.id] || 0));
-  const MASTERY = `Kazanıldı (ustalık): öğrenci bu kazanımı yeni (daha önce görmediği, bağımsız) görevlerde en az ${MASTERY_MIN} kez ipucusuz doğru çözmüş ve bu kazanımdaki son bağımsız denemesi de ipucusuz doğru. Rastgele deneme ya da ipuçlu doğru ustalık saymaz.`;
+  const OLD = `Kazanıldı (${OLD_NOTE})`;
+  const MASTERY = `Kazanıldı (ustalık): öğrenci bu kazanımda en az ${MASTERY_MIN} farklı yeni görevi bağımsız çözmüş ve en az %${MASTERY_PCT}'ini ilk denemede, ipucusuz doğru yapmış. Rastgele deneme ya da ipuçlu doğru ustalık saymaz. "${OLD_NOTE}" notu, işaretin 31 Aralık 2026 öncesindeki kuralla (iki bağımsız doğru) kazanıldığını gösterir.`;
   function bilgi(title, about, colsDoc, extra = []) {
     const R = [[{ v: title, title: true }], [],
       [{ v: 'Sınıf', b: true }, CLS], [{ v: 'Oluşturulma', b: true }, new Date().toLocaleString('tr-TR')],
@@ -278,7 +279,7 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
   hit([1474, 690, 1644, 730], 'Öğrenci bazlı kazanım raporu (Excel)', () => {
     if (noStudents()) return;
     const { A, outs } = analyse(), O = outs.filter((o) => o.games.length || o.n);
-    const st1 = (x, o) => { const l = x.by.get(o.id) || []; return { l, s: x.ms.has(o.id) ? 'Kazanıldı' : l.length ? 'Devam ediyor' : 'Başlanmadı' }; };
+    const st1 = (x, o) => { const l = x.by.get(o.id) || []; return { l, s: x.ms.old.has(o.id) ? OLD : x.ms.has(o.id) ? 'Kazanıldı' : l.length ? 'Devam ediyor' : 'Başlanmadı' }; };
     const long = [['No', 'Öğrenci', 'Ders', 'Ünite / Tema', 'Kazanım kodu', 'Kazanım konusu', 'Bağlı oyun', 'Deneme', 'Doğru', 'Doğru %', 'İpucusuz yeni doğru', 'Durum']];
     for (const x of A) for (const o of O) {
       const { l, s } = st1(x, o), ok = l.filter((a) => a.ok).length;
@@ -288,11 +289,11 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
     const mx = [['No', 'Öğrenci', ...O.map((o) => o.code), 'Kazanıldı', 'Devam ediyor', 'Başlanmadı']];
     for (const x of A) {
       const c = O.map((o) => st1(x, o)), k = (t) => c.filter((v) => v.s === t).length;
-      mx.push([x.r.no, x.r.name, ...c.map(({ l, s }) => (s === 'Devam ediyor' ? `Devam (${pct(rateOf(l))})` : s)), k('Kazanıldı'), k('Devam ediyor'), k('Başlanmadı')]);
+      mx.push([x.r.no, x.r.name, ...c.map(({ l, s }) => (s === 'Devam ediyor' ? `Devam (${pct(rateOf(l))})` : s)), k('Kazanıldı') + k(OLD), k('Devam ediyor'), k('Başlanmadı')]);
     }
     const list = [['Kazanım kodu', 'Ders', 'Ünite / Tema', 'Konu', 'Bağlı oyun'], ...O.map((o) => [o.code, o.subject, o.theme || DASH, o.topic || DASH, o.games.map((g) => g.name).join(', ') || DASH])];
     save('ogrenci-kazanim', [bilgi('Öğrenci Bazlı Kazanım Raporu', 'Her öğrencinin her kazanımdaki durumu. "Öğrenci × Kazanım" sayfası uzun liste; "Matris" sayfası öğrencileri satırda, kazanım kodlarını sütunda gösterir (kodların konusu "Kazanımlar" sayfasında). Yalnız açık oyuna bağlı ya da denenmiş kazanımlar listelenir; henüz oyunu olmayan kazanımlar Kazanım Tamamlanma Raporu\'nda.', [
-      ['Durum', 'Kazanıldı: ustalık kuralı sağlandı. Devam ediyor: deneme var ama ustalık henüz yok (matriste parantezde doğru %). Başlanmadı: bu kazanımda deneme yok.'],
+      ['Durum', `Kazanıldı: ustalık kuralı sağlandı. ${OLD}: işaret 31 Aralık 2026 öncesindeki kuralla kazanıldı, yeni kuralla henüz doğrulanmadı. Devam ediyor: deneme var ama ustalık henüz yok (matriste parantezde doğru %). Başlanmadı: bu kazanımda deneme yok.`],
       ['Deneme / Doğru / Doğru %', 'Öğrencinin bu kazanımdaki denemeleri (seçili dönem).'], ['İpucusuz yeni doğru', 'Bu kazanımda bağımsız yeni görevde ipucusuz doğru sayısı.']]),
     { name: 'Öğrenci × Kazanım', head: true, cols: [5, 24, 16, 26, 14, 34, 22, 9, 8, 9, 12, 14], rows: long },
     { name: 'Matris', head: true, cols: [5, 24, ...O.map(() => 15), 10, 12, 11], rows: mx },

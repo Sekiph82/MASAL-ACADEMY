@@ -59,7 +59,7 @@ export async function parentNotes() {
   if (on('r4')) { let T = []; try { T = JSON.parse(localStorage.getItem('era.tasks') || '[]'); } catch { /* boş */ }
     for (const t of T.filter((x) => x.due && x.due >= today).slice(0, 3)) { const g = c.games.find((x) => x.id === t.gameId); if (g && !c.st.saves[g.id]?.done) items.push({ icon: '📅', title: `Görev: ${t.title || g.name}`, text: `Son gün ${new Date(t.due).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} • ${g.name}`, tone: t.due === today ? 'warn' : '', href: PNAV.etkinlik }); } }
   if (on('r1')) items.push({ icon: '📊', title: `Haftalık rapor: ${weekRange()}`, text: c.days(ws) ? `Bu hafta ${c.days(ws)} gün çalıştı.` : 'Bu hafta henüz çalışma yok.', tone: c.days(ws) ? '' : 'warn', href: PNAV.rapor });
-  if (on('r2') && c.mastered.size) items.push({ icon: '🎯', title: `${c.mastered.size} kazanım öğrenildi`, text: 'Bağımsız görevlerde en az iki kez ipucusuz doğru.', tone: 'ok', href: PNAV.kazanim });
+  if (on('r2') && c.mastered.size) items.push({ icon: '🎯', title: `${c.mastered.size} kazanım öğrenildi`, text: 'Yeni görevlerde kendi başına, ipucusuz çözdü.', tone: 'ok', href: PNAV.kazanim });
   if (on('r2')) { const b = badges(c).filter((x) => x.has); if (b.length) items.push({ icon: '🏅', title: `${b.length} rozet kazandı`, text: b.slice(-3).map((x) => x.name).join(', '), href: PNAV.rozet }); }
   if (on('r3')) items.push({ icon: '🎮', title: `${c.games.length} oyun açık`, text: c.games.map((g) => g.name).join(', '), href: PNAV.akademik });
   return items;

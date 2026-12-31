@@ -1,5 +1,5 @@
 // ERA Academy — bir öğrencinin özeti (öğrenci, veli ekranları ortak). Yalnız bu cihazdaki kayıttan, salt okunur.
-import { masteredSet } from './ustalik.js';
+import { brief, masteredSet } from './ustalik.js';
 import { loadStudent, progressOf, GAME_LEVELS, RANKS, RANK_NAMES } from './ogrenci-veri.js';
 
 /** Öğrencinin verisi + katalog + kazanım dizini. */
@@ -12,7 +12,7 @@ export async function summarize(sid) {
   const order = (l) => l.map((g, i) => [g, i]).sort((x, y) => (sira[x[0].id] ?? Infinity) - (sira[y[0].id] ?? Infinity) || x[1] - y[1]).map(([g]) => g);
   const games = cat.subjects.flatMap((s) => order(s.games).map((g) => ({ id: g.id, name: g.title, topic: g.topic, subject: s.id, subjectName: s.name, outcomes: g.outcomeIds || [] })));
   const subjects = cat.subjects.map((s) => ({ id: s.id, name: s.name, games: order(s.games).map((g) => g.id), candidates: (s.candidates || []).length }));
-  const att = st.attempts.map((a) => ({ t: Date.parse(a.at), ok: !!a.correct, oc: a.outcomeIds || [], help: a.helpLevel || 0, novel: !!a.novel }));
+  const att = st.attempts.map(brief);
   const stars = Object.values(st.saves).reduce((a, s) => a + (s?.stars || 0), 0);
   const rank = RANKS.reduce((r, v, i) => (stars >= v ? i : r), 0);
   const outcome = (id) => kz.outcomes.find((x) => x.id === id) || { id, code: id, subject: '', theme: '', topic: '' };

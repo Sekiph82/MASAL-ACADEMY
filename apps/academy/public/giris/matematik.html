@@ -135,7 +135,7 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
   import './durum.js';
-  import { masteredSet, brief } from './ustalik.js';
+  import { masteredSet, brief, MASTERY_MIN } from './ustalik.js';
   import { RANKS, RANK_NAMES, loadStudent, fillTopBar, toaster, progressOf, fit, GAME_LEVELS } from './ogrenci-veri.js';
   import { catalog } from './ogrenci-sayfa.js';
   (await import('./mobil-bolge.js')).autoMobile(document.querySelector('main.stage'), 1671, 941);
@@ -217,7 +217,7 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
   }
   // Ünite ilerlemesi şeridi → seçili ünitenin ilerleme sayfası
   $('unit-go').addEventListener('click', () => { const u = UNITS[cur]; location.href = `unite-ilerleme.html?d=MAT&u=${u && u.label === 'Genel' ? 'ek' : cur}`; });
-  SAY.kaz = () => `Kazanımlar: ${s.kaz} / ${s.kazT}. Bir kazanım, yeni görevlerde en az iki kez ipucusuz doğru çözünce ve son denemen de doğruysa sayılır.`;
+  SAY.kaz = () => `Kazanımlar: ${s.kaz} / ${s.kazT}. Bir kazanım, en az ${MASTERY_MIN} yeni görevi kendi başına çözüp çoğunu ilk denemede, ipucusuz doğru yapınca sayılır.`;
   SAY.rank = () => (st.rank < 3 ? `Rütben: ${RANK_NAMES[st.rank]}. Sonraki rütbe için ${RANKS[st.rank + 1] - st.stars} yıldız daha.` : 'En yüksek rütbedesin!');
   SAY.gen = () => `Tüm derslerde ${s.genN} oyun bitti; genel ilerleme ${pct(s.gen)}.`;
   document.querySelectorAll('.hit').forEach((b) => b.addEventListener('click', () => {

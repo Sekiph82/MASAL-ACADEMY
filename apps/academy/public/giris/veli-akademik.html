@@ -29,6 +29,7 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
   import { mountParent, loadChild, weekRange, when, labels, el, toaster } from './veli.js';
+  import { OLD_NOTE } from './ustalik.js';
   import { barCls, shortSubj } from './ekran.js';
   const W = 1671, H = 941, st = document.getElementById('stage');
   (await import('./mobil-bolge.js')).autoMobile(st, W, H);
@@ -74,7 +75,7 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
     const done = sub.filter((o) => c.mastered.has(o.id)), next = sub.filter((o) => !c.mastered.has(o.id));
     L([[`Tamamlanan Kazanımlar (${done.length})`, 848, 491, { s: 22, w: 800 }], [`Sıradaki Kazanımlar (${next.length})`, 1281, 491, { s: 22, w: 800 }]]);
     if (!done.length) L([['Henüz bağımsız (ipucusuz, yeni görevde) doğru yok.', 990, 612, { s: 17, w: 700, a: 'c', ...DK }]]);
-    done.slice(0, 6).forEach((o, i) => L([['✅', 820, 534 + i * 31, { s: 18, a: 'c' }], [`${o.code} ${o.topic}`, 846, 534 + i * 31, { s: 16, w: 700, max: 330, ...DK }]]));
+    done.slice(0, 6).forEach((o, i) => L([['✅', 820, 534 + i * 31, { s: 18, a: 'c' }], [`${o.code}${c.mastered.old.has(o.id) ? ` (${OLD_NOTE})` : ''} ${o.topic}`, 846, 534 + i * 31, { s: 16, w: 700, max: 330, ...DK }]]));
     const gameOc = new Set(gs.flatMap((x) => x.outcomes));
     next.sort((a, b) => gameOc.has(b.id) - gameOc.has(a.id)).slice(0, 4).forEach((o, i) => L([[gameOc.has(o.id) ? '🎮' : '○', 1254, 539 + i * 44, { s: 20, a: 'c', c: '#3d5ce0' }],
       [`${o.code} ${o.topic}`, 1282, 539 + i * 44, { s: 17, w: 700, max: 335, ...DK }]]));

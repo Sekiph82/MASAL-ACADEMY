@@ -21,6 +21,7 @@ addEventListener('error', function (e) { var m = String((e && e.message) || '');
 <p class="toast" id="toast" role="status" hidden></p>
 <script type="module">
 import { page, h, pct, prog, empty, catalog, play, errorLevels, levelState } from './ogrenci-sayfa.js';
+import { OLD_NOTE } from './ustalik.js';
 const q = new URLSearchParams(location.search);
 const cat = await catalog();
 const games = cat.subjects.flatMap((s) => s.games.map((g) => ({ ...g, subjectName: s.name })));
@@ -73,7 +74,7 @@ if (!A.length) {
   const outs = [...new Set([...(g.outcomeIds || []), ...g.levels.flatMap((l) => l.outcomeIds || [])])];
   body.append(h('h2', { class: 'sec' }, '🎯 Kazanım analizi'), h('div', { class: 'grid', style: { '--cols': Math.min(3, Math.max(1, outs.length)) } }, outs.map((id) => {
     const o = c.outcome(id), X = A.filter((a) => (a.outcomeIds || []).includes(id)), I = X.filter((a) => a.novel), r = rate(X);
-    const st = c.mastered.has(id) ? ['ok', '✓ Öğrenildi'] : !X.length ? ['lock', 'Henüz ölçülmedi'] : (rate(I) ?? r) >= 0.8 ? ['warn', 'Neredeyse'] : ['bad', 'Tekrar gerekli'];
+    const st = c.mastered.has(id) ? ['ok', `✓ Öğrenildi${c.mastered.old.has(id) ? ` (${OLD_NOTE})` : ''}`] : !X.length ? ['lock', 'Henüz ölçülmedi'] : (rate(I) ?? r) >= 0.8 ? ['warn', 'Neredeyse'] : ['bad', 'Tekrar gerekli'];
     return h('div', { class: 'card' }, h('div', { class: 'row' }, h('h3', {}, o.code || id), h('span', { class: 'sp' }), h('span', { class: `chip ${st[0]}` }, st[1])),
       h('p', {}, o.topic || ''), prog(r || 0, `${o.code || id} doğru oranı`),
       h('p', { class: 'muted' }, X.length ? `${X.length} adım • doğru ${pct(r)} • bağımsız ${I.filter((a) => a.correct).length}/${I.length} • ipucusuz doğru ${X.filter((a) => a.correct && !a.helpLevel).length}` : 'Bu kazanımın seviyelerine henüz gelmedin.'));
