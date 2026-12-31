@@ -1,6 +1,6 @@
 # 2026-12-31 — Baş Editör yayında, Türkçe harfler düzeldi
 - G06-03-17 a156b099 ilk kez yayınlandı (canlı sürüm 3eaa039f, 28 oyun). İnceleme 77/100, birim 33/33, robot pakette ve canlıda sonuna kadar oynadı, sayfa hatası yok. Kart resmi yenilendi.
-- "ı" ya da "ğ ş İ" harfleri yayındaki 12 oyunda başka yazı tipinden geliyordu (yanlış unicode-range ya da bağlanmamış ikinci dosya). `scripts/turkish-fonts.mjs` düzeltir; yayın, sync-games ve new-game içinde kendiliğinden çalışır. En çok etkilenen 10 oyun eski/yeni oynatıldı, yeni taşan yazı yok.
+- "ı" ya da "ğ ş İ" harfleri yayındaki 8 oyunda başka yazı tipinden geliyordu (4 oyunda da kullanılmayan tanımda aynı eksik vardı) (yanlış unicode-range ya da bağlanmamış ikinci dosya). `scripts/turkish-fonts.mjs` düzeltir; yayın, sync-games ve new-game içinde kendiliğinden çalışır. En çok etkilenen 10 oyun eski/yeni oynatıldı, yeni taşan yazı yok.
 - İyilik Şehri 32b66258: 50/100. Gölge Atölyesi 697c435f: 67/100. İkisi de düzeltmede. Futbol 21b74ed6: 20 level; kaleci direğin dışında görünüyor (sahip buldu), düzeltmede, sonra inceleme.
 - Yapılmadı: gerçek tablet, duyulan ses, öğrenci ve öğretmen denemesi.
 
