@@ -3,144 +3,157 @@ import { t } from '~/utils/t'
 import { usePlanner } from '~/stores/planner'
 import { useGame } from '~/stores/game'
 
-/* The task card: one step at a time, short text, big buttons. The map is the work surface. */
+/*
+ * The task card. The map is the work surface for plans; the card holds the text,
+ * the questions and the few buttons. Every button is one engine action (data-ga-action).
+ */
 const planner = usePlanner()
 const game = useGame()
 const nickname = useState<string>('masal-nickname', () => '')
 const muted = useState<boolean>('masal-host-muted', () => false)
 
+const S = computed(() => planner.S!)
 const v = computed(() => planner.variant)
-const helper = computed(() => v.value.helper)
-const helperOf = computed(() => v.value.helperOf)
+const step = computed(() => planner.step)
+const can = (id: string) => planner.legal.includes(id)
 const hello = computed(() => (nickname.value ? t('ui.hello.name', { name: nickname.value }) : t('ui.hello')))
-const doneTitle = computed(() => (nickname.value ? t('ui.done.name', { name: nickname.value }) : t('ui.done')))
-const stopName = (id: string) => (id === 'hive' ? t('ui.hive') : t(`name.${id}`))
-const legs = computed(() => window.GAME_RULES.legs(v.value, planner.plan))
-const canSpeak = computed(() => planner.plan.some(s => s !== 'hive'))
-const linked = computed(() => planner.links.every(Boolean))
-const counting = computed(() => planner.phase === 'replay' || planner.phase === 'replayed' || planner.phase === 'flying' || planner.phase === 'failed')
-const rows = computed(() => [
-  { label: t('ui.compare.route'), tried: ['hive', ...v.value.tried].map(stopName).join(' → '), mine: ['hive', ...planner.plan].map(stopName).join(' → ') },
-  { label: t('ui.compare.sun'), tried: t('ui.steps', { n: planner.tried.sun }), mine: t('ui.steps', { n: planner.result.sun }) },
-  { label: t('ui.compare.trips'), tried: String(planner.tried.trips), mine: String(planner.result.trips) },
-  { label: t('ui.compare.delivered'), tried: t('ui.drops', { n: planner.tried.delivered }), mine: t('ui.drops', { n: planner.result.delivered }) },
-])
+const wonTitle = computed(() => (nickname.value ? t('ui.won.name', { name: nickname.value }) : t('ui.won')))
+const stopName = (id: string) => (id === 'hive' ? t('ui.hive') : v.value.sites.find(s => s.id === id)?.name ?? '')
+const order = computed(() => window.GAME_RULES.order(S.value))
+const legs = computed(() => (step.value?.mode === 'route' ? window.GAME_RULES.legs(v.value, S.value.plan) : []))
+const tried = computed(() => (step.value?.mode === 'route' ? window.GAME_RULES.simulate(v.value, v.value.tried) : null))
+const counting = computed(() => !!v.value.need && (S.value.stage === 'flying' || S.value.stage === 'failed' || S.value.stage === 'replay'))
+const live = useState<{ sun: number, pouch: number, delivered: number }>('plan-flight', () => ({ sun: 0, pouch: 0, delivered: 0 }))
+const said = computed(() => {
+  const f = S.value.feedback
+  return f ? (f.text ?? t(f.key!)) : ''
+})
+const buildHint = computed(() => (S.value.stage === 'step' && step.value && (planner.level.phase === 'guided' || S.value.hint) ? t(`help.${step.value.code}`) : ''))
+const pendingName = computed(() => (S.value.job ? stopName(S.value.job) : ''))
+
 const card = ref<HTMLElement>()
-watch(() => planner.phase, () => nextTick(() => card.value?.scrollTo({ top: 0 })))
+watch(() => [S.value?.stage, S.value?.si, S.value?.li, S.value?.ti, S.value?.attempt], () => nextTick(() => card.value?.scrollTo({ top: 0 })))
 </script>
 
 <template>
+  <button v-if="planner.roam" class="back chip-btn primary" data-act="back" @click="planner.roam = false">{{ t('ui.back') }}</button>
   <div v-if="planner.active && game.scene === 'world'" class="planner">
-    <section ref="card" class="plan-card panel" :class="`is-${planner.phase}`" :data-phase="planner.phase" aria-live="polite">
-      <h2>{{ t(planner.levelDef!.title) }}</h2>
+    <section ref="card" class="plan-card panel" :class="`is-${S.stage}`" :data-stage="S.stage" data-ga-hud>
+      <header>
+        <h2 data-ga-copy="title">{{ S.done ? t('title') : planner.task.title }}</h2>
+        <p class="count" data-ga-goal>{{ t('goal.task', { n: planner.number, total: planner.total }) }}</p>
+      </header>
 
-      <template v-if="planner.phase === 'story'">
-        <p class="hello">{{ hello }}</p>
-        <p v-if="planner.round" class="note">{{ t('ui.more.text') }}</p>
-        <p class="story">{{ t(v.story) }}</p>
-        <button class="go" data-act="watch" @click="planner.watch()">{{ t('ui.watch', { helperOf }) }}</button>
+      <template v-if="S.done">
+        <h3>{{ wonTitle }}</h3>
+        <p>{{ t('ui.won.text') }}</p>
+        <button class="go" data-act="close" @click="planner.close()">{{ t('ui.continue') }}</button>
+        <button class="soft" data-ga-ui="restart" data-ga-restart @click="planner.reset()">{{ t('ui.again') }}</button>
       </template>
 
-      <template v-else-if="planner.phase === 'replay'">
-        <p class="story">{{ t(v.story) }}</p>
-        <p class="note">{{ t('ui.watching', { helper }) }}</p>
-      </template>
+      <template v-else>
+        <p v-if="S.stage === 'story' && planner.number === 1 && !S.attempt" class="hello">{{ hello }} {{ t('ui.start.text') }}</p>
+        <p v-if="planner.task.listen" class="listen">{{ t('ui.listen.note') }}</p>
+        <p class="story">{{ v.text }}</p>
 
-      <template v-else-if="planner.phase === 'replayed'">
-        <p class="story">{{ t(v.story) }}</p>
-        <p class="outcome">{{ t('ui.tried.result', { helper, delivered: planner.tried.delivered, need: v.need }) }}</p>
-        <button class="go" data-act="find" @click="planner.go('diagnose')">{{ t('ui.find') }}</button>
-        <button class="soft" @click="planner.watch()">{{ t('ui.watch.again') }}</button>
-      </template>
+        <template v-if="S.stage === 'story'">
+          <p v-if="said" class="fb" :data-ga-confirmed="planner.lastAction || undefined">{{ said }}</p>
+          <button class="go" data-ga-action="watch" data-ga-prompt="watch" @click="planner.act('watch')">{{ t('ui.watch', { helper: v.helper }) }}</button>
+        </template>
 
-      <template v-else-if="planner.phase === 'diagnose'">
-        <p class="story">{{ t(v.story) }}</p>
-        <h3>{{ t('ui.diagnose', { helperOf }) }}</h3>
-        <button v-for="o in planner.diagnoseOptions" :key="o.id" class="choice" :data-option="o.id" @click="planner.diagnose(o.id)">{{ t(o.text) }}</button>
-        <p v-if="planner.feedback" class="fb">{{ t(planner.feedback) }}</p>
-      </template>
+        <template v-else-if="S.stage === 'replay'">
+          <p class="note">{{ t('ui.watching', { helper: v.helper }) }}</p>
+          <button class="soft" data-ga-action="land" @click="planner.act('land')">{{ t('ui.skip') }}</button>
+        </template>
 
-      <template v-else-if="planner.phase === 'plan'">
-        <h3>{{ t('ui.plan') }}</h3>
-        <ul class="terms">
-          <li>{{ t('ui.need', { need: v.need }) }}</li>
-          <li>{{ t('ui.budget', { budget: v.budget }) }}</li>
-          <li>{{ t('ui.cap', { cap: v.cap }) }}</li>
-          <li>{{ t('ui.endhome') }}</li>
-        </ul>
-        <p class="note">{{ t('ui.plan.how') }}</p>
-        <ol class="strip">
-          <li>{{ t('ui.hive') }}</li>
-          <li v-for="(s, i) in planner.plan" :key="i"><small>{{ t('ui.steps', { n: legs[i]! }) }}</small><span>{{ stopName(s) }}</span></li>
-        </ol>
-        <div class="pair">
-          <button class="soft" data-act="undo" :disabled="!planner.plan.length" @click="planner.undo()">{{ t('ui.undo') }}</button>
-          <button class="soft" :disabled="!planner.plan.length" @click="planner.clearPlan()">{{ t('ui.clear') }}</button>
-        </div>
-        <button class="go" data-act="reason" :disabled="!canSpeak" @click="planner.toSentence()">{{ t('ui.reason') }}</button>
-      </template>
+        <template v-else-if="S.stage === 'flying'">
+          <p class="note">{{ t('ui.flying') }}</p>
+          <button class="soft" data-ga-action="land" @click="planner.act('land')">{{ t('ui.skip') }}</button>
+        </template>
 
-      <template v-else-if="planner.phase === 'sentence'">
-        <p class="note">{{ t('ui.sentence') }}</p>
-        <div v-for="(options, i) in planner.sentenceOptions" :key="i" class="blank">
-          <p>
-            {{ i === 0 ? t('ui.sentence.a1', { need: v.need }) : t('ui.sentence.b1', { cap: v.cap }) }}
-            <span class="slot" :class="{ full: planner.links[i] }">{{ planner.links[i] ? t(`ui.link.${planner.links[i]}`) : '…' }}</span>
-            {{ i === 0 ? t('ui.sentence.a2') : t('ui.sentence.b2') }}
-          </p>
-          <div class="words">
-            <button v-for="o in options" :key="o.id" class="word" :class="{ on: planner.links[i] === o.id }" :data-link="o.id" :aria-pressed="planner.links[i] === o.id" @click="planner.setLink(i, o.id)">{{ t(o.text) }}</button>
+        <template v-else-if="S.stage === 'failed'">
+          <h3>{{ t('ui.fail') }}</h3>
+          <p class="fb warn" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
+          <button class="go" data-ga-action="fix" @click="planner.act('fix')">{{ t('ui.fix') }}</button>
+        </template>
+
+        <template v-else-if="S.stage === 'done'">
+          <h3>{{ t('ui.done.title') }}</h3>
+          <p v-if="tried && S.flight" class="note">{{ t('ui.compare', { helper: v.helper, tried: tried.delivered, mine: S.flight.delivered }) }}</p>
+          <p class="fb" :data-ga-confirmed="planner.lastAction">{{ S.wrong ? t('ui.done.help') : t('ui.done.alone') }}</p>
+          <button class="go" data-ga-action="proceed" data-act="proceed" @click="planner.act('proceed')">{{ S.wrong ? t('ui.more') : t('ui.next') }}</button>
+          <button class="soft" data-act="roam" @click="planner.roam = true">{{ t('ui.roam') }}</button>
+        </template>
+
+        <template v-else-if="step.t === 'pick'">
+          <h3 v-if="step.link" class="sentence">{{ step.link[0] }} <span class="slot">…</span> {{ step.link[1] }}</h3>
+          <h3 v-else>{{ step.q }}</h3>
+          <p v-if="step.link" class="note">{{ t('ui.sentence') }}</p>
+          <div class="options" :class="{ words: step.link }">
+            <button v-for="(original, i) in order" :key="`${S.li}-${S.si}-${i}`" class="choice" :data-ga-action="`opt-${i}`" @click="planner.act(`opt-${i}`)">{{ step.options![original]![0] }}</button>
           </div>
-        </div>
-        <p v-if="planner.feedback" class="fb">{{ t(planner.feedback) }}</p>
-        <button class="go" data-act="fly" :disabled="!linked" @click="planner.fly()">{{ t('ui.fly') }}</button>
-        <button class="soft" @click="planner.go('plan')">{{ t('ui.fix') }}</button>
-      </template>
+          <p v-if="said" class="fb" :class="S.feedback?.tone" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
+        </template>
 
-      <template v-else-if="planner.phase === 'flying'">
-        <h3>{{ t('ui.flying') }}</h3>
-      </template>
+        <template v-else>
+          <p class="ask">{{ step.ask }}</p>
+          <p v-if="step.note" class="answer">{{ step.note }}</p>
+          <ul v-if="step.mode === 'route'" class="terms">
+            <li>{{ t('ui.need', { need: v.need! }) }}</li>
+            <li>{{ t('ui.budget', { budget: v.budget! }) }}</li>
+            <li>{{ t('ui.cap', { cap: v.cap! }) }}</li>
+            <li>{{ t('ui.endhome') }}</li>
+          </ul>
+          <ol v-if="step.mode !== 'who'" class="strip">
+            <li v-if="step.mode === 'route'">{{ t('ui.hive') }}</li>
+            <li v-for="(p, i) in S.plan" :key="i">
+              <small v-if="step.mode === 'route'">{{ t('ui.steps', { n: legs[i]! }) }}</small>
+              <span>{{ step.mode === 'seq' ? `${i + 1}. ` : '' }}{{ stopName(p) }}</span>
+            </li>
+            <li v-if="!S.plan.length && step.mode !== 'route'" class="empty">{{ t('ui.empty') }}</li>
+          </ol>
+          <template v-if="step.mode === 'who' && S.job">
+            <p class="note">{{ t('ui.who.pick', { job: pendingName }) }}</p>
+            <div class="bees">
+              <button v-for="h in step.helpers" :key="h.id" class="word" :data-ga-action="`bee-${h.id}`" @click="planner.act(`bee-${h.id}`)">{{ h.name }}</button>
+            </div>
+          </template>
+          <p v-if="buildHint" class="hint">{{ buildHint }}</p>
+          <p v-if="said" class="fb" :class="S.feedback?.tone" :data-ga-confirmed="planner.lastAction">{{ said }}</p>
+          <div class="pair">
+            <button v-if="can('undo')" class="soft" data-ga-action="undo" @click="planner.act('undo')">{{ t('ui.undo') }}</button>
+            <button v-if="can('clear')" class="soft" data-ga-action="clear" @click="planner.act('clear')">{{ t('ui.clear') }}</button>
+            <button v-if="can('hint')" class="soft" data-ga-action="hint" @click="planner.act('hint')">{{ t('ui.hint') }}</button>
+          </div>
+          <button v-if="can('check')" class="go" data-ga-action="check" @click="planner.act('check')">{{ step.mode === 'route' ? t('ui.fly') : t('ui.check') }}</button>
+        </template>
 
-      <template v-else-if="planner.phase === 'failed'">
-        <h3>{{ t('ui.fail') }}</h3>
-        <p class="fb">{{ t(planner.feedback || 'ui.fail') }}</p>
-        <button class="go" data-act="fix" @click="planner.go('plan')">{{ t('ui.fix') }}</button>
+        <dl v-if="counting" class="meters">
+          <div class="sun">
+            <dt>{{ t('ui.sun') }}</dt>
+            <dd><i v-for="n in v.budget" :key="n" :class="{ used: n <= live.sun }" /></dd>
+          </div>
+          <div><dt>{{ t('ui.pouch') }}</dt><dd>{{ live.pouch }} / {{ v.cap }}</dd></div>
+          <div><dt>{{ t('ui.home') }}</dt><dd>{{ live.delivered }} / {{ v.need }}</dd></div>
+        </dl>
+        <button v-if="can('reread') && S.stage === 'step'" class="reread" data-ga-action="reread" @click="planner.act('reread')">{{ t('ui.reread') }}</button>
       </template>
-
-      <template v-else-if="planner.phase === 'compare'">
-        <h3>{{ t('ui.success') }}</h3>
-        <table>
-          <thead><tr><th /><th class="tried">{{ helper }}</th><th class="mine">{{ t('ui.compare.you') }}</th></tr></thead>
-          <tbody><tr v-for="r in rows" :key="r.label"><th scope="row">{{ r.label }}</th><td>{{ r.tried }}</td><td>{{ r.mine }}</td></tr></tbody>
-        </table>
-        <h3>{{ t('ui.evaluate') }}</h3>
-        <button v-for="o in planner.evaluateOptions" :key="o.id" class="choice" :data-option="o.id" @click="planner.evaluate(o.id)">{{ t(o.text) }}</button>
-        <p v-if="planner.feedback" class="fb">{{ t(planner.feedback) }}</p>
-      </template>
-
-      <template v-else-if="planner.phase === 'done'">
-        <h3>{{ doneTitle }}</h3>
-        <p>{{ t('ui.done.text') }}</p>
-        <label class="own">{{ t('ui.own') }}
-          <textarea v-model="planner.ownWords" rows="3" maxlength="300" @change="planner.save()" />
-        </label>
-        <button class="go" data-act="proceed" @click="planner.proceed()">{{ planner.helped ? t('ui.more') : t('ui.continue') }}</button>
-      </template>
-
-      <dl v-if="counting" class="meters">
-        <div class="sun">
-          <dt>{{ t('ui.sun') }}</dt>
-          <dd><i v-for="n in v.budget" :key="n" :class="{ used: n <= planner.flight.sun }" /></dd>
-        </div>
-        <div><dt>{{ t('ui.pouch') }}</dt><dd>{{ planner.flight.pouch }} / {{ v.cap }}</dd></div>
-        <div><dt>{{ t('ui.home') }}</dt><dd>{{ planner.flight.delivered }} / {{ v.need }}</dd></div>
-      </dl>
     </section>
-    <button id="mute" class="chip-btn mute" :aria-pressed="muted" :aria-label="muted ? 'Sesi aç' : 'Sesi kapat'" @click="muted = !muted">{{ muted ? '🔇' : '🔊' }}</button>
+    <button id="mute" class="chip-btn mute" :aria-pressed="muted" :aria-label="muted ? t('ui.sound.off') : t('ui.sound.on')" @click="muted = !muted">{{ muted ? '🔇' : '🔊' }}</button>
   </div>
 </template>
 
 <style scoped>
+.back {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: 7;
+  min-height: 56px;
+  padding: 0 24px;
+  transform: translateX(-50%);
+  font-size: 1.1rem;
+}
 .planner {
   position: fixed;
   inset: 0;
@@ -152,41 +165,63 @@ watch(() => planner.phase, () => nextTick(() => card.value?.scrollTo({ top: 0 })
 }
 .plan-card {
   position: absolute;
-  left: 14px;
-  top: 14px;
-  width: 372px;
-  max-height: calc(100dvh - 28px);
+  left: 12px;
+  top: 12px;
+  width: 430px;
+  max-height: calc(100dvh - 24px);
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 16px 18px 18px;
-  font-size: 1.02rem;
+  padding: 14px 18px 16px;
+  font-size: 1.05rem;
   line-height: 1.45;
 }
+header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
 h2 {
-  margin: 0 0 6px;
-  font-size: 1.3rem;
+  margin: 0 0 4px;
+  font-size: 1.28rem;
   line-height: 1.2;
 }
 h3 {
-  margin: 8px 0 6px;
+  margin: 8px 0 4px;
   font-size: 1.08rem;
   line-height: 1.3;
 }
 p {
   margin: 6px 0;
 }
+.count {
+  white-space: nowrap;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
 .hello {
   font-weight: 700;
 }
-.note {
+.note,
+.listen {
   color: var(--ink-soft);
 }
-.outcome,
-.fb {
-  padding: 8px 12px;
+.listen {
+  font-size: 0.9rem;
+}
+.ask {
+  font-weight: 700;
+}
+.fb,
+.hint,
+.answer {
+  padding: 7px 11px;
   border-radius: 12px;
   background: var(--paper-2);
   font-weight: 600;
+}
+.hint {
+  font-weight: 500;
 }
 .go,
 .soft,
@@ -201,27 +236,41 @@ p {
 .go {
   display: block;
   width: 100%;
-  margin-top: 10px;
+  margin-top: 8px;
   background: var(--honey);
   border-color: var(--honey-deep);
 }
 .soft {
-  display: block;
+  flex: 1;
   width: 100%;
   margin-top: 8px;
-}
-.go:disabled,
-.soft:disabled {
-  opacity: 0.45;
 }
 .choice {
   display: block;
   width: 100%;
-  margin-top: 8px;
-  padding: 8px 12px;
+  margin-top: 7px;
+  padding: 6px 12px;
   text-align: left;
   font-weight: 600;
-  line-height: 1.35;
+  line-height: 1.3;
+}
+.options.words {
+  display: flex;
+  gap: 8px;
+}
+.words .choice {
+  text-align: center;
+}
+.reread {
+  display: block;
+  margin: 8px 0 0;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 12px;
+  border: 2px solid var(--line);
+  background: transparent;
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 .terms {
   display: grid;
@@ -234,7 +283,7 @@ p {
   font-weight: 700;
 }
 .terms li {
-  padding: 5px 8px;
+  padding: 4px 8px;
   border-radius: 10px;
   background: var(--paper-2);
   text-align: center;
@@ -244,7 +293,7 @@ p {
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 6px;
-  margin: 8px 0;
+  margin: 6px 0;
   padding: 0;
   list-style: none;
   font-weight: 700;
@@ -254,78 +303,33 @@ p {
   justify-items: center;
 }
 .strip li > span,
-.strip li:first-child {
-  padding: 5px 10px;
+.strip li:first-child:not(.empty) {
+  padding: 4px 10px;
   border-radius: 10px;
   border: 2px solid var(--honey);
   background: #fff;
+}
+.strip .empty {
+  font-weight: 500;
+  color: var(--ink-soft);
 }
 .strip small {
   color: var(--ink-soft);
   font-weight: 600;
 }
-.pair {
-  display: flex;
-  gap: 8px;
-}
-.blank p {
-  margin: 10px 0 6px;
-}
-.slot {
-  display: inline-block;
-  min-width: 5.4em;
-  border-bottom: 3px dashed var(--honey-deep);
-  text-align: center;
-  font-weight: 700;
-}
-.words {
+.pair,
+.bees {
   display: flex;
   gap: 8px;
 }
 .word {
   flex: 1;
 }
-.word.on {
-  background: var(--honey);
-  border-color: var(--honey-deep);
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.9rem;
-  line-height: 1.3;
-}
-th,
-td {
-  padding: 5px 6px;
-  border-bottom: 2px solid var(--line);
-  text-align: left;
-  vertical-align: top;
-}
-thead th {
-  font-size: 1rem;
-}
-/* The same colours as the two trails on the map. */
-th.tried {
-  color: #6a48c8;
-}
-th.mine {
-  color: #b85a06;
-}
-.own {
-  display: block;
-  font-size: 0.93rem;
-}
-textarea {
-  display: block;
-  width: 100%;
-  margin-top: 6px;
-  padding: 8px;
-  border: 2px solid var(--line);
-  border-radius: 12px;
-  font: inherit;
-  user-select: text;
-  resize: none;
+.slot {
+  display: inline-block;
+  min-width: 3em;
+  border-bottom: 3px dashed var(--honey-deep);
+  text-align: center;
 }
 .meters {
   display: grid;
@@ -334,7 +338,7 @@ textarea {
   margin: 10px 0 0;
 }
 .meters div {
-  padding: 6px 10px;
+  padding: 5px 10px;
   border-radius: 12px;
   background: var(--paper-2);
 }
@@ -347,7 +351,7 @@ textarea {
 }
 .meters dd {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: 1.15rem;
   font-weight: 700;
 }
 .sun dd {
@@ -357,7 +361,7 @@ textarea {
 }
 .sun i {
   flex: 1;
-  height: 14px;
+  height: 13px;
   border-radius: 5px;
   background: var(--honey);
   transition: background 250ms;
@@ -376,45 +380,42 @@ textarea {
 }
 @media (max-height: 650px) {
   .plan-card {
-    width: 360px;
-    padding: 10px 14px 12px;
-    font-size: 0.93rem;
-    line-height: 1.34;
+    width: 470px;
+    padding: 8px 14px 10px;
+    font-size: 0.92rem;
+    line-height: 1.3;
   }
   h2 {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
   }
   h3 {
-    font-size: 0.98rem;
-    margin: 6px 0 4px;
+    font-size: 0.95rem;
+    margin: 4px 0 2px;
   }
   p {
-    margin: 4px 0;
+    margin: 3px 0;
+  }
+  .fb,
+  .hint,
+  .answer {
+    padding: 4px 9px;
   }
   .choice {
-    margin-top: 6px;
-    padding: 6px 10px;
-  }
-  .go {
-    margin-top: 6px;
-  }
-  .soft {
-    margin-top: 6px;
     min-height: 48px;
+    margin-top: 4px;
+    padding: 3px 10px;
+    line-height: 1.2;
   }
-  table {
-    font-size: 0.82rem;
+  .go,
+  .soft {
+    min-height: 48px;
+    margin-top: 4px;
   }
-  th,
-  td {
-    padding: 2px 4px;
+  .reread {
+    margin-top: 4px;
   }
-  .strip li > span,
-  .strip li:first-child {
-    padding: 2px 8px;
-  }
-  .blank p {
-    margin: 6px 0 4px;
+  .strip {
+    margin: 3px 0;
   }
 }
 </style>

@@ -167,3 +167,8 @@ button {
     display: none !important;
   }
 }
+
+/* Tablet oyunu: ekranda klavye harfi gösterilmez. */
+.kbd {
+  display: none !important;
+}

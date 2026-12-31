@@ -42,8 +42,10 @@ watch(() => settings.$state, () => settings.save(), { deep: true })
 // The sky behind the island fades to a deep blue at night (checked every few seconds).
 const night = ref(0)
 const updateNight = () => {
-  night.value = settings.dayNight && game.scene === 'world' && !usePlanner().active ? nightAmount() : 0
-  if (night.value > 0.5 && hive.first('night')) {
+  const task = usePlanner()
+  const story = task.S && task.active ? (task.variant.night ? 1 : 0) : null
+  night.value = game.scene !== 'world' ? 0 : story ?? (settings.dayNight ? nightAmount() : 0)
+  if (story === null && night.value > 0.5 && hive.first('night')) {
     game.addJournal({
       id: 'first-night',
       title: 'Gece çayırı',
@@ -55,6 +57,7 @@ const updateNight = () => {
 }
 updateNight()
 watch(() => [settings.dayNight, game.scene], updateNight)
+watch(() => planner.S && [planner.S.li, planner.S.ti, planner.S.attempt, planner.closed], () => updateNight())
 const NIGHT_SKY: [string, string] = ['#1f2850', '#46558c']
 const mixHex = (a: string, b: string, t: number) => {
   const pa = Number.parseInt(a.slice(1), 16)

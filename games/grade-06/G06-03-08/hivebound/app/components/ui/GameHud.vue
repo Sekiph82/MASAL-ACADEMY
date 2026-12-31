@@ -146,9 +146,7 @@ function lookAround() {
     <Transition name="fade">
       <aside v-if="settings.showHints && game.steps < 3 && !inHive" class="tip panel" aria-label="İpucu">
         <p>
-          <strong>Bir taşa dokun</strong>, arı o yöne uçsun<span class="hide-touch">; istersen
-            <span class="kbd">Q</span><span class="kbd">W</span><span class="kbd">E</span>
-            <span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span></span>.
+          <strong>Bir taşa dokun</strong>, arı o yöne uçsun.
           Yeni yerleri bulmak için <span class="spark" aria-hidden="true">◆</span> parıltıları izle.
         </p>
         <button class="chip-btn small" @click="settings.showHints = false">

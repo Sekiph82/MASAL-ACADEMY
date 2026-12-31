@@ -10,7 +10,7 @@
     "G6-TR-89"
   ],
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "Kodlar resmî program PDF'sindeki numaralandırmaya göredir: T.O.6.24 (G6-TR-71) ve T.Y.6.17 (G6-TR-89). TYMM web tema sayfaları eski numaraları gösterir. Öğretmen incelemesi yapılmadı.",
+  "curriculumNote": "Kodlar resmî program PDF'sindeki numaralandırmaya göredir: T.O.6.24 (G6-TR-71) ve T.Y.6.17 (G6-TR-89). TYMM web tema sayfaları eski numaraları gösterir. Öğretmen incelemesi yapılmadı. Dinleme görevlerinde (duyuru, konuşma, acil mesaj) henüz ses kaydı yok; metin gösterilir ve T.D.6.22 (G6-TR-22) kanıtı sayılmaz.",
   "levels": [
     {
       "levelId": "G06-03-08-L001",
@@ -29,6 +29,176 @@
         "E_LINK_WORD",
         "E_PLAN_EVALUATION"
       ]
+    },
+    {
+      "levelId": "G06-03-08-L002",
+      "title": "Önce hangisi?",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-71",
+        "G6-TR-89"
+      ],
+      "errorCodes": [
+        "E_ORDER",
+        "E_LINK_WORD"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L003",
+      "title": "En acil olan",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-71",
+        "G6-TR-89"
+      ],
+      "errorCodes": [
+        "E_PRIORITY",
+        "E_LINK_WORD"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L004",
+      "title": "Mektuptaki koşul",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_CONDITION",
+        "E_PLAN_EVALUATION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L005",
+      "title": "Kim neyi yapabilir?",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_SKILL"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L006",
+      "title": "İş bölümü adil mi?",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_UNFAIR"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L007",
+      "title": "Yağmur payı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_NO_MARGIN",
+        "E_PLAN_EVALUATION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L008",
+      "title": "İki istek birden",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_GOAL_CONFLICT",
+        "E_PLAN_EVALUATION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L009",
+      "title": "İşe yarıyor ama pahalı",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_COST",
+        "E_PLAN_EVALUATION"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L010",
+      "title": "Neden mi, sonuç mu?",
+      "phase": "partial",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_CAUSE"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L011",
+      "title": "Önce sor · İki iyi plan",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_MISSING_INFO",
+        "E_CRITERION",
+        "E_REASON"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L012",
+      "title": "Beklerken ne yapılır? · Emin misin?",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_WAITING",
+        "E_UNCHECKED"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L013",
+      "title": "Dinle: kovan duyurusu · İki not, bir doğru",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_DETAIL",
+        "E_OLD_INFO"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L014",
+      "title": "Çözdü mü, bozdu mu? · Dinle: iki arı konuşuyor",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_SIDE_EFFECT",
+        "E_PLAN_EVALUATION",
+        "E_ORDER"
+      ]
+    },
+    {
+      "levelId": "G06-03-08-L015",
+      "title": "Tek sefer, iki ihtiyaç · Dinle: acil mesaj",
+      "phase": "transfer",
+      "outcomeIds": [
+        "G6-TR-71"
+      ],
+      "errorCodes": [
+        "E_CAPACITY",
+        "E_PLAN_EVALUATION",
+        "E_DEADLINE"
+      ]
     }
   ],
   "errorToLevel": {
@@ -38,15 +208,37 @@
     "E_POUCH_WASTE": "G06-03-08-L001",
     "E_DROPS_SHORT": "G06-03-08-L001",
     "E_LINK_WORD": "G06-03-08-L001",
-    "E_PLAN_EVALUATION": "G06-03-08-L001"
+    "E_PLAN_EVALUATION": "G06-03-08-L001",
+    "E_ORDER": "G06-03-08-L002",
+    "E_PRIORITY": "G06-03-08-L003",
+    "E_CONDITION": "G06-03-08-L004",
+    "E_SKILL": "G06-03-08-L005",
+    "E_UNFAIR": "G06-03-08-L006",
+    "E_NO_MARGIN": "G06-03-08-L007",
+    "E_GOAL_CONFLICT": "G06-03-08-L008",
+    "E_COST": "G06-03-08-L009",
+    "E_CAUSE": "G06-03-08-L010",
+    "E_MISSING_INFO": "G06-03-08-L011",
+    "E_CRITERION": "G06-03-08-L011",
+    "E_REASON": "G06-03-08-L011",
+    "E_WAITING": "G06-03-08-L012",
+    "E_UNCHECKED": "G06-03-08-L012",
+    "E_DETAIL": "G06-03-08-L013",
+    "E_OLD_INFO": "G06-03-08-L013",
+    "E_SIDE_EFFECT": "G06-03-08-L014",
+    "E_CAPACITY": "G06-03-08-L015",
+    "E_DEADLINE": "G06-03-08-L015"
   },
+  "rulesDeps": [
+    "tasks.js"
+  ],
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
     "components": [
-      "Game-Anything contract and metadata reference",
-      "Hivebound Nuxt/TresJS game engine (MIT, zernonia) is retained; no GA kernel reuse is claimed"
+      "Game-Anything kernel (ga-kernel.js), contract and metadata",
+      "Hivebound Nuxt/TresJS game world (MIT, zernonia)"
     ],
-    "customCodeRationale": "Hivebound is a Nuxt/TresJS 3D exploration game, not a Game-Anything plain rules engine. Its world and flight are kept; the planning tasks and their pure rules (public/rules.js) are new."
+    "customCodeRationale": "The 3D world and flight are the upstream Nuxt/TresJS game; the twenty planning tasks and their pure rules (public/tasks.js, public/rules.js) are new and run on the Game-Anything kernel."
   },
   "assetLicenses": [
     "MIT"

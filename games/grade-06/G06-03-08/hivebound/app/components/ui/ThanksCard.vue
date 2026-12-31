@@ -30,10 +30,10 @@ function close() {
 <template>
   <UiDialog :open="queen.showThanks" title="Birlikte uçtuğumuz için teşekkürler!" @close="close">
     <div class="thanks">
-      <img class="art" src="/icon.svg" alt="" width="140" height="140">
+      <img class="art" :src="'icon.svg'" alt="" width="140" height="140">
       <p class="queen">
         “Yüz yaz boyunca hiçbir arı senin kadar uzağa uçmadı. Koca bir çayırı yuvamıza taşıdın. Kovanımız bunu uzun uzun vızıldayarak anlatacak.”
-        <span class="who">Özlem Hoca</span>
+        <span class="who">Kraliçe Arı</span>
       </p>
       <ul class="stats" aria-label="Uçuş yolculuğun">
         <li v-for="s in stats" :key="s.label">
@@ -45,7 +45,7 @@ function close() {
         Şimdilik hikâyemiz burada dinleniyor. Kovanımızı keşfettiğin için teşekkürler; daha keşfedilecek pek çok şey var.
       </p>
       <p class="note soft">
-        Kovan yaşamaya devam ediyor: Özlem Hoca’nın yeni dilekleri, yardımcı arıların işleri, keşfedilecek bölgeler ve bulunacak hatıralar seni bekliyor.
+        Kovan yaşamaya devam ediyor: Kraliçe Arı’nın yeni dilekleri, yardımcı arıların işleri, keşfedilecek bölgeler ve bulunacak hatıralar seni bekliyor.
       </p>
       <button class="chip-btn primary ok" autofocus @click="close">
         Uçmaya devam et

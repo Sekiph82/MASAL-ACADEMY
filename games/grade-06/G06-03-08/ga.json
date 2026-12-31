@@ -4,13 +4,13 @@
   "tagline": "Sorunu bul, kendi planını uçur",
   "knowledgeGoal": "Metindeki sorunu ve denenmiş çözümü incele; alternatif bir plan kur, gerekçesini bağlantı ifadeleriyle söyle, uçur ve karşılaştır.",
   "genre": "keşif ve koloni kurma",
-  "minutes": 20,
+  "minutes": 35,
   "entry": "game/index.html",
   "viewport": {
     "width": 1400,
     "height": 876
   },
-  "version": "1.0.0",
+  "version": "2.0.0",
   "i18n": {
     "locales": [
       "tr"
@@ -19,7 +19,7 @@
     "dir": "game/i18n"
   },
   "onboarding": {
-    "firstAction": "move"
+    "firstAction": "watch"
   },
   "engine": "custom-nuxt-tresjs",
   "domain": "6. sınıf Türkçe — probleme alternatif çözüm üretme",
@@ -37,5 +37,5 @@
     "turnLimits": false,
     "consequences": "reaction"
   },
-  "customEngineNote": "Catalog packaging uses the MASAL v1 bridge. The upstream Game-Anything plain engine/API and ga validate acceptance have not been claimed for this Nuxt/TresJS game."
+  "customEngineNote": "Nuxt/TresJS view over the Game-Anything kernel; MASAL v1 bridge."
 }

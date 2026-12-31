@@ -2,12 +2,15 @@
 const runtimeProcess = (globalThis as typeof globalThis & {
   process?: { env?: Record<string, string | undefined> }
 }).process
-const appBaseURL = runtimeProcess?.env?.NUXT_APP_BASE_URL || '/'
+// Relative: the package opens from any folder (Academy, offline copy, checks). One page, so hash routing.
+const appBaseURL = runtimeProcess?.env?.NUXT_APP_BASE_URL || './'
 const outputDir = runtimeProcess?.env?.MASAL_OUTPUT_DIR || '.output'
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-09-01',
   devtools: { enabled: false },
+  router: { options: { hashMode: true } },
+  experimental: { appManifest: false },
   modules: ['@tresjs/nuxt', '@pinia/nuxt'],
   css: ['~/assets/css/main.css'],
   // Components are named by file name only (ui/Minimap.vue → <Minimap>).
@@ -22,17 +25,15 @@ export default defineNuxtConfig({
         { name: 'description', content: 'Arı dünyasında hedefi plana dönüştür; yaptığın eylemin sonucunu gözlemle.' },
         // Warm honey (--honey), matching the manifest so the installed app's title bar agrees.
         { name: 'theme-color', content: '#ffb627' },
-        { name: 'apple-mobile-web-app-title', content: 'Görev Planlayıcısı' },
       ],
       link: [
-        // Installable + offline: manifest here, service worker from plugins/sw.client.ts.
-        { rel: 'manifest', href: `${appBaseURL}manifest.webmanifest` },
         { rel: 'icon', type: 'image/svg+xml', href: `${appBaseURL}icon.svg` },
-        { rel: 'apple-touch-icon', href: `${appBaseURL}icons/apple-touch-icon.png` },
       ],
       // main.js and rules.js must run before the app's module scripts, so they are not deferred.
       script: [
         { src: `${appBaseURL}main.js` },
+        { src: `${appBaseURL}ga-kernel.js` },
+        { src: `${appBaseURL}tasks.js` },
         { src: `${appBaseURL}rules.js` },
         { src: `${appBaseURL}masal-bridge.js`, defer: true },
       ],

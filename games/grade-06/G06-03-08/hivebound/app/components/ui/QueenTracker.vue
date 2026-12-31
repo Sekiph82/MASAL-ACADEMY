@@ -48,7 +48,6 @@ const open = ref(true)
         <p><strong>Araştırma:</strong> Önce Arı Günlüğü’nde sorunu seç; sonra çayır, gölet ve ormanda farklı oyun arılarını keşfedip üçünü de kovana davet et.</p>
         <p>Tür ile yaşam alanı eşleşmesini önceden vermiyorum. Gözlemini yaptıktan sonra Günlük’te araştırma sorusuna dayalı kaynak kanıtını adım adım incele.</p>
       </div>
-      <PlanChooser v-if="firstMission" />
       <ul class="lines">
         <li v-for="l in lines" :key="l.label" :class="{ done: l.done }">
           <ResourceIcon v-if="l.resource" :name="l.resource" />
@@ -66,7 +65,7 @@ const open = ref(true)
         Bir yakın çiçeklik sayıldı. Kısa yol için başka bir çiçekliğe uçup onun nektar işaretinden de topla; aynı çiçekliğe dönmek ikinci kaynak sayılmaz.
       </p>
       <p v-if="ready" class="go" aria-live="polite">
-        {{ firstMission ? 'Altı damla ve seçtiğin toplama yolu tamam! Kovanda Arı Günlüğü’nü açıp kanıt ve gerekçe seçeneklerini işaretle.' : 'İstekler tamamlandı. Kovanda Özlem Hoca’yı bul.' }}
+        {{ firstMission ? 'Altı damla ve seçtiğin toplama yolu tamam! Kovanda Arı Günlüğü’nü açıp kanıt ve gerekçe seçeneklerini işaretle.' : 'İstekler tamamlandı. Kovanda Kraliçe Arı’yı bul.' }}
       </p>
       <p v-else-if="needsRoom" class="room">
         {{ colony.capacity >= MAX_COLONY

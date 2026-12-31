@@ -167,7 +167,7 @@ const hiveView = new HiveView(HIVE_CELLS, QUEEN_CELL)
 /* The planning task: its flowers, trails and flights. */
 const planner = usePlanner()
 const planView = new PlanView(h => world.byKey.get(hexKey(h))?.height ?? 0)
-worldLayer.add(planView.group)
+worldLayer.add(planView.group, planView.garden)
 /** The task holds the camera and the taps while it is on the screen. */
 const planning = () => planner.active && game.scene === 'world'
 
@@ -184,7 +184,8 @@ const DAY = { sun: new THREE.Color('#fff0d6'), sunI: 2.1, sky: new THREE.Color('
 const NIGHT = { sun: new THREE.Color('#a9bcff'), sunI: 0.7, sky: new THREE.Color('#7c8cc4'), ground: new THREE.Color('#34465e'), hemiI: 0.65, amb: new THREE.Color('#8f9fd8'), ambI: 0.35, fog: new THREE.Color('#2c3760') }
 let nightNow = -1
 function applyDaylight(dt: number) {
-  const target = game.scene === 'world' && settings.dayNight && !planner.active ? nightAmount() : 0
+  // While a task is on the screen, its story decides day or night.
+  const target = game.scene !== 'world' ? 0 : planner.active ? (planner.variant.night ? 0.8 : 0) : settings.dayNight ? nightAmount() : 0
   // Start at the right time of day; after that ease, so toggling the setting doesn't snap.
   if (nightNow < 0) nightNow = target
   nightNow += (target - nightNow) * (1 - Math.exp(-dt * 2))
@@ -363,9 +364,9 @@ function onPointerUp(ev: PointerEvent) {
   const h = pick(ev)
   if (!h) return
   if (planning()) {
-    // While planning, tapping a flower tile (or the hive) adds it to the plan.
-    const stop = h.q === 0 && h.r === 0 ? 'hive' : planner.variant.flowers.find(f => f.q === h.q && f.r === h.r)?.id
-    if (stop) planner.addStop(stop)
+    // While planning, tapping a place's tile (or the hive) is the same move as tapping its tag.
+    const stop = h.q === 0 && h.r === 0 ? 'hive' : planner.variant.sites.find(f => f.q === h.q && f.r === h.r)?.id
+    if (stop && planner.legal.includes(`site-${stop}`)) planner.act(`site-${stop}`)
     return
   }
   game.travelTo(h)
@@ -814,44 +815,61 @@ let markersIn = 0
 /* ------------------------------------------------------------------ */
 const camFocus = new THREE.Vector3()
 /** The task's places as map points, for flights and trails. */
-const placesOf = (stops: string[]) => stops.map(id => planner.variant.flowers.find(f => f.id === id) ?? { q: 0, r: 0 })
+const placesOf = (stops: string[]) => stops.map(id => planner.variant.sites.find(f => f.id === id) ?? { q: 0, r: 0 })
+const flightNow = useState<{ sun: number, pouch: number, delivered: number }>('plan-flight', () => ({ sun: 0, pouch: 0, delivered: 0 }))
 
-watch(() => [planner.active, planner.level, planner.round], () => {
+let builtForm = ''
+watch(() => [planner.active, planner.S!.li, planner.S!.ti, planner.S!.attempt], () => {
   planView.group.visible = planner.active
-  // Only the task's own flowers and bees are on the map while planning.
+  planView.setGarden(planner.S!.stars.length)
+  // Only the task's own places and bees are on the map while planning.
   worldView.setPoisHidden(planner.active)
   for (const extra of [outdoorBees.group, markers.group, golden.group]) extra.visible = !planner.active
   if (!planner.active) return
-  planView.setFlowers(planner.variant.flowers)
-  for (const f of planner.variant.flowers) game.reveal({ q: f.q, r: f.r }, true)
+  const form = `${planner.task.key}:${planner.variant.text.length}`
+  if (form !== builtForm) { builtForm = form; planView.setSites(planner.variant.sites) }
+  for (const f of planner.variant.sites) game.reveal({ q: f.q, r: f.r }, true)
   game.reveal({ q: 0, r: 0 }, true)
 }, { immediate: true })
 
-watch(() => [planner.phase, planner.plan.length, planner.round], () => {
-  const phase = planner.phase
-  const tried = ['replay', 'replayed', 'diagnose', 'compare', 'done'].includes(phase) ? placesOf(planner.variant.tried) : null
-  const mine = ['plan', 'sentence', 'flying', 'failed', 'compare', 'done'].includes(phase) ? placesOf(planner.plan) : null
+watch(() => [planner.stage, planner.S!.plan.length, planner.S!.si, planner.S!.li, planner.S!.ti, planner.S!.attempt], () => {
+  const stage = planner.stage
+  const route = planner.variant.need !== undefined
+  const tried = stage === 'replay' || (stage === 'step' && planner.step.t === 'pick') || (route && stage === 'done') ? placesOf(planner.variant.tried) : null
+  const ordered = stage === 'step' && planner.step.t === 'build' && (planner.step.mode === 'seq' || planner.step.mode === 'route')
+  const mine = ordered || stage === 'flying' || stage === 'failed' ? placesOf(planner.S!.plan) : stage === 'done' && planner.S!.flown ? placesOf(planner.S!.flown) : null
   planView.showTrails(tried, mine)
 }, { immediate: true })
 
-watch(() => planner.phase, (phase) => {
+watch(() => [planner.stage, planner.S!.li, planner.S!.ti, planner.S!.attempt], () => {
+  const stage = planner.stage
   planView.stop()
-  planView.friend.root.visible = phase === 'replay' || phase === 'replayed' || phase === 'diagnose'
-  if (phase === 'replay') {
-    const steps = planner.tried.steps
-    planView.point({ q: 0, r: 0 }, planView.friend.root.position).y += 1.55
-    planView.fly(placesOf(planner.variant.tried), i => steps[i] && planner.reachStop(steps[i]!), () => planner.flightEnded())
+  planView.friend.root.visible = stage === 'replay' || (stage === 'step' && planner.S!.si === 0)
+  const count = (steps: FlightStop[]) => (i: number) => {
+    const x = steps[i]
+    if (x) flightNow.value = { sun: x.sun, pouch: x.pouch, delivered: x.delivered }
   }
-  else if (phase === 'flying') {
-    const result = planner.result
+  const route = planner.variant.need !== undefined
+  if (stage === 'replay' || stage === 'flying') flightNow.value = { sun: 0, pouch: 0, delivered: 0 }
+  if (stage === 'replay') {
+    planView.point({ q: 0, r: 0 }, planView.friend.root.position).y += 1.55
+    const steps = route ? window.GAME_RULES.simulate(planner.variant, planner.variant.tried).steps : []
+    planView.fly(placesOf(planner.variant.tried), count(steps), () => planner.act('land'))
+  }
+  else if (stage === 'flying') {
+    const result = window.GAME_RULES.simulate(planner.variant, planner.S!.plan)
     // The flight stops where the sun sets.
-    planView.fly(placesOf(planner.plan.slice(0, result.steps.length)), i => planner.reachStop(result.steps[i]!), () => planner.flightEnded())
+    planView.fly(placesOf(planner.S!.plan.slice(0, result.steps.length)), count(result.steps), () => planner.act('land'))
+  }
+  else if (stage === 'done' && planner.S!.flown) {
+    // The bee carries the plan out, place by place.
+    planView.fly(placesOf(planner.S!.flown), () => {}, () => {})
   }
 }, { immediate: true })
 
 const planGoal = new THREE.Vector3()
 function updatePlan(dt: number, rm: boolean) {
-  if (planner.phase === 'replay') {
+  if (planner.stage === 'replay') {
     const rig = planView.friend
     const before = tmpV2.copy(rig.root.position)
     if (planView.update(dt, rm, planGoal)) rig.root.position.copy(planGoal)
@@ -860,13 +878,13 @@ function updatePlan(dt: number, rm: boolean) {
     if (Math.hypot(dx, dz) > 1e-3) rig.root.rotation.y = Math.atan2(dx, dz)
   }
   if (planView.friend.root.visible) animateBee(planView.friend, time, 0.4, planView.flying ? 1 : 0.2, rm)
-  if (planner.phase === 'flying') {
+  if (planner.stage === 'flying' || (planner.stage === 'done' && planView.flying)) {
     if (planView.update(dt, rm, planGoal)) bee.root.position.copy(planGoal)
     fly += (1 - fly) * (1 - Math.exp(-dt * 5))
   }
   else {
     // Waiting by the hive door; after a flight it drifts back there.
-    if (planner.phase === 'failed') return
+    if (planner.stage === 'failed') return
     worldPos(DOORSTEP, planGoal)
     planGoal.y += 0.8 + (rm ? 0 : Math.sin(time * 2.4) * 0.05)
     bee.root.position.lerp(planGoal, 1 - Math.exp(-dt * 3))
@@ -880,7 +898,7 @@ const labelAt = new THREE.Vector3()
 function updateLabels(cam: THREE.PerspectiveCamera) {
   const el = renderer.domElement
   for (const node of document.querySelectorAll<HTMLElement>('[data-site]')) {
-    const flower = planner.variant.flowers.find(f => f.id === node.dataset.site)
+    const flower = planner.variant.sites.find(f => f.id === node.dataset.site)
     planView.point(flower ?? { q: 0, r: 0 }, labelAt)
     // Near flowers carry the tag on their outer side, so it never covers the flower below.
     const side = !flower ? 'over' : window.GAME_RULES.distance({ q: 0, r: 0 }, flower) > 2 ? 'under' : labelAt.x < -0.1 ? 'left' : labelAt.x > 0.1 ? 'right' : 'under'

@@ -57,6 +57,62 @@ function buildFlower(look: keyof typeof LOOKS): THREE.Group {
   return group
 }
 
+/** A place of a task: a flower, or a thing the task talks about. */
+function buildSite(look: string): THREE.Group {
+  if (look in LOOKS) return buildFlower(look as keyof typeof LOOKS)
+  const group = new THREE.Group()
+  const add = (geo: THREE.BufferGeometry, color: string, x: number, y: number, z: number) => {
+    const m = new THREE.Mesh(geo, mat(color))
+    m.position.set(x, y, z)
+    m.castShadow = true
+    group.add(m)
+    return m
+  }
+  const hex = (r: number, h: number) => new THREE.CylinderGeometry(r, r, h, 6)
+  if (look === 'water') {
+    add(new THREE.CylinderGeometry(0.42, 0.3, 0.22, 24), '#c9a06a', 0, 0.11, 0)
+    add(new THREE.CylinderGeometry(0.36, 0.36, 0.04, 24), '#58b7ea', 0, 0.23, 0)
+    add(new THREE.SphereGeometry(0.12, 16, 12), '#8fd3f7', 0.05, 0.48, 0).scale.y = 1.35
+  }
+  else if (look === 'comb') {
+    for (const [x, y] of [[-0.22, 0.2], [0.22, 0.2], [0, 0.55]] as const) {
+      add(hex(0.24, 0.22), '#f2b233', x, y, 0).rotation.x = Math.PI / 2
+      add(hex(0.13, 0.24), '#a9691c', x, y, 0).rotation.x = Math.PI / 2
+    }
+  }
+  else if (look === 'wax') {
+    add(hex(0.34, 0.24), '#ffd873', 0, 0.12, 0)
+    add(hex(0.26, 0.22), '#f6c65a', 0.06, 0.35, 0.02)
+    add(hex(0.16, 0.2), '#efb84a', 0, 0.56, 0)
+  }
+  else if (look === 'leaf') {
+    for (let i = 0; i < 3; i++) {
+      const leaf = add(new THREE.SphereGeometry(0.34, 16, 10), ['#6fbb5c', '#8ccc63', '#5da84f'][i]!, Math.cos(i * 2.1) * 0.2, 0.12 + i * 0.07, Math.sin(i * 2.1) * 0.2)
+      leaf.scale.set(1.2, 0.18, 0.62)
+      leaf.rotation.y = -i * 2.1
+    }
+  }
+  else if (look === 'lantern') {
+    add(new THREE.CylinderGeometry(0.05, 0.07, 0.5, 10), '#8a5a34', 0, 0.25, 0)
+    const glow = add(new THREE.SphereGeometry(0.22, 20, 14), '#ffd34d', 0, 0.66, 0)
+    ;(glow.material as THREE.MeshStandardMaterial).emissive.set('#ff9f1a')
+    add(new THREE.ConeGeometry(0.22, 0.18, 12), '#c8462b', 0, 0.94, 0)
+  }
+  else if (look === 'note') {
+    add(new THREE.CylinderGeometry(0.05, 0.05, 0.55, 10), '#8a5a34', 0, 0.27, 0)
+    const board = add(new THREE.BoxGeometry(0.66, 0.46, 0.07), '#f7e6c4', 0, 0.7, 0)
+    board.rotation.x = -0.25
+    for (const y of [0.8, 0.7, 0.6]) add(new THREE.BoxGeometry(0.44, 0.035, 0.02), '#8a6a4a', 0, y, 0.06 - (y - 0.7) * 0.25)
+  }
+  else {
+    add(new THREE.DodecahedronGeometry(0.34), '#b9b2a6', -0.08, 0.26, 0)
+    add(new THREE.DodecahedronGeometry(0.22), '#9d968c', 0.27, 0.17, 0.12)
+    add(new THREE.DodecahedronGeometry(0.16), '#cfc8bb', 0.05, 0.56, -0.02)
+  }
+  group.scale.setScalar(1.12)
+  return group
+}
+
 /** A trail of round dots on the ground along a list of points. */
 function buildTrail(color: string, size: number) {
   const mesh = new THREE.InstancedMesh(
@@ -99,6 +155,7 @@ export class PlanView {
   readonly friend = buildBeeVariant('nocturnal')
   readonly center = new THREE.Vector3()
   private flowers = new THREE.Group()
+  readonly garden = new THREE.Group()
   private triedTrail = buildTrail('#7b5bd6', 0.085)
   private planTrail = buildTrail('#e8730c', 0.1)
   private flight: Flight | null = null
@@ -116,11 +173,30 @@ export class PlanView {
     return out.set(x, at.q === 0 && at.r === 0 ? 0.2 : this.top(at), z)
   }
 
-  setFlowers(list: PlanFlower[]) {
+  /** Marks of solved tasks, on a ring round the hive: the results stay in the world. */
+  setGarden(count: number) {
+    while (this.garden.children.length > count) this.garden.remove(this.garden.children[this.garden.children.length - 1]!)
+    const looks = ['daisy', 'clover', 'poppy', 'sunflower'] as const
+    for (let i = this.garden.children.length; i < count; i++) {
+      const flower = buildFlower(looks[i % looks.length]!)
+      const a = i * 2.4
+      const r = 2.1 + (i % 5) * 0.42
+      flower.position.set(Math.cos(a) * r, 0.05, Math.sin(a) * r)
+      flower.scale.setScalar(0.55)
+      this.garden.add(flower)
+    }
+  }
+
+  setSites(list: PlanSite[]) {
+    this.flowers.traverse((o) => {
+      if (!(o instanceof THREE.Mesh)) return
+      o.geometry.dispose()
+      ;(o.material as THREE.Material).dispose()
+    })
     this.flowers.clear()
     const box = new THREE.Box3().expandByPoint(this.point({ q: 0, r: 0 }))
     for (const f of list) {
-      const flower = buildFlower(f.look)
+      const flower = buildSite(f.look)
       this.point(f, flower.position)
       this.flowers.add(flower)
       box.expandByPoint(flower.position)
@@ -132,7 +208,7 @@ export class PlanView {
 
   readonly size = new THREE.Vector3()
 
-  private route(stops: PlanFlower[] | Hex[]) {
+  private route(stops: Hex[]) {
     return [{ q: 0, r: 0 }, ...stops].map(s => this.point(s))
   }
 

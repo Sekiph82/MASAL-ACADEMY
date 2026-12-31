@@ -1,3 +1,5 @@
+import { getKernel } from '~/utils/kernel'
+
 type HostInit = { locale?: string; muted?: boolean; savedSnapshot?: unknown; startLevelId?: string | null; profile?: { nickname?: string } }
 type Bridge = {
   emit: (type: string, payload: Record<string, unknown>) => boolean
@@ -5,6 +7,21 @@ type Bridge = {
 }
 
 const PREFIX = 'hivebound:'
+
+/** One right way through every task, for the automatic checks (not shown to the player). */
+function witness(seed: number) {
+  const K = window.GAKernel(window.GAME_RULES)
+  K.api.reset(seed)
+  const actions: string[] = []
+  while (K.api.status() === 'playing' && actions.length < 2000) {
+    const good = window.GAME_RULES.goodActions(K.S)
+    const next = K.api.legalActions().find(a => good.has(a.id))
+    if (!next) break
+    K.api.step(next.id)
+    actions.push(next.id)
+  }
+  return { version: 1, fill: [], routes: [{ seed, actions }] }
+}
 const SAVE_VERSION = 1
 
 function entries(): Record<string, string> {
@@ -38,20 +55,15 @@ function clearGameSave(): void {
   }
 }
 
-function progress(): { completed: number; total: number } {
-  const total = window.GAME_RULES.LEVELS.length
-  try {
-    const parsed = JSON.parse(localStorage.getItem('hivebound:planner:v1') ?? '{}') as { level?: number, closed?: boolean }
-    return { completed: parsed.closed ? total : Math.min(total, parsed.level ?? 0), total }
-  }
-  catch { return { completed: 0, total } }
-}
-
 export default defineNuxtPlugin(() => {
   const ready = useState<boolean>('masal-host-ready', () => false)
   const muted = useState<boolean>('masal-host-muted', () => false)
   // Shown on screen only: never saved, logged or sent back.
   const nickname = useState<string>('masal-nickname', () => '')
+  // Game-Anything play interface: the same engine the screen uses (GAME_CONTRACT.md §6).
+  const kernel = getKernel()
+  kernel.api.structureWitness = () => witness(kernel.api.snapshot().seed)
+  window.__GA__ = kernel.api
   if (window.parent === window) {
     ready.value = true
     return
@@ -81,12 +93,4 @@ export default defineNuxtPlugin(() => {
   window.addEventListener('masal-save-request', save)
   window.addEventListener('pagehide', save)
   bridge.emit('ready', { gaVersion: 1, levelIds: window.GAME_RULES.LEVELS.map(level => level.id) })
-
-  window.__GA__ = {
-    snapshot: () => ({ version: SAVE_VERSION, entries: entries() }),
-    restore,
-    phase: () => window.GAME_RULES.LEVELS[Math.min(window.GAME_RULES.LEVELS.length - 1, progress().completed)]!.id,
-    progress,
-  }
 })
-

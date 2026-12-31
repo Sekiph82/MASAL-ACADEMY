@@ -7,7 +7,6 @@ import { MAX_WORKERS, useColony, workCell } from '~/stores/colony'
 import { SPECIES } from '~/utils/species'
 import { useGame } from '~/stores/game'
 import { ALL_RESOURCES, type Amounts, BUILDINGS, RESOURCE_INFO, TRAY_CAP, UNLOCK_CELL_COST, formatAmounts } from '~/utils/resources'
-import { transferAnswerOptions, transferPrompt } from '~/utils/fresh-transfer'
 
 /*
  * The hive's compact card: the store, and whatever cell the bee is looking at. Bigger pages
@@ -17,12 +16,6 @@ const hive = useHive()
 const game = useGame()
 const colony = useColony()
 const queen = useQueen()
-const freshTransferScenario = computed(() => queen.freshTransferScenario)
-const freshTransferRetryScenario = computed(() => queen.freshTransferRetryScenario)
-const freshTransferNearOptions = computed(() => transferAnswerOptions(freshTransferScenario.value, 'near'))
-const freshTransferFarOptions = computed(() => transferAnswerOptions(freshTransferScenario.value, 'far'))
-const freshTransferRetryNearOptions = computed(() => transferAnswerOptions(freshTransferRetryScenario.value, 'near'))
-const freshTransferRetryFarOptions = computed(() => transferAnswerOptions(freshTransferRetryScenario.value, 'far'))
 
 const queenLines = computed(() => {
   void hive.rev
@@ -32,19 +25,6 @@ const queenLines = computed(() => {
   return queen.lines()
 })
 const queenReady = computed(() => queenLines.value.every(l => l.done))
-const boardsTransferPrompt = ref<HTMLElement | null>(null)
-watch(() => queen.transferPassed, async (passed) => {
-  if (!passed) return
-  await nextTick()
-  boardsTransferPrompt.value?.focus()
-})
-const planEvidence = computed(() => {
-  if (!queen.current.askForPlan) return ''
-  if (queen.planRoute === 'near') return `Seçiminden sonra kısa yolda ${queen.selectedRouteProgress}/2 farklı yakın çiçeklikten topladın.`
-  if (queen.planRoute === 'sunflower') return `Seçiminden sonra ayçiçeği yolunda ${queen.selectedRouteProgress}/6 damla topladın.`
-  return 'Bir toplama yolu seç; sonra o yola ait nektarı toplayıp gözlemle.'
-})
-
 /** Bees that could be sent to the selected building (anyone not already there). */
 function freeBees(key: string) {
   return colony.bees.filter(b => workCell(b.job) !== key)
@@ -135,14 +115,13 @@ const costList = (a: Amounts) => ALL_RESOURCES.filter(r => a[r]).map(r => ({ r, 
       <div v-else-if="sel" class="detail" aria-live="polite">
         <!-- Queen -->
         <template v-if="sel.key === QUEEN_CELL">
-          <h3>Özlem Hoca <span class="level">Kovan seviyesi {{ queen.hiveLevel }}</span></h3>
+          <h3>Kraliçe Arı <span class="level">Kovan seviyesi {{ queen.hiveLevel }}</span></h3>
           <p class="request-title">
             ♛ {{ queen.current.title }}
           </p>
           <p class="blurb">
             “{{ queen.current.ask }}”
           </p>
-          <PlanChooser v-if="queen.current.askForPlan" />
           <ul class="q-lines">
             <li v-for="l in queenLines" :key="l.label" :class="{ done: l.done }">
               <ResourceIcon v-if="l.resource" :name="l.resource" />
@@ -151,209 +130,8 @@ const costList = (a: Amounts) => ALL_RESOURCES.filter(r => a[r]).map(r => ({ r, 
             </li>
           </ul>
           <button class="chip-btn primary" :disabled="!queenReady" @click="queen.talk()">
-            <span class="kbd hide-touch" aria-hidden="true">F</span> {{ queenReady ? (queen.current.askForPlan ? 'Planını anlat' : 'Görevi Özlem Hoca’ya anlat') : 'İstenenleri tamamla' }}
+            <span class="kbd hide-touch" aria-hidden="true">F</span> {{ queenReady ? 'İsteği teslim et' : 'İstenenleri tamamla' }}
           </button>
-          <form v-if="queen.showPlan" class="plan-note" @submit.prevent="queen.submitPlan()">
-            <template v-if="!queen.transferPassed || queen.transferBoardsPassed">
-            <p class="plan-evidence">Oyunda gözlemlediğin: {{ planEvidence }}</p>
-            <label for="solution-plan">Hangi rotayı tamamladın?
-              <select id="solution-plan" v-model="queen.planDraft" @change="queen.invalidatePlanExplanation()">
-                <option value="" disabled>Bir rota seç</option>
-                <option value="near">İki farklı yakın çiçeklik</option>
-                <option value="sunflower">Ayçiçeğinden altı damla</option>
-              </select>
-            </label>
-            <label for="solution-reason">Bu rota altı damla hedefine nasıl ulaştı?
-              <select id="solution-reason" v-model="queen.planReason" @change="queen.invalidatePlanExplanation()">
-                <option value="" disabled>Bir açıklama seç</option>
-                <option value="route-counter">Rotanın kendi sayacı altı damlayı gösterdi.</option>
-                <option value="distance">En kısa uçuş her zaman altı damla getirir.</option>
-                <option value="combine">Farklı rotalardaki damlaları birleştirebilirim.</option>
-              </select>
-            </label>
-            <fieldset class="transfer-check">
-              <legend>Planını kanıtla kontrol et</legend>
-              <label for="plan-evidence-choice">Seçtiğin rotada hangi oyun kanıtı var?
-                <select id="plan-evidence-choice" v-model="queen.planEvidenceChoice" @change="queen.invalidatePlanExplanation()">
-                  <option value="" disabled>Bir kanıt seç</option>
-                  <option value="near-patches">İki farklı yakın çiçekliğin rota sayacı</option>
-                  <option value="sunflower-six">Ayçiçeğinden topladığım nektar sayacı</option>
-                  <option value="any-six">Toplam nektar; hangi rotayı seçtiğim önemli değil</option>
-                </select>
-              </label>
-              <label for="plan-link-choice">Bu kanıt hedefle nasıl bağlantılı?
-                <select id="plan-link-choice" v-model="queen.planLinkChoice" @change="queen.invalidatePlanExplanation()">
-                  <option value="" disabled>Bir bağlantı seç</option>
-                  <option value="six-goal">Seçtiğim rotanın sayacı altı damla hedefini karşıladığını gösterir.</option>
-                  <option value="distance">Daha kısa uçuş her zaman daha çok nektar getirir.</option>
-                  <option value="anything">Farklı rotalardaki sayıları birbirine ekleyebilirim.</option>
-                </select>
-              </label>
-              <button class="chip-btn" type="button" @click="queen.checkPlanExplanation()">Plan kanıtımı kontrol et</button>
-              <p v-if="queen.planCheckFeedback" class="transfer-feedback" aria-live="polite">{{ queen.planCheckFeedback }}</p>
-            </fieldset>
-            </template>
-            <fieldset class="transfer-check">
-              <legend>{{ queen.transferPassed ? 'İlk aktarım tamamlandı' : 'Yeni bir durumda dene' }}</legend>
-              <template v-if="!queen.transferPassed">
-              <p>Sınıf panosu için 5 karta ihtiyacın var. Her yakın kutuda 2 kart, tek uzak kutuda 5 kart var. Hedefe ulaşmak için kaç kutuya gitmen gerekir?</p>
-              <label for="transfer-near">Yakın kutu ziyaret sayısı
-                <select id="transfer-near" v-model="queen.transferNearBoxes" @change="queen.invalidateTransfer()"><option value="" disabled>Bir sayı seç</option><option value="2">2 ziyaret</option><option value="3">3 ziyaret</option><option value="4">4 ziyaret</option></select>
-              </label>
-              <label for="transfer-far">Uzak kutu ziyaret sayısı
-                <select id="transfer-far" v-model="queen.transferFarBoxes" @change="queen.invalidateTransfer()"><option value="" disabled>Bir sayı seç</option><option value="1">1 ziyaret</option><option value="2">2 ziyaret</option><option value="3">3 ziyaret</option></select>
-              </label>
-              <label for="transfer-choice">Daha az kutu ziyareti gerektiren plan
-                <select id="transfer-choice" v-model="queen.transferChoice" @change="queen.invalidateTransfer()">
-                  <option value="" disabled>Bir plan seç</option>
-                  <option value="near">Yakın kutular</option>
-                  <option value="far">Uzak kutu</option>
-                </select>
-              </label>
-              <label for="transfer-why">Bu plan neden daha az ziyaret gerektiriyor?
-                <select id="transfer-why" v-model="queen.transferWhy" @change="queen.invalidateTransfer()">
-                  <option value="" disabled>Bir gerekçe seç</option>
-                  <option value="capacity">Uzak kutu, hedef olan 5 kartı tek seferde taşır.</option>
-                  <option value="near">Yakın kutular eve daha yakındır.</option>
-                  <option value="two-enough">İki yakın kutu 5 karta yeter.</option>
-                </select>
-              </label>
-              <button class="chip-btn" type="button" @click="queen.checkTransfer()">Hesabımı kontrol et</button>
-              <p class="note transfer-next-step" aria-live="polite">
-                İlk planı kontrol edince iki hedefli yeni durum açılır.
-              </p>
-              <p v-if="queen.transferFeedback" class="transfer-feedback" aria-live="polite">{{ queen.transferFeedback }}</p>
-              </template>
-              <p v-else class="note" aria-live="polite">İlk plan tamamlandı. Önceki yanıt ve geri bildirim kapalı; iki hedefli yeni durumda kendi planını kur.</p>
-            </fieldset>
-            <fieldset v-if="queen.transferPassed" class="transfer-check">
-              <legend>İki hedef için yeni bir plan kur</legend>
-              <p ref="boardsTransferPrompt" tabindex="-1" aria-live="polite">Yeni durum: Şimdi iki panonun da 4 karta ihtiyacı var. Küçük kutu 2, tek büyük kutu 5 kart taşıyabilir; büyük kutu yalnız bir kez kullanılabilir ve bir panoya bırakılır. Yalnız küçük kutu planında toplam kaç ziyaret gerekir? Bir büyük kutuyu kullanırsan diğer pano için kaç küçük kutu ziyareti gerekir?</p>
-              <label for="boards-small-trips">Yalnız küçük kutularla toplam ziyaret
-                <select id="boards-small-trips" v-model="queen.transferBoardsSmallTrips" @change="queen.invalidateBoardsTransfer()"><option value="" disabled>Bir sayı seç</option><option value="2">2 ziyaret</option><option value="3">3 ziyaret</option><option value="4">4 ziyaret</option><option value="5">5 ziyaret</option></select>
-              </label>
-              <label for="boards-mixed-small-trips">Bir büyük kutudan sonra küçük kutu ziyaretleri
-                <select id="boards-mixed-small-trips" v-model="queen.transferBoardsMixedSmallTrips" @change="queen.invalidateBoardsTransfer()"><option value="" disabled>Bir sayı seç</option><option value="1">1 ziyaret</option><option value="2">2 ziyaret</option><option value="3">3 ziyaret</option></select>
-              </label>
-              <label for="boards-choice">Daha az toplam ziyaretli plan
-                <select id="boards-choice" v-model="queen.transferBoardsChoice" @change="queen.invalidateBoardsTransfer()">
-                  <option value="" disabled>Bir plan seç</option>
-                  <option value="small">Yalnız küçük kutular</option>
-                  <option value="mixed">Bir büyük kutu ve küçük kutular</option>
-                </select>
-              </label>
-              <label for="boards-why">Bu plan neden daha az ziyaret gerektiriyor?
-                <select id="boards-why" v-model="queen.transferBoardsWhy" @change="queen.invalidateBoardsTransfer()">
-                  <option value="" disabled>Bir gerekçe seç</option>
-                  <option value="mixed-capacity">Büyük kutu bir panoya gereken 4 kartı tek ziyarette götürür.</option>
-                  <option value="one-board">İki pano aynı yerde olduğu için tek kutu yeter.</option>
-                  <option value="small-near">Küçük kutular daha yakın.</option>
-                </select>
-              </label>
-              <button class="chip-btn" type="button" @click="queen.checkBoardsTransfer()">İki planı karşılaştır</button>
-              <p v-if="queen.transferBoardsFeedback" class="transfer-feedback" aria-live="polite">{{ queen.transferBoardsFeedback }}</p>
-              <label v-if="queen.transferBoardsPassed" for="boards-reason">İki hedefli planda ziyaret sayısı neden azalıyor?
-                <select id="boards-reason" v-model="queen.transferBoardsReason" @change="queen.invalidateBoardsReview()"><option value="" disabled>Bir açıklama seç</option><option value="one-large">Büyük kutu bir panoya gereken 4 kartı tek ziyarette taşır; öteki pano için iki küçük ziyaret gerekir.</option><option value="same-place">İki pano aynı yerde olduğu için tek kutu ikisine de yeter.</option><option value="near-small">Küçük kutular daha yakında olduğu için ziyaret sayısı azalır.</option></select>
-              </label>
-              <button v-if="queen.transferBoardsPassed" class="chip-btn" type="button" @click="queen.checkBoardsReason()">Açıklamamı kontrol et</button>
-              <p v-if="queen.transferBoardsReasonFeedback" class="transfer-feedback" aria-live="polite">{{ queen.transferBoardsReasonFeedback }}</p>
-            </fieldset>
-            <fieldset v-if="queen.transferBoardsReasonPassed" class="transfer-check fresh-transfer">
-              <legend>Başka bir bağlamda ilk planını seç</legend>
-              <p>{{ transferPrompt(freshTransferScenario) }}</p>
-              <label for="fresh-transfer-near">Yakındaki iki istasyonu sonuçlarıyla eşleştir
-                <select id="fresh-transfer-near" v-model="queen.freshTransferNearMatch" @change="queen.invalidateFreshTransfer()">
-                  <option value="" disabled>Bir sonuç seç</option>
-                  <option v-for="option in freshTransferNearOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-                </select>
-              </label>
-              <label for="fresh-transfer-far">Uzak istasyonu sonuçlarıyla eşleştir
-                <select id="fresh-transfer-far" v-model="queen.freshTransferFarMatch" @change="queen.invalidateFreshTransfer()">
-                  <option value="" disabled>Bir sonuç seç</option>
-                  <option v-for="option in freshTransferFarOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-                </select>
-              </label>
-              <label for="fresh-transfer-plan">En kısa yeterli plan
-                <select id="fresh-transfer-plan" v-model="queen.freshTransferPlan" @change="queen.invalidateFreshTransfer()">
-                  <option value="" disabled>Bir plan seç</option>
-                  <option value="near">İki yakın istasyonu kullan</option>
-                  <option value="far">Uzak istasyona git</option>
-                  <option value="single-near">Yalnız bir yakın istasyona git</option>
-                </select>
-              </label>
-              <label for="fresh-transfer-reason">İlk önce hangi ölçütü kontrol edersin?
-                <select id="fresh-transfer-reason" v-model="queen.freshTransferReason" @change="queen.invalidateFreshTransfer()">
-                  <option value="" disabled>İlk ölçütü seç</option>
-                  <option value="capacity">Plan ihtiyacı karşılıyor mu?</option>
-                  <option value="round-trip">Toplam gidiş-dönüş adımı kaç?</option>
-                  <option value="largest">Hangi istasyonda daha çok ürün var?</option>
-                </select>
-              </label>
-              <label for="fresh-transfer-second-reason">Sonra hangi ölçütü karşılaştırırsın?
-                <select id="fresh-transfer-second-reason" v-model="queen.freshTransferSecondReason" @change="queen.invalidateFreshTransfer()">
-                  <option value="" disabled>Sonraki ölçütü seç</option>
-                  <option value="capacity">Plan ihtiyacı karşılıyor mu?</option>
-                  <option value="round-trip">Toplam gidiş-dönüş adımı kaç?</option>
-                  <option value="largest">Hangi istasyonda daha çok ürün var?</option>
-                </select>
-              </label>
-              <button class="chip-btn" type="button" @click="queen.checkFreshTransfer()">Eşleştirmemi ve planımı kontrol et</button>
-              <p v-if="queen.freshTransferFeedback" class="transfer-feedback" aria-live="polite">{{ queen.freshTransferFeedback }}</p>
-              <p class="note">Bu ilk yanıt, önceki rehberli çalışmalardan ayrı kaydedilir. Sonraki denemeler öğrenme/onarım kanıtıdır; tek başına ustalık göstermez. Bu özgün oyun kontrolü MEB sorusu değildir.</p>
-              <section v-if="queen.reflectionEvidence.freshTransfer.firstCorrect === false" class="transfer-repair" aria-labelledby="fresh-transfer-repair-title">
-                <h4 id="fresh-transfer-repair-title">Çözümü incele</h4>
-                <p>Yakın istasyonlar {{ freshTransferScenario.nearA }} + {{ freshTransferScenario.nearB }} = {{ freshTransferScenario.nearA + freshTransferScenario.nearB }} {{ freshTransferScenario.item }} sağlar. Gidiş-dönüş toplamı ({{ freshTransferScenario.nearADistance }} + {{ freshTransferScenario.nearBDistance }}) × 2 = {{ (freshTransferScenario.nearADistance + freshTransferScenario.nearBDistance) * 2 }} adımdır. Uzak istasyonun gidiş-dönüşü {{ freshTransferScenario.farDistance }} × 2 = {{ freshTransferScenario.farDistance * 2 }} adımdır; tek yakın istasyonun kapasitesi tüm ihtiyacı karşılamayabilir.</p>
-                <button v-if="!queen.freshTransferRetryPassed" class="chip-btn" type="button" @click="queen.startFreshTransferRetry()">Çözümlü örneği inceledim; yeni durumu dene</button>
-              </section>
-              <fieldset v-if="queen.freshTransferRetryStarted" class="transfer-check fresh-transfer-retry">
-                <legend>Farklı bir durumda onarımı dene</legend>
-                <p>{{ transferPrompt(freshTransferRetryScenario) }}</p>
-                <label for="fresh-transfer-retry-near">Yakındaki iki istasyonu sonuçlarıyla eşleştir
-                  <select id="fresh-transfer-retry-near" v-model="queen.freshTransferRetryNearMatch" @change="queen.freshTransferRetryPassed = false; queen.freshTransferRetryFeedback = ''">
-                    <option value="" disabled>Bir sonuç seç</option>
-                    <option v-for="option in freshTransferRetryNearOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-                  </select>
-                </label>
-                <label for="fresh-transfer-retry-far">Uzak istasyonu sonuçlarıyla eşleştir
-                  <select id="fresh-transfer-retry-far" v-model="queen.freshTransferRetryFarMatch" @change="queen.freshTransferRetryPassed = false; queen.freshTransferRetryFeedback = ''">
-                    <option value="" disabled>Bir sonuç seç</option>
-                    <option v-for="option in freshTransferRetryFarOptions" :key="option.value" :value="option.value">{{ option.label }}</option>
-                  </select>
-                </label>
-                <label for="fresh-transfer-retry-plan">En kısa yeterli plan
-                  <select id="fresh-transfer-retry-plan" v-model="queen.freshTransferRetryPlan" @change="queen.freshTransferRetryPassed = false; queen.freshTransferRetryFeedback = ''">
-                    <option value="" disabled>Bir plan seç</option>
-                    <option value="near">İki yakın istasyonu kullan</option>
-                    <option value="far">Uzak istasyona git</option>
-                    <option value="single-near">Yalnız bir yakın istasyona git</option>
-                  </select>
-                </label>
-                <label for="fresh-transfer-retry-reason">İlk önce hangi ölçütü kontrol edersin?
-                  <select id="fresh-transfer-retry-reason" v-model="queen.freshTransferRetryReason" @change="queen.freshTransferRetryPassed = false; queen.freshTransferRetryFeedback = ''">
-                    <option value="" disabled>İlk ölçütü seç</option>
-                    <option value="capacity">Plan ihtiyacı karşılıyor mu?</option>
-                    <option value="round-trip">Toplam gidiş-dönüş adımı kaç?</option>
-                    <option value="largest">Hangi istasyonda daha çok ürün var?</option>
-                  </select>
-                </label>
-                <label for="fresh-transfer-retry-second-reason">Sonra hangi ölçütü karşılaştırırsın?
-                  <select id="fresh-transfer-retry-second-reason" v-model="queen.freshTransferRetrySecondReason" @change="queen.freshTransferRetryPassed = false; queen.freshTransferRetryFeedback = ''">
-                    <option value="" disabled>Sonraki ölçütü seç</option>
-                    <option value="capacity">Plan ihtiyacı karşılıyor mu?</option>
-                    <option value="round-trip">Toplam gidiş-dönüş adımı kaç?</option>
-                    <option value="largest">Hangi istasyonda daha çok ürün var?</option>
-                  </select>
-                </label>
-                <button class="chip-btn" type="button" @click="queen.checkFreshTransferRetry()">Eşleştirmemi ve planımı kontrol et</button>
-                <p v-if="queen.freshTransferRetryFeedback" class="transfer-feedback" aria-live="polite">{{ queen.freshTransferRetryFeedback }}</p>
-              </fieldset>
-              <p v-if="queen.reflectionEvidence.freshTransfer.firstCorrect === false && !queen.freshTransferRetryPassed" class="note">Yanıtı Günlük’e kaydetmek için önce çözümlü onarımı inceleyip yeni durum sorusunu doğru çöz.</p>
-              <p v-else-if="queen.freshTransferRetryPassed" class="note">Yeni durum doğru çözüldü. İlk yanıt ve onarım sonrası kontrol Günlük’te ayrı raporlanır.</p>
-            </fieldset>
-            <p class="note">Yanlış bir açıklama seçersen nedenini görüp yeniden deneyebilirsin. Doğru yanıt, ilgili koşulu yeniden kontrol ettikten sonra açılır.</p>
-            <button class="chip-btn primary" type="submit" :disabled="!queen.planDraft || !queen.planReason || !queen.planCheckPassed || !queen.transferPassed || !queen.transferBoardsPassed || !queen.transferBoardsReasonPassed || !queen.freshTransferComplete">Yanıtlarımı Günlük’e kaydet</button>
-            <button class="chip-btn" type="button" @click="queen.showPlan = false">Biraz daha düşün</button>
-          </form>
         </template>
 
         <!-- Sealed -->

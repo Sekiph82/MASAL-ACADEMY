@@ -164,7 +164,7 @@ export const useGame = defineStore('game', {
       if (key === HIVE_DOOR) return { id: 'leave', label: 'Kovandan çık' }
       if (key === QUEEN_CELL) {
         void hive.rev
-        return { id: 'queen', label: useQueen().ready() ? 'Görevi Özlem Hoca’ya anlat' : 'Özlem Hoca’yla konuş' }
+        return { id: 'queen', label: useQueen().ready() ? 'Görevi Kraliçe Arı’ya anlat' : 'Kraliçe Arı’yla konuş' }
       }
       const output = hive.cells[key]?.output ?? 0
       if (output > 0) return { id: 'collect', label: `${output} ürünü topla` }
@@ -201,7 +201,7 @@ export const useGame = defineStore('game', {
         this.addJournal({
           id: 'intro',
           title: 'Kanatlar hazır mı?',
-          body: 'Özlem Hoca, çok eskiden arılarımızın çayırın ötesinde yaşadığını söylüyor. Nerede olduklarını kimse hatırlamıyor. Bana boş bir günlükle bal atıştırmalığı verip “Git, bir bak!” dedi. Ben de gidip bakacağım.',
+          body: 'Kraliçe Arı, çok eskiden arılarımızın çayırın ötesinde yaşadığını söylüyor. Nerede olduklarını kimse hatırlamıyor. Bana boş bir günlükle bal atıştırmalığı verip “Git, bir bak!” dedi. Ben de gidip bakacağım.',
           icon: 'hive',
           subject: 'hive',
         }, false)
@@ -429,7 +429,7 @@ export const useGame = defineStore('game', {
           this.addJournal({
             id: 'inside-hive',
             title: 'Kovanın içi',
-            body: 'Sıcacık, altın renkli ve vızıl vızıl. Özlem Hoca minderinden bana el salladı. Yeterince malzeme getirirsem burada yeni yapılar kurabilirim.',
+            body: 'Sıcacık, altın renkli ve vızıl vızıl. Kraliçe Arı minderinden bana el salladı. Yeterince malzeme getirirsem burada yeni yapılar kurabilirim.',
             icon: 'hive',
             subject: 'hive',
           })

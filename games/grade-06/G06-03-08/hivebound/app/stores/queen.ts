@@ -13,7 +13,6 @@ import { useColony } from './colony'
 import { useGame } from './game'
 import { useHive } from './hive'
 import { usePlanner } from './planner'
-import { LEARNING_TASK_BY_ID } from '~/utils/learning-tasks'
 import { requestMasalSave } from '~/utils/masal-bridge'
 
 /*
@@ -26,36 +25,6 @@ const SAVE_KEY = 'hivebound:queen:v1'
 const MAX_BONUS_STORAGE = 160
 /** The short route stays in the home meadow; the sunflower is revealed beyond this radius. */
 const SHORT_ROUTE_RADIUS = 3
-
-export interface LearningTaskResult {
-  attempts: number
-  firstCorrect: boolean | null
-  correct: boolean
-  selectedOptionId?: string
-  errorCode?: string
-  writingResponse?: string
-  writingRubricChecks?: boolean[]
-}
-function readLearningTaskResults(value: unknown): Record<string, LearningTaskResult> {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
-  const clean: Record<string, LearningTaskResult> = {}
-  for (const [id, raw] of Object.entries(value as Record<string, unknown>)) {
-    if (!LEARNING_TASK_BY_ID.has(id) || !raw || typeof raw !== 'object') continue
-    const row = raw as Record<string, unknown>
-    const attempts = Number.isSafeInteger(row.attempts) && (row.attempts as number) > 0 ? row.attempts as number : 0
-    if (!attempts) continue
-    clean[id] = {
-      attempts,
-      firstCorrect: typeof row.firstCorrect === 'boolean' ? row.firstCorrect : null,
-      correct: row.correct === true,
-      ...(typeof row.selectedOptionId === 'string' && /^[A-C]$/.test(row.selectedOptionId) ? { selectedOptionId: row.selectedOptionId } : {}),
-      ...(typeof row.errorCode === 'string' && /^E_[A-Z0-9_]{1,40}$/.test(row.errorCode) ? { errorCode: row.errorCode } : {}),
-      ...(typeof row.writingResponse === 'string' ? { writingResponse: row.writingResponse.slice(0, 500) } : {}),
-      ...(Array.isArray(row.writingRubricChecks) ? { writingRubricChecks: row.writingRubricChecks.slice(0, 3).map(v => v === true) } : {}),
-    }
-  }
-  return clean
-}
 
 export interface GoalLine {
   label: string
@@ -224,13 +193,7 @@ export const useQueen = defineStore('queen', {
     /** Original, game-world observation checks; not MEB items or official mastery evidence. */
     habitatCheckEvidence: emptyHabitatCheckEvidence() as HabitatCheckEvidence,
     /** Per-story academic response records; writing stays in this device's local save only. */
-    learningTaskResults: {} as Record<string, LearningTaskResult>,
-    learningTaskDrafts: {} as Record<string, string>,
-    learningTaskSelections: {} as Record<string, string>,
-    learningTaskFeedback: {} as Record<string, string>,
-    learningTaskRubricDrafts: {} as Record<string, boolean[]>,
     /** Set when the player tries to hand in a ready story request before its Turkish check. */
-    learningTaskGatePending: false,
     habitatInquiryQuestionChoice: '',
     habitatInquiryQuestionFeedback: '',
     habitatObservationChoice: '',
@@ -298,7 +261,7 @@ export const useQueen = defineStore('queen', {
       try {
         const raw = localStorage.getItem(SAVE_KEY)
         if (raw) {
-          const d = JSON.parse(raw) as { v?: number, done?: number, revealed?: string[], brought?: Amounts, extraLevels?: number, thanked?: boolean, planNotes?: Record<string, string>, planPatches?: string[], planRoute?: 'near' | 'sunflower' | null, planRoutePatchBaseline?: string[], planRouteSunflowerBaseline?: number, planSunflowerNectar?: number, planPatchRanOut?: boolean, reflectionEvidence?: unknown, habitatCheckEvidence?: unknown, learningTaskResults?: unknown }
+          const d = JSON.parse(raw) as { v?: number, done?: number, revealed?: string[], brought?: Amounts, extraLevels?: number, thanked?: boolean, planNotes?: Record<string, string>, planPatches?: string[], planRoute?: 'near' | 'sunflower' | null, planRoutePatchBaseline?: string[], planRouteSunflowerBaseline?: number, planSunflowerNectar?: number, planPatchRanOut?: boolean, reflectionEvidence?: unknown, habitatCheckEvidence?: unknown }
           this.thanked = d.thanked ?? false
           this.done = d.done ?? 0
           this.revealed = d.revealed ?? []
@@ -307,7 +270,6 @@ export const useQueen = defineStore('queen', {
           this.planNotes = d.planNotes ?? {}
           this.reflectionEvidence = readReflectionEvidence(d.reflectionEvidence)
           this.habitatCheckEvidence = readHabitatCheckEvidence(d.habitatCheckEvidence)
-          this.learningTaskResults = readLearningTaskResults(d.learningTaskResults)
           this.freshTransferPassed = this.reflectionEvidence.freshTransfer.correctAttempts > 0
           this.freshTransferRetryPassed = this.reflectionEvidence.freshTransferRetry.correctAttempts > 0
           this.planPatches = (d.planPatches ?? []).filter((key) => {
@@ -337,7 +299,7 @@ export const useQueen = defineStore('queen', {
     },
     save() {
       try {
-        localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 6, done: this.done, revealed: this.revealed, brought: this.brought, extraLevels: this.extraLevels, thanked: this.thanked, planNotes: this.planNotes, planPatches: this.planPatches, planRoute: this.planRoute, planRoutePatchBaseline: this.planRoutePatchBaseline, planRouteSunflowerBaseline: this.planRouteSunflowerBaseline, planSunflowerNectar: this.planSunflowerNectar, planPatchRanOut: this.planPatchRanOut, reflectionEvidence: this.reflectionEvidence, habitatCheckEvidence: this.habitatCheckEvidence, learningTaskResults: this.learningTaskResults }))
+        localStorage.setItem(SAVE_KEY, JSON.stringify({ v: 6, done: this.done, revealed: this.revealed, brought: this.brought, extraLevels: this.extraLevels, thanked: this.thanked, planNotes: this.planNotes, planPatches: this.planPatches, planRoute: this.planRoute, planRoutePatchBaseline: this.planRoutePatchBaseline, planRouteSunflowerBaseline: this.planRouteSunflowerBaseline, planSunflowerNectar: this.planSunflowerNectar, planPatchRanOut: this.planPatchRanOut, reflectionEvidence: this.reflectionEvidence, habitatCheckEvidence: this.habitatCheckEvidence }))
       }
       catch { /* ignore */ }
       requestMasalSave()
@@ -358,12 +320,6 @@ export const useQueen = defineStore('queen', {
       this.transferNearBoxes = ''
       this.transferFarBoxes = ''
       this.habitatCheckEvidence = emptyHabitatCheckEvidence()
-      this.learningTaskResults = {}
-      this.learningTaskDrafts = {}
-      this.learningTaskSelections = {}
-      this.learningTaskFeedback = {}
-      this.learningTaskRubricDrafts = {}
-      this.learningTaskGatePending = false
       this.habitatInquiryQuestionChoice = ''
       this.habitatInquiryQuestionFeedback = ''
       this.habitatObservationChoice = ''
@@ -501,7 +457,7 @@ export const useQueen = defineStore('queen', {
         ? 'Kısa yolu seçtin: bu seçimden sonra iki farklı yakın çiçeklikten nektar topla.'
         : 'Ayçiçeği yolunu seçtin: bu seçimden sonra uzak çiçeklikten altı damla nektar topla.'
       const message = switched ? `${prompt} Kesen nektar kaybolmadı; yeni yolun sayacı şimdi başlıyor.` : prompt
-      useGame().announce(`Özlem Hoca: “${message} İstersen uçuş sırasında planını değiştirebilirsin.”`)
+      useGame().announce(`Kraliçe Arı: “${message} İstersen uçuş sırasında planını değiştirebilirsin.”`)
       useGame().toast(message)
       return true
     },
@@ -581,7 +537,7 @@ export const useQueen = defineStore('queen', {
           const evidence = this.planRoute === 'near'
             ? `Rota seçtikten sonra kısa yolda ${this.selectedRouteProgress} farklı çiçeklik kullandın.`
             : `Ayçiçeği yolunu seçtikten sonra ${this.selectedRouteProgress} damla topladın.`
-          game.announce(`Özlem Hoca: “${evidence} Arı Günlüğü’nde seçtiğin yolu destekleyen oyun kanıtını ve karar gerekçesini seçeneklerden işaretle.”`)
+          game.announce(`Kraliçe Arı: “${evidence} Arı Günlüğü’nde seçtiğin yolu destekleyen oyun kanıtını ve karar gerekçesini seçeneklerden işaretle.”`)
           return false
         }
         return this.handIn()
@@ -592,7 +548,7 @@ export const useQueen = defineStore('queen', {
         const item = RESOURCE_INFO[l.resource].name.toLocaleLowerCase('tr-TR')
         return `${amount} ${item}${amount === 1 ? '' : ' daha'}`
       })
-      game.announce(`Özlem Hoca: “${this.current.ask}” Henüz gerekenler: ${missing.join(', ')}.`)
+      game.announce(`Kraliçe Arı: “${this.current.ask}” Henüz gerekenler: ${missing.join(', ')}.`)
       game.toast(`Daha gereken var: ${missing.join(', ')}`)
       return false
     },
@@ -1010,67 +966,11 @@ export const useQueen = defineStore('queen', {
       this.transferBoardsReviewItems = []
     },
 
-    submitLearningChoice(taskId: string) {
-      const task = LEARNING_TASK_BY_ID.get(taskId)
-      const selectedId = this.learningTaskSelections[taskId]
-      if (!task || !window.GAME_RULES.isTaskOpen(task.levelIndex, this.done, this.learningTaskGatePending) || !task.choiceOptions || !selectedId) return false
-      const option = task.choiceOptions.find(item => item.id === selectedId)
-      if (!option) return false
-      const prior = this.learningTaskResults[taskId]
-      if (prior?.correct) return false
-      const correct = option.id === task.correctOptionId
-      this.learningTaskResults[taskId] = {
-        attempts: (prior?.attempts ?? 0) + 1,
-        firstCorrect: prior ? prior.firstCorrect : correct,
-        correct,
-        selectedOptionId: option.id,
-        ...(correct ? {} : { errorCode: option.errorCode ?? 'E_PLAN_MISMATCH' }),
-      }
-      this.learningTaskFeedback[taskId] = correct ? task.answerRationale : option.feedback
-      this.save()
-      return correct
-    },
-
-    saveLearningWriting(taskId: string) {
-      const task = LEARNING_TASK_BY_ID.get(taskId)
-      const response = (this.learningTaskDrafts[taskId] ?? '').trim().slice(0, 500)
-      if (!task || task.outcomeId !== 'T.Y.6.16' || !window.GAME_RULES.isTaskOpen(task.levelIndex, this.done, this.learningTaskGatePending) || response.length < 15) return false
-      this.learningTaskResults[taskId] = {
-        attempts: (this.learningTaskResults[taskId]?.attempts ?? 0) + 1,
-        firstCorrect: null,
-        correct: false,
-        writingResponse: response,
-        writingRubricChecks: (this.learningTaskRubricDrafts[taskId] ?? []).slice(0, 3).map(Boolean),
-      }
-      this.learningTaskFeedback[taskId] = 'Kısa yanıtın bu cihazda saklandı. Üç ölçütü kendi yanıtına göre işaretle; bu öz değerlendirme resmî puan değildir.'
-      this.save()
-      return true
-    },
-
-    saveLearningWritingRubric(taskId: string) {
-      const result = this.learningTaskResults[taskId]
-      if (!result?.writingResponse) return false
-      result.writingRubricChecks = (this.learningTaskRubricDrafts[taskId] ?? []).slice(0, 3).map(Boolean)
-      this.save()
-      return true
-    },
-
     handIn() {
       if (!this.ready()) return false
       const hive = useHive()
       const game = useGame()
       const req = this.current
-      const learningTask = LEARNING_TASK_BY_ID.get(req.id)
-      const learningResult = this.learningTaskResults[req.id]
-      const learningComplete = learningTask?.outcomeId === 'T.Y.6.16'
-        ? !!learningResult?.writingResponse && (learningResult.writingRubricChecks?.length ?? 0) === 3 && learningResult.writingRubricChecks?.every(Boolean)
-        : !!learningResult?.correct
-      if (!learningComplete) {
-        this.learningTaskGatePending = true
-        game.journalOpen = true
-        return false
-      }
-      this.learningTaskGatePending = false
       const delivered: Amounts = {}
       for (const g of req.goals) if (g.kind === 'deliver') for (const r of ALL_RESOURCES) delivered[r] = (delivered[r] ?? 0) + (g.amounts[r] ?? 0)
       hive.pay(delivered)
@@ -1093,7 +993,7 @@ export const useQueen = defineStore('queen', {
       if (learnerPlan) game.addJournal({ id: `plan:${req.id}`, title: 'Benim çözüm planım', body: learnerPlan, icon: 'hive', subject: 'hive' }, false)
       const chapter = this.done < STORY.length
       if (chapter) {
-        game.addJournal({ id: `queen:${req.id}`, title: req.title, body: `Özlem Hoca şöyle dedi: “${req.thanks}”`, icon: 'hive', subject: 'hive' }, false)
+        game.addJournal({ id: `queen:${req.id}`, title: req.title, body: `Kraliçe Arı şöyle dedi: “${req.thanks}”`, icon: 'hive', subject: 'hive' }, false)
       }
       this.done++
       this.planDraft = ''
@@ -1142,8 +1042,8 @@ export const useQueen = defineStore('queen', {
         this.finishStory()
         track('story_finished', { day: game.day, steps: game.steps })
       }
-      game.toast(`Özlem Hoca çok sevindi!${gifts.length ? ` ${gifts.join(', ')} kazandın.` : ''}`)
-      game.announce(`Özlem Hoca: “${req.thanks}”${gifts.length ? ` Kazandıkların: ${gifts.join(', ')}.` : ''}`)
+      game.toast(`Kraliçe Arı çok sevindi!${gifts.length ? ` ${gifts.join(', ')} kazandın.` : ''}`)
+      game.announce(`Kraliçe Arı: “${req.thanks}”${gifts.length ? ` Kazandıkların: ${gifts.join(', ')}.` : ''}`)
       this.startCurrent()
       hive.changed()
       this.save()
@@ -1157,7 +1057,7 @@ export const useQueen = defineStore('queen', {
       useGame().addJournal({
         id: 'the-end',
         title: 'Şimdilik bu kadar',
-        body: 'Çayırlar, mor tepeler, Kehribar Korusu ve kocaman bir aile… Özlem Hoca, vaktim oldukça küçük isteklerinin süreceğini söylüyor. Hep vaktim olacak gibi. Benimle uçtuğun için teşekkürler!',
+        body: 'Çayırlar, mor tepeler, Kehribar Korusu ve kocaman bir aile… Kraliçe Arı, vaktim oldukça küçük isteklerinin süreceğini söylüyor. Hep vaktim olacak gibi. Benimle uçtuğun için teşekkürler!',
         icon: 'hive',
         subject: 'hive',
       }, false)
@@ -1170,7 +1070,7 @@ export const useQueen = defineStore('queen', {
       game.addJournal({
         id: 'mist-lifts',
         title: 'Sis perdesi aralanıyor',
-        body: 'Bu sabah çayırın ucundaki sis ince bir perde gibiydi. Ötesinde mor tepeler, turuncu ağaçlar ve başka arıların hafif vızıltısı vardı. Özlem Hoca, keşfetmeye hazır olduğunu söylüyor.',
+        body: 'Bu sabah çayırın ucundaki sis ince bir perde gibiydi. Ötesinde mor tepeler, turuncu ağaçlar ve başka arıların hafif vızıltısı vardı. Kraliçe Arı, keşfetmeye hazır olduğunu söylüyor.',
         icon: 'poi',
         subject: 'mist',
       })

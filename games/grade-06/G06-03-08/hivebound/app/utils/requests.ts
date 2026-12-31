@@ -47,10 +47,9 @@ export const CHAPTER_ONE: RequestDef[] = [
   {
     id: 'sweet-start',
     title: 'İlk bal damlaları',
-    ask: 'Kovanın balı azaldı; altı damla nektara ihtiyacımız var. Yakında nektarı az olan birkaç çiçeklik, biraz ötede ise tek başına altı damladan fazlası olan ayçiçeği var. Seç: kısa uçuşlarla iki çiçeklikten topla ya da daha uzağa gidip ayçiçeğinden topla. Seçtiğin yolu dene, nektarı kovana getir; sonra Arı Günlüğü’ndeki seçeneklerde oyun kanıtını ve karar gerekçeni işaretle.',
+    ask: 'Kovanın balı azaldı; altı damla nektara ihtiyacımız var. Yakında nektarı az olan birkaç çiçeklik, biraz ötede ise tek başına altı damladan fazlası olan ayçiçeği var. Seç: kısa uçuşlarla iki çiçeklikten topla ya da daha uzağa gidip ayçiçeğinden topla. Seçtiğin yolu dene ve nektarı kovana getir.',
     goals: [{ kind: 'bring', amounts: { nectar: 6 } }],
     reward: { gift: { honey: 2 } },
-    askForPlan: true,
     reveal: 'sunflower',
     thanks: 'Nektarı kovana ulaştırdın. Bal Presi onu bala dönüştürmeye başladı; ilk adımın için sana iki kavanoz bal.',
   },
@@ -566,7 +565,7 @@ export const CHAPTER_THREE: RequestDef[] = [
     ask: 'Birlikte tamamladığımız bütün hikâyeleri kutlayalım. Yirmi bir yardımcı arıyı bir araya getir ve ortak sofraya on bal, sekiz arı ekmeği, sekiz balmumu ile üç altın polen teslim et.',
     goals: [{ kind: 'friends', count: 21 }, { kind: 'deliver', amounts: { honey: 10, beebread: 8, wax: 8, golden: 3 } }],
     reward: { keepsake: 'starpin', gift: { honey: 6 } },
-    thanks: 'Altmış isteğin hepsi tamamlandı! Bu şenlikte her dostun emeği var. Bir sonraki dilek hazır olduğunda Özlem Hoca’ya uğrayabilirsin.',
+    thanks: 'Altmış isteğin hepsi tamamlandı! Bu şenlikte her dostun emeği var. Bir sonraki dilek hazır olduğunda Kraliçe Arı’ya uğrayabilirsin.',
   },
 ]
 
@@ -730,7 +729,7 @@ export const CHAPTER_SEVEN: RequestDef[] = [
 /** Chapters one through seven, back to back. */
 export const STORY: RequestDef[] = [...CHAPTER_ONE, ...CHAPTER_TWO, ...CHAPTER_THREE, ...CHAPTER_FOUR, ...CHAPTER_FIVE, ...CHAPTER_SIX, ...CHAPTER_SEVEN]
 
-const WISH_TITLES = ['Küçük bir dilek', 'Tatlı bir şey', 'Yatakhaneye', 'Rahat bir akşam', 'Bahar temizliği', 'Özlem Hoca’yla çay', 'İçimden geldi']
+const WISH_TITLES = ['Küçük bir dilek', 'Tatlı bir şey', 'Yatakhaneye', 'Rahat bir akşam', 'Bahar temizliği', 'Kraliçe Arı’yla çay', 'İçimden geldi']
 const WISH_ASKS = [
   'Acele yok; vaktin olunca bunları getirebilir misin?',
   'Minikler yine acıkmış. Getirmen mümkün mü?',

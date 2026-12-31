@@ -298,7 +298,7 @@ export const useHive = defineStore('hive', {
         game.addJournal({
           id: 'first-golden',
           title: 'Işıldayan altın polen',
-          body: 'Uzakta, evden çok uzakta bazı çiçekler ışıldıyor. Polenleri sıcacık, parıltılı ve minicik bir ezgiyle vızıldıyor. Özlem Hoca için güvenle sakladım.',
+          body: 'Uzakta, evden çok uzakta bazı çiçekler ışıldıyor. Polenleri sıcacık, parıltılı ve minicik bir ezgiyle vızıldıyor. Kraliçe Arı için güvenle sakladım.',
           icon: 'hive',
           subject: 'hive',
         }, false)
