@@ -11,7 +11,7 @@ Kod GS.6.4.1 = G6-GS-6 (s.150). Lamba görevleri ve ton/ışık programda bu ç�
 | 5 | Üç gölgeden üçgen | Üç gölgeyi bul ve simetrik üçgen kur, sonra Bak. (asılı parçayı çevirir, gölgesini yerine koyar) | 2 | E_TEPE, E_ARALIK, E_SAYI, E_DENGE, E_TABAN | ✔ |
 | 6 | Lamba ve boy | Lambayı yaklaştır-uzaklaştır, gölgeyi kesik çizgiye oturt. (lambayı taşır) | 2 | — |  |
 | 7 | Işığın yönü | Lambayı taşı, gölgeyi kesik çizgiye düşür. (lambayı taşır) | 2 | E_ISIK |  |
-| 8 | Temel biçimlerden nesne | İki parçayı çevir: gölgeleri birleşip tek nesne olsun. (asılı parçayı çevirir) | 2 | — |  |
+| 8 | Kendi üçgenin | Üç gölgeyi bul, simetrik üçgeni kendin kur, sonra Bak. (asılı parçayı çevirir, gölgesini yerine koyar) | 2 | — | ✔ |
 | 9 | Aradaki boşluk | İki gölgeyi yaklaştır: arada bir vazo kalsın, sonra Bak. (asılı parçayı çevirir, gölgesini yerine koyar) | 2 | E_BOSLUK |  |
 | 10 | Biri ötekinin önünde | İstenen nesne önde olsun: ötekinin bir bölümünü kapat, sonra Bak. (asılı parçayı çevirir, gölgesini yerine koyar) | 2 | E_ORTME, E_CAKISMA |  |
 | 11 | Yürüyen gölge | Parçayı çevir; gölge çizgiye tam boyda oturunca dokun, dursun. (yürüyen gölgeyi doğru anda durdurur) | 2 | E_YER |  |
@@ -25,7 +25,7 @@ Kod GS.6.4.1 = G6-GS-6 (s.150). Lamba görevleri ve ton/ışık programda bu ç�
 | 19 | Taslaktaki yerler | Gölgeleri taslaktaki gibi yerleştir, sonra Bak. (asılı parçayı çevirir, gölgesini yerine koyar) | 2 | E_PLAN |  |
 | 20 | Galeri gecesi | Kendi natürmortunu kur, çerçevele, sonra Bak. (asılı parçayı çevirir, gölgesini yerine koyar) | 1 | E_GALERI | ✔ |
 
-Her seviye ayrı bir fikir sorar. Simetrik üçgeni öğrencinin kendi yerleştirmesiyle kurduğu seviye: 2/20 (5, 20).
+Her seviye ayrı bir fikir sorar. Simetrik üçgeni öğrencinin kendi yerleştirmesiyle kurduğu seviye: 3/20 (5, 8, 20).
 
 Kabul: duruş örtüşmesi ≥0,93, ya da ≥0,66 ve açı farkı en çok 4°; parmak kaldırıldıktan sonra 1,3 sn tutulur (kımıldatmayan dokunuş sayacı sıfırlamaz). Çok bırakışla bulunan görev bağımsız kanıt sayılmaz; parmak kayması hata sayılmaz. Kompozisyon görevlerinde "Bak" ile ölçülür, yanlışta neden kodu ve çizgi gösterilir.
 

@@ -102,7 +102,7 @@ describe(`${ID} 20 seviye`, () => {
         if (t.twin) S.seen = [1, 1];
         if (t.lamp) S.lamp = { x: t.lamp.includes('x') ? int(-8, 8) : 0, y: t.lamp.includes('x') ? int(-6, 6) : 0, d: t.lamp.includes('d') ? int(-8, 8) : 0 };
         else {
-          if (t.choose) S.task.pieces[t.choose.i].shape = t.choose.options[int(0, t.choose.options.length - 1)];
+          if (t.choose) { const q = S.task.pieces[t.choose.i]; q.shape = t.choose.options[int(0, t.choose.options.length - 1)]; delete q.none; }
           t.pieces.forEach((p: any, k: number) => {
             if (p.lock) return;
             const o = S.pose[k];
@@ -128,7 +128,7 @@ describe(`${ID} 20 seviye`, () => {
       if (t.mural) return 'duvar resmini tamamla';
       if (t.rule?.type) return `kural:${t.rule.type}`;
       if (t.choose) return t.choose.blind ? 'hangi parça' : 'kendi resmin';
-      if (t.rule) return 'üçgen';
+      if (t.rule) return l.tasks.every((x: any) => x.kind === 'solo' || x.kind === 'new') ? 'yardımsız üçgen' : 'üçgen';
       if (t.pieces.some((p: any) => p.size)) return 'boy-uzaklık';
       if (t.label) return 'temel biçimlerden nesne';
       return l.tasks.some((x: any) => x.label) ? 'iki okuma' : 'duruşu bul';
@@ -236,7 +236,8 @@ describe(`${ID} 20 seviye`, () => {
     expect(S.stage).toBe('play');
     expect(S.msg.key).toBe('twin.other');
     expect(act(S, 'side:1')).toBe(true);
-    act(S, 'settle');
+    let n = 0;
+    while (S.stage === 'play' && n++ < 200) act(S, good(S));
     expect(S.stage).toBe('found');
   });
 
@@ -252,6 +253,66 @@ describe(`${ID} 20 seviye`, () => {
     act(S, 'walk:0');
     stop(0.1, 1);
     expect(S.stage).toBe('found');
+  });
+
+  it('parça seçimi: sıra tohuma göre karışır, hiçbiri seçili başlamaz, yanlış seçim farkı söyler', () => {
+    for (const [lv, ti] of [[3, 0], [3, 1], [18, 0], [18, 1]]) {
+      const S = upTo(lv, ti), c = S.task.choose, want = S.queue[S.ti].pieces[c.i].shape;
+      expect(S.task.pieces[c.i].none, `L${lv}`).toBe(true);
+      expect(R.verdict(S)).toBe('E_SEC');
+      act(S, lv === 18 ? 'bak' : 'settle');
+      expect(S.msg.key).toBe('pick.first');
+      expect(S.releases).toBe(0);
+      for (const o of c.options) if (o !== want) expect(tr[`diff.${o}`], o).toBeTruthy();
+    }
+    const orders = new Set<string>(), first = new Set<boolean>();
+    for (let seed = 1; seed <= 40; seed++) {
+      const S = fresh(seed);
+      let n = 0;
+      while (!(S.stage === 'play' && S.lv === 2) && n++ < 500) act(S, good(S));
+      orders.add(S.task.choose.options.join());
+      first.add(S.task.choose.options[0] === S.queue[S.ti].pieces[0].shape);
+    }
+    expect(orders.size).toBeGreaterThanOrEqual(5);
+    expect(first.size).toBe(2); // doğru parça kimi tohumda ilk sırada, kimisinde değil
+    const S = upTo(18);
+    const c = S.task.choose, wrong = c.options.find((o: string) => o !== S.queue[S.ti].pieces[c.i].shape);
+    act(S, `pick:${wrong}`);
+    act(S, 'bak');
+    expect(S.msg.key).toBe(`diff.${wrong}`);
+    act(S, 'bak');
+    expect(S.errors).toBe(1);
+  }, 60000);
+
+  it('hazır duran yarı kımıldamaz ve doğru duruştadır', () => {
+    for (const ti of [0, 1]) {
+      const S = upTo(18, ti);
+      expect(S.task.pieces[0].lock).toBe(true);
+      expect(S.pose[0]).toMatchObject({ yaw: 0, pitch: 0, roll: 0, u: 0, v: 0, s: 1 });
+      expect(R.actions(S).some((a: any) => a.id.endsWith(':0'))).toBe(false);
+    }
+  });
+
+  it('iki lamba: öteki lamba yanınca parça döner, ayrıca çevirmek gerekir', () => {
+    for (const ti of [0, 1]) {
+      const S = upTo(13, ti);
+      S.pending = { yaw: 0, pitch: 0, roll: 0, u: 0, v: 0, s: 1 };
+      act(S, 'drag:0'); act(S, 'settle');
+      act(S, 'side:1');
+      expect(Math.abs(S.pose[0].yaw)).toBeGreaterThanOrEqual(60);
+      expect(S.msg.key).toBe('twin.turn');
+      act(S, 'settle');
+      expect(S.stage).toBe('play');
+    }
+  });
+
+  it('duruşu eksik v5 kaydı açılır: o seviye baştan başlar', () => {
+    const S = upTo(9);
+    const broken = clone(S); delete broken.pose;
+    const M = R.migrate(broken);
+    expect(M).not.toBeNull();
+    expect([M.lv, M.ti, M.stage]).toEqual([8, 0, 'intro']);
+    expect(M.done).toEqual(S.done);
   });
 
   it('üçgen kendi içinde ölçülür: yeri önemli değil, yanlar aynı hizada olmalı', () => {

@@ -321,38 +321,50 @@ export function createRoom(canvas, { reducedMotion }) {
   const pieceMats = [...Object.values(materials), ...extraMats];
   let seen = 1;
   function fade(dt) {
-    const goal = sway || vanish ? 0.06 : 1;
+    const goal = sway || vanish ? 0 : 1; // bulunan resmin üstünde parça kalmaz; gölge vermeyi sürdürür
     if (seen === goal) return;
     seen = reducedMotion ? goal : seen + (goal - seen) * Math.min(1, dt * 2.6);
     if (Math.abs(seen - goal) < 0.01) seen = goal;
     for (const m of pieceMats) { m.opacity = seen; m.depthWrite = seen === 1; }
   }
 
-  // Seçilecek parçalar sağda küçük asılı durur (gölge vermez); dokunulan parça lambanın önüne geçer.
-  const candMats = [...Object.values(MATS)].length && std({ color: '#ffffff', metalness: 0.4, roughness: 0.4, vertexColors: true, side: THREE.DoubleSide, flatShading: true });
+  // Seçilecek parçalar sağda asılıdır (gölge vermez). Her biri gölgesini verecek yöne dönük durur:
+  // dış çizgisi eskizle ya da hazır yarıyla karşılaştırılabilir. Dokunulan parça lambanın önüne geçer.
+  const candMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, toneMapped: false });
   let cands = [], candKey = '', candAt = [];
-  function setCandidates(t, mat, show) {
+  function outlineMesh(piece) {
+    const data = G.sculpture(piece.shape, { ...G.shapeOpts(piece), decoys: false });
+    const pos = new Float32Array(data.positions.length), col = new Float32Array(data.positions.length);
+    const tones = ['#fff2d2', '#e9c57e', '#ffe3a8', '#d5a862'].map((c) => new THREE.Color(c));
+    for (let i = 0; i < pos.length; i += 3) {
+      const z = data.positions[i + 2], k = G.LAMP[2] / (G.LAMP[2] - z);
+      pos[i] = G.LAMP[0] + (data.positions[i] - G.LAMP[0]) * k; pos[i + 1] = G.LAMP[1] + (data.positions[i + 1] - G.LAMP[1]) * k; pos[i + 2] = z * 0.1;
+      const tone = tones[Math.abs(data.part[Math.floor(i / 9)]) % 4];
+      col.set([tone.r, tone.g, tone.b], i);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    g.computeBoundingBox();
+    const size = g.boundingBox.getSize(new THREE.Vector3()), mid = g.boundingBox.getCenter(new THREE.Vector3());
+    g.translate(-mid.x, -mid.y, -mid.z);
+    const m = new THREE.Mesh(g, candMat); m.matrixAutoUpdate = false; m.userData.size = Math.max(size.x, size.y);
+    return m;
+  }
+  function setCandidates(t, show) {
     const key = show ? `${t.choose.options}:${t.pieces[t.choose.i].k}` : '';
     if (key === candKey) return;
     candKey = key;
-    for (const c of cands) scene.remove(c);
-    cands = !show ? [] : t.choose.options.map((shape) => {
-      const h = sculptureMesh({ ...t.pieces[t.choose.i], shape }, mat);
-      h.traverse((m) => { if (m.isMesh) { m.castShadow = false; if (m.material === materials[mat]) m.material = candMats; } });
-      const body = h.children[0].geometry; body.computeBoundingSphere();
-      h.userData.radius = body.boundingSphere.radius; h.userData.off = body.boundingSphere.center.clone();
-      scene.add(h);
-      return h;
-    });
+    for (const c of cands) { scene.remove(c); c.geometry.dispose(); }
+    cands = !show ? [] : t.choose.options.map((shape) => { const m = outlineMesh({ ...t.pieces[t.choose.i], shape }); scene.add(m); return m; });
   }
   function placeCandidates() {
     const w = canvas.clientWidth, h = canvas.clientHeight, ray = new THREE.Raycaster();
     candAt = cands.map((c, i) => {
-      const at = { x: w * 0.83, y: h * (0.22 + i * 0.18) };
+      const at = { x: w * 0.865, y: h * (0.23 + i * 0.205) };
       ray.setFromCamera(new THREE.Vector2((at.x / w) * 2 - 1, 1 - (at.y / h) * 2), camera);
       const p = ray.ray.origin.clone().addScaledVector(ray.ray.direction, (1.3 - ray.ray.origin.z) / ray.ray.direction.z);
-      const perUnit = Math.abs(project([p.x + 1, p.y, p.z]).x - at.x), s = (h * 0.082) / (c.userData.radius * perUnit);
-      c.matrix.makeScale(s, s, s).setPosition(p.clone().addScaledVector(c.userData.off, -s));
+      const perUnit = Math.abs(project([p.x + 1, p.y, p.z]).x - at.x), s = (h * 0.15) / (c.userData.size * perUnit);
+      c.matrix.makeScale(s, s, s).setPosition(p);
       c.matrixWorldNeedsUpdate = true;
       return at;
     });
@@ -427,6 +439,7 @@ export function createRoom(canvas, { reducedMotion }) {
       trace(ink, polys); ink.lineWidth = 9; ink.strokeStyle = 'rgba(58,32,16,.95)'; ink.stroke(); ink.fillStyle = COLOURS[m.shape][1]; ink.globalAlpha = 0.92; ink.fill();
       ink.restore();
     }
+    if (w.gap) { trace(ink, [w.gap]); ink.save(); ink.setLineDash([]); ink.fillStyle = 'rgba(255,205,105,.82)'; ink.fill(); ink.lineWidth = 6; ink.strokeStyle = 'rgba(70,38,14,.95)'; ink.stroke(); ink.restore(); }
     if (w.sketch) { ink.save(); ink.setLineDash([]); ink.lineWidth = 4; for (const p of w.sketch) { const [light] = COLOURS[p.shape]; trace(ink, placed(p)); ink.strokeStyle = 'rgba(50,28,14,.9)'; ink.stroke(); ink.fillStyle = light; ink.fill(); } ink.restore(); }
     for (const c of w.circles || []) { const [px, py] = toPx(...c); ink.beginPath(); ink.arc(px, py, 22, 0, 7); ink.setLineDash([7, 7]); ink.lineWidth = 5; ink.strokeStyle = 'rgba(255,244,218,.75)'; ink.stroke(); ink.setLineDash([]); }
     for (const p of w.ghost || []) outline(placed(p), 'rgba(255,240,210,.75)', 8, [17, 12]);
@@ -518,9 +531,10 @@ export function createRoom(canvas, { reducedMotion }) {
       const p = t.pieces[i], o = vis.pose[i] || { yaw: 0, pitch: 0, roll: 0, u: 0, v: 0, s: 1 };
       const sig = `${o.yaw},${o.pitch},${o.roll},${o.u},${o.v},${o.s}`;
       h.userData.pose = o; h.userData.piece = p;
+      if (h.visible === !!p.none) { h.visible = !p.none; dirty = true; }
       if (shown[i] !== sig) { shown[i] = sig; place(h, p, o); }
     });
-    setCandidates(t, info.mat, S.stage === 'play' && !!t.choose?.blind);
+    setCandidates(t, S.stage === 'play' && !!t.choose?.blind);
     for (const m of second) m.visible = !!t.twin;
     const other = t.twin && S.side === 1;
     const l = t.lamp ? G.lampAt(vis.lamp) : other ? G.LAMP_B : G.LAMP;
@@ -547,6 +561,7 @@ export function createRoom(canvas, { reducedMotion }) {
     if (t.lamp) return [{ kind: 'lamp', id: 0, r: R * 1.6, ...project(G.lampAt(vis.lamp)) }];
     pieces.forEach((h, i) => {
       const p = t.pieces[i], e = h.matrix.elements;
+      if (p.lock || p.none) return;
       out.push({ kind: 'turn', id: i, r: R, ...project([e[12], e[13], e[14]]) });
       if (p.move) { const [x, y] = at2(p, vis.pose[i]); out.push({ kind: 'move', id: i, r: R, ...project([G.WALL[0] + x, G.WALL[1] + y, 0]) }); }
     });
@@ -595,6 +610,24 @@ export function createRoom(canvas, { reducedMotion }) {
   return {
     sync, frame, resize, project, handles, unitPx, guides,
     candidates: () => candAt,
+    // QA: oynatılan parçaların, gölgelerinin ve küçük eskizin ekran kutuları.
+    boxes(S, vis) {
+      const t = S.task, box = (pts, what) => ({ what, x0: Math.min(...pts.map((p) => p.x)), x1: Math.max(...pts.map((p) => p.x)), y0: Math.min(...pts.map((p) => p.y)), y1: Math.max(...pts.map((p) => p.y)) });
+      const wallAt = (polys) => polys.flat().map(([x, y]) => project([G.WALL[0] + x, G.WALL[1] + y, 0])), out = [];
+      pieces.forEach((h, i) => {
+        const p = t.pieces[i];
+        if (p.lock || p.none) return;
+        const at = p.move ? at2(p, vis.pose[i]) : p.at, k = p.k * (vis.pose[i].s || 1);
+        if (p.move) out.push(box(wallAt(placed({ shape: p.shape, k, at, roll: p.target?.roll })), `gölge ${i + 1}`));
+        h.updateMatrixWorld(true);
+        const body = h.children[0], a = body.geometry.attributes.position, pts = [];
+        for (let n = 0; n < a.count; n += 7) pts.push(project(new THREE.Vector3().fromBufferAttribute(a, n).applyMatrix4(body.matrixWorld).toArray()));
+        out.push(box(pts, `parça ${i + 1}`));
+      });
+      if (wallSpec?.sketch) out.push(box(wallAt(wallSpec.sketch.flatMap((p) => placed(p))), 'eskiz'));
+      if (wallSpec?.box) { const [x, y, w, hh] = wallSpec.box; out.push(box(wallAt([[[x - w / 2, y - hh / 2], [x + w / 2, y + hh / 2]]]), 'eskiz')); }
+      return out;
+    },
     lamps: () => [project(G.LAMP), project(G.LAMP_B)],
     light(on, instant) { litGoal = on ? 1 : 0.55; if (instant || reducedMotion) lit = litGoal; },
     finale(on) { eye.finale = on; eye.goal = on ? CLOSE : HOME; for (const a of galleryArt) a.mat.emissiveIntensity = on ? 0.72 : 0.32; },

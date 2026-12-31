@@ -12,11 +12,11 @@ Gölgeye bak → parmağınla çevir, iki parmakla burk ya da büyüt → gölge
 | Seviye | Fikir | Oda |
 |---|---|---|
 | 1–5 | duruşu bul; bir parça iki okuma; hangi parça bu gölgeyi verir; lambaya yaklaşan büyür (iki parmak); simetrik üçgen | akşam atölyesi |
-| 6–10 | lamba uzaklığı; lamba yönü; iki temel biçimden nesne; boşluk (negatif alan); örtme | tavan arası |
+| 6–10 | lamba uzaklığı; lamba yönü; üç yeni gölgeyle yardımsız simetrik üçgen; boşluk (negatif alan); örtme | tavan arası |
 | 11–15 | yürüyen gölgeyi yakalama; ritim; iki lamba, aynı parçadan iki resim; duvardaki yarım resmi gölgeyle tamamlama; önde-arkada | sera |
 | 16–20 | eskizdeki oran; ayna ve eksen; öteki yarı; küçük taslağı büyütme; kendi resmin | sahne |
 
-Seçilecek parçalar sağda küçük asılı durur; çocuk parçanın kendisine dokunur, seçili olan halkalanır. Üst satırda görev n/m ve çok parçada tanınan gölge sayısı yazar. Üst üste binen gölgelerde arkadaki önce, öndeki en son boyanır (duvar ve galeri).
+Seçilecek parçalar sağda, gölge verecekleri yöne dönük asılı durur (dış çizgi karşılaştırılır; sıra tohuma göre karışır, hiçbiri seçili başlamaz; yanlış seçimde neyin farklı olduğu yazılır); çocuk parçanın kendisine dokunur, seçili olan halkalanır. Üst satırda görev n/m ve çok parçada tanınan gölge sayısı yazar. Üst üste binen gölgelerde arkadaki önce, öndeki en son boyanır (duvar ve galeri).
 
 Asılı heykel malzemesi seviyeden seviyeye değişir. Bulununca parçalar saydamlaşır, gölgenin tamamı görünür.
 

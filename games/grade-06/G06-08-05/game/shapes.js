@@ -176,7 +176,10 @@
       if (!A.length || !B.length) continue;
       const len = (iv) => iv.reduce((n, [a, b]) => n + b - a, 0), wide = Math.max(len(A), len(B)), n = Math.max(1, Math.ceil(wide / STEP));
       for (let j = 0; j < n; j++) {
-        const f = (j + 0.5) / n, wa = WALL[0] + tx + along(A, f) * k, wb = WALL[0] - tx + along(B, f) * k, wy = WALL[1] + ty + y * k;
+        // Eşleştirme satır kümesine göre kaydırılıp ters çevrilir: parça bakınca iki resme de benzemez, kırık çıtalar gibi durur.
+        const band = Math.floor(row / 4), moved = (j + Math.round(n * [0.5, 0.2, 0.75, 0.35, 0.9][band % 5])) % n;
+        const g = ((band % 2 ? n - 1 - moved : moved) + 0.5) / n;
+        const f = (j + 0.5) / n, wa = WALL[0] + tx + along(A, f) * k, wb = WALL[0] - tx + along(B, g) * k, wy = WALL[1] + ty + y * k;
         const t = D / (wa - wb + D);
         const p = [LAMP[0] + t * (wa - LAMP[0]), LAMP[1] + t * (wy - LAMP[1]), LAMP[2] * (1 - t)];
         const hx = (wide / n) * k * t * 0.56, hy = ROW * k * t * 0.56, hz = 0.012;

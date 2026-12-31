@@ -101,7 +101,7 @@ function card(S) {
 // ---- alttaki düğmeler
 const GLYPH = { 'y-': '◀', 'y+': '▶', 'p+': '▼', 'p-': '▲', 'r+': '↺', 'r-': '↻', ml: '←', mr: '→', mu: '↑', md: '↓', 'lx-': '◀', 'lx+': '▶', 'ly+': '▲', 'ly-': '▼', 'ld+': '＋', 'ld-': '－', big: '＋', small: '－', 'axis-': '◀', 'axis+': '▶' };
 const AXKEYS = { y: ['y-', 'y+'], p: ['p-', 'p+'], r: ['r+', 'r-'] };
-const unlocked = (q) => q.pieces.map((p, i) => i);
+const unlocked = (q) => q.pieces.map((p, i) => i).filter((i) => !q.pieces[i].lock && !q.pieces[i].none);
 const current = (q) => { const list = unlocked(q); return list[selected % list.length]; };
 function keys(S, ids) {
   const box = $('keys'), groups = [];
@@ -117,7 +117,7 @@ function keys(S, ids) {
       if (q.choose && !q.choose.blind) groups.push(h('div', { class: 'group' }, h('span', {}, t('ui.pick')), ...q.choose.options.map((c) => press(`pick:${c}`, 'pick', t(`name.${c}`), q.pieces[q.choose.i].shape === c))));
       if (q.twin) groups.push(h('div', { class: 'group' }, h('span', {}, t('ui.lamp')), ...[0, 1].map((n) => press(`side:${n}`, 'side', t('ui.lampNo', { n: n + 1 }), S.side === n))));
       if (q.walk) groups.push(h('div', { class: 'group' }, press(S.walking ? 'stop:0' : 'walk:0', S.walking ? 'stop' : 'walk', t(S.walking ? 'ui.stop' : 'ui.walk'), !S.walking)));
-      const i = current(q), p = q.pieces[i], many = unlocked(q).length > 1;
+      const i = current(q), p = q.pieces[i] || { axes: '' }, many = unlocked(q).length > 1; // seçilmeden tutulacak parça yok
       group(t('ui.turn'), [...p.axes].flatMap((c) => AXKEYS[c]).map((v) => [`${v}:${i}`, v]));
       if (p.move) group(many ? t('ui.movePiece', { n: i + 1 }) : t('ui.move'), ['ml', 'mr', 'mu', 'md'].map((v) => [`${v}:${i}`, v]));
       if (p.size) group(t('ui.size'), ['small', 'big'].map((v) => [`${v}:${i}`, v]));
@@ -136,7 +136,7 @@ function scenery(S) {
   let guides = null;
   if (S.stage !== 'done') {
     const spot = (p, i) => ({ shape: p.shape, k: p.k * S.pose[i].s, at: [p.at[0] + S.pose[i].u, p.at[1] + S.pose[i].v], roll: p.target?.roll });
-    const low = $('stage').clientHeight < 640 ? 0.26 : 0; // alçak ekranda küçük resimler başlığın altında kalsın
+    const low = $('stage').clientHeight < 640 ? 0.5 : 0; // alçak ekranda küçük resimler başlığın altında kalsın
     const home = (p) => ({ shape: p.shape, k: p.k, at: p.at, roll: p.target?.roll, parts: p.parts });
     if (q.mural) spec.mural = [{ ...q.mural, k: q.pieces[0].k, at: q.pieces[0].at }];
     if (solved) {
@@ -162,6 +162,10 @@ function scenery(S) {
       spec.sketch = q.pieces.map((p, i) => ({ shape: p.shape, k: p.k * 0.42, at: [-1.55 + q.rule.spots[i][0] * 0.5, 1.02 - low + q.rule.spots[i][1] * 0.5] }));
       spec.box = [-1.55, 1.02 - low, 1.9, 1.05];
       if (S.hint >= 2) spec.circles = q.rule.spots;
+    }
+    if (solved && q.rule?.type === 'gap') { // aradaki boşluk (vazo) da boyanır
+      const [a, b] = q.pieces.map(spot), half = G.GAP.length / 2;
+      spec.gap = G.GAP.map(([x, y], n) => { const edge = a.k * (0.55 - Math.abs(x)); return [n < half ? b.at[0] - edge : a.at[0] + edge, a.at[1] + y * a.k]; });
     }
     const why = S.msg.tone === 'warn';
     if (q.rule && !q.rule.type && (solved || why || S.hint >= 2)) {
@@ -195,8 +199,8 @@ function render() {
   let left = '';
   if (S.stage === 'play' || S.stage === 'found') {
     left = ` · ${t('ui.taskNo', { n: S.ti + 1, m: S.queue.length })}`;
-    const many = q.pieces;
-    if (S.stage === 'play' && many.length > 1 && R.lit(S)) left += ` · ${t('ui.ready', { n: q.pieces.filter((p, i) => R.posed(S, i)).length, m: many.length })}`;
+    const many = q.pieces.filter((p) => !p.lock && !p.none);
+    if (S.stage === 'play' && many.length > 1 && R.lit(S)) left += ` · ${t('ui.ready', { n: q.pieces.filter((p, i) => !p.lock && !p.none && R.posed(S, i)).length, m: many.length })}`;
   }
   $('level').textContent = `${t(`room.${D.LEVELS[S.lv].room}`)} · ${t('ui.levelNo', { n })}${left}`;
   const chosen = q.rule?.front || q.label || q.pieces[0].shape, focus = t(`name.${chosen}`);
@@ -315,6 +319,7 @@ function pickHandle(e) {
   const q = task();
   // Tek parçalı gölge ve lamba görevinde sahnenin her yeri tutamaktır.
   if (q.lamp) return { kind: 'lamp', id: 0 };
+  if (q.pieces.length === 1 && q.pieces[0].none) return null;
   if (q.pieces.length === 1 && !q.pieces[0].move) return { kind: 'turn', id: 0, d: 0, r: 1 };
   const best = hs.find((o) => o.d <= o.r);
   if (!best) return null;
@@ -497,7 +502,7 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 window.__perf = () => ({ ...ERA.summarizeFrameTimes(frames.slice(-200)), ...room.info() });
-window.__room = { handles: () => room.handles(K.S, vis), unitPx: room.unitPx, project: room.project, shown: () => vis };
+window.__room = { handles: () => room.handles(K.S, vis), unitPx: room.unitPx, project: room.project, shown: () => vis, boxes: () => room.boxes(K.S, vis) };
 window.__GA__ = K.api;
 window.__ready = true;
 bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });

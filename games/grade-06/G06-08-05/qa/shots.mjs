@@ -55,6 +55,7 @@ try {
         if (r.left < 0 || r.top < 0 || r.right > innerWidth + 0.5 || r.bottom > innerHeight + 0.5) out.push(`ekran dışı ${id}`);
         else if (!b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))) out.push(`örtülü ${id}`);
       }
+      for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) { const [a, p] = rects[i], [b, q] = rects[j], gx = Math.max(q.left - p.right, p.left - q.right), gy = Math.max(q.top - p.bottom, p.top - q.bottom); if (Math.max(gx, gy) < 7.5 && Math.min(gx, gy) < 0.5) out.push(`sık ${a}/${b} ${Math.round(Math.max(gx, gy))}px`); }
       for (const id of ['feedback', 'goal', 'caption']) { const e = document.getElementById(id); if (shown(e) && e.textContent) rects.push([id, e.getBoundingClientRect()]); }
       for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) { const [a, p] = rects[i], [b, q] = rects[j]; if (p.left < q.right - 2 && p.right > q.left + 2 && p.top < q.bottom - 2 && p.bottom > q.top + 2) out.push(`üst üste ${a}/${b}`); }
       const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -158,7 +159,14 @@ try {
     if (q.twin) { // iki lamba: öteki lambaya etiketinden dokun
       await page.waitForTimeout(2000);
       s = await S();
-      if (s.stage === 'play') { await shot(`L${String(s.lv + 1).padStart(2, '0')}-${s.ti + 1}-ilk`, 100); await tap(`side:${1 - s.side}`); gestures++; await page.waitForTimeout(2000); }
+      if (s.stage === 'play') { await shot(`L${String(s.lv + 1).padStart(2, '0')}-${s.ti + 1}-ilk`, 100); await tap(`side:${1 - s.side}`); gestures++; await page.waitForTimeout(600);
+        for (let n = 0; n < 3; n++) { // öteki lamba: parça döndü, yeniden çevrilir
+          s = await S(); if (s.stage !== 'play') break;
+          const d = wrap(s.pose[0].yaw), h = (await handles()).find((x) => x.kind === 'turn');
+          if (Math.abs(d) > 3) { await swipe(h.x, h.y, h.x - d / 0.36, h.y); gestures++; }
+          await page.waitForTimeout(2000);
+        }
+      }
     }
     // Parmakla tutmayan bir şey kaldıysa düğmeler (sayısı rapora yazılır).
     for (let n = 0; n < 60 && !q.walk && !q.twin; n++) {

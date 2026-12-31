@@ -1,5 +1,5 @@
 // Gölge Atölyesi — 20 seviyenin verisi (SAF). Her görevde havada asılı soyut parçalar; resim duvarda gölge olarak çıkar.
-// parça: axes (y yana, p öne, r burma), move (gölgeyi taşı), size (lambaya yaklaştır/uzaklaştır), twin (ikinci lambadaki resim),
+// parça: axes (y yana, p öne, r burma), move (gölgeyi taşı), size (lambaya yaklaştır/uzaklaştır), twin (ikinci lambadaki resim), lock (yerinde hazır durur),
 // target (hedef duruş), parts (siluetin yalnız bu çokgenleri), depth.
 // görev: lamp ('d' | 'xy' | 'xyd'), rule (üçgen: focus, twins, ratio, axis), choose (parça seçimi), frame.
 (() => {
@@ -8,10 +8,6 @@
   const AT3 = [[0, 0.15], [-0.95, -0.25], [0.95, -0.25]];
   const trio = (kind, shapes, o = {}, piece = {}) => task(kind, shapes.map((s, i) => p(s, { k: 0.55, at: AT3[i], move: true, depth: 0.49, amp: 0.062, ...(Array.isArray(piece) ? piece[i] : piece) })), { rule: {}, ...o });
   const lampTask = (kind, lamp, pieces) => task(kind, pieces.map((q) => ({ amp: 0.15, decoys: false, ...q, axes: '' })), { lamp });
-  // Temel biçim parçası: gölgede yalnız küre, silindir, koni.
-  const solid = (shape, k, at, o = {}) => p(shape, { k, at, axes: 'y', move: true, style: 'slats', decoys: false, depth: 0.49, amp: 0.06, ...o });
-  // İki parça tek gölge: biri yakın, biri uzak asılı durur.
-  const joined = (kind, label, a, b) => task(kind, [{ ...a, depth: 0.45 }, { ...b, depth: 0.68 }], { label });
   // Kompozisyon görevi: parçalar taşınır; rule.type kuralı seçer.
   const comp = (kind, list, rule, o = {}) => task(kind, list.map(([shape, q = {}]) => p(shape, { move: true, depth: 0.49, amp: 0.062, k: 0.55, ...q })), { rule, ...o });
 
@@ -29,9 +25,7 @@
     { room: 'studio', mat: 'wire', tasks: [trio('guided', ['sise', 'elma', 'armut']), trio('solo', ['testi', 'limon', 'fincan'])] }, // 5 simetrik üçgen
     { room: 'attic', mat: 'iron', tasks: [lampTask('guided', 'd', [p('lale')]), lampTask('solo', 'd', [p('uzum')])] }, // 6 ışığın uzaklığı
     { room: 'attic', mat: 'wood', tasks: [lampTask('guided', 'xy', [p('muz', { style: 'posts' })]), lampTask('solo', 'xy', [p('caydanlik', { style: 'shards' })])] }, // 7 ışığın yönü
-    { room: 'attic', mat: 'porcelain', tasks: [ // 8 iki temel biçim, tek nesne
-      joined('guided', 'agac', p('kure', { k: 0.72, at: [0, 0.3], axes: 'p', style: 'shards' }), p('silindir', { k: 0.42, at: [0, -0.62], axes: 'y', decoys: false })),
-      joined('solo', 'sise', p('silindir', { k: 0.4, at: [0, 0.68], axes: 'yr', decoys: false }), p('silindir', { k: 0.76, at: [0, -0.34], axes: 'yp' }))] },
+    { room: 'attic', mat: 'porcelain', tasks: [trio('solo', ['caydanlik', 'kase', 'limon']), trio('new', ['surahi', 'muz', 'elma'])] }, // 8 yardımsız üçgen
     { room: 'attic', mat: 'iron', tasks: [ // 9 boşluk (negatif alan)
       comp('guided', [['profilSol', { k: 0.8, axes: '', style: 'shards' }], ['profilSag', { k: 0.8, axes: 'y' }]], { type: 'gap' }, { label: 'bosluk' }),
       comp('solo', [['profilSol', { k: 0.8, axes: 'y' }], ['profilSag', { k: 0.8, axes: 'y', style: 'shards' }]], { type: 'gap' }, { label: 'bosluk' })] },
@@ -59,8 +53,8 @@
       comp('guided', [['testiAyna', { k: 0.62 }], ['testi', { k: 0.62 }]], { type: 'mirror', axis: true }),
       comp('solo', [['testi', { k: 0.62, axes: 'yp' }], ['testiAyna', { k: 0.62, axes: 'yp' }]], { type: 'mirror', axis: true })] },
     { room: 'stage', mat: 'porcelain', tasks: [ // 18 yarımı tamamlama
-      comp('guided', [['vazoSol', { k: 0.85 }], ['vazoSag', { k: 0.85, decoys: false }]], { type: 'join' }, { label: 'vazo', choose: { i: 1, blind: true, options: ['testiSag', 'vazoSag'] } }),
-      comp('solo', [['vazoSol', { k: 0.85, style: 'shards' }], ['vazoSag', { k: 0.85, decoys: false }]], { type: 'join' }, { label: 'vazo', choose: { i: 1, blind: true, options: ['surahiSag', 'testiSag', 'vazoSag'] } })] },
+      comp('guided', [['vazoSol', { k: 0.85, lock: true }], ['vazoSag', { k: 0.85, decoys: false }]], { type: 'join' }, { label: 'vazo', choose: { i: 1, blind: true, options: ['testiSag', 'vazoSag'] } }),
+      comp('solo', [['vazoSol', { k: 0.85, style: 'shards', lock: true }], ['vazoSag', { k: 0.85, decoys: false }]], { type: 'join' }, { label: 'vazo', choose: { i: 1, blind: true, options: ['surahiSag', 'testiSag', 'vazoSag'] } })] },
     { room: 'stage', mat: 'copper', tasks: [ // 19 taslaktan yerleştirme
       comp('solo', [['caydanlik', { axes: 'yp' }], ['elma'], ['armut']], { type: 'plan', spots: [[0.55, -0.25], [-1.05, 0.35], [-0.35, -0.5]] }),
       comp('new', [['uzum', { axes: 'yp' }], ['muz'], ['testi']], { type: 'plan', spots: [[-0.95, -0.35], [0.15, 0.4], [1.2, -0.2]] })] },

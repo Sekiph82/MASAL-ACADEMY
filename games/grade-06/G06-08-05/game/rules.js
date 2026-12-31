@@ -126,11 +126,13 @@
   const spotted = (S, i) => Math.hypot(S.pose[i].u, S.pose[i].v) <= SPOT && Math.abs(S.pose[i].s - 1) <= 0.11;
   const lampKeys = (t) => [...(t.lamp.includes('x') ? ['x', 'y'] : []), ...(t.lamp.includes('d') ? ['d'] : [])];
   const lampOff = (S) => lampKeys(task(S)).some((k) => Math.abs(S.lamp[k]) > 0.5);
-  const wrongPick = (S) => { const c = task(S).choose; return !!c && !c.free && task(S).pieces[c.i].shape !== S.queue[S.ti].pieces[c.i].shape; };
+  const unpicked = (t) => !!t.choose && !!t.pieces[t.choose.i].none;
+  const wrongPick = (S) => { const c = task(S).choose; return !!c && !c.free && (unpicked(task(S)) || task(S).pieces[c.i].shape !== S.queue[S.ti].pieces[c.i].shape); };
   /** Şimdiki durum hedefi tutuyor mu? null = tuttu, yoksa neden. */
   function verdict(S) {
     const t = task(S);
     if (t.lamp) return lampOff(S) ? 'E_ISIK' : null;
+    if (unpicked(t)) return 'E_SEC'; // parça henüz seçilmedi
     if (t.walk) return !posed(S, 0) ? 'E_BICIM' : S.walking || Math.abs(S.pose[0].u) > WALK || Math.abs(S.pose[0].s - 1) > 0.11 ? 'E_YER' : null;
     if (t.twin) return !posed(S, 0) ? 'E_BICIM' : S.seen[0] && S.seen[1] ? null : 'E_IKI';
     if (wrongPick(S)) return t.rule ? 'E_YARIM' : 'E_BICIM';
@@ -202,8 +204,14 @@
   const far = (t, lo = 16, hi = 34) => (t.chance(0.5) ? 1 : -1) * STEP * t.int(lo, hi);
   function open(S, t) {
     const q = copy(S.queue[S.ti]);
-    S.task = q; S.hint = 0; S.releases = 0; S.pick = null; S.frame = 0; S.axis = 0; S.walking = !!q.walk; S.side = 0; S.seen = [0, 0];
-    if (q.choose) q.pieces[q.choose.i].shape = q.choose.options.find((o) => o !== q.pieces[q.choose.i].shape) || q.choose.options[0];
+    S.task = q; S.hint = 0; S.releases = 0; S.pick = null; S.frame = 0; S.axis = 0; S.walking = !!q.walk; S.side = 0; S.seen = [0, 0]; S.told = null;
+    if (q.choose) {
+      const c = q.choose, list = c.options;
+      if (c.blind) { // sıra tohuma göre karışır; hiçbiri önceden seçili değildir
+        for (let i = list.length - 1; i > 0; i--) { const j = t.int(0, i); [list[i], list[j]] = [list[j], list[i]]; }
+        q.pieces[c.i].none = true;
+      } else q.pieces[c.i].shape = list.find((o) => o !== q.pieces[c.i].shape) || list[0];
+    }
     let plan = null;
     if (q.rule) {
       // Seçmeli görevde hedef, doğru parça takılıymış gibi hesaplanır.
@@ -214,15 +222,17 @@
     }
     S.pose = q.pieces.map((pc) => {
       const o = { yaw: 0, pitch: 0, roll: 0, u: 0, v: 0, s: 1 };
+      if (pc.lock) { for (const a of axesOf(pc)) o[a] = aim(pc, a); return o; } // hazır parça: doğru duruşta, yerinde
       for (const a of axesOf(pc)) o[a] = aim(pc, a) + (a === 'roll' ? (t.chance(0.5) ? 1 : -1) * STEP * t.int(14, 30) : far(t));
       for (const a of Object.values(AXES)) o[a] = wrap(o[a]);
       if (pc.size) o.s = r2(1 + (t.chance(0.5) ? 1 : -1) * SIZE * t.int(3, 4));
       return o;
     });
-    const movers = q.pieces.map((pc, i) => i).filter((i) => q.pieces[i].move);
+    const movers = q.pieces.map((pc, i) => i).filter((i) => q.pieces[i].move && !q.pieces[i].lock);
     if (q.rule) {
       // Dağınık başlangıç: kural tutmayan bir yerleşim.
-      const slots = t.chance(0.5) ? [[-1.75, 0.6], [1.75, 0.5], [0, -0.75]] : [[1.75, 0.65], [-1.75, -0.45], [0, -0.75]];
+      // Seçmeli görevde sağ taraf asılı adaylarındır: parça solda başlar.
+      const up = t.chance(0.5), slots = q.choose?.blind ? [[-1.75, up ? 0.6 : -0.45]] : up ? [[-1.75, 0.6], [1.75, 0.5], [0, -0.75]] : [[1.75, 0.65], [-1.75, -0.45], [0, -0.75]];
       movers.forEach((i, n) => { const pc = q.pieces[i]; S.pose[i].u = r2(Math.round((slots[n % 3][0] - pc.at[0]) / MOVE) * MOVE); S.pose[i].v = r2(Math.round((slots[n % 3][1] - pc.at[1]) / MOVE) * MOVE); });
       if (q.rule.axis) S.axis = t.chance(0.5) ? 1.6 : -1.6;
       // Rastlantıyla tutan bir başlangıç olmaz.
@@ -251,10 +261,11 @@
   // ---- tanığın bir sonraki doğru hamlesi (ipucu yönü de buradan)
   function nextMove(S) {
     const t = task(S);
-    if (t.choose && !t.choose.free && t.pieces[t.choose.i].shape !== S.queue[S.ti].pieces[t.choose.i].shape) return `pick:${S.queue[S.ti].pieces[t.choose.i].shape}`;
+    if (t.choose && !t.choose.free && (unpicked(t) || t.pieces[t.choose.i].shape !== S.queue[S.ti].pieces[t.choose.i].shape)) return `pick:${S.queue[S.ti].pieces[t.choose.i].shape}`;
     if (t.lamp) { for (const k of lampKeys(t)) if (Math.abs(S.lamp[k]) > 0.5) return `l${k}${S.lamp[k] < 0 ? '+' : '-'}`; return 'settle'; }
     for (let i = 0; i < t.pieces.length; i++) {
       const q = t.pieces[i], o = S.pose[i];
+      if (q.lock) continue;
       // Sürükleyip bırakınca açı küsuratlı kalabilir; parça doğru duruştaysa dokunulmaz.
       if (!posed(S, i)) for (const c of q.axes) { const d = wrap(o[AXES[c]] - aim(q, AXES[c])); if (Math.abs(d) >= STEP / 2) return `${c}${d > 0 ? '-' : '+'}:${i}`; }
     }
@@ -262,6 +273,7 @@
     if (t.twin) return S.seen[S.side] ? `side:${1 - S.side}` : 'settle';
     for (let i = 0; i < t.pieces.length; i++) {
       const q = t.pieces[i], o = S.pose[i];
+      if (q.lock) continue;
       const want = t.sol ? t.sol[i] : { u: 0, v: 0, s: 1 };
       if (q.size && Math.abs(o.s - want.s) > SIZE / 2) return `${want.s > o.s ? 'big' : 'small'}:${i}`;
       if (q.move) {
@@ -313,7 +325,7 @@
     if (what === 'lamp') { if (!t.lamp) return false; for (const k of ['x', 'y', 'd']) S.lamp[k] = num(Math.round(value[k] * 4) / 4, -10, 10); return true; }
     if (what === 'axis') { if (!t.rule?.axis) return false; S.axis = r2(num(value, -1.8, 1.8)); return true; }
     const q = t.pieces[+what], o = S.pose[+what];
-    if (!q) return false;
+    if (!q || q.lock || q.none) return false;
     for (const c of q.axes) o[AXES[c]] = r2(wrap(value[AXES[c]] || 0));
     if (q.move) { o.u = r2(num(value.u, -2.4, 2.4)); o.v = r2(num(value.v, -1.6, 1.6)); }
     if (q.size) o.s = r2(num(value.s, 0.68, 1.4));
@@ -327,12 +339,21 @@
     }
     if (verb === 'pick') {
       if (!t.choose || !t.choose.options.includes(arg)) return false;
-      S.pick = arg; t.pieces[t.choose.i].shape = arg;
+      S.pick = arg; t.pieces[t.choose.i].shape = arg; delete t.pieces[t.choose.i].none;
       S.msg = { key: 'say.picked', tone: 'info' };
       return true;
     }
     if (verb === 'frame') { S.frame = +arg; return true; }
-    if (verb === 'side') { if (!t.twin) return false; S.side = arg === '1' ? 1 : 0; return true; }
+    if (verb === 'side') {
+      if (!t.twin) return false;
+      S.side = arg === '1' ? 1 : 0;
+      if (!S.seen[S.side]) { // öteki lamba yanınca parça döner: o resim ayrıca aranır
+        const n = S.seedlings[(S.used + S.side) % S.seedlings.length];
+        S.pose[0].yaw = wrap(aim(t.pieces[0], 'yaw') + (n % 2 ? 1 : -1) * STEP * (16 + (n % 19)));
+        S.msg = { key: 'twin.turn', tone: 'info' };
+      }
+      return true;
+    }
     if (verb === 'walk') { if (!t.walk) return false; S.walking = true; return true; }
     if (verb === 'stop') { // yürüyen gölge dokunulan yerde durur
       if (!t.walk || !S.walking) return false;
@@ -364,6 +385,7 @@
     if (t.walk) add([S.walking ? 'stop:0' : 'walk:0']);
     if (t.twin) add([`side:${1 - S.side}`]);
     t.pieces.forEach((q, i) => {
+      if (q.lock || q.none) return;
       for (const c of q.axes) add([`${c}+:${i}`, `${c}-:${i}`]);
       if (q.move) add([`ml:${i}`, `mr:${i}`, `mu:${i}`, `md:${i}`]);
       if (q.size) add([`big:${i}`, `small:${i}`]);
@@ -418,6 +440,17 @@
           if (task(S).twin && posed(S, 0)) S.seen[S.side] = 1;
           const why = verdict(S);
           if (!why) { solved(S); return; }
+          if (why === 'E_SEC') { S.releases -= 1; S.msg = { key: 'pick.first', tone: 'info' }; return; }
+          const c = task(S).choose;
+          if (c && !c.free && wrongPick(S) && (act === 'bak' || posed(S, c.i))) { // yanlış seçim: neyin farklı olduğu söylenir
+            const shape = task(S).pieces[c.i].shape;
+            S.msg = { key: `diff.${shape}`, tone: 'warn' };
+            if (S.told !== shape) {
+              S.told = shape; S.errors += 1;
+              S.events.push({ type: 'attempt', payload: { levelId: id(S), taskId: taskId(S), stepId: 'pick', correct: false, errorCode: why, hintLevel: S.hint, response: shape } });
+            }
+            return;
+          }
           if (act === 'settle' && why === 'E_IKI') { S.releases -= 1; S.msg = { key: 'twin.other', tone: 'info' }; return; }
           if (act === 'settle') { S.msg = { key: `far.${dots(score(S)) >= 3 ? 'close' : 'no'}`, tone: 'info' }; return; } // parmak kayması hata sayılmaz
           // "Bak" bilinçli bir cevaptır: neden gösterilir.
@@ -482,10 +515,12 @@
     restorable: (s) => !!s && s.v === 5 && !!D.LEVELS[s.lv] && !!s.task && Array.isArray(s.queue) && Array.isArray(s.records) && Array.isArray(s.done) && Array.isArray(s.seedlings) && ['intro', 'play', 'found', 'levelDone', 'done'].includes(s.stage) && s.task.pieces.every((q) => G.SILHOUETTES[q.shape]),
     /** Eski kayıt (masa düzenli sürüm): bitmiş seviyeler bitmiş kalır, yarım seviye baştan açılır. */
     migrate(s) {
-      if (RULES.restorable(s)) return { ...s, events: [] };
-      if (!s || ![2, 3, 4].includes(s.v) || !Array.isArray(s.done) || !Array.isArray(s.seedlings)) return null;
+      // Duruşu eksik kayıt açılamaz: o seviye baştan kurulur.
+      const ok = RULES.restorable(s), whole = ok && (s.stage === 'intro' || s.stage === 'done' || (Array.isArray(s.pose) && s.pose.length === s.task.pieces.length));
+      if (whole) return { ...s, events: [] };
+      if (!s || !(ok || [2, 3, 4].includes(s.v)) || !Array.isArray(s.done) || !Array.isArray(s.seedlings)) return null;
       const S = { v: 5, lv: 0, ti: 0, stage: 'intro', task: null, queue: [], records: [], done: s.done.filter((n) => D.LEVELS[n]), hung: [], errors: 0, msg: null, events: [], seedlings: s.seedlings, used: s.used || 0, turn: s.turn, log: s.log, seed: s.seed, _rng: s._rng };
-      const n = front(S);
+      const n = ok ? s.lv : front(S);
       enter(S, n < 0 ? D.LEVELS.length - 1 : n, dice(S));
       if (n < 0) S.stage = 'done';
       S.events = [];

@@ -6,7 +6,7 @@
  "entry": "games/G06-08-05/game/index.html",
  "status": "in_development",
  "curriculumStatus": "partially_verified",
- "curriculumNote": "GS.6.4.1 (TYMM Görsel Sanatlar programı s.150-151, 2026-12-31'de okundu) kapsamın kaynağıdır. 1-4, 8, 11, 13 ve 14. seviyeler nesne biçimi, bakış yönü ve oran hazırlığıdır; 5 ve 20. seviyelerde öğrenci simetrik üçgeni, 9-10, 12 ve 15-19. seviyelerde boşluk, örtme, ritim, derinlik, oran, ayna, yarım ve taslak düzenlerini havadaki parçaların gölgeleriyle kendisi kurar. Kâğıda nesne çizimi oyunda yapılmaz; okulda uygulanır. Lamba görevleri (6, 7) ve ışık yönü seçimi zenginleştirmedir (bu çıktıda yoktur). Öğretmen incelemesi yapılmadı. MEB sorusu yok.",
+ "curriculumNote": "GS.6.4.1 (TYMM Görsel Sanatlar programı s.150-151, 2026-12-31'de okundu) kapsamın kaynağıdır. 1-4, 11, 13 ve 14. seviyeler nesne biçimi, bakış yönü ve oran hazırlığıdır; 5, 8 ve 20. seviyelerde öğrenci simetrik üçgeni, 9-10, 12 ve 15-19. seviyelerde boşluk, örtme, ritim, derinlik, oran, ayna, yarım ve taslak düzenlerini havadaki parçaların gölgeleriyle kendisi kurar. Kâğıda nesne çizimi oyunda yapılmaz; okulda uygulanır. Lamba görevleri (6, 7) ve ışık yönü seçimi zenginleştirmedir (bu çıktıda yoktur). Öğretmen incelemesi yapılmadı. MEB sorusu yok.",
  "outcomeIds": [
   "G6-GS-6"
  ],
@@ -90,7 +90,7 @@
   },
   {
    "levelId": "G06-08-05-L08",
-   "title": "Temel biçimlerden nesne",
+   "title": "Kendi üçgenin",
    "phase": "transfer",
    "outcomeIds": [
     "G6-GS-6"
