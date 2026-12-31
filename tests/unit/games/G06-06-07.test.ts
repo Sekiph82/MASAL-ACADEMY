@@ -153,7 +153,15 @@ describe(`${ID} kurallar`, () => {
   it('kayıt aynen döner; bozuk kayıt ya reddedilir ya süren işi baştan açar, asla çökmez', () => {
     const S = at(2, 9); step(S, 'look-yavru'); step(S, 'get-shell');
     expect(R.migrate(JSON.parse(JSON.stringify(S)))).toEqual({ ...S, events: [] });
-    for (const bad of [null, {}, { ...S, v: 2 }, { ...S, k: 20 }, { ...S, pocket: undefined }, { ...S, vi: 9 }, { ...S, done: [{ k: 0, vi: 7 }] }]) expect(R.migrate(bad)).toBeNull();
+    for (const bad of [null, {}, { ...S, v: 2 }]) expect(R.migrate(bad)).toBeNull();
+    // Tek alanı bozuk kayıt: geçerli ilerleme (cep, biten işler) korunur.
+    for (const patch of [{ vi: 9 }, { k: 20 }, { done: [...S.done, { k: 0, vi: 7 }] }, { stage: 'x' }, { stones: 'x' }, { pocket: undefined }, { errors: 5 }]) {
+      const back = R.migrate({ ...JSON.parse(JSON.stringify(S)), ...patch });
+      expect(back, JSON.stringify(patch)).not.toBeNull();
+      expect(back.done.length, JSON.stringify(patch)).toBe(S.done.length);
+      if (!('pocket' in patch)) expect(back.pocket.shell, JSON.stringify(patch)).toBe(S.pocket.shell);
+      for (let i = 0; i < 80 && back.stage !== 'done'; i++) step(back, [...R.goodActions(back)][0] as string);
+    }
     const broken: any[] = [{ order: undefined }, { notes: ['s-yok'] }, { did: ['yok'] }, { did: undefined }, { placed: null }, { reps: 3 }, { hold: 'yok' }, { slips: [1] }, { garden: null }, { lost: null }, { bugs: null }, { stage: 'result', result: null }, { stage: 'card', did: 5 }, { v: 3 }];
     for (const patch of broken) {
       const back = R.migrate({ ...JSON.parse(JSON.stringify(S)), ...patch });
@@ -162,6 +170,23 @@ describe(`${ID} kurallar`, () => {
       expect(() => R.actions(back)).not.toThrow();
       expect(back.done.length, JSON.stringify(patch)).toBeGreaterThan(2);
     }
+  });
+  it('iş 8: iki düğmenin uzunluğu ya da ayrıntısı cevabı ele vermez; her işte görev satırı var', () => {
+    const k = TASKS.findIndex((t) => t.id === 'pano');
+    let longer = 0, shorter = 0;
+    for (const v of TASKS[k].variants) {
+      const items = new Set<string>(v.deeds.map((d: any) => d.id.replace(/-(el|zil)$/, '')));
+      for (const id of items) {
+        const a = v.deeds.find((d: any) => d.id === `${id}-el`), b = v.deeds.find((d: any) => d.id === `${id}-zil`);
+        if (!a || !b) continue;
+        const good = v.ways[0].need.includes(a.id) ? a : b, other = good === a ? b : a;
+        expect(other.label, `${id}: ${other.label}`).not.toMatch(/^Kendi başına yap$|^Zili çalıp herkesi çağır$/);
+        expect(Math.abs(good.label.length - other.label.length), `${a.label} | ${b.label}`).toBeLessThanOrEqual(18);
+        if (good.label.length > other.label.length) longer++; else if (good.label.length < other.label.length) shorter++;
+      }
+    }
+    expect(longer).toBeGreaterThan(0); expect(shorter).toBeGreaterThan(0);
+    for (const t of TASKS) for (const v of t.variants) expect(v.todo?.length, t.id).toBeGreaterThan(15);
   });
   it('eski dört işlik kayıt açılır ve beşinci işten sürer', () => {
     const S = at(3); solveUntil(S, (s) => s.stage === 'card');

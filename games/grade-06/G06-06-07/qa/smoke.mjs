@@ -81,6 +81,32 @@ async function check(name) {
   });
   for (const f of found) problems.push(`${name}: ${f}`);
 }
+// El hareketleri gerçek parmak olaylarıyla yapılır (CDP dokunuşu).
+const cdp = await page.context().newCDPSession(page);
+const finger = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
+const mid = async (l) => { const b = await l.boundingBox(); return b && { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+async function slide(a, b, steps = 14, ms = 30) { for (let i = 1; i <= steps; i++) { await finger('touchMove', { x: a.x + ((b.x - a.x) * i) / steps, y: a.y + ((b.y - a.y) * i) / steps }); await page.waitForTimeout(ms); } }
+async function gesture(el, hand) {
+  const c = await mid(el); if (!c) return;
+  if (hand === 'drag' || hand === 'offer') {
+    const held = frame.locator('#held'); if (!(await held.isVisible())) return;
+    const a = await mid(held); await finger('touchStart', a); await slide(a, c, 24, hand === 'offer' ? 60 : 30); await finger('touchEnd');
+  } else if (hand === 'hold' || hand === 'fill') { await finger('touchStart', c); await page.waitForTimeout(2900); await finger('touchEnd'); }
+  else if (hand === 'circle') { let p = { x: c.x + 30, y: c.y }; await finger('touchStart', p); for (let i = 1; i <= 36; i++) { const a = (i / 30) * Math.PI * 2; await finger('touchMove', { x: c.x + Math.cos(a) * 60, y: c.y + Math.sin(a) * 60 }); await page.waitForTimeout(30); } await finger('touchEnd'); }
+  else if (hand === 'shake') { await finger('touchStart', c); let p = c; for (let i = 0; i < 7; i++) { const q = { x: c.x + (i % 2 ? -70 : 70), y: c.y }; await slide(p, q, 4, 20); p = q; } await finger('touchEnd'); }
+  else if (hand === 'lift' || hand === 'pull') { await finger('touchStart', c); await slide(c, { x: c.x, y: c.y + (hand === 'lift' ? -170 : 170) }, 16, 30); await finger('touchEnd'); }
+  else if (hand === 'strokes') { await finger('touchStart', c); let p = c; for (let i = 0; i < 4; i++) { const down = { x: c.x, y: c.y + 110 }, up = { x: c.x, y: c.y }; await slide(p, down, 6, 25); await slide(down, up, 4, 20); p = up; } await finger('touchEnd'); }
+  else if (hand === 'beat') { await frame.waitForFunction(() => (performance.now() % 1100) / 1100 > 0.62 && (performance.now() % 1100) / 1100 < 0.8, null, { polling: 30, timeout: 5000 }).catch(() => {}); await finger('touchStart', c); await page.waitForTimeout(40); await finger('touchEnd'); }
+  else if (hand === 'balance') {
+    let x = c.x; await finger('touchStart', c);
+    for (let i = 0; i < 90; i++) {
+      const needle = await frame.evaluate(() => { const b = document.querySelector('#balance:not([hidden]) b'); return b ? (parseFloat(b.style.left || '50') - 50) / 46 : null; });
+      if (needle === null) break;
+      x -= needle * 110; await finger('touchMove', { x, y: c.y }); await page.waitForTimeout(60);
+    }
+    await finger('touchEnd');
+  }
+}
 /** Kuralların önerdiği eylemi oyuncu gibi yapar: işaret görünmüyorsa oraya yürür, sonra dokunur. */
 async function act(id) {
   const before = JSON.stringify((await good()).s);
@@ -97,11 +123,17 @@ async function act(id) {
       else { const [x, z] = await frame.evaluate((i) => window.__IS__.where(i), id); await walk(x, z); }
       if (await changed(600)) return;
     }
-    if (await el.count()) await el.tap({ force: true, timeout: 5000 }).catch(() => {});
+    if (await el.count()) {
+      let hand = await el.getAttribute('data-hand');
+      if (hand) { await still(); hand = (await el.count()) ? await el.getAttribute('data-hand') : null; }
+      if (hand) await gesture(el, hand); else await el.tap({ force: true, timeout: 5000 }).catch(() => {});
+    }
     await still();
     if (await changed(6000)) return;
   }
   problems.push(`ilerlemedi: ${id} (iş ${s.k + 1}, ${s.stage})`);
+  await page.screenshot({ type: 'jpeg', quality: 70, path: join(shots, `${size}-stuck.jpg`) });
+  problems.push(JSON.stringify(await frame.evaluate((i) => { const b = document.querySelector(`[data-ga-action="${i}"]`); if (!b) return 'yok'; const r = b.getBoundingClientRect(), h = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return { r: [r.x, r.y, r.width, r.height], hand: b.dataset.hand, vis: b.style.visibility, hit: h?.outerHTML.slice(0, 200) }; }, id)));
   throw new Error('stuck');
 }
 const reload = async () => {

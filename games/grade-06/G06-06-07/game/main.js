@@ -5,6 +5,8 @@ import * as ERA from './era-graphics.js';
 import { makeKid } from './kid.js';
 import * as W from './world.js';
 import { SPOTS, itemModel } from './sets.js';
+import * as G from './grafik.js';
+import { makeHands, ringHtml, WORD } from './hands.js';
 import { makePlay } from './play.js';
 import { makeAmbience } from './ambience.js';
 
@@ -22,7 +24,7 @@ let childName = '', lastAction = '';
 let muted = params.has('mute'), audio = null;
 const loaded = (v) => { $('load-bar').value = v; };
 loaded(60);
-fetch('assets/audio/audio-manifest.json').then((r) => r.json()).then((manifest) => { audio = window.MasalAudio.create({ base: 'assets/audio/', manifest, muted, captionEl: $('sound-caption') }); }).catch(() => {});
+fetch('assets/audio/audio-manifest.json').then((r) => r.json()).then((manifest) => { audio = window.MasalAudio.create({ base: 'assets/audio/', manifest, muted, captionEl: null }); }).catch(() => {}); // ses altyazısı kutusu bir şey anlatmıyordu
 const ambience = makeAmbience();
 let captionT = 0;
 // Ses altyazısı kısa süre görünür, sonra silinir.
@@ -41,15 +43,18 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: !soft, powerPrefer
 const quality = { quality: 'HIGH', reducedMotion: reduced };
 ERA.configureRenderer(THREE, renderer, quality);
 renderer.setPixelRatio(soft ? 0.5 : Math.min(devicePixelRatio, 1.5));
-renderer.toneMappingExposure = 1.04;
+renderer.toneMappingExposure = 0.92;
 renderer.shadowMap.enabled = !soft; renderer.shadowMap.type = THREE.PCFShadowMap;
+G.grade();
+if (reduced) G.U.wind.value = 0;
 const scene = new THREE.Scene();
 scene.background = null;
-scene.fog = new THREE.Fog(0xaee3f5, 60, 190);
+scene.fog = new THREE.Fog(0xaee3f5, 46, 172);
 const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 420);
 // Gökyüzü: gündüz mavi; akşama doğru altın sarısı ufuk, turuncu ve gül rengi tepe.
 const skyCanvas = document.createElement('canvas'); skyCanvas.width = 4; skyCanvas.height = 128;
 const skyTex = new THREE.CanvasTexture(skyCanvas); skyTex.colorSpace = THREE.SRGBColorSpace;
+const WARM = new THREE.Color(0xc98a2e);
 const DAY = [0x7fc4ee, 0xaee3f5, 0xd6f1f8], EVE = [0x8a5fa0, 0xf5824a, 0xffd27a], SUNSET = new THREE.Color(0xffb056);
 let skyAt = -1;
 function sky(dusk) {
@@ -60,23 +65,34 @@ function sky(dusk) {
   c.fillStyle = g; c.fillRect(0, 0, 4, 128); skyTex.needsUpdate = true;
   scene.fog.color.setHex(DAY[1]).lerp(new THREE.Color(0xf7a866), dusk);
 }
-const hemi = new THREE.HemisphereLight(0xfff4d9, 0x55724a, 1.5); scene.add(hemi);
+const hemi = new THREE.HemisphereLight(0xfff4d9, 0x55724a, 0.95); scene.add(hemi);
+// Ortam ışığı ve yansıma: kodla üretilen gündüz ve akşam gökyüzü.
+const env = G.environment(renderer);
+scene.environment = env.day; scene.environmentIntensity = 0.45;
 const sun = new THREE.DirectionalLight(0xfff0cc, 2.1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 80 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
+Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 80 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3.5;
 scene.add(sun, sun.target);
 scene.background = skyTex; sky(0);
-const island = W.buildIsland(scene, Object.values(SPOTS).map((x) => x.c));
+const island = W.buildIsland(scene, Object.values(SPOTS).map((x) => x.c), [{ x: SPOTS.gazi.c[0], z: SPOTS.gazi.c[1] - 1.2, w: 10.6, d: 5.8 }]);
+// Canlılık: polen, ateş böceği, baca dumanı, su serpintisi, lamba parıltısı, ayak izi, yıldız serpintisi.
+const lampGlow = G.halos(scene, island.lamps.map((l) => l.userData.at));
+const pollen = G.particles({ count: 90, color: 0xfff2c4, size: 0.055, mode: 'drift', opacity: 0.8 });
+const fireflies = G.particles({ count: 60, color: 0xd8ff7a, size: 0.13, mode: 'drift', opacity: 0, additive: true });
+const smoke = G.particles({ count: 84, color: 0xf2efe8, size: 0.42, mode: 'smoke', opacity: 0.5, origins: W.CHIMNEYS });
+const spray = G.particles({ count: 70, color: 0xeafcff, size: 0.11, mode: 'spray', origins: [...island.bow, [island.fountain[0], 1.75, island.fountain[1]]] });
+if (!reduced && !soft) scene.add(pollen, fireflies, smoke, spray);
+const prints = G.footprints(scene), stars = G.burst(scene);
 
 // ------------------------------------------------------------ kişiler
 const skin = 0xf0bf94;
 const LOOKS = {
-  player: { skin, hairColor: 0x3b2416, hair: 'short', shirt: 0xf2a23c, shorts: 0x2f6f8f, socks: 0xffffff, shoes: 0xd9534a, scale: 1.12 },
-  nermin: { skin: 0xecb88e, hairColor: 0x4a2c1d, hair: 'hijab', scarf: 0x3f8f86, girl: true, shirt: 0xc8566a, shorts: 0x7a4a6a, skirt: 0x7a4a6a, sleeve: 0xc8566a, socks: 0x5a4a5a, shoes: 0x6b4a3a, scale: 1.48 },
-  dede: { skin: 0xe6b288, hairColor: 0xd9d6cf, hair: 'crop', moustache: 0xe8e4da, glasses: true, shirt: 0x6f8f62, shorts: 0x5a5560, legs: 0x5a5560, socks: 0x5a5560, sleeve: 0x6f8f62, shoes: 0x4a3326, scale: 1.5 },
+  player: { skin, hairColor: 0x3b2416, hair: 'short', shirt: 0xf2a23c, shorts: 0x2f6f8f, socks: 0xffffff, shoes: 0xd9534a, scale: 1.12, bag: 0x3f8f86, pockets: true },
+  nermin: { skin: 0xecb88e, hairColor: 0x4a2c1d, hair: 'hijab', scarf: 0x3f8f86, girl: true, shirt: 0xc8566a, shorts: 0x7a4a6a, skirt: 0x7a4a6a, sleeve: 0xc8566a, socks: 0x5a4a5a, shoes: 0x6b4a3a, scale: 1.48, broad: 1.05, buttons: 0xf2d8c0 },
+  dede: { skin: 0xe6b288, hairColor: 0xd9d6cf, hair: 'crop', moustache: 0xe8e4da, glasses: true, shirt: 0x6f8f62, shorts: 0x5a5560, legs: 0x5a5560, socks: 0x5a5560, sleeve: 0x6f8f62, shoes: 0x4a3326, scale: 1.5, broad: 1.09, buttons: 0xf2e6c8, pockets: true },
   deniz: { skin: 0xf3c7a0, hairColor: 0x5a3418, hair: 'curly', shirt: 0x5a8fd6, shorts: 0x394a66, socks: 0xffffff, shoes: 0x2f9f8f, scale: 1.08 },
   leyla: { skin: 0xf0c49c, hairColor: 0x2b1a12, hair: 'ponytail', girl: true, shirt: 0xf2c14e, shorts: 0x3f6f8f, skirt: 0x3f6f8f, sleeve: 0xf2c14e, socks: 0x3f4f6a, shoes: 0x6b4a3a, scale: 1.44 },
-  hasan: { skin: 0xd9a67e, hairColor: 0x2e2018, hair: 'crop', moustache: 0x3a2a1e, shirt: 0xa5684a, shorts: 0x4a4038, legs: 0x4a4038, socks: 0x4a4038, sleeve: 0xe9e0cf, shoes: 0x3a2a20, scale: 1.5 },
-  kemal: { skin: 0xe2ae86, hairColor: 0xf1efe9, hair: 'short', moustache: 0xf1efe9, shirt: 0x40618a, shorts: 0x4f5560, legs: 0x4f5560, socks: 0x4f5560, sleeve: 0x40618a, shoes: 0x2f2620, scale: 1.46 },
+  hasan: { skin: 0xd9a67e, hairColor: 0x2e2018, hair: 'crop', moustache: 0x3a2a1e, shirt: 0xa5684a, shorts: 0x4a4038, legs: 0x4a4038, socks: 0x4a4038, sleeve: 0xe9e0cf, shoes: 0x3a2a20, scale: 1.5, broad: 1.12, buttons: 0x3a2a20, pockets: true },
+  kemal: { skin: 0xe2ae86, hairColor: 0xf1efe9, hair: 'short', moustache: 0xf1efe9, shirt: 0x40618a, shorts: 0x4f5560, legs: 0x4f5560, socks: 0x4f5560, sleeve: 0x40618a, shoes: 0x2f2620, scale: 1.46, broad: 1.09, buttons: 0xdfe6f0, pockets: true },
   sevim: { skin: 0xebb99a, hairColor: 0xe4e1dc, hair: 'bun', girl: true, glasses: true, shirt: 0x8a6bb0, shorts: 0x4f4a6a, skirt: 0x4f4a6a, sleeve: 0x8a6bb0, socks: 0x4f4a6a, shoes: 0x4a3326, scale: 1.4 },
 };
 const NAME = { nermin: 'Nermin Abla', dede: 'Rafet Dede', deniz: 'Deniz', sevim: 'Sevim Hanım', leyla: 'Leyla Abla', hasan: 'Hasan Usta', kemal: 'Kemal Amca' };
@@ -137,7 +153,7 @@ function needScene(k, vi, S) {
       if (th.person) continue;
       const m = itemModel(th.model); m.position.set(0, 0.8, 0.75); m.scale.setScalar(0.6); carried = m; player.root.add(m); continue;
     }
-    if (!th.given && !th.person && !(th.id in S.placed)) place(th.model, th.at);
+    if (!th.given && !th.person && !(th.id in S.placed)) G.rim(place(th.model, th.at));
   }
   // Konan nesne konduğu yerde durur (bırakılan eylem onu saklamadıysa).
   for (const [id, d] of Object.entries(S.placed)) {
@@ -206,7 +222,7 @@ function firework(now) {
   const x = PLOT.x + (Math.random() - 0.5) * 9, y = 6 + Math.random() * 3, z = PLOT.z - 5;
   for (let i = 0; i < n; i++) { pos.set([x, y, z], i * 3); const v = new THREE.Vector3().randomDirection().multiplyScalar(2.5 + Math.random() * 2); vel.push(v); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const p = new THREE.Points(g, new THREE.PointsMaterial({ color: c, size: 0.22, transparent: true })); scene.add(p); fireworks.push({ p, vel, at: now });
+  const p = new THREE.Points(g, new THREE.PointsMaterial({ color: c, size: 0.3, map: G.dot(), transparent: true, depthWrite: false })); scene.add(p); fireworks.push({ p, vel, at: now });
 }
 
 // ------------------------------------------------------------ yürüme
@@ -270,7 +286,7 @@ const nbrPos = (id) => folk[id].root.position;
 const HAND = '<i class="mag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#c5852c"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="#c5852c" stroke-width="2"/></svg></i>';
 const NEAR = 3.4;
 /** Uzaktayken yalnız küçük bir iğne (nesneyi örtmez), yaklaşınca adı yazar. */
-const tag = (m, label, icon) => { const near = dist(m.x, m.z) < NEAR; return { ...m, cls: `${m.cls}${near ? '' : ' pin'}`, aria: label, html: near ? `${icon || ''}<span>${esc(label)}</span>` : icon || (/^\d/.test(label) ? `<b>${esc(label)}</b>` : HAND) }; };
+const tag = (m, label, icon) => { const near = dist(m.x, m.z) < NEAR; return { ...m, cls: `${m.cls}${near ? '' : ' pin'}`, aria: label, html: near ? `<span>${esc(label)}</span>` : '' }; };
 function allMarkers(S) {
   const out = [], v = R.variant(S), task = C.TASKS[S.k], legal = new Set(R.actions(S).map((a) => a.id));
   if (inside) return inside.exit;
@@ -293,6 +309,11 @@ function allMarkers(S) {
       if (!legal.has(`do-${d.id}`)) continue;
       const q = d.stay ? local(S.k, d.at) : posOf(S.k, d), spot = `${Math.round(q.x * 2)}|${Math.round(q.z * 2)}`, n = (stack[spot] = (stack[spot] || 0) + 1) - 1;
       const count = d.reps && S.reps[d.id] ? ` ${S.reps[d.id]}/${d.reps}` : '';
+      if (d.hand) {
+        // Yazılı seçenek yok: hareket halkası işin yapılacağı yerde durur; ne yapacağını çocuğun eli seçer.
+        if (dist(q.x, q.z) < 6) add({ id: `do-${d.id}`, x: q.x, z: q.z, y: (d.who ? 1.0 * LOOKS[d.who].scale : 0.5) + n * 0.5, cls: 'hand', hand: d.hand, aria: d.label, html: `${ringHtml(d.hand)}${count ? `<em>${count}</em>` : ''}`, stand: d.stay ? 0.3 : 1.2, act: WORD[d.hand] });
+        continue;
+      }
       const m = { id: `do-${d.id}`, x: q.x, z: q.z, y: (d.who ? 2.15 * LOOKS[d.who].scale + 0.9 : 0.45) + n * 0.6, cls: `put${d.stay ? ' wait' : ''}`, stand: d.stay ? 0.1 : d.who ? 1.4 : 1, dwell: d.stay, act: d.stay ? t('act.wait') : t('act.do') };
       add(tag(m, `${d.label}${count}`));
     }
@@ -307,17 +328,19 @@ function allMarkers(S) {
 /** Ekranda en çok üç yazılı balon: en yakın olanlar. Ötekiler küçük büyüteç; ağaç, kapı ve dilek balonu yalnız yanındayken. */
 function markers(S) {
   const list = allMarkers(S).filter((m) => m.cls.startsWith('tree') ? dist(m.x, m.z) < 2.8 : m.cls.startsWith('door') && !inside ? dist(m.x, m.z) < 3.5 : true);
-  const rank = (m) => (/^(look|item|put)/.test(m.cls) ? 0 : 10) + dist(m.x, m.z);
+  const rank = (m) => (/^(look|item|put|hand)/.test(m.cls) ? 0 : 10) + dist(m.x, m.z);
   const named = list.filter((m) => !/\bpin\b/.test(m.cls)).sort((a, b) => rank(a) - rank(b));
   const work = named.some((m) => /^(look|item|put)/.test(m.cls));
+  const hands = list.filter((m) => m.cls === 'hand');
   let n = 0;
   return list.map((m) => {
     // Uzaktaki eylem ve eşya hiç balon açmaz: yaklaşınca görünür.
     if (/^(put|item)/.test(m.cls) && dist(m.x, m.z) > 6) return null;
-    if (!named.includes(m)) return { ...m, html: MAG };
+    if (m.cls === 'hand') return m;
+    if (!named.includes(m)) return { ...m, html: '' };
     const side = /^(tree|door|give)/.test(m.cls);
     if (!(side && work) && named.indexOf(m) < 3 && n++ < 3) return m;
-    return side ? null : { ...m, cls: `${m.cls} pin`, html: MAG };
+    return side ? null : { ...m, cls: `${m.cls} pin`, html: '' };
   }).filter(Boolean);
 }
 const MAG = '<i class="mag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2f635e" stroke-width="3" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></i>';
@@ -326,6 +349,8 @@ const MAG = '<i class="mag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="no
 function activate(m) {
   if (!started) begin();
   dwell = null;
+  // Halkaya kısa dokunuş: yanına yürü; iş el hareketiyle yapılır.
+  if (m.hand) { if (dist(m.x, m.z) > (m.stand ?? 1.2) + 0.9) { const p = player.root.position, d = dist(m.x, m.z); walkTo(m.x + ((p.x - m.x) / d) * m.stand, m.z + ((p.z - m.z) / d) * m.stand); } return; }
   const act = () => {
     const p = player.root.position;
     if (m.dwell) { dwell = { id: m.id, left: m.dwell, x: p.x, z: p.z }; toast(t('toast.wait')); return; }
@@ -389,7 +414,9 @@ function hud() {
   chips();
   // Görev satırı: ne oluyor, sırada ne var.
   const active = S.stage === 'explore';
-  $('goal').textContent = S.stage === 'free' ? t('goal.free') : S.stage === 'done' ? t('goal.done') : `${task.place} · ${task.title}`;
+  const got = (n) => [].concat(n).some((x) => S.did.includes(x));
+  const [way, has] = v.ways.map((w) => [w, w.need.filter(got).length]).sort((a, b) => b[1] - a[1])[0];
+  $('goal').textContent = S.stage === 'free' ? t('goal.free') : S.stage === 'done' ? t('goal.done') : `${v.todo} · ${S.stage === 'explore' ? has : way.need.length}/${way.need.length}`;
   // Başlık üç satıra taşarsa altındaki konuşma kutusu da aşağı iner.
   $('say').style.top = innerWidth > 900 ? `${Math.max(80, document.querySelector('.brand').getBoundingClientRect().bottom - $('app').getBoundingClientRect().top + 8)}px` : '';
   let text = '';
@@ -397,7 +424,6 @@ function hud() {
     if (S.say?.from === 'hint') text = S.say.id;
     else if (S.say?.from === 'soft') { const d = v.deeds.find((x) => x.id === S.say.id).soft; text = `${d.text} ${d.why}`; }
     else if (S.hold) { const h = v.things.find((i) => i.id === S.hold); text = t(h.person ? 'fb.lead' : 'fb.hold', { item: h.label }); }
-    else if (S.notes.length >= R.MIN_NOTES) text = t('fb.items');
     else text = S.tries ? t('fb.repeat') : v.intro;
   } else if (S.stage === 'free') text = t('fb.free');
   $('feedback').textContent = text; $('say').hidden = !text; $('say').dataset.tone = ['hint', 'soft'].includes(S.say?.from) ? 'hint' : '';
@@ -458,6 +484,8 @@ function onStep(action) {
   else if (action.type === 'hint') play('hint');
   else if (action.type === 'give') { play('level-complete'); folk[rest].kid.play('cheer'); setTimeout(() => folk[rest].kid.play('idle'), 2400); say(NAME[rest], t(`thanks.${rest}`)); toast(t('toast.helped', { who: NAME[rest] })); wishAt[rest] = clock + 14; }
   else if (action.type === 'map') { play('correct'); toast(t('toast.stone')); }
+  // Vuruş duygusu: dünyada bir şey yapıldığında (yumuşak geri dönüş hariç).
+  if (['do', 'give', 'plant', 'water', 'return'].includes(action.type) && S.say?.from !== 'soft') thump();
   relay(S.events);
   if (action.type === 'drop') play('pop');
   else games.onStep(action);
@@ -502,6 +530,14 @@ let near = null;
 const doNear = () => { if (near) activate(near); };
 $('act').addEventListener('click', doNear);
 
+// ------------------------------------------------------------ el hareketleri
+const hands = makeHands({
+  root: $('app'), step: (id) => K.api.step(id), toast: (x) => toast(x), play: (n) => play(n),
+  holding: () => { const S = K.S, th = S.hold && S.stage === 'explore' && R.variant(S).things.find((x) => x.id === S.hold); return th && !th.person ? th : null; },
+  playerScreen: () => { const p = player.root.position; v3.set(p.x, p.y, p.z).project(camera); return { x: ((v3.x + 1) / 2) * canvas.clientWidth, y: Math.min(canvas.clientHeight - 70, ((1 - v3.y) / 2) * canvas.clientHeight + 44) }; },
+});
+let walked = false;
+
 // ------------------------------------------------------------ döngü
 const shooting = params.has('load'); // yükleme ekranını görmek için
 let drawn = 0, snap = true, clock = 0, last = performance.now(), frames = [];
@@ -534,6 +570,7 @@ function drawMarkers() {
     if (m.aria) el.setAttribute('aria-label', m.aria); else el.removeAttribute('aria-label');
     if (el.className.replace(' cue', '') !== cls) el.className = cls;
     if (m.run) delete el.dataset.gaAction; else el.dataset.gaAction = m.id;
+    if (m.hand) el.dataset.hand = m.hand; else delete el.dataset.hand;
     const w = el.offsetWidth, h = el.offsetHeight;
     let x = Math.max(w / 2 + 6, Math.min(W0 - w / 2 - 6, ((v3.x + 1) / 2) * W0)), y = Math.max(70 + h / 2, Math.min(H0 - h / 2 - 8, ((1 - v3.y) / 2) * H0 + (m.low ? h + 4 : 0)));
     // Etiketler birbirini ve panelleri örtmesin: aşağı, yukarı ya da yana kaydır.
@@ -553,17 +590,37 @@ function drawMarkers() {
   const c = CENTERS[S.k], g = $('guide');
   g.hidden = !(S.stage === 'explore' && !inside && started && dist(c[0], c[1]) > 9);
   if (!g.hidden) { v3.set(c[0], 1, c[1]).project(camera); const behind = v3.z > 1; const dx = c[0] - player.root.position.x; g.textContent = `${dx > 3 ? '▶ ' : dx < -3 ? '◀ ' : c[1] < player.root.position.z ? '▲ ' : '▼ '}${task.place}`; if (behind) g.textContent = `▼ ${task.place}`; }
-  $('act').textContent = !near ? '●' : near.id.startsWith('look') ? t('act.look') : near.id.startsWith('take') ? t('act.take') : near.id.startsWith('give') ? t('act.give') : near.act ? near.act : near.tree !== undefined ? t('act.shake') : near.run ? t('act.go') : '●';
+  $('act').textContent = !near ? t('act.near') : near.id.startsWith('look') ? t('act.look') : near.id.startsWith('take') ? t('act.take') : near.id.startsWith('give') ? t('act.give') : near.act ? near.act : near.tree !== undefined ? t('act.shake') : near.run ? t('act.go') : t('act.do');
   $('act').classList.toggle('ready', !!near);
+}
+// Doğru bir iş: kısa duraklama, yaylanma ve yıldız serpintisi (hareket azaltmada yok).
+let thumpAt = -9;
+function thump() {
+  if (reduced) return;
+  thumpAt = clock;
+  const p = player.root.position, f = player.root.rotation.y;
+  stars.at(p.x + Math.sin(f) * 0.8, p.y + 1.1, p.z + Math.cos(f) * 0.8);
 }
 function frame(now) {
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); frames.push(now - last); if (frames.length > 600) frames.shift(); last = now; clock += dt;
   const S = K.S;
   step(dt, clock);
   const p = player.root.position;
-  player.kid.update(dt);
-  for (const f of Object.values(folk)) f.kid.update(dt);
-  island.update(clock, dt);
+  const since = clock - thumpAt, held = since < 0.07; // vuruş anında figür bir an durur
+  player.kid.update(held ? 0 : dt);
+  const squash = since < 0.55 ? Math.sin((since - 0.07) * 17) * Math.exp(-since * 7) * 0.16 : 0;
+  player.root.scale.set(1 - squash * 0.6, 1 + squash, 1 - squash * 0.6);
+  // Yanına gelen komşu başını çocuğa çevirir ve gülümser.
+  for (const f of Object.values(folk)) {
+    const q = f.root.position, near = Math.hypot(p.x - q.x, p.z - q.z);
+    let turn = null;
+    if (near < 4.2 && near > 0.3) { const a = Math.atan2(p.x - q.x, p.z - q.z) - f.root.rotation.y; turn = Math.atan2(Math.sin(a), Math.cos(a)); }
+    f.kid.lookAt(turn !== null && Math.abs(turn) < 1.9 ? turn : null);
+    f.kid.update(dt);
+  }
+  G.U.time.value = clock; island.update(clock, dt);
+  stars.update(dt);
+  prints(dt, !inside && moving > 0 && p.y < 0.05 ? p : null, player.root.rotation.y);
   for (const k of tickers) k.f(clock - k.at);
   // Götürülen komşu arkadan yürür.
   const led = S.stage === 'explore' && S.hold && R.variant(S).things.find((t) => t.id === S.hold)?.person;
@@ -578,6 +635,9 @@ function frame(now) {
   games.update(clock, dt);
   ambience.update(moving > 0);
   island.see(camera.position, p);
+  hands.update(dt);
+  // Yanına varıp duran çocuk orada olanı görür: ayrıca bir simgeye dokunmaz.
+  if (moving > 0) walked = true; else if (walked && !inside && !fading && S.stage === 'explore' && !S.look) { walked = false; const l = R.variant(S).looks.find((o) => !seen(S, o.id) && Math.hypot(posOf(S.k, o).x - p.x, posOf(S.k, o).z - p.z) < 2.2); if (l && started) K.api.step(`look-${l.id}`); }
   for (const g of needGroups.values()) g.traverse((o) => { if (o.userData.pulse) o.scale.setScalar(1 + 0.08 * Math.sin(clock * 4)); });
   if (inside) { inside.room.ring.material.emissiveIntensity = 0.7 + 0.3 * Math.sin(clock * 4); if (!fading && dist(inside.room.exit.x, inside.room.exit.z) < 0.6 && moving > 0) travel(null); }
   // Yalnız tuşla yürürken kapıdan girilir: yere dokunup giden çocuk yol üstündeki eve dalmaz (kapı etiketine dokunmak yine girer).
@@ -624,6 +684,12 @@ function frame(now) {
   sky(dusk);
   sun.color.setHex(0xfff0cc).lerp(SUNSET, dusk); sun.intensity = 2.1 - dusk * 0.35; hemi.intensity = 1.5 - dusk * 0.2;
   for (const l of island.lamps) l.emissiveIntensity = 0.15 + dusk * 1.6;
+  lampGlow.opacity = dusk * 0.9;
+  const eve = dusk > 0.5;
+  scene.environment = eve ? env.eve : env.day; scene.environmentIntensity = 0.45 - 0.25 * Math.max(0, 1 - Math.abs(dusk - 0.5) * 4) * 0.6;
+  pollen.material.uniforms.uOpacity.value = 0.8 * (1 - dusk); fireflies.material.uniforms.uOpacity.value = dusk;
+  W.windowMat().emissive.setHex(0x20485a).lerp(WARM, dusk);
+  pollen.visible = fireflies.visible = smoke.visible = spray.visible = !inside;
   sun.position.set(p.x - 9, 18, p.z + 9); sun.target.position.copy(p);
   // Kamera: arkadan ve yukarıdan, yumuşak takip.
   const show = rise >= 0 && rise < 2.4;

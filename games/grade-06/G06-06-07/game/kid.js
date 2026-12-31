@@ -3,20 +3,39 @@
 import * as THREE from './assets/three/three.module.js';
 
 const M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, side: THREE.DoubleSide });
+// Tek malzeme, dört yüzey: kumaş (dokuma izi), deri (ışığı içine alır), saç (ipeksi), parlak (ayakkabı).
+// Aşağı bakan yerler koyulaşır (ortam kapanması); kenarlarda sıcak Fresnel ışığı.
+M.onBeforeCompile = (sh) => {
+  sh.vertexShader = `attribute float surf;\nvarying float vSurf, vDown;\nvarying vec3 vObj;\n${sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+  vSurf = surf; vObj = position; vDown = normalize(mat3(modelMatrix) * objectNormal).y;`)}`;
+  sh.fragmentShader = `varying float vSurf, vDown;\nvarying vec3 vObj;\n${sh.fragmentShader
+    .replace('#include <color_fragment>', `#include <color_fragment>
+  float isSkin = step(0.5, vSurf) * step(vSurf, 1.5), isHair = step(1.5, vSurf) * step(vSurf, 2.5), isShine = step(2.5, vSurf), isCloth = step(vSurf, 0.5);
+  diffuseColor.rgb *= 1.0 + isCloth * 0.075 * (sin(vObj.x * 900.0) * sin(vObj.y * 900.0) + sin((vObj.x + vObj.z) * 310.0 + vObj.y * 70.0) * 0.55);
+  diffuseColor.rgb *= 1.0 + isHair * 0.13 * sin(atan(vObj.x, vObj.z) * 46.0 + vObj.y * 60.0);
+  diffuseColor.rgb *= mix(0.72, 1.06, smoothstep(-0.9, 0.55, vDown));`)
+    .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+  roughnessFactor = isSkin * 0.55 + isHair * 0.42 + isShine * 0.3 + isCloth * 0.9;`)
+    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+  float fres = 1.0 - saturate(dot(normal, normalize(vViewPosition)));
+  totalEmissiveRadiance += diffuseColor.rgb * vec3(0.9, 0.3, 0.16) * isSkin * (0.05 + 0.3 * fres * fres);
+  totalEmissiveRadiance += vec3(1.0, 0.82, 0.55) * pow(fres, 3.0) * 0.5;`)}`;
+};
+M.customProgramCacheKey = () => 'kid';
 const sat = (x) => Math.max(0, Math.min(1, x));
 const ease = (a, b, x) => { const k = sat((x - a) / (b - a)); return k * k * (3 - 2 * k); };
 const mix = (a, b, k) => a + (b - a) * k;
 
 // Parçaları tek ağda birleştirir. color: renk ya da (x, y, z) => renk.
 function merge(parts) {
-  const pos = [], nor = [], col = [], idx = [], c = new THREE.Color();
-  for (const { g, color, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1] } of parts) {
+  const pos = [], nor = [], col = [], idx = [], surf = [], c = new THREE.Color();
+  for (const { g, color, k = 0, p = [0, 0, 0], r = [0, 0, 0], s = [1, 1, 1] } of parts) {
     const local = g.attributes.position.array.slice(), n = g.attributes.position.count, base = pos.length / 3;
     const m = new THREE.Matrix4().compose(new THREE.Vector3(...p), new THREE.Quaternion().setFromEuler(new THREE.Euler(...r)), new THREE.Vector3(...s));
     g.applyMatrix4(m);
     for (const v of g.attributes.position.array) pos.push(v);
     for (const v of g.attributes.normal.array) nor.push(v);
-    for (let i = 0; i < n; i++) { c.set(typeof color === 'function' ? color(local[i * 3], local[i * 3 + 1], local[i * 3 + 2]) : color); col.push(c.r, c.g, c.b); }
+    for (let i = 0; i < n; i++) { c.set(typeof color === 'function' ? color(local[i * 3], local[i * 3 + 1], local[i * 3 + 2]) : color); col.push(c.r, c.g, c.b); surf.push(k); }
     if (g.index) for (const v of g.index.array) idx.push(v + base); else for (let i = 0; i < n; i++) idx.push(i + base);
     g.dispose();
   }
@@ -24,6 +43,7 @@ function merge(parts) {
   out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   out.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  out.setAttribute('surf', new THREE.Float32BufferAttribute(surf, 1));
   out.setIndex(idx);
   return out;
 }
@@ -154,12 +174,12 @@ function curls(seeds, size, line, puff) {
 function headParts(o) {
   const skin = o.skin, hc = o.hairColor, at = [0, 0.175, 0], P = [];
   const tint = (x, y) => { const k = 1.3 + 0.1 * Math.sin(y * 34 + x * 21); return shade(hc, k); };
-  const hair = (g) => P.push({ g, color: tint, p: at });
-  P.push({ g: sculpt(32, 24, (v) => skull(v)), color: skin, p: at });
-  P.push({ g: ball(0.02, 12, 10), color: shade(skin, 1.02), p: [0, 0.147, 0.183], s: [0.95, 0.85, 0.8] });
+  const hair = (g) => P.push({ g, color: tint, p: at, k: 2 });
+  P.push({ g: sculpt(32, 24, (v) => skull(v)), color: skin, p: at, k: 1 });
+  P.push({ g: ball(0.02, 12, 10), k: 1, color: shade(skin, 1.02), p: [0, 0.147, 0.183], s: [0.95, 0.85, 0.8] });
   if (o.hair !== 'hijab' && o.hair !== 'bob') for (const x of [-1, 1]) {
-    P.push({ g: ball(0.044, 12, 10), color: skin, p: [x * 0.177, 0.155, -0.008], r: [0, x * 0.35, x * -0.12], s: [0.5, 1.12, 0.85] });
-    P.push({ g: ball(0.026, 10, 8), color: shade(skin, 0.72), p: [x * 0.189, 0.156, 0.004], r: [0, x * 0.35, 0], s: [0.45, 1.1, 0.8] });
+    P.push({ g: ball(0.044, 12, 10), k: 1, color: skin, p: [x * 0.177, 0.155, -0.008], r: [0, x * 0.35, x * -0.12], s: [0.5, 1.12, 0.85] });
+    P.push({ g: ball(0.026, 10, 8), k: 1, color: shade(skin, 0.72), p: [x * 0.189, 0.156, 0.004], r: [0, x * 0.35, 0], s: [0.45, 1.1, 0.8] });
   }
   if (o.hair === 'curly') {
     hair(curls(o.girl ? 78 : 105, o.girl ? 0.25 : 0.215, hairline({ brow: 0.5, side: o.girl ? 0.0 : 0.2, nape: -0.62 }), o.girl ? 0.047 : 0.024));
@@ -256,9 +276,9 @@ const shirtAt = (y) => { for (let i = 1; i < SHIRT.length; i++) if (y <= SHIRT[i
 
 function hand(skin, x) {
   // Hafif kıvrık dört parmak ve başparmak.
-  const P = [{ g: ball(0.041, 14, 10), color: skin, p: [0, -0.205, 0.002], s: [0.62, 1.05, 0.98] }];
-  for (let i = 0; i < 4; i++) P.push({ g: cap(0.0125, 0.034, 6), color: skin, p: [x * -0.004, -0.254 + Math.abs(i - 1.4) * 0.005, 0.03 - i * 0.0205], r: [0, 0, x * -0.22] });
-  P.push({ g: cap(0.0135, 0.03, 8), color: skin, p: [x * -0.012, -0.213, 0.043], r: [-0.65, 0, x * -0.25] });
+  const P = [{ g: ball(0.041, 14, 10), k: 1, color: skin, p: [0, -0.205, 0.002], s: [0.62, 1.05, 0.98] }];
+  for (let i = 0; i < 4; i++) P.push({ g: cap(0.0125, 0.034, 6), k: 1, color: skin, p: [x * -0.004, -0.254 + Math.abs(i - 1.4) * 0.005, 0.03 - i * 0.0205], r: [0, 0, x * -0.22] });
+  P.push({ g: cap(0.0135, 0.03, 8), k: 1, color: skin, p: [x * -0.012, -0.213, 0.043], r: [-0.65, 0, x * -0.25] });
   return P;
 }
 function shoe(o) {
@@ -287,7 +307,7 @@ export function makeKid(o) {
   const trunk = [
     { g: lathe(SHIRT, 36, (a, y) => 0.022 * Math.sin(a * 3 + 1) * sat(0.5 - y * 2.6)), color: (x, y) => (y < -0.043 ? cloth : o.shirt), s: [1.06, 1, DEEP] },
     { g: new THREE.TorusGeometry(0.063, 0.013, 8, 24), color: trim, p: [0, 0.442, 0.002], r: [Math.PI / 2 - 0.16, 0, 0], s: [1.04, 0.9, 1] },
-    { g: lathe([[0.058, 0.4], [0.05, 0.45], [0.052, 0.53]], 16), color: shade(o.skin, 0.93) },
+    { g: lathe([[0.058, 0.4], [0.05, 0.45], [0.052, 0.53]], 16), color: shade(o.skin, 0.93), k: 1 },
   ];
   for (const x of [-1, 1]) trunk.push({ g: ball(0.074, 16, 12), color: o.shirt, p: [x * 0.112, 0.362, 0], s: [1.5, 0.84, 1.02] });
   if (o.whistle) {
@@ -296,7 +316,23 @@ export function makeKid(o) {
     trunk.push({ g: new THREE.TubeGeometry(cord, 28, 0.0055, 6), color: 0x10131c });
     trunk.push({ g: ball(0.026, 14, 10), color: 0xd4dae4, p: [-0.008, 0.224, 0.132], s: [1, 1, 0.75] }, { g: cap(0.011, 0.034, 8), color: 0xaab3c4, p: [0.023, 0.235, 0.134], r: [0, 0, Math.PI / 2 - 0.15] });
   }
+  // Giysi ayrıntıları: düğme sırası ve cepler (yetişkin), kemer.
+  const front = (y) => shirtAt(y) * DEEP + 0.004;
+  if (o.buttons) for (const y of [0.06, 0.14, 0.22, 0.3]) trunk.push({ g: ball(0.0125, 8, 6), color: o.buttons, k: 3, p: [0, y, front(y) + 0.004], s: [1, 1, 0.5] });
+  if (o.pockets) for (const x of [-1, 1]) trunk.push({ g: cap(0.008, 0.06, 6), color: shade(o.shirt, 0.66), p: [x * 0.075, 0.1, front(0.1) - 0.008], r: [0, 0, Math.PI / 2] });
+  if (o.legs) trunk.push({ g: new THREE.TorusGeometry(0.147, 0.014, 6, 32), color: shade(o.legs, 0.55), k: 3, p: [0, -0.035, 0], r: [Math.PI / 2, 0, 0], s: [1.06, 0.78, 1] });
   mesh(trunk, torso);
+  // Sırt çantası ve saç: gövdenin hareketini gecikmeyle izler.
+  let bag = null;
+  if (o.bag) {
+    bag = joint(torso, 0, 0.36, -0.115);
+    mesh([
+      { g: sculpt(24, 18, (v) => { const m = Math.max(Math.abs(v.x), Math.abs(v.y), Math.abs(v.z)); v.lerp(v.clone().multiplyScalar(1 / m), 0.55); v.x *= 0.115; v.y *= 0.135; v.z *= 0.062; }), color: o.bag, p: [0, -0.14, -0.045] },
+      { g: sculpt(18, 12, (v) => { v.x *= 0.082; v.y *= 0.062; v.z *= 0.028; }), color: shade(o.bag, 0.78), p: [0, -0.19, -0.11] },
+      { g: new THREE.TorusGeometry(0.03, 0.008, 6, 16), color: shade(o.bag, 0.6), p: [0, 0.0, -0.035] },
+    ], bag);
+    for (const x of [-1, 1]) mesh([{ g: new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.075, 0.0, -0.125], [0.11, 0.42, -0.07], [0.115, 0.405, 0.075], [0.11, 0.27, front(0.27) + 0.006], [0.125, 0.12, front(0.12) - 0.02]].map(([a, b, c]) => new THREE.Vector3(a * x, b, c))), 24, 0.012, 6), color: shade(o.bag, 0.72) }], torso);
+  }
   if (o.number) for (const z of [1, -1]) {
     const g = new THREE.PlaneGeometry(z > 0 ? 0.13 : 0.17, z > 0 ? 0.13 : 0.17, 8, 6), a = g.attributes.position;
     for (let i = 0; i < a.count; i++) { const x = a.getX(i), y = a.getY(i) + 0.24, R = shirtAt(y) * 1.06; a.setXYZ(i, x * z, y, z * (Math.sqrt(Math.max(0, 1 - (x / R) ** 2)) * shirtAt(y) * DEEP + 0.0045)); }
@@ -305,6 +341,7 @@ export function makeKid(o) {
   }
   const head = joint(torso, 0, 0.485, 0);
   mesh(headParts(o), head);
+  let gaze = null, turned = 0, swing = 0, speed = 0, lastY = 0;
   const faceMap = paintFace(o), face = new THREE.Mesh(facePatch(), new THREE.MeshStandardMaterial({ map: faceMap, transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -1 }));
   face.position.copy(HEAD); face.receiveShadow = true; head.add(face);
   head.scale.setScalar(1.13);
@@ -312,11 +349,11 @@ export function makeKid(o) {
     const s = joint(torso, x * 0.185, 0.385, 0);
     const upper = [
       { g: lathe([[0.066, -0.155], [0.067, -0.145], [0.062, -0.08], [0.06, -0.02], [0.044, 0.022], [0.004, 0.036]], 20, (a, y) => 0.05 * Math.sin(a * 3) * sat(-y * 7)), color: (px, y) => (y < -0.138 && !long ? trim : o.shirt) },
-      { g: lathe([[0.03, -0.262], [0.041, -0.235], [0.042, -0.18], [0.047, -0.1]], 16), color: o.sleeve ?? o.skin },
+      { g: lathe([[0.03, -0.262], [0.041, -0.235], [0.042, -0.18], [0.047, -0.1]], 16), color: o.sleeve ?? o.skin, k: long ? 0 : 1 },
     ];
     mesh(upper, s);
     const e = joint(s, 0, -0.22, 0);
-    const low = [{ g: lathe([[0.024, -0.19], [0.0285, -0.165], [0.038, -0.08], [0.042, -0.02], [0.036, 0.022], [0.006, 0.04]], 16), color: o.sleeve ?? o.skin }, ...hand(o.skin, x)];
+    const low = [{ g: lathe([[0.024, -0.19], [0.0285, -0.165], [0.038, -0.08], [0.042, -0.02], [0.036, 0.022], [0.006, 0.04]], 16), color: o.sleeve ?? o.skin, k: long ? 0 : 1 }, ...hand(o.skin, x)];
     if (long) low.push({ g: new THREE.TorusGeometry(0.027, 0.009, 6, 16), color: shade(o.sleeve, 0.8), p: [0, -0.166, 0], r: [Math.PI / 2, 0, 0] });
     if (o.watch && x < 0) low.push({ g: new THREE.TorusGeometry(0.031, 0.009, 8, 20), color: 0x10131c, p: [0, -0.148, 0], r: [Math.PI / 2, 0, 0], s: [1, 1, 1.5] }, { g: new THREE.CylinderGeometry(0.02, 0.02, 0.012, 18), color: 0x3fc1ff, p: [x * 0.036, -0.148, 0], r: [0, 0, Math.PI / 2] });
     mesh(low, e);
@@ -326,23 +363,24 @@ export function makeKid(o) {
     const th = joint(hips, x * 0.078, -0.02, 0), bare = o.legs ?? o.skin;
     mesh([
       { g: lathe(o.legs ? [[0.058, -0.29], [0.066, -0.2], [0.075, -0.08], [0.068, 0.01], [0.03, 0.05]] : [[0.083, -0.2], [0.085, -0.188], [0.079, -0.1], [0.067, 0.01], [0.03, 0.05]], 22, (a, y) => 0.045 * Math.sin(a * 3 + 0.6) * sat(-y * 6)), color: sideStripe(x) },
-      { g: lathe([[0.02, -0.36], [0.046, -0.335], [0.053, -0.3], [0.051, -0.25], [0.062, -0.14]], 18), color: bare, p: [0, 0, 0.002] },
+      { g: lathe([[0.02, -0.36], [0.046, -0.335], [0.053, -0.3], [0.051, -0.25], [0.062, -0.14]], 18), color: bare, k: o.legs ? 0 : 1, p: [0, 0, 0.002] },
     ], th);
     const kn = joint(th, 0, -0.31, 0);
     mesh([
-      { g: lathe([[0.034, -0.27], [0.036, -0.23], [0.051, -0.13], [0.051, -0.06], [0.048, 0.01], [0.01, 0.045]], 18), color: o.legs && o.socks === o.legs ? o.legs : bare, p: [0, 0, -0.004] },
+      { g: lathe([[0.034, -0.27], [0.036, -0.23], [0.051, -0.13], [0.051, -0.06], [0.048, 0.01], [0.01, 0.045]], 18), color: o.legs && o.socks === o.legs ? o.legs : bare, k: o.legs ? 0 : 1, p: [0, 0, -0.004] },
       { g: lathe([[0.041, -0.285], [0.041, -0.24], [0.055, -0.14], [0.055, -0.085], [0.052, -0.07]], 18), color: (px, y) => (y > -0.1 && y < -0.085 && !o.legs ? trim : o.socks), p: [0, 0, -0.004] },
-      ...shoe(o),
+      ...shoe(o).map((part) => ({ ...part, k: 3 })),
     ], kn);
     return [th, kn];
   };
   const [sL, eL] = arm(1), [sR, eR] = arm(-1), [tL, kL] = leg(1), [tR, kR] = leg(-1);
-  body.scale.setScalar(o.scale ?? 1);
+  body.scale.set((o.scale ?? 1) * (o.broad ?? 1), o.scale ?? 1, (o.scale ?? 1) * (o.broad ?? 1));
 
   const cur = JSON.parse(JSON.stringify(BASE));
   let name = 'idle', clock = Math.random() * 6, shownFace = '';
   const setFace = () => {
-    let k = FACE[name] ?? 'calm';
+    let k = FACE[name] ?? (gaze !== null ? 'happy' : 'calm');
+    if (k === 'happy' && gaze !== null && clock % 3.7 < 0.13) k = 'blink';
     if ((k === 'calm' || k === 'sad') && clock % 3.7 < 0.13) k = 'blink';
     if (k === shownFace) return;
     shownFace = k; faceMap.offset.set((E[k] % 2) * 0.5, E[k] < 2 ? 0.5 : 0);
@@ -361,6 +399,8 @@ export function makeKid(o) {
     // Sağ elin dünyadaki yeri (top elde durur).
     hand(v) { eR.updateWorldMatrix(true, false); return eR.localToWorld(v.set(0.02, -0.28, 0.06)); },
     anim: () => name,
+    /** Başı verilen açıya çevirir (gövdeye göre); null: bırakır. */
+    lookAt(a) { gaze = a === null ? null : Math.max(-0.42, Math.min(0.42, a * 0.6)); },
     update(dt, snap = false) {
       clock += dt;
       const goal = { ...BASE, ...POSES[name](clock) }, k = snap ? 1 : 1 - Math.exp(-dt * 16);
@@ -369,6 +409,16 @@ export function makeKid(o) {
         else cur[key] += (goal[key] - cur[key]) * k;
       }
       apply(); setFace();
+      // Nefes, başını çevirme ve ikincil hareket.
+      const s = Math.min(dt, 0.05), ease4 = 1 - Math.exp(-s * 6);
+      turned += ((gaze ?? 0) - turned) * ease4;
+      if (Math.abs(turned) > 0.01) head.rotation.y = head.rotation.y * (gaze === null ? 1 : 0.2) + turned;
+      torso.scale.set(1 + 0.008 * Math.sin(clock * 2.1), 1 + 0.006 * Math.sin(clock * 2.1), 1 + 0.016 * Math.sin(clock * 2.1));
+      if (s > 0) {
+        const move = (hips.position.y - lastY) / s; lastY = hips.position.y;
+        speed += (-move * 0.5 - swing * 90 - speed * 9) * s; swing = Math.max(-0.35, Math.min(0.35, swing + speed * s));
+        if (bag) bag.rotation.x = swing + (name === 'run' || name === 'walk' || name === 'holdwalk' ? 0.1 + 0.09 * Math.sin(clock * 14) : 0);
+      }
     },
   };
 }

@@ -89,19 +89,24 @@
     started(S);
     return S;
   }
-  /** Kayıt: sürüm ve içerik uyuyorsa aynen; uymuyorsa null. */
+  /** Kayıt: sürümü tanınan kayıtta geçerli olan her şey korunur; yalnız bozuk alan onarılır. Tanınmayan kayıt null. */
   function migrate(old) {
     const obj = (o) => o && typeof o === 'object' && !Array.isArray(o);
-    if (!obj(old) || ![3, VERSION].includes(old.v) || !obj(old.pocket) || !obj(old.wish) || !obj(old.wishNo) || !Array.isArray(old.helped) || !Array.isArray(old.done)
-      || !(Number.isInteger(old.k) && old.k >= 0 && old.k < N) || !obj(old.count) || !obj(old.errors) || !Number.isFinite(old.stones)
-      || !['explore', 'result', 'card', 'map', 'free', 'done'].includes(old.stage)) return null;
-    if (old.done.some((d) => !C.TASKS[d?.k]?.variants[d.vi])) return null;
-    const v = C.TASKS[old.k].variants[old.vi];
-    if (!v) return null;
+    if (!obj(old) || ![3, VERSION].includes(old.v)) return null;
     const base = init(Number(old.seed) || 1);
     const S = { ...base, ...JSON.parse(JSON.stringify(old)), events: [] };
+    // Bozuk alanlar tek tek onarılır; ilerleme (biten işler, taşlar, cep, komşular) silinmez.
+    for (const k of ['pocket', 'wish', 'wishNo', 'count', 'errors']) if (!obj(S[k])) S[k] = base[k];
+    if (!Array.isArray(S.helped)) S.helped = base.helped;
+    S.done = Array.isArray(S.done) ? S.done.filter((d) => C.TASKS[d?.k]?.variants[d.vi]) : [];
+    if (!(Number.isInteger(S.k) && S.k >= 0 && S.k < N)) { S.k = Math.min(N - 1, S.done.length); S.vi = 0; S.stage = 'map'; }
+    if (!C.TASKS[S.k].variants[S.vi]) { S.vi = 0; if (S.stage === 'result') S.stage = 'explore'; S.notes = null; }
+    if (!['explore', 'result', 'card', 'map', 'free', 'done'].includes(S.stage)) S.stage = 'explore';
+    if (!Number.isFinite(S.stones)) S.stones = base.stones + S.done.length;
+    const v = C.TASKS[S.k].variants[S.vi];
     for (const k of Object.keys(fresh())) if (!S[k] || typeof S[k] !== typeof base[k]) S[k] = base[k];
-    if (!Array.isArray(S.garden) || !Array.isArray(S.bugs)) return null;
+    if (!Array.isArray(S.garden)) S.garden = base.garden;
+    if (!Array.isArray(S.bugs)) S.bugs = base.bugs;
     S.pocket = { ...base.pocket, ...S.pocket };
     const sound = old.v === VERSION && Array.isArray(S.notes) && S.notes.every((n) => typeof n === 'string' && noteText(v, n))
       && Array.isArray(S.slips) && S.slips.every((d) => deedOf(v, d)?.soft) && Array.isArray(S.did) && S.did.every((d) => deedOf(v, d)) && obj(S.placed) && obj(S.reps) && Array.isArray(S.order) && S.order.every((i) => v.things.some((t) => t.id === i))

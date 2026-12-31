@@ -20,8 +20,15 @@ Programın adını verdiği ilişkili kavramlar: vicdan, şefkat, sevgi, saygı.
 Not: TDK'ye göre merhamet üzüntü ve acımayı içerir. Oyun "acımak merhamet değildir" demez; duygunun ihtiyaca uyan davranışa dönmesini ister.
 Kartlardaki "burada ne yaptın" cümleleri yapımcının uygulamasıdır; öğretmen onayı bekliyor.
 
+## Hatıra köşesi sözleri (TDK Güncel Türkçe Sözlük, https://sozluk.gov.tr/gts, 2026-12-31'de okundu)
+- vatan: TDK yalnız “► yurt” verir. yurt (1. anlamın ilk bölümü): "Bir halkın hâkim olduğu, üzerinde yaşadığı, kültürünü oluşturduğu toprak parçası" (devamı eş anlamlıları sayar, “vatan” da içinde; cevabı vermesin diye kesildi)
+- millet (1. anlam): "Çoğunlukla aynı topraklar üzerinde yaşayan, aralarında dil, tarih, duygu, ülkü, gelenek ve görenek birliği olan insan topluluğu" (sondaki “; ulus, budun” kesildi)
+- bayrak (1. anlam): "Bir milletin, belli bir topluluğun veya bir kuruluşun simgesi olarak kullanılan, renk ve biçimle özelleştirilmiş, genellikle dikdörtgen biçiminde kumaş" (sondaki “; alem” kesildi)
+- şehit: "Kutsal bir ülkü veya inanç uğrunda ölen kimse"
+- gazi (1. anlam): "Savaştan sağ olarak dönen kimse"
+
 ## Açık (doğrulanmadı, oyunda yok)
-vatan, millet, bayrak, şehitlik, gazilik tanımları ve DKAB.6.3.2 b metinleri MEB ders kitabı ya da Diyanet’ten sayfa numarasıyla doğrulanmadı. TDK alıntısı taşımayan kartlarda yalnız “Oyunun cümlesi” vardır.
+DKAB.6.3.2 b metinleri MEB ders kitabı ya da Diyanet’ten sayfa numarasıyla doğrulanmadı. TDK alıntısı taşımayan kartlarda yalnız “Oyunun cümlesi” vardır.
 
 ## Din içeriği
 Bu oyunda ayet, hadis, dua, peygamber, melek ya da kutsal kişi yoktur. DKAB.6.3.2 b (İslam ahlakındaki yeri) henüz işlenmedi; eklenecekse metinler yalnız MEB ders kitabından ya da kuran.diyanet.gov.tr / hadislerleislam.diyanet.gov.tr adresinden aynen alınacak.

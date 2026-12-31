@@ -2,6 +2,7 @@
 // Yerleşim, kamera ve “yürüyerek yap” düzeni mintdotgg/mint-playground “boulder-cove” (MIT, 6d6f979d) oyunundan
 // uyarlandı; lisans: game/THIRD_PARTY/boulder-cove-LICENSE. Model, resim, müzik ve metin alınmadı.
 import * as THREE from './assets/three/three.module.js';
+import * as G from './grafik.js';
 
 export const RIVER = { x0: 10.4, x1: 15.4, z: -1.5, half: 1.5 };
 export const RADIUS = 28.4;
@@ -31,17 +32,38 @@ const stripes = (base, line, rows, cols, stagger) => canvasTex(256, (c, S) => {
 
 // Kamera ile çocuk arasında kalan çatı, ağaç ve duvarlar o noktada seyrelir: çocuk her zaman görünür.
 const SEE = { value: new THREE.Vector3(0, -99, 0) };
-export function seeThrough(m) {
+// sway: 'leaf' yaprak (rüzgârda titrer, arkadan gelen ışığı geçirir), 'grass' ot, 'cloth' asılı kumaş.
+const SWAY = {
+  leaf: `vec3 wp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+    transformed.x += uWind * (sin(uTime * 1.5 + wp.x * 0.45 + wp.z * 0.6) * 0.05 + sin(uTime * 4.1 + wp.x * 5.0 + wp.y * 4.0) * 0.018);
+    transformed.z += uWind * sin(uTime * 3.3 + wp.z * 5.0 + wp.y * 3.0) * 0.018;`,
+  grass: `vec2 root = vec2(0.0);
+    #ifdef USE_INSTANCING
+    root = instanceMatrix[3].xz;
+    #endif
+    float bend = uWind * max(0.0, transformed.y + 0.16) * (sin(uTime * 2.1 + root.x * 0.5 + root.y * 0.4) * 0.34 + sin(uTime * 0.7 + root.x * 0.11) * 0.2);
+    transformed.x += bend; transformed.z += bend * 0.5;`,
+  cloth: `float hang = 1.0 - uv.y;
+    transformed.z += uWind * hang * (sin(uTime * 3.0 + position.x * 3.0 + modelMatrix[3].x) * 0.11 + sin(uTime * 1.3 + modelMatrix[3].z) * 0.09);`,
+};
+export function seeThrough(m, sway, fore = false, ray = true) {
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uKid = SEE;
+    sh.uniforms.uKid = SEE; sh.uniforms.uTime = G.U.time; sh.uniforms.uWind = G.U.wind;
+    if (sway) sh.vertexShader = `uniform float uTime, uWind;\n${sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n{ ${SWAY[sway]} }`)}`;
+    if (sway === 'leaf' || sway === 'grass') sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    totalEmissiveRadiance += diffuseColor.rgb * vec3(0.8, 1.0, 0.55) * (0.06 + 0.22 * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.0));`);
     sh.vertexShader = `varying vec3 vSee;\n${sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
     vec4 seeAt = vec4(transformed, 1.0);
     #ifdef USE_INSTANCING
     seeAt = instanceMatrix * seeAt;
     #endif
     vSee = (modelMatrix * seeAt).xyz;`)}`;
-    sh.fragmentShader = `uniform vec3 uKid;\nvarying vec3 vSee;\n${sh.fragmentShader.replace('void main() {', `void main() {
-    if (vSee.y > 0.45) {
+    sh.fragmentShader = `uniform vec3 uKid;\nvarying vec3 vSee;\n${sh.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+    // Yere yakın yüzeyler biraz koyulaşır (ortam kapanması).
+    if (vSee.y > 0.07) diffuseColor.rgb *= mix(0.7, 1.0, smoothstep(0.05, 0.85, vSee.y));`).replace('void main() {', `void main() {
+    ${fore ? `// Kamera ile çocuk arasındaki direk ve taç kaldırılır; yalnız dibi kalır.
+    if (vSee.y > 0.8 && vSee.z > uKid.z + 1.6 && abs(vSee.x - uKid.x) < 11.0) discard;` : ''}
+    if (${ray ? 'vSee.y > 0.45' : 'false'}) {
       vec3 ray = uKid - cameraPosition;
       float along = dot(vSee - cameraPosition, ray) / dot(ray, ray);
       if (along > 0.0 && along < 0.9) {
@@ -54,17 +76,26 @@ export function seeThrough(m) {
       }
     }`)}`;
   };
-  m.customProgramCacheKey = () => 'see';
+  m.customProgramCacheKey = () => `see-${sway || ''}${fore ? '-f' : ''}${ray ? '' : '-n'}`;
   return m;
 }
 const mats = new Map();
 export const mat = (color, extra = {}) => {
   const k = `${color}:${JSON.stringify(extra, (key, v) => (v?.isTexture ? v.uuid : v))}`;
-  if (!mats.has(k)) mats.set(k, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra })));
+  const bumps = extra.map?.userData.normal;
+  if (!mats.has(k)) mats.set(k, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: bumps ? 1 : 0.85, ...(bumps ? { normalMap: bumps, roughnessMap: extra.map.userData.rough } : {}), ...extra })));
   return mats.get(k);
 };
+const leafMat = (color, fore = false) => { const k = `leaf:${color}:${fore}`; if (!mats.has(k)) mats.set(k, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.7 }), 'leaf', fore)); return mats.get(k); };
+/** Ön plana gelince seyrelen direk ve gövde. */
+const post = (color, extra = {}) => { const k = `fore:${color}`; if (!mats.has(k)) mats.set(k, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.6, ...extra }), undefined, true)); return mats.get(k); };
+/** Cilalı (ıslak taş, tekne boyası) yüzey. */
+const glossy = (color, extra = {}) => { const k = `gloss:${color}`; if (!mats.has(k)) mats.set(k, seeThrough(new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, clearcoat: 1, clearcoatRoughness: 0.12, ...extra }))); return mats.get(k); };
+export const windowMat = () => mat(0x8fd0ea, { roughness: 0.08, metalness: 0.35, emissive: 0x20485a });
+export const CHIMNEYS = [];
 let TEX;
-const textures = () => TEX || (TEX = {
+const textures = () => { if (!TEX) makeTextures(); return TEX; };
+const makeTextures = () => (TEX = {
   grass: speck(0x7fbf5a, [0x6aa847, 0x94d06c, 0x5f9c45, 0xa9d97a], 900, 2, 9, 14),
   sand: speck(0xf0d9a2, [0xe2c585, 0xfbe9bd, 0xd4b473], 800, 1, 4, 10),
   path: speck(0xd8b98a, [0xc4a272, 0xe8d0a6, 0xad8d63], 420, 4, 14, 1),
@@ -72,7 +103,7 @@ const textures = () => TEX || (TEX = {
   roof: stripes(0xffffff, 0xb9a99a, 8, 6, true),
   wood: stripes(0xffffff, 0x9b8a76, 6, 1, false),
   stone: stripes(0xffffff, 0x8f8a82, 5, 4, true),
-});
+}, Object.entries({ grass: [2.2, 0.95], sand: [2.4, 0.95], path: [2.6, 0.9], wall: [1.8, 0.9], roof: [3.5, 0.6], wood: [2.5, 0.65], stone: [3.5, 0.75] }).forEach(([k, v]) => G.relief(TEX[k], ...v)), TEX);
 
 const mesh = (g, m, x = 0, y = 0, z = 0, parent, shadow = true) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.castShadow = shadow; o.receiveShadow = true; parent?.add(o); return o; };
 export const box = (w, h, d, m, x, y, z, parent) => mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z, parent);
@@ -82,7 +113,7 @@ const group = (x, z, parent, ry = 0) => { const g = new THREE.Group(); g.positio
 
 // ——— yapılar ———
 /** Kiremit çatılı, pencereli ev; kapısı +z yönünde. */
-export function house(parent, { x, z, ry = 0, w = 4.4, d = 3.6, h = 2.6, wall = 0xfff1d8, roof = 0xd9694c, door = 0x8a5a3a, steps = false, sign }) {
+export function house(parent, { x, z, ry = 0, w = 4.4, d = 3.6, h = 2.6, wall = 0xfff1d8, roof = 0xd9694c, door = 0x8a5a3a, steps = false, sign, bare = false }) {
   const T = textures(), g = group(x, z, parent, ry);
   const base = steps ? 0.45 : 0;
   if (steps) { box(w + 0.3, base, d + 0.3, mat(0xbfb4a4, { map: T.stone }), 0, base / 2, 0, g); for (let i = 0; i < 3; i++) box(1.5, 0.15 * (3 - i), 0.3, mat(0xcfc4b2, { map: T.stone }), 0, 0.075 * (3 - i), d / 2 + 0.3 + i * 0.3, g); }
@@ -93,18 +124,21 @@ export function house(parent, { x, z, ry = 0, w = 4.4, d = 3.6, h = 2.6, wall = 
   const gable = new THREE.Shape([new THREE.Vector2(-d / 2, 0), new THREE.Vector2(d / 2, 0), new THREE.Vector2(0, rise - 0.05)]);
   for (const s of [-1, 1]) mesh(new THREE.ShapeGeometry(gable), mat(wall, { map: T.wall, side: THREE.DoubleSide }), s * w / 2, base + h, 0, g).rotation.y = s * Math.PI / 2;
   box(0.45, 0.9, 0.45, mat(0xb56a50, { map: T.stone }), w * 0.28, base + h + rise * 0.8, -0.4, g);
+  if (!bare) CHIMNEYS.push([x + Math.cos(ry) * w * 0.28 - Math.sin(ry) * 0.4, base + h + rise * 0.8 + 0.5, z - Math.sin(ry) * w * 0.28 - Math.cos(ry) * 0.4]);
+  if (!bare) {
   box(1.06, 1.76, 0.1, mat(0xfdf6e6), 0, base + 0.88, d / 2 + 0.02, g);
   box(0.9, 1.62, 0.12, mat(door, { map: T.wood }), 0, base + 0.81, d / 2 + 0.04, g);
   ball(0.055, mat(0xf2c85b, { metalness: 0.5, roughness: 0.3 }), 0.28, base + 0.82, d / 2 + 0.12, g, 8);
+  }
   const pane = (px, py, pz, turn) => {
     const q = group(px, pz, g, turn); q.position.y = py;
-    box(0.92, 0.92, 0.08, mat(0xfdf6e6), 0, 0, 0, q); box(0.76, 0.76, 0.1, mat(0x8fd0ea, { roughness: 0.2, emissive: 0x20485a }), 0, 0, 0, q);
+    box(0.92, 0.92, 0.08, mat(0xfdf6e6), 0, 0, 0, q); box(0.76, 0.76, 0.1, windowMat(), 0, 0, 0, q);
     box(0.78, 0.07, 0.12, mat(0xfdf6e6), 0, 0, 0, q); box(0.07, 0.78, 0.12, mat(0xfdf6e6), 0, 0, 0, q);
     for (const s of [-1, 1]) box(0.22, 0.92, 0.06, mat(0x5f9e8f, { map: T.wood }), s * 0.6, 0, 0.02, q);
     box(1.0, 0.18, 0.22, mat(0x9a6a46), 0, -0.55, 0.08, q);
     for (let i = 0; i < 5; i++) ball(0.09, mat([0xef6a6a, 0xffd25c, 0xf59ac0][i % 3]), -0.36 + i * 0.18, -0.43, 0.11, q, 8);
   };
-  for (const s of [-1, 1]) { pane(s * (w / 2 - 0.85), base + 1.45, d / 2 + 0.03, 0); pane(s * (w / 2 + 0.03), base + 1.45, -0.2, s * Math.PI / 2); }
+  for (const s of [-1, 1]) { if (!bare) pane(s * (w / 2 - 0.85), base + 1.45, d / 2 + 0.03, 0); pane(s * (w / 2 + 0.03), base + 1.45, -0.2, s * Math.PI / 2); }
   if (sign) { const t = canvasTex(256, (c, S) => { c.fillStyle = '#7a4d2c'; c.fillRect(0, 0, S, S); c.fillStyle = '#fff3d6'; c.font = 'bold 62px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; sign.split(' ').forEach((word, i, a) => c.fillText(word, S / 2, S / 2 + (i - (a.length - 1) / 2) * 70)); }); mesh(new THREE.PlaneGeometry(1.3, 0.7), mat(0xffffff, { map: t }), 0, base + 2.2, d / 2 + 0.1, g); }
   return g;
 }
@@ -125,10 +159,11 @@ export function bench(parent, x, z, ry = 0) {
 }
 export function lamp(parent, x, z) {
   const g = group(x, z, parent);
-  cyl(0.07, 0.11, 2.4, mat(0x3f5058, { metalness: 0.4 }), 0, 1.2, 0, g, 8);
-  const glow = new THREE.MeshStandardMaterial({ color: 0xfff1c4, emissive: 0xffc45a, emissiveIntensity: 0.15 });
-  mesh(new THREE.OctahedronGeometry(0.24), glow, 0, 2.55, 0, g, false);
-  cyl(0.02, 0.26, 0.22, mat(0x3f5058), 0, 2.85, 0, g, 6);
+  cyl(0.06, 0.1, 2.4, post(0x3f5058, { metalness: 0.6, roughness: 0.38 }), 0, 1.2, 0, g, 14);
+  const glow = seeThrough(new THREE.MeshStandardMaterial({ color: 0xfff1c4, emissive: 0xffc45a, emissiveIntensity: 0.15 }), undefined, true, false);
+  mesh(new THREE.SphereGeometry(0.21, 16, 12), glow, 0, 2.56, 0, g, false).scale.y = 1.15;
+  cyl(0.04, 0.29, 0.2, post(0x3f5058), 0, 2.86, 0, g, 16); cyl(0.13, 0.09, 0.09, post(0x3f5058), 0, 2.33, 0, g, 12);
+  glow.userData.at = [x, 2.56, z];
   return glow;
 }
 export function well(parent, x, z) {
@@ -161,7 +196,7 @@ export function fruitTree(parent, x, z, kind) {
   const g = group(x, z, parent), crown = new THREE.Group();
   cyl(0.2, 0.34, 1.7, mat(0x9a6a46, { map: textures().wood }), 0, 0.85, 0, g, 10);
   crown.position.y = 2.25; g.add(crown);
-  for (const [px, py, pz, r, c] of [[0, 0.25, 0, 1.15, 0x5aa84a], [-0.75, -0.1, 0.2, 0.75, 0x6cbb52], [0.75, -0.05, 0.15, 0.8, 0x4f9a44], [0.15, 0.85, 0.1, 0.72, 0x78c45a], [0, 0, -0.6, 0.8, 0x4a9242]]) mesh(leafGeo, mat(c), px, py, pz, crown).scale.setScalar(r);
+  for (const [px, py, pz, r, c] of [[0, 0.25, 0, 1.15, 0x5aa84a], [-0.75, -0.1, 0.2, 0.75, 0x6cbb52], [0.75, -0.05, 0.15, 0.8, 0x4f9a44], [0.15, 0.85, 0.1, 0.72, 0x78c45a], [0, 0, -0.6, 0.8, 0x4a9242]]) mesh(leafGeo, leafMat(c), px, py, pz, crown).scale.setScalar(r);
   const fruit = [[-0.85, -0.35, 0.8], [0.75, -0.3, 0.85], [0.05, 0.3, 1.13], [-0.35, 0.75, 0.8]].map(([px, py, pz]) => { const f = goods(kind); f.position.set(px, py, pz); crown.add(f); return f; });
   for (const f of fruit) mergeStatic(f, new Set());
   mergeStatic(crown, new Set(fruit));
@@ -176,8 +211,8 @@ export function goods(kind) {
 }
 function cypress(parent, x, z, s) {
   const g = group(x, z, parent); g.scale.setScalar(s);
-  cyl(0.12, 0.18, 0.9, mat(0x8a5f3e), 0, 0.45, 0, g, 8);
-  for (const [y, r, c] of [[1.5, 0.75, 0x3f8a52], [2.5, 0.62, 0x479858], [3.4, 0.45, 0x52a661]]) mesh(farLeaf, mat(c), 0, y, 0, g).scale.set(r, r * 1.35, r);
+  cyl(0.12, 0.18, 0.9, post(0x8a5f3e), 0, 0.45, 0, g, 8);
+  for (const [y, r, c] of [[1.5, 0.75, 0x3f8a52], [2.5, 0.62, 0x479858], [3.4, 0.45, 0x52a661]]) mesh(leafGeo, leafMat(c, true), 0, y, 0, g).scale.set(r, r * 1.35, r);
 }
 
 // ——— canlılar ve eşyalar ———
@@ -195,7 +230,7 @@ export function sapling(state) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   mesh(new THREE.CircleGeometry(0.8, 20), mat(state === 'iyi' ? 0x6e4a30 : 0xc29a6b, { map: textures().path }), 0, 0.04, 0, g, false).rotation.x = -Math.PI / 2;
   cyl(0.06, 0.1, 1.5, mat(0x9a6a46), 0, 0.75, 0, body, 8);
-  const green = mat(state === 'kuru' ? 0xc9b056 : 0x66bb4e), droop = state === 'kuru' ? -0.35 : 0;
+  const green = leafMat(state === 'kuru' ? 0xc9b056 : 0x66bb4e), droop = state === 'kuru' ? -0.35 : 0;
   for (const [x, y, z, r] of [[0, 1.75, 0, 0.42], [-0.35, 1.45, 0.1, 0.28], [0.36, 1.4, 0, 0.3], [0.05, 1.3, 0.3, 0.22]]) mesh(leafGeo, green, x, y + droop * Math.abs(x) - (state === 'kuru' ? 0.15 : 0), z, body).scale.set(r, r * (state === 'kuru' ? 0.6 : 1), r);
   if (state === 'yatik') body.rotation.z = 0.55;
   return g;
@@ -237,24 +272,64 @@ export function mergeStatic(root, keep) {
   }
 }
 
+// ——— liman ve asılı şeyler ———
+function harbour(root) {
+  const out = [], put = (x, z, ry, lift, g) => { g.position.set(x, -0.55, z); root.add(g); out.push({ g, ry, lift }); return g; };
+  const boat = new THREE.Group(), red = glossy(0xc9483a), white = glossy(0xf6efe0), wood = mat(0xb9804f, { map: textures().wood });
+  const hull = new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); { const a = hull.attributes.position; for (let i = 0; i < a.count; i++) { const z = a.getZ(i); a.setXYZ(i, a.getX(i) * (1 - 0.35 * z ** 4), a.getY(i), z); } hull.computeVertexNormals(); }
+  mesh(hull, red, 0, 0.42, 0, boat).scale.set(0.95, 0.72, 2.2);
+  const rimRing = mesh(new THREE.TorusGeometry(1, 0.07, 10, 48), white, 0, 0.43, 0, boat); rimRing.rotation.x = Math.PI / 2; rimRing.scale.set(0.95, 2.2, 1);
+  const deck = mesh(new THREE.CircleGeometry(0.93, 32), wood, 0, 0.3, 0, boat); deck.rotation.x = -Math.PI / 2; deck.scale.set(0.92, 2.12, 1);
+  for (const z of [-0.9, 0.5]) box(1.6, 0.09, 0.34, wood, 0, 0.44, z, boat);
+  cyl(0.05, 0.07, 2.5, wood, 0, 1.55, 0.95, boat, 10);
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.55, 8, 4).rotateY(Math.PI / 2), seeThrough(new THREE.MeshStandardMaterial({ color: 0xf2a23c, side: THREE.DoubleSide, roughness: 0.8 }), 'cloth')); flag.position.set(0, 2.5, 0.5); boat.add(flag);
+  put(9.5, 38, 1.2, 0, boat);
+  for (const [x, z, c] of [[3, 39.5, 0xf2a23c], [16, 36.6, 0xe4573f], [-31.5, 23.5, 0xf2a23c], [-37, 14, 0xe4573f]]) { const b = new THREE.Group(); ball(0.34, glossy(c), 0, 0.12, 0, b, 16); cyl(0.04, 0.04, 0.55, white, 0, 0.6, 0, b, 8); ball(0.09, white, 0, 0.9, 0, b, 10); put(x, z, x, 0, b); }
+  return out;
+}
+/** Bayrak dizileri (okul, bakkal) ve çamaşır ipi: rüzgârda sallanır; iş alanlarına konmaz. */
+function strings(root, taken) {
+  const out = [], rope = mat(0x6b5138), cloths = new Map();
+  const cloth = (color) => { if (!cloths.has(color)) cloths.set(color, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.9, side: THREE.DoubleSide }), 'cloth')); return cloths.get(color); };
+  const line = (a, b, n, sag, geo, colors, drop) => {
+    const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), at = (k) => A.clone().lerp(B, k).setY(A.y + (B.y - A.y) * k - Math.sin(Math.PI * k) * sag);
+    mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => at(i / 8))), 24, 0.018, 5), rope, 0, 0, 0, root, false);
+    for (let i = 0; i < n; i++) { const p = at((i + 0.5) / n), f = new THREE.Mesh(geo, cloth(colors[i % colors.length])); f.position.copy(p); f.position.y -= drop; f.rotation.y = -Math.atan2(B.z - A.z, B.x - A.x); f.castShadow = true; root.add(f); out.push(f); }
+  };
+  const flagGeo = new THREE.PlaneGeometry(0.34, 0.38, 3, 4); { const a = flagGeo.attributes.position; for (let i = 0; i < a.count; i++) a.setX(i, a.getX(i) * (0.08 + 0.92 * (a.getY(i) + 0.19) / 0.38)); }
+  const bunting = [0xe4573f, 0xf6d04d, 0x5a8fd6, 0x8dbb45];
+  line([-19.2, 3.05, 1.55], [-12.7, 3.05, 1.95], 13, 0.22, flagGeo, bunting, 0.2);
+  line([-0.7, 3.2, -13.05], [4.7, 3.2, -13.05], 11, 0.2, flagGeo, bunting, 0.2);
+  const sheet = new THREE.PlaneGeometry(0.62, 0.8, 6, 6);
+  for (const [x, z0, z1] of [[-19.6, 13.2, 17.4], [21.5, -16, -12.4]]) {
+    if (taken(x, (z0 + z1) / 2)) continue;
+    for (const z of [z0, z1]) cyl(0.06, 0.08, 1.9, mat(0x9a6a46, { map: textures().wood }), x, 0.95, z, root, 8);
+    line([x, 1.85, z0], [x, 1.85, z1], 4, 0.12, sheet, [0xfdf6e6, 0x9fc4e8, 0xf4b6a0, 0xfdf6e6], 0.42);
+  }
+  return out;
+}
+
 // ——— ada ———
-export function buildIsland(scene, keepClear = []) {
+export function buildIsland(scene, keepClear = [], floors = []) {
   const open = (x, z) => keepClear.every(([cx, cz]) => Math.hypot(x - cx, z - cz) > 6.5);
   const T = textures(), root = new THREE.Group(); scene.add(root);
   const disc = (r, m, y) => { const o = mesh(new THREE.CircleGeometry(r, 72), m, 0, y, 0, root, false); o.rotation.x = -Math.PI / 2; return o; };
-  disc(31.5, mat(0xffffff, { map: T.grass }), 0);
-  const beach = mesh(new THREE.RingGeometry(29.6, 34.5, 72), mat(0xffffff, { map: T.sand }), 0, 0.012, 0, root, false); beach.rotation.x = -Math.PI / 2;
-  mesh(new THREE.CylinderGeometry(34.5, 36, 1.2, 72, 1, true), mat(0xe2c585, { map: T.sand }), 0, -0.61, 0, root, false);
-  // Deniz: dalgalanan yüzey ve kıyıya yürüyen köpük halkaları.
-  const seaGeo = new THREE.RingGeometry(33.5, 140, 96, 14); seaGeo.rotateX(-Math.PI / 2);
-  const sea = mesh(seaGeo, new THREE.MeshStandardMaterial({ color: 0x55b7d6, roughness: 0.35, flatShading: true }), 0, -0.55, 0, root, false);
-  const foam = [0, 1, 2].map(() => { const f = new THREE.Mesh(new THREE.RingGeometry(0.985, 1, 96), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false })); f.rotation.x = -Math.PI / 2; f.position.y = -0.3; root.add(f); return f; });
+  disc(31.5, G.groundMaterial(T.grass), 0);
+  // Kumsal dışa doğru alçalıp suya girer.
+  const slopeY = (r) => (r <= 32.4 ? 0.012 : 0.012 - (r - 32.4) * 0.27);
+  const ringAt = (r0, r1, mtl, lift = 0, steps = 8) => { const o = mesh(new THREE.RingGeometry(r0, r1, 120, steps), mtl, 0, 0, 0, root, false); o.rotation.x = -Math.PI / 2; const a = o.geometry.attributes.position; for (let i = 0; i < a.count; i++) a.setZ(i, slopeY(Math.hypot(a.getX(i), a.getY(i))) + lift); o.geometry.computeVertexNormals(); return o; };
+  ringAt(29.6, 36.4, G.groundMaterial(T.sand, [1.0, 0.9, 0.74]), 0, 14);
+  // Islak kum şeridi: koyu, cilalı ve yumuşak kenarlı.
+  { const fade = canvasTex(64, (c, S) => { const g = c.createRadialGradient(S / 2, S / 2, S * 0.4565 * 0.98, S / 2, S / 2, S / 2); g.addColorStop(0, '#000'); g.addColorStop(0.5, '#fff'); g.addColorStop(1, '#fff'); c.fillStyle = g; c.fillRect(0, 0, S, S); });
+    fade.colorSpace = THREE.NoColorSpace; fade.wrapS = fade.wrapT = THREE.ClampToEdgeWrapping;
+    ringAt(32.5, 35.6, new THREE.MeshPhysicalMaterial({ color: 0x8a6c42, roughness: 0.45, clearcoat: 1, clearcoatRoughness: 0.1, transparent: true, opacity: 0.55, alphaMap: fade, depthWrite: false }), 0.008, 6); }
+  // Deniz: Gerstner dalgaları, sığda kostik, kıyıda köpük (hepsi gölgelendiricide).
+  const sea = mesh(G.seaGeometry(), G.waterMaterial(), 0, -0.55, 0, root, false);
+  sea.frustumCulled = false; sea.receiveShadow = false;
   // Irmak ve kemerli köprü.
   const w = RIVER.x1 - RIVER.x0, mid = (RIVER.x0 + RIVER.x1) / 2;
-  const waterTex = canvasTex(256, (c, S) => { c.fillStyle = '#5cbcd8'; c.fillRect(0, 0, S, S); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 4; c.lineCap = 'round'; for (let i = 0; i < 22; i++) { const x = rnd() * S, y = rnd() * S; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 8, y - 6, x + 20, y); c.stroke(); } });
-  waterTex.repeat.set(1, 12);
-  const river = mesh(new THREE.PlaneGeometry(w, 63), mat(0xffffff, { map: waterTex, roughness: 0.25 }), mid, 0.02, 0, root, false); river.rotation.x = -Math.PI / 2;
-  for (const x of [RIVER.x0, RIVER.x1]) for (let z = -29; z <= 29; z += 1.15) if (Math.abs(z - RIVER.z) > 2.2) ball(0.3 + rnd() * 0.2, mat(0xb9b2a4, { map: T.stone }), x + (rnd() - 0.5) * 0.3, 0.06, z + rnd() * 0.5, root, 7).scale.y = 0.55;
+  const river = mesh(new THREE.PlaneGeometry(w, 63), G.waterMaterial({ river: true }), mid, 0.02, 0, root, false); river.rotation.x = -Math.PI / 2;
+  for (const x of [RIVER.x0, RIVER.x1]) for (let z = -29; z <= 29; z += 1.15) if (Math.abs(z - RIVER.z) > 2.2) ball(0.3 + rnd() * 0.2, glossy(0x9d968a, { map: T.stone, normalMap: T.stone.userData.normal }), x + (rnd() - 0.5) * 0.3, 0.06, z + rnd() * 0.5, root, 12).scale.y = 0.55;
   const plank = mat(0xc58f5c, { map: T.wood }), span = w + 1.4;
   for (let i = 0; i < 22; i++) { const t = (i + 0.5) / 22, x = RIVER.x0 - 0.7 + span * t, y = Math.sin(Math.PI * t) * 1.2; const p = box(span / 22 + 0.03, 0.14, RIVER.half * 2 + 0.1, plank, x, y + 0.03, RIVER.z, root); p.rotation.z = Math.atan(Math.cos(Math.PI * t) * Math.PI * 1.2 / span); if (i % 3 === 0 || i === 21) for (const s of [-1, 1]) cyl(0.07, 0.07, 0.9, plank, x, y + 0.5, RIVER.z + s * RIVER.half, root, 8); }
   for (const s of [-1, 1]) { const rail = new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => new THREE.Vector3(RIVER.x0 - 0.6 + (span - 0.2) * i / 8, Math.sin(Math.PI * i / 8) * 1.2 + 0.95, RIVER.z + s * RIVER.half))); mesh(new THREE.TubeGeometry(rail, 30, 0.08, 8), plank, 0, 0, 0, root); }
@@ -284,7 +359,7 @@ export function buildIsland(scene, keepClear = []) {
   house(root, { x: 23, z: -8, ry: -0.5, wall: 0xfff1d8, roof: 0x4f8f8a }); block(23, -8, 2.6);
   stall(root, -2.2, -11.4, 0.25); block(-2.2, -11.4, 1.3);
   { const [x, z] = shift(3.4, 4.2); well(root, x, z); block(x, z, 1.2); }
-  { const [x, z] = shift(23.2, 2.4); fountain(root, x, z); block(x, z, 1.5); }
+  const fount = shift(23.2, 2.4); fountain(root, ...fount); block(...fount, 1.5);
   for (const [x0, z0, ry] of [[-13, 4.6, 0], [6.6, -6, -1.2], [18, 9, 2.6], [-1, 14, 3.1]]) { const [x, z] = shift(x0, z0); bench(root, x, z, ry); block(x, z, 0.8); }
   const lamps = [[-1.6, 0.4], [7.6, -3.6], [-10.4, 10.6], [18.2, -3.4], [1.4, -6]].map(([x0, z0]) => { const [x, z] = shift(x0, z0); block(x, z, 0.25); return lamp(root, x, z); });
   fence(root, -12.6, -3.6, -10.4, -4.8); fence(root, -20, 3, -20, 9); fence(root, 6, 17.6, 12.6, 17); fence(root, 17, -10.6, 20.4, -11.6);
@@ -293,26 +368,33 @@ export function buildIsland(scene, keepClear = []) {
   for (let i = 0; i < 46; i++) { const a = i * 2.39996, r = 24 + (i % 5) * 1.05, x = Math.cos(a) * r, z = Math.sin(a) * r; if (x > RIVER.x0 - 1.5 && x < RIVER.x1 + 1.5) continue; if (z > 17 && Math.abs(x) < 16) continue; if (!open(x, z) || taken(x, z)) continue; cypress(root, x, z, 0.8 + rnd() * 0.5); block(x, z, 0.55); }
   for (const [x, z] of [[-22, -13], [-6, -20], [8, -21], [20, 15], [6, -18], [-23, 12]]) { if (!open(x, z) || taken(x, z)) continue; cypress(root, x, z, 1.1); block(x, z, 0.6); }
   // Çiçek ve ot kümeleri (tek çizim çağrısı).
-  const clear = (x, z) => !(x > RIVER.x0 - 0.6 && x < RIVER.x1 + 0.6) && Math.hypot(x, z) < 28 && !solid.some((b) => Math.hypot(x - b.x, z - b.z) < b.r + 0.3);
-  const scatter = (geo, color, n, y, s0, s1, clump) => { const im = new THREE.InstancedMesh(geo, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.9 })), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0, cx = 0, cz = 0; for (let guard = 0; k < n && guard < n * 6; guard++) { if (guard % clump === 0) { cx = (rnd() - 0.5) * 54; cz = (rnd() - 0.5) * 54; } const x = cx + (rnd() - 0.5) * 2.2, z = cz + (rnd() - 0.5) * 2.2; if (!clear(x, z)) continue; const s = s0 + rnd() * (s1 - s0); q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s)); im.setMatrixAt(k++, m); } im.count = k; im.receiveShadow = true; root.add(im); };
+  const clear = (x, z) => !floors.some((f) => Math.abs(x - f.x) < f.w / 2 && Math.abs(z - f.z) < f.d / 2) && !(x > RIVER.x0 - 0.6 && x < RIVER.x1 + 0.6) && Math.hypot(x, z) < 28 && !solid.some((b) => Math.hypot(x - b.x, z - b.z) < b.r + 0.3);
+  const scatter = (geo, color, n, y, s0, s1, clump) => { const im = new THREE.InstancedMesh(geo, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.9 }), 'grass'), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0, cx = 0, cz = 0; for (let guard = 0; k < n && guard < n * 6; guard++) { if (guard % clump === 0) { cx = (rnd() - 0.5) * 54; cz = (rnd() - 0.5) * 54; } const x = cx + (rnd() - 0.5) * 2.2, z = cz + (rnd() - 0.5) * 2.2; if (!clear(x, z)) continue; const s = s0 + rnd() * (s1 - s0); q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s)); im.setMatrixAt(k++, m); } im.count = k; im.receiveShadow = true; root.add(im); };
   const tuft = new THREE.ConeGeometry(0.09, 0.32, 5);
   scatter(tuft, 0x5fa344, 650, 0.14, 0.6, 1.3, 8);
+  scatter(new THREE.ConeGeometry(0.04, 0.3, 3), 0x8fc55c, 900, 0.13, 0.6, 1.2, 14);
+  scatter(new THREE.DodecahedronGeometry(0.085, 0), 0xc9c0ae, 260, 0.02, 0.35, 1.1, 5);
   for (const c of [0xfff4f0, 0xffd25c, 0xf59ac0, 0x9db4ff]) scatter(new THREE.IcosahedronGeometry(0.09, 0), c, 90, 0.14, 0.7, 1.3, 9);
-  for (let i = 0; i < 30; i++) { const x = (rnd() - 0.5) * 50, z = (rnd() - 0.5) * 50; if (clear(x, z)) mesh(farLeaf, mat(i % 2 ? 0x56a046 : 0x6ab552), x, 0.2, z, root).scale.set(0.55, 0.38, 0.55); }
+  for (let i = 0; i < 30; i++) { const x = (rnd() - 0.5) * 50, z = (rnd() - 0.5) * 50; if (clear(x, z)) mesh(leafGeo, leafMat(i % 2 ? 0x56a046 : 0x6ab552), x, 0.2, z, root).scale.set(0.55, 0.38, 0.55); }
   // Bulutlar.
   const clouds = Array.from({ length: 7 }, (_, i) => { const c = group(-60 + i * 20, -60 - (i % 3) * 14, root); c.position.y = 14 + (i % 3) * 3; for (let k = 0; k < 4; k++) mesh(farLeaf, mat(0xffffff, { emissive: 0x8899aa }), k * 2 - 3, (k % 2) * 0.7, 0, c, false).scale.set(2, 1.3, 1.4); return c; });
 
-  mergeStatic(root, new Set([sea, ...foam, ...clouds, ...fruitTrees.map((f) => f.crown)]));
-  const base = seaGeo.attributes.position.array.slice();
-  let tick = 0;
+  // Yerdeki yumuşak gölgeler.
+  G.contact(root, [[-8.6, -1.6, 7.4, 6.4, 0.55], [-16, -0.5, 9.4, 6, 0.15], [2, -15, 8.6, 6], [9, 15, 7, 6, Math.PI + 0.4], [-9, 22, 7, 6, 2.9], [23, -8, 7, 6, -0.5], [-2.2, -11.4, 4, 2.4, 0.25],
+    ...solid.filter((b) => b.r >= 0.6 && b.r <= 1.5).map((b) => [b.x, b.z, b.r * 3.1])]);
+  const floats = harbour(root), lines = strings(root, taken);
+  mergeStatic(root, new Set([sea, ...clouds, ...fruitTrees.map((f) => f.crown), ...floats.map((f) => f.g), ...lines]));
   function update(t, dt) {
-    waterTex.offset.y = t * 0.06;
-    if (tick++ % 2 === 0) { const a = seaGeo.attributes.position; for (let i = 0; i < a.count; i++) a.setY(i, 0.22 * Math.sin(base[i * 3] * 0.22 + t * 1.4) + 0.14 * Math.sin(base[i * 3 + 2] * 0.31 - t)); a.needsUpdate = true; }
-    foam.forEach((f, i) => { const k = (t * 0.12 + i / 3) % 1; f.scale.setScalar(39 - k * 4.8); f.material.opacity = 0.75 * Math.sin(Math.PI * k); });
+    // Tekne ve yüzenler denizle aynı dalga formülüne biner.
+    for (const f of floats) {
+      const { x, z } = f.g.position, fx = Math.sin(f.ry), fz = Math.cos(f.ry), front = G.wave(x + fx, z + fz, t), back = G.wave(x - fx, z - fz, t), right = G.wave(x + fz * 0.6, z - fx * 0.6, t), left = G.wave(x - fz * 0.6, z + fx * 0.6, t);
+      f.g.position.y = -0.55 + (front + back + right + left) / 4 + f.lift;
+      f.g.rotation.set((back - front) / 2, f.ry, (right - left) / 1.2, 'YXZ');
+    }
     for (const c of clouds) { c.position.x += dt * 0.5; if (c.position.x > 70) c.position.x = -70; }
   }
   const see = (cam, kid) => { SEE.value.set(kid.x, kid.y + 1, kid.z); };
-  return { root, solid, fruitTrees, lamps, shop, update, sea, see };
+  return { root, solid, fruitTrees, lamps, shop, update, sea, see, bow: [[9.6, -0.35, 39.9]], fountain: fount };
 }
 
 /** İç mekânlar: Nermin Abla'nın dükkânı, Rafet Dede'nin evi (home), okul sınıfı (class). */
