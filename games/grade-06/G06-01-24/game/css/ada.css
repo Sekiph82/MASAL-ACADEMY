@@ -211,3 +211,6 @@ body:has(#ask.big) #use{right:calc(150px + env(safe-area-inset-right));bottom:ca
 #spots .num.show,#spots .pl.show{animation:none}
 #spots .num{font-size:28px;text-align:center}
 #banner{left:8%;right:8%}
+
+#spots .done{background:#ffe066;color:#141a2e;border:3px solid #141a2e;border-radius:16px;font-size:20px}
+#spots .done:disabled{opacity:.5}

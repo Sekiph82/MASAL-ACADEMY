@@ -512,7 +512,7 @@ function syncRoom(q) {
     const u = 4.6 / sp.want; let h = 0;
     s.bag.forEach((i, k) => { const v = sp.items[i].v * u, m = vb((b) => b.box(2.2, v * 0.94, 1.6, 0, v / 2, 0, BC[k % 6], { r: 0.1 })); put_(q, m, new V3(q.x, q.y + h, q.target.z)); const lb = label(sp.items[i].label, 0.55); lb.position.set(1.7, v / 2, 0); m.add(lb); h += v; if (!fresh && k === s.bag.length - 1) fall(m); });
     put_(q, vb((b) => b.box(0.16, 4.6, 0.16, -1.8, 2.3, 0, '#8a5a35', { r: 0.03 }).box(3.8, 0.12, 0.12, 0, 4.6, 0, '#ffe066', { r: 0.03 })), new V3(q.x, q.y, q.target.z));
-    put_(q, label(inUnit(sp.want, sp), 1.0, { color: '#ffe066' }), new V3(q.x, q.y + 5.4, q.target.z));
+    put_(q, label(sp.goal, 1.0, { color: '#ffe066' }), new V3(q.x, q.y + 5.4, q.target.z));
     return;
   }
   if (q.kind === 'V') return;
@@ -553,7 +553,7 @@ function roomStep(q, a, before, res) {
     H.combo = 0; ui.combo(0); sfx('spit'); card();
     if (q.kind === 'S' && o) { const p = q.spawn; st.hold = G.t + 2; G.noFallCost = true; unbox(q.boxes.find((b) => b.pad === o.i)); tw(0.6, (k) => { o.g.position.y = q.y - k * 3; }).then(() => { H.pos.copy(p); H.safe.copy(p); H.vx = H.vy = H.vz = 0; G.snapSoft = 1; G.noFallCost = false; }); }
     else if (q.kind === 'V') { const d = q.door; if (d) { const x = d.position.x; tw(0.4, (k) => { d.position.x = x + Math.sin(k * 30) * 0.12 * (1 - k); }); } }
-    else if (q.kind === 'N') { for (const m of q.dyn.slice(0, -2)) tw(0.6, (k) => { m.rotation.z = k * 1.2; m.position.x += k * 0.12; }); shake(0.4); }
+    else if (q.kind === 'N') { const tall = C.value(R.stepOf(s), res.chosen) > R.stepOf(s).want; if (tall) q.dyn.slice(0, -2).forEach((m, n) => { const x = m.position.x, y = m.position.y; tw(0.8, (k) => { m.rotation.z = -k * 1.5; m.position.x = x + k * (0.6 + n * 0.7); m.position.y = y + (q.y + 0.2 - y) * k * k; }); }); shake(tall ? 0.8 : 0.3); sfx(tall ? 'slam' : 'spit'); if (tall) pop3('DEVRİLDİ!', q.x, q.y + 5, q.target.z, { h: 0.9, color: '#ffb3c7' }); }
     else if (o) { pop3(q.kind === 'P' ? 'PTÜÜ!' : '✗', o.p.x, q.y + 2.6, o.p.z + 0.4, { h: 0.9, color: '#ffb3c7' }); parts.burst(o.p.x, o.p.y + 1, o.p.z, ['#8a93a8', '#c6d0e0'], 14, { up: 4 }); }
     wait(1.4).then(() => { if (!st) return; q.wait = false; q.key = null; sync(q); card(); }); return;
   }
@@ -878,7 +878,7 @@ function sentence() {
 const DAT = (n) => (n % 10 ? ['e', 'ye', 'e', 'e', 'e', 'ya', 'ye', 'e', 'a'][(n % 10) - 1] : n % 100 ? ['a', 'ye', 'a', 'a', 'ye', 'a', 'e', 'e', 'a'][((n % 100) / 10) - 1] : 'e');
 const sumText = (sp, bag) => `${bag.map((i) => sp.items[i].label).join(' × ')}${bag.length ? ' × ' : ''}? = ${sp.want}`;
 // Durum satırı başlıktaki birimle yazılır (başlıkta ilk geçen birim metre ise metre).
-const inUnit = (v, sp) => (/^[\d,]+ m\b/.test(sp.head) ? `${String(v / 100).replace('.', ',')} m` : `${v} cm`);
+const inUnit = (v, sp) => C.len(v, sp.unit || 'cm');
 function stateRow(q, sp) {
   const s = K.S, lv = level();
   if (q.soccer) return `<div class="state dots" aria-label="${s.step} gol">${s.item.map((_, i) => `<i class="${i < s.step ? 'on' : i === s.step ? 'now' : ''}">⚽</i>`).join('')}<span>${s.step + 1}. şut / ${s.item.length}</span></div>`;
@@ -987,6 +987,7 @@ function spotList(q) {
       const at = new V3(q.x + 3.4, q.y + 2, q.target.z), n = s.order.length, cols = n > 4 ? 2 : 1, rows = Math.ceil(n / cols);
       s.order.forEach((i, k) => add(`take-${i}`, at, { cls: `num b${k % 4}`, w: 132, h: 54, dx: (k % cols) * 140, dy: (Math.floor(k / cols) - (rows - 1) / 2) * 60, text: sp.items[i].label, aria: `${sp.items[i].label} bloğunu koy`, keep: true }));
       add('back', at, { cls: 'undo', w: 106, h: 48, dx: -126, text: 'Geri al', aria: 'Son bloğu geri al' });
+      add('check', at, { cls: 'done', w: 132, h: 56, dx: -140, dy: 64, text: 'Kule tamam', aria: 'Kulem tamam, ölç' });
       return out;
     }
     for (const o of q.items) add(`pick-${o.i}`, up(o.p, 1.2), { w: 92, h: 120, aria: `${sp.items[o.i].label} yazılı ${q.kind === 'M' ? 'TNT’yi patlat' : q.kind === 'C' ? 'sandığı aç' : q.kind === 'S' ? 'taşa atla' : 'küpü ver'}` });

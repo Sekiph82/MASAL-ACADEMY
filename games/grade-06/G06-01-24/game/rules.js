@@ -117,7 +117,7 @@
     return st.mode !== 'product' || bag.every((i) => st.items[i].v !== 4 && st.items[i].v !== 6);
   };
   const MAX_BAG = 24;
-  const bridge = (st) => st.way === 'carry' && (st.target === 'gap' || st.target === 'tower');
+  const bridge = (st) => st.way === 'carry' && st.target === 'gap';
   /** Canavara giden sayı: doğruysa yutar, taştıysa geri çevirir, eksikse bekler. */
   function eat(S, i) {
     const st = stepOf(S);
@@ -190,7 +190,7 @@
       if (id === 'listen' || S.done) return;
       if (id === 'hint') {
         S.hint += 1;
-        S.say = { tone: 'hint', text: task(S).hint };
+        S.say = { tone: 'hint', text: stepOf(S).hint || task(S).hint };
         emit(S, { type: 'hint_used', payload: { levelId: level(S).id, taskId: taskId(S), hintLevel: S.hint } });
         return;
       }
@@ -202,7 +202,7 @@
       if (id.startsWith('feed-')) { eat(S, i); return; }
       if (id.startsWith('take-')) { S.hold = i; return; }
       if (id === 'put' && st.way === 'feed') { eat(S, S.hold); return; }
-      if (id === 'put') { S.bag.push(S.hold); S.hold = null; if (bridge(st) && C.value(st, S.bag) >= st.want) judge(S, C.value(st, S.bag) === st.want, S.bag.slice()); return; }
+      if (id === 'put') { S.bag.push(S.hold); S.hold = null; if ((bridge(st) && C.value(st, S.bag) >= st.want) || (st.target === 'tower' && C.value(st, S.bag) > st.want)) judge(S, C.value(st, S.bag) === st.want, S.bag.slice()); return; }
       if (id === 'drop') { S.hold = null; return; }
       if (id === 'back') { S.bag.pop(); return; }
       if (id.startsWith('hit-')) { const k = S.bag.indexOf(i); if (k < 0) S.bag.push(i); else S.bag.splice(k, 1); return; }

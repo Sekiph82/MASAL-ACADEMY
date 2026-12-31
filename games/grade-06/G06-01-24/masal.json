@@ -126,15 +126,14 @@
     },
     {
       "levelId": "G06-01-24-L10",
-      "title": "TNT Duvarı 2: Duvar blokları",
+      "title": "TNT Duvarı 2: Asal çarpan duvarı",
       "phase": "guided",
       "outcomeIds": [
         "G6-MAT-3"
       ],
       "errorCodes": [
-        "E_T21_TOPLA",
-        "E_T21_EKSIK",
-        "E_T21_CEVRE"
+        "E_T21_ASAL",
+        "E_T21_CARPIM"
       ]
     },
     {
@@ -151,14 +150,15 @@
     },
     {
       "levelId": "G06-01-24-L12",
-      "title": "TNT Duvarı 4: Eksik çarpan",
+      "title": "TNT Duvarı 4: Farklı asallar",
       "phase": "independent",
       "outcomeIds": [
         "G6-MAT-3"
       ],
       "errorCodes": [
-        "E_T22_CIKAR",
-        "E_T22_CARPAN"
+        "E_T22_TEKRAR",
+        "E_T22_BOLEN",
+        "E_T22_SAYI"
       ]
     },
     {
@@ -198,7 +198,7 @@
     },
     {
       "levelId": "G06-01-24-L16",
-      "title": "Batan Taşlar 4: Kalansız taş",
+      "title": "Batan Taşlar 4: Çifte kural taşı",
       "phase": "independent",
       "outcomeIds": [
         "G6-MAT-2"
@@ -209,12 +209,13 @@
     },
     {
       "levelId": "G06-01-24-L17",
-      "title": "Kasa 1: Dengeli sal",
+      "title": "Kasa 1: Ters işlem kasası",
       "phase": "guided",
       "outcomeIds": [
         "G6-MAT-9"
       ],
       "errorCodes": [
+        "E_T14_CARP",
         "E_T14_DENGE",
         "E_T14_SONUC"
       ]
@@ -233,25 +234,28 @@
     },
     {
       "levelId": "G06-01-24-L19",
-      "title": "Kasa 3: Eksik çarpan kasası",
+      "title": "Kasa 3: Örüntü kasası",
       "phase": "independent",
       "outcomeIds": [
         "G6-MAT-9"
       ],
       "errorCodes": [
-        "E_T25_CIKAR",
+        "E_T25_KURAL",
+        "E_T25_ADIM",
         "E_T25_SONUC"
       ]
     },
     {
       "levelId": "G06-01-24-L20",
-      "title": "Kasa 4: Ortak kumbara",
+      "title": "Kasa 4: İfade kasası",
       "phase": "independent",
       "outcomeIds": [
         "G6-MAT-9"
       ],
       "errorCodes": [
-        "E_T26_ARTI",
+        "E_T26_CARP",
+        "E_T26_SIRA",
+        "E_T26_CIKAR",
         "E_T26_SONUC"
       ]
     },
@@ -376,14 +380,13 @@
     },
     {
       "levelId": "G06-01-24-L31",
-      "title": "Big Burpo 2: Burpo’nun eşitliği",
+      "title": "Big Burpo 2: Burpo’nun kuralı",
       "phase": "independent",
       "outcomeIds": [
         "G6-MAT-9"
       ],
       "errorCodes": [
-        "E_T30_TOPLA",
-        "E_T30_YAKIN"
+        "E_T30_KURAL"
       ]
     }
   ],
@@ -412,6 +415,7 @@
     "E_T11_UZUN": "G06-01-24-L06",
     "E_T12_KOVA": "G06-01-24-L21",
     "E_T13_PAY": "G06-01-24-L05",
+    "E_T14_CARP": "G06-01-24-L17",
     "E_T14_DENGE": "G06-01-24-L17",
     "E_T14_SONUC": "G06-01-24-L17",
     "E_T15_GRUP": "G06-01-24-L18",
@@ -426,16 +430,19 @@
     "E_T20_YUZDE": "G06-01-24-L08",
     "E_T20_PAY": "G06-01-24-L08",
     "E_T31_ADET": "G06-01-24-L27",
-    "E_T21_TOPLA": "G06-01-24-L10",
-    "E_T21_EKSIK": "G06-01-24-L10",
-    "E_T21_CEVRE": "G06-01-24-L10",
-    "E_T22_CIKAR": "G06-01-24-L12",
-    "E_T22_CARPAN": "G06-01-24-L12",
+    "E_T21_ASAL": "G06-01-24-L10",
+    "E_T21_CARPIM": "G06-01-24-L10",
+    "E_T22_TEKRAR": "G06-01-24-L12",
+    "E_T22_BOLEN": "G06-01-24-L12",
+    "E_T22_SAYI": "G06-01-24-L12",
     "E_T23_SON": "G06-01-24-L14",
     "E_T24_KALAN": "G06-01-24-L16",
-    "E_T25_CIKAR": "G06-01-24-L19",
+    "E_T25_KURAL": "G06-01-24-L19",
+    "E_T25_ADIM": "G06-01-24-L19",
     "E_T25_SONUC": "G06-01-24-L19",
-    "E_T26_ARTI": "G06-01-24-L20",
+    "E_T26_CARP": "G06-01-24-L20",
+    "E_T26_SIRA": "G06-01-24-L20",
+    "E_T26_CIKAR": "G06-01-24-L20",
     "E_T26_SONUC": "G06-01-24-L20",
     "E_T27_PARCA": "G06-01-24-L23",
     "E_T27_KALAN": "G06-01-24-L23",
@@ -445,8 +452,7 @@
     "E_T29_BUYUK": "G06-01-24-L30",
     "E_T29_BOLMEZ": "G06-01-24-L30",
     "E_T29_KAT": "G06-01-24-L30",
-    "E_T30_TOPLA": "G06-01-24-L31",
-    "E_T30_YAKIN": "G06-01-24-L31"
+    "E_T30_KURAL": "G06-01-24-L31"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

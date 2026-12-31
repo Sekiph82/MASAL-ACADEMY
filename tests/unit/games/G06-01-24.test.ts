@@ -80,17 +80,6 @@ describe('G06-01-24 birinci dünya', () => {
       if (s.way === 'carry') expect(sum(s, s.solution), at).toBe(s.want);
     }
   });
-  it('durak cevapları bağımsız hesapla tutar', () => {
-    const n = (s: any) => Number(String(s.items[s.answer].label).split(' ')[0].split('/')[0]);
-    for (let v = 0; v < 5; v++) {
-      const one = (key: string, id: string) => C.stop(key, id, v)[0];
-      expect([2, 3].every((d) => n(one('M', 'T07')) % d !== 0 || n(one('M', 'T07')) === d)).toBe(true);
-      const w = one('M', 'T21'); expect(n(w)).toBe(w.wall[0] * w.wall[1]);
-      expect(n(one('S', 'T03')) % 6).toBe(0); expect(n(one('S', 'T23')) % 4).toBe(0); expect(n(one('S', 'T08')) % 45).toBe(0);
-      const [a, b] = one('P', 'T29').title.match(/\d+/g).map(Number); expect(n(one('P', 'T29'))).toBe(gcd(a, b));
-      for (const id of ['T14', 'T25']) { const s = one('V', id), [x, t] = s.title.match(/\d+/g).map(Number); expect(id === 'T14' ? x + s.want : x * s.want).toBe(t); }
-    }
-  });
   it('dünya bitince istenen küçük oyun yeniden açılır ve bitince dünya yine tamamdır', () => {
     const S = R.init(5); let n = 0; while (!S.done && n++ < 4000) step(S);
     R.apply(S, { id: 'replay-M' }); expect(S.done).toBe(false); expect(R.level(S).stop).toBe('M');
@@ -155,7 +144,7 @@ describe('G06-01-24 kurallar', () => {
   });
   it('yanlış taş 6 ile bölünme hatasını adlandırır ve aynı sırada kalır', () => {
     const S = R.init(3); toTask(S, 2);
-    const s = R.stepOf(S); R.apply(S, { id: `pick-${s.items.findIndex((i: any) => i.v % 6 !== 0)}` });
+    const s = R.stepOf(S); R.apply(S, { id: `pick-${s.items.findIndex((_: any, i: number) => i !== s.answer)}` });
     expect(S.events[0].payload.errorCode).toMatch(/^E_T03_/); expect(S.step).toBe(0);
   });
   it('kayıt geri yüklenince aynı görev sürer, bozuk ya da eski kayıt reddedilir', () => {
@@ -206,5 +195,132 @@ describe('G06-01-24 paket', () => {
     const html = readFileSync(join(dir, 'index.html'), 'utf8');
     expect(html).toContain('assets/era/logo-era.webp'); expect(html).toContain('alt="ERA Academy"');
     expect(readFileSync(join(dir, 'assets/era/logo-era.webp')).equals(readFileSync(join(dir, '../../../../apps/academy/public/brand/logo-era.webp')))).toBe(true);
+  });
+});
+
+// İkinci, bağımsız çözücü: yalnız ekrandaki başlığı ve seçenek yazısını okur; üreticinin içindeki doğru cevabı kullanmaz.
+const ints = (s: string) => (s.match(/\d+/g) || []).map(Number);
+const isPrime = (n: number) => n > 1 && !Array.from({ length: Math.max(0, n - 2) }, (_, i) => i + 2).some((d) => n % d === 0);
+const primesOf = (n: number) => { const f: number[] = []; for (let p = 2; n > 1; p++) while (n % p === 0) { f.push(p); n /= p; } return f; };
+const digitSum = (n: number) => String(n).split('').reduce((a, d) => a + Number(d), 0);
+const lcm = (a: number, b: number) => (a * b) / gcd(a, b);
+const rule = (l: string) => { const m = l.match(/^(\d*)n(?: ([+−]) (\d+))?$/)!; const a = Number(m[1] || 1), b = m[2] ? (m[2] === '+' ? 1 : -1) * Number(m[3]) : 0; return (n: number) => a * n + b; };
+const tableRow = (t: string) => (t.startsWith('Tablo') ? [...t.matchAll(/→(\d+)/g)].map((m) => Number(m[1])) : ints(t.split(t.includes('→') ? 'taş:' : ':')[1]));
+
+/** Seçenek doğru mu? Başlıktaki verilerden hesaplanır. */
+function truth(id: string, title: string): (label: string) => boolean {
+  const x = ints(title);
+  switch (id) {
+    case 'T07': return (l) => isPrime(Number(l));
+    case 'T21': { const n = x[0]; return (l) => { const f = l.split(' × ').map(Number); return f.every(isPrime) && f.reduce((a, b) => a * b, 1) === n; }; }
+    case 'T10': return (l) => ints(l)[0] === gcd(x[0], x[1]);
+    case 'T22': return (l) => Number(l) === new Set(primesOf(x[0])).size;
+    case 'T03': return (l) => Number(l) % 6 === 0;
+    case 'T23': return (l) => Number(l) % 4 === 0;
+    case 'T08': return (l) => Number(l) % 45 === 0;
+    case 'T24': { const k = title.startsWith('İki') || title.startsWith('Hem') || title.startsWith('Hangi') ? x.slice(0, 2) : x; return (l) => Number(l) % k[0] === 0 && Number(l) % k[1] === 0; }
+    case 'T12': { const d = Number(title.match(/1\/(\d+)/)![1]), l_ = ints(title.replace(/1\/\d+/, ''))[0]; return (l) => Number(l) === l_ * d; }
+    case 'T18': { const m = Number(title.match(/(\d+) (?:m|metrelik)\b/)![1]), k = x.find((v, i) => i !== x.indexOf(m))!; return (l) => l === `${m}/${k} m`; }
+    case 'T27': { const [, a, b] = title.match(/(\d+)\/(\d+)/)!.map(Number), n = ints(title.replace(/\d+\/\d+/, ''))[0]; return (l) => Number(l) * b === n * a; }
+    case 'T28': { const p = Number(title.match(/%(\d+)/)![1]), n = ints(title.replace(/%\d+/, ''))[0]; return (l) => Number(l) * 100 === n * p; }
+    case 'T29': return (l) => Number(l) === gcd(x[0], x[1]);
+    case 'T30': { const row = tableRow(title); return (l) => { const f = rule(l); return row.every((v, i) => f(i + 1) === v); }; }
+    case 'T13': { const a = Math.min(x[0], x[1]), b = Math.max(x[0], x[1]); return (l) => { const [p, q] = l.split('/').map(Number); return p * b === a * q; }; }
+    case 'T11': { const p = Number(title.match(/%(\d+)/)![1]), n = ints(title.replace(/%\d+/, ''))[0]; return (l) => ints(l)[0] * 100 === n * p; }
+    case 'T16': { const p = Number(title.match(/%(\d+)/)![1]), n = ints(title.replace(/%\d+/, ''))[0]; return (l) => ints(l)[0] * 100 === n * (100 - p); }
+    case 'T20': { const p = Number(title.match(/%(\d+)/)![1]), [n, k] = ints(title.replace(/%\d+/, '')); return (l) => Number(l) * k * 100 === n * (100 - p); }
+  }
+  throw new Error(`çözücü yok: ${id}`);
+}
+/** Yanlışın nedeni o sayı için doğru mu? */
+function reasonHolds(id: string, title: string, label: string, code: string, text: string) {
+  const bad: string[] = [], w = Number(label), x = ints(title), ok = (c: boolean, why: string) => { if (!c) bad.push(`${why} :: ${title} / ${label} / ${text}`); };
+  for (const m of text.matchAll(/(\d+) = ((?:\d+ × )+\d+)/g)) ok(Number(m[1]) === m[2].split(' × ').reduce((a, b) => a * Number(b), 1), 'çarpım');
+  for (const m of text.matchAll(/((?:\d+ × )+\d+) = (\d+), (\d+) etmez/g)) ok(m[1].split(' × ').reduce((a, b) => a * Number(b), 1) === Number(m[2]) && m[2] !== m[3], 'etmez');
+  for (const m of text.matchAll(/(\d+), (\d+)’\S+ bölünmez: (\d+) artar/g)) ok(Number(m[1]) % Number(m[2]) === Number(m[3]) && Number(m[3]) > 0, 'kalan');
+  for (const m of text.matchAll(/rakam toplamı (\d+)/g)) ok(digitSum(w) === Number(m[1]), 'rakam toplamı');
+  for (const m of text.matchAll(/(\d+) asal değil/g)) ok(!isPrime(Number(m[1])), 'asal değil');
+  if (code === 'UC' || code === 'IKI' || code === 'HIC') ok(code === 'UC' ? w % 2 === 1 && w % 3 === 0 || (w % 2 === 1 && w % 3 === 0) : code === 'IKI' ? w % 2 === 0 && w % 3 !== 0 : w % 2 === 1 && w % 3 !== 0, code);
+  if (id === 'T23') ok(Number(label.slice(-2)) % 4 !== 0 && text.includes(label.slice(-2)), 'son iki rakam');
+  if (id === 'T08') ok(text.includes('0 ya da 5') ? w % 5 !== 0 : w % 5 === 0 && w % 9 !== 0, '9 ve 5');
+  if (id === 'T29') { const [a, b] = x; if (code === 'BUYUK') ok(a % w === 0 && b % w === 0 && w < gcd(a, b), 'daha büyüğü var'); if (code === 'BOLMEZ') ok(a % w !== 0 || b % w !== 0, 'bölmez'); if (code === 'KAT') ok(w > a, 'büyük'); }
+  if (id === 'T10') { const [a, b] = x, v = ints(label)[0]; if (code === 'KARO') ok(a % v === 0 && b % v === 0 && v < gcd(a, b), 'daha büyüğü var'); else ok(a % v !== 0 || b % v !== 0, 'bölmez'); }
+  if (id === 'T22') { const f = primesOf(x[0]); if (code === 'TEKRAR') ok(w === f.length, 'tekrarlı'); if (code === 'BOLEN') ok(w === Array.from({ length: x[0] }, (_, i) => i + 1).filter((d) => x[0] % d === 0).length, 'bölen sayısı'); ok(text.includes([...new Set(f)].join(', ')), 'asal listesi'); }
+  if (id === 'T30') { const m = text.match(/n = (\d+) için .* = (-?\d+), tabloda (\d+)/)!, row = tableRow(title); ok(rule(label)(Number(m[1])) === Number(m[2]) && row[Number(m[1]) - 1] === Number(m[3]) && m[2] !== m[3], 'kural'); }
+  if (id === 'T27' && code === 'PARCA') { const b = Number(title.match(/\d+\/(\d+)/)![1]), n = ints(title.replace(/\d+\/\d+/, ''))[0]; ok(w * b === n, 'bir parça'); }
+  if ((id === 'T27' || id === 'T28') && code === 'KALAN') { const right = [...Array(1000).keys()].find((v) => truth(id, title)(String(v)))!; ok(w === ints(title.replace(/\d+\/\d+|%\d+/, ''))[0] - right, 'geriye kalan'); }
+  if (id === 'T12') { const m = text.match(/(\d+) bardak (\d+) litre eder/); if (m) ok(Number(m[1]) === Number(m[2]) * Number(title.match(/1\/(\d+)/)![1]), 'litre'); }
+  return bad;
+}
+/** Kasanın cevabı başlıktan. */
+function dialAnswer(id: string, t: string) {
+  const x = ints(t);
+  if (id === 'T14') { const [a, b, r] = x; return (r - b) * a; }
+  if (id === 'T15') { const [k, e, r] = x; return (r - e) / k; }
+  if (id === 'T25') { let row: number[], m: number; if (t.startsWith('Adım')) { row = x.slice(4, 8); m = x[8]; } else if (t.startsWith('Örüntü')) { row = x.slice(0, 4); m = x[4]; } else { row = [...t.matchAll(/→(\d+)/g)].map((z) => Number(z[1])); m = x[x.length - 1]; } const d = row[1] - row[0]; expect(row[3] - row[2]).toBe(d); return row[0] + (m - 1) * d; }
+  const f = rule(t.match(/\d*n [+−] \d+/)![0]), m = t.match(/n = (\d+)/);
+  if (m) return f(Number(m[1]));
+  const target = Number((t.match(/= (\d+) ise/) || t.match(/(\d+) koltuk kaçıncı/))![1]);
+  return [...Array(200).keys()].find((n) => f(n) === target)!;
+}
+const MMS: Record<string, number> = { mm: 1, cm: 10, m: 1000, km: 1000000 };
+const toMM = (s: string) => { const [n, u] = s.split(' '); return Math.round(Number(n.replace(',', '.')) * MMS[u]); };
+
+describe('G06-01-24 ikinci çözücü: her sorunun her seçeneği', () => {
+  const N = 70; // durak başına soru dizisi; tekrarlar da bunlardan gelir
+  it('seçmeli sorularda tam bir doğru seçenek vardır, anahtar odur ve her yanlışın nedeni o sayı için doğrudur', () => {
+    const bad: string[] = []; let options = 0, questions = 0;
+    for (const [key, d] of Object.entries(C.STOPS) as [string, any][]) if (!'NV'.includes(key)) for (const id of d.ids) for (let v = 0; v < N; v++) for (const s of C.stop(key, id, v)) {
+      questions++; options += s.items.length;
+      const f = truth(id, s.title), right = s.items.map((i: any) => i.label).filter(f);
+      if (right.length !== 1 || right[0] !== s.items[s.answer].label) bad.push(`${id} ${s.title}: doğru=${right.join(',')} anahtar=${s.items[s.answer].label}`);
+      if (new Set(s.items.map((i: any) => i.label)).size !== (key === 'F' ? 3 : 4)) bad.push(`${id} ${s.title}: seçenek ${s.items.map((i: any) => i.label)}`);
+      for (const i of s.items) if (i.err) bad.push(...reasonHolds(id, s.title, i.label, i.err[0], i.err[1]));
+      if (!s.hint || !s.ask) bad.push(`${id} ipucu yok`);
+    }
+    expect(bad.slice(0, 12)).toEqual([]);
+    expect(questions).toBeGreaterThan(3000); expect(options).toBeGreaterThan(12000);
+  });
+  it('kasanın cevabı başlıktan hesaplananla aynıdır', () => {
+    for (const id of C.STOPS.V.ids) for (let v = 0; v < N; v++) for (const s of C.stop('V', id, v)) { expect(s.want, `${id} ${s.title}`).toBe(dialAnswer(id, s.title)); expect(Number.isInteger(s.want) && s.want > 0 && s.want < 1000, s.title).toBe(true); }
+  });
+  it('canavar sorularında tam bir doğru blok vardır', () => {
+    for (const id of C.MONSTERS.concat('T06')) for (let v = 0; v < C.TASKS.find((t: any) => t.id === id).variants; v++) {
+      const [a1, b1] = ints(C.monster(id, v)[0].head);
+      C.monster(id, v).forEach((s: any, k: number) => {
+        if (s.mode !== 'one') { expect(s.items.filter((i: any) => isPrime(i.v)).length).toBeGreaterThan(0); expect(s.solution.reduce((p: number, i: number) => p * s.items[i].v, 1)).toBe(ints(s.big)[0]); return; }
+        const want = id === 'T04' ? (k ? (a1 + b1) / gcd(a1, b1) : gcd(a1, b1)) : lcm(a1, b1);
+        expect(s.items.filter((i: any) => i.v === want), `${id} v${v} ${s.big}`).toHaveLength(1);
+        expect(s.want).toBe(want);
+      });
+    }
+  });
+  it('kulede blok yazıları değerleriyle aynıdır, çözüm hedefi tam verir, hedef yazısı yalnız verileni söyler', () => {
+    for (const id of C.STOPS.N.ids) for (let v = 0; v < N; v++) {
+      const s = C.stop('N', id, v)[0], at = `${id} v${v} ${s.title}`, unit = MMS[s.unit];
+      for (const i of s.items) expect(toMM(i.label), at + i.label).toBe(i.v * unit);
+      const sum_ = s.solution.reduce((n: number, i: number) => n + s.items[i].v * unit, 0);
+      expect(sum_, at).toBe(s.want * unit);
+      if (id === 'T05') { const built = toMM(s.ask.match(/^[\d,]+ \S+/)![0]); expect(sum_, at).toBe(toMM(s.goal) - built); expect(s.goal, at).not.toBe(C.len(s.want, s.unit)); }
+      else if (id === 'T19') { const [a, b] = s.goal.split(' + '); expect(sum_, at).toBe(toMM(a) + toMM(b)); }
+      else expect(toMM(s.goal), at).toBe(sum_);
+      if (id !== 'T19') expect(new Set(s.items.map((i: any) => i.v)).size, at).toBe(s.items.length);
+    }
+  });
+  it('her tekrar yeni bir sorudur: bir görevin ilk 20 sorusunun başlığı farklıdır', () => {
+    for (const [key, d] of Object.entries(C.STOPS) as [string, any][]) for (const id of d.ids) {
+      const t = Array.from({ length: 8 }, (_, v) => C.stop(key, id, v)).flat().slice(0, 20).map((s: any) => s.title + (s.items || []).map((i: any) => i.label).sort().join() + (key === 'N' ? s.ask : ''));
+      expect(new Set(t).size, `${key} ${id}`).toBe(t.length);
+    }
+  });
+  it('uzunluk yazımı: mm, cm, m, km', () => {
+    expect(C.len(950, 'mm')).toBe('950 mm'); expect(C.len(40, 'cm')).toBe('40 cm'); expect(C.len(240, 'cm')).toBe('2,4 m'); expect(C.len(90, 'cm')).toBe('90 cm'); expect(C.len(1200, 'cm')).toBe('12 m');
+    expect(C.len(1550, 'm')).toBe('1,55 km'); expect(C.len(550, 'm')).toBe('550 m'); expect(C.len(2.5, 'km')).toBe('2,5 km'); expect(C.len(12, 'mm')).toBe('12 mm');
+  });
+  it('sayı ekleri okunuşa göre gelir', () => {
+    expect([40, 60, 42, 56].map((n) => C.ek(n, 'acc'))).toEqual(['40’ı', '60’ı', '42’yi', '56’yı']);
+    expect([30, 20, 14, 40, 22].map((n) => C.ek(n, 'poss'))).toEqual(['30’u', '20’si', '14’ü', '40’ı', '22’si']);
+    expect([3, 4, 6, 9, 10, 100].map((n) => C.ek(n, 'dat'))).toEqual(['3’e', '4’e', '6’ya', '9’a', '10’a', '100’e']);
+    expect([6, 3].map((n) => C.ek(n, 'gen'))).toEqual(['6’nın', '3’ün']); expect(C.ek(24, 'abl')).toBe('24’ten');
   });
 });
