@@ -463,7 +463,7 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
   // Çiçek: sap, iki yaprak, beş taç ve göbek; yerde taş gibi görünmesin diye.
   const flower = (petal) => {
     const pos = [], nor = [], col = [], c = new THREE.Color();
-    const add = (geo, hex, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0) => { const g = geo.toNonIndexed(); g.scale(sx, sy, sz); g.rotateZ(rz); g.translate(x, y, z); c.setHex(hex); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); };
+    const add = (geo, hex, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0) => { const g = geo.index ? geo.toNonIndexed() : geo; g.scale(sx, sy, sz); g.rotateZ(rz); g.translate(x, y, z); c.setHex(hex); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); };
     add(new THREE.CylinderGeometry(0.014, 0.018, 0.34, 4), 0x4f8a34, 0, 0.03, 0);
     for (const s of [-1, 1]) add(new THREE.OctahedronGeometry(0.07), 0x5f9c40, s * 0.06, -0.04, 0, 1.3, 0.25, 0.7, s * 0.6);
     for (let i = 0; i < 5; i++) add(new THREE.OctahedronGeometry(0.06), petal, Math.cos(i * 1.2566) * 0.062, 0.22, Math.sin(i * 1.2566) * 0.062, 1, 0.45, 1);

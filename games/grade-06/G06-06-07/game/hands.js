@@ -148,7 +148,7 @@ export function makeHands(ctx) {
   /** Art arda kısa hareketler (tıklatma, adım): aynı halkada 2,5 sn içinde sayılır. */
   function count() {
     const now = performance.now();
-    taps = { id: g.id, n: taps.id === g.id && now - taps.at < 2500 ? taps.n + 1 : 1, at: now };
+    taps = { id: g.id, n: taps.id === g.id && now - taps.at < (g.hand === 'haul' ? 4500 : 2500) ? taps.n + 1 : 1, at: now };
     fill(taps.n / (g.hand === 'steps' || g.hand === 'haul' ? 3 : Number(g.el.dataset.n || 2)));
     const n = taps.n;
     if (n >= (g.hand === 'steps' || g.hand === 'haul' ? 3 : Number(g.el.dataset.n || 2))) taps = { id: null, n: 0, at: 0 }; else ctx.play('select');

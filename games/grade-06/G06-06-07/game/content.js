@@ -753,7 +753,7 @@
     hints: ['Nermin Abla’ya üç sözü de sor.', 'Sözün anlamını yerle eşleştir.'],
   });
   task('duvar', {
-    title: 'Hatıra köşesi', place: 'Şehir meydanı', phase: 'transfer', actors: [who('nermin', [-5.4, 1], 1.2), who('kemal', [4.4, 0.6], -0.8, 'wheel')],
+    title: 'Hatıra köşesi', place: 'Şehir meydanı', phase: 'transfer', actors: [who('nermin', [-3.4, 0.3], 1.2), who('kemal', [4.4, 0.6], -0.8, 'wheel')],
     card: { word: 'Vatan sevgisi', ours: 'Vatan, millet, bayrak, şehitlik ve gazilik ayrı sözlerdir; hepsi yurda bağlılıkta buluşur.' },
     variants: [
       hatira('Meydanda bir hatıra köşesi kuruluyor. Üç sözü öğren, yerine koy.', ['vatan', 'millet', 'bayrak']),
@@ -828,6 +828,7 @@
     const row = EL[id] ? EL[id].find(([head, , , exact]) => (exact ? d.id === head : d.id.startsWith(head))) : null, yer = EL[id] ? null : KAIDE[d.id.split('-')[1]];
     if (row) [d.hand, d.word] = [row[1], row[2]]; else if (yer) [d.hand, d.word] = yer;
     if (d.hand) delete d.stay;
+    if (d.hand === 'haul') delete d.reps; // üç çekiş zaten yinelemedir
   }
 
   const ORDER = ['merdiven', 'teneffus', 'yagmur', 'fidan', 'fotograf', 'kare', 'saksi', 'pano', 'rampa', 'ruzgar', 'kapi', 'sofra', 'yol', 'cesme', 'yamac', 'kitaplik', 'tezgah', 'duvar', 'gazi', 'kursu'];

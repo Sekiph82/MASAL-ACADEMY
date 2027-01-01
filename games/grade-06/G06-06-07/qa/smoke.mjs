@@ -206,14 +206,14 @@ try {
     const { s, next } = await good();
     if (!next || (s.k + 1 > to && s.stage === 'explore')) break;
     const k = s.k + 1, key = `${k}-${s.stage}`;
-    if (s.stage === 'result' && !seen[key]) { seen[key] = 1; await shot(`${k}-sonuc`); }
+    if (s.stage === 'result' && !seen[key] && (s.result.ok || k < 13)) { seen[key] = 1; await shot(`${k}-sonuc`); }
     if (s.stage === 'card' && !seen[key]) { seen[key] = 1; await shot(`${k}-soz`); }
     if (s.stage === 'explore' && !seen[`${k}-acik`]) { seen[`${k}-acik`] = 1; await walk(...(await frame.evaluate(() => window.__IS__.where('x')))); await shot(`${k}-acik`); continue; }
     if (s.stage === 'explore' && next.startsWith('do-') && !seen[`${k}-is`]) { seen[`${k}-is`] = 1; await shot(`${k}-is`); }
     // Bir yanlış iş: kişide görünmeli, nedeni yazmalı.
     if (k >= 13 && s.stage === 'explore' && next.startsWith('do-') && !seen[`${k}-yanlis`]) {
       const bad = await wrongOne();
-      if (bad) { seen[`${k}-yanlis`] = 1; const h = moved[s.k]; moved[s.k] = 1; await act(bad); moved[s.k] = h; await shot(`${k}-yanlis`); continue; }
+      if (bad) { seen[`${k}-yanlis`] = 1; const h = moved[s.k]; moved[s.k] = 1; for (let n = 0; n < 4; n++) { await act(bad); const t = (await good()).s; if (t.stage !== 'explore' || t.slips.length || !(await frame.locator(`[data-ga-action="${bad}"]`).count())) break; } moved[s.k] = h; await shot(`${k}-yanlis`); continue; }
     }
     if (s.stage === 'explore' && s.did.length >= 2 && !seen[`${k}-orta`]) { seen[`${k}-orta`] = 1; await shot(`${k}-orta`); }
     if (s.stage === 'explore' && k === 3 && s.did.length && !seen.reload) { seen.reload = 1; await reload(); await shot('3-devam'); }
