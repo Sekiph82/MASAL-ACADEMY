@@ -14,7 +14,7 @@ const RED = 0xff3b30, GREEN = 0x37e08a;
 /** Yanlış yeri gösteren kırmızı, doğruyu gösteren yeşil halka. */
 function ringMark(K, g) {
   const m = new THREE.MeshBasicMaterial({ color: RED, transparent: true, depthTest: false });
-  const o = K.add(g, new THREE.TorusGeometry(0.42, 0.06, 10, 36), m, 0, 0, 0); o.castShadow = false; o.renderOrder = 6; o.visible = false;
+  const o = K.add(g, new THREE.TorusGeometry(0.3, 0.028, 8, 40), m, 0, 0, 0); o.castShadow = false; o.renderOrder = 6; o.visible = false;
   return (ok, x, y, z, time, s = 1) => { o.visible = ok !== null; if (ok === null) return; m.color.setHex(ok ? GREEN : RED); o.position.set(x, y, z); o.scale.setScalar(s * (1 + Math.sin(time * 6) * 0.08)); };
 }
 
@@ -207,13 +207,13 @@ function rivetBench(K) {
 
 // ------------------------------------------------------------------ 12: krater mandalı
 function latchBench(K) {
-  const g = new THREE.Group(), UMM = 0.22, ROD = [K.M.alu, K.std({ color: 0x5d6678, metalness: 0.75, roughness: 0.4 }), K.M.wood];
+  const g = new THREE.Group(), UMM = 0.22, ROD = [K.M.alu, K.std({ color: 0xaab6cc, metalness: 0.45, roughness: 0.4, emissive: 0x161a24 }), K.M.wood];
   K.table(g, 0, -2.35, 8.2);
   // İki yuva: solda sabit dayanak, çubuk sağdaki sürgüyü iter; yeşil çentik gereken yer.
   const slots = [0, 1].map((k) => {
     const y = 1.2 - k * 1.35, x0 = -2.95;
     K.box(g, 0.4, 0.75, 0.9, K.M.dark, x0 - 0.2, y, 0); K.box(g, 6.6, 0.12, 0.8, K.M.stone, x0 + 3.1, y - 0.36, 0);
-    const empty = K.box(g, 3.6, 0.3, 0.4, K.M.ink, x0 + 1.8, y, -0.15);
+    const empty = K.box(g, 3.6, 0.3, 0.4, K.std({ color: 0xfff2c8, transparent: true, opacity: 0.22, emissive: 0x4a3a10 }), x0 + 1.8, y, -0.15); empty.castShadow = false;
     const m = K.M.steel.clone(), rod = K.box(g, 1, 0.34, 0.45, m, x0 + 1.8, y, 0.1);
     const bolt = K.box(g, 0.55, 0.52, 0.6, K.M.brass.clone(), 0, y, 0.1);
     const notch = K.box(g, 0.14, 0.95, 0.2, new THREE.MeshBasicMaterial({ color: GREEN }), 0, y + 0.1, -0.35);
@@ -322,38 +322,39 @@ function pipeBench(K) {
 
 // ------------------------------------------------------------------ 14: termometreni yap
 function gaugeBench(K) {
-  const g = new THREE.Group(), U = 0.43, X0 = -3.3, at = (n) => X0 + n * U;
+  // Termometre dik durur: hazne altta, sıvı yükselir; çizgiler aşağıdan yukarı sayılır.
+  const g = new THREE.Group(), U = 0.25, Y0 = -1.4, X = -1.5, at = (n) => Y0 + n * U;
   K.table(g, 0.1, -2.3, 8.4);
-  K.box(g, 7.6, 1.25, 0.2, K.std({ color: 0xf3e6c8, roughness: 0.8 }), at(8), 0.25, -0.25);
-  const tube = K.cyl(g, 0.17, 7.2, K.M.glass, at(8), 0.42, 0.05, 24); tube.rotation.z = Math.PI / 2;
+  K.box(g, 2.3, 4.75, 0.2, K.std({ color: 0xf3e6c8, roughness: 0.8, emissive: 0x3a3428 }), X, 0.35, -0.3);
+  K.cyl(g, 0.15, 4.3, K.M.glass, X, Y0 + 2.05, 0.05, 24);
   const red = K.std({ color: 0xe0311f, emissive: 0x5a0a04, roughness: 0.35 });
-  K.ball(g, 0.42, red, X0 - 0.25, 0.42, 0.05);
-  const column = K.box(g, 1, 0.15, 0.15, red, 0, 0.42, 0.05);
-  for (let n = 0; n <= 16; n++) K.box(g, 0.035, n === 2 || n === 12 ? 0.55 : 0.3, 0.03, K.M.ink, at(n), 0.02, -0.12);
+  K.ball(g, 0.34, red, X, Y0 - 0.28, 0.05);
+  const column = K.box(g, 0.13, 1, 0.13, red, X, Y0, 0.05);
+  for (let n = 0; n <= 16; n++) K.box(g, n === 2 || n === 12 ? 1.5 : n % 2 ? 0.6 : 0.9, n === 2 || n === 12 ? 0.05 : 0.03, 0.03, K.M.ink, X, at(n), -0.16);
   const flag = new THREE.Group(); g.add(flag);
-  K.box(flag, 0.06, 1.25, 0.06, K.M.dark, 0, 0.45, 0.2); K.box(flag, 0.46, 0.34, 0.05, K.M.mark, 0.24, 0.92, 0.2);
-  // Kap: buzlu su ya da sıcak su; termometrenin haznesi onun içine uzanır.
-  const cup = new THREE.Group(); cup.position.set(X0 - 0.25, -0.55, 0.1); g.add(cup);
-  const water = K.std({ color: 0x6fc8f0, transparent: true, opacity: 0.55, depthWrite: false }), hot = K.std({ color: 0xff8a4a, transparent: true, opacity: 0.6, depthWrite: false });
-  const liquid = K.cyl(cup, 0.55, 1.0, water, 0, -0.35, 0); K.cyl(cup, 0.6, 1.2, K.M.glass, 0, -0.25, 0);
-  const ice = [[-0.2, 0.1], [0.18, -0.05], [0.0, 0.22]].map(([a, b]) => K.box(cup, 0.24, 0.22, 0.24, K.M.ice, a, b, 0.2));
-  const steam = Array.from({ length: 5 }, (_, i) => { const o = K.ball(cup, 0.09 + i * 0.012, K.std({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false }), 0, 0, 0.3); o.castShadow = false; return o; });
+  K.box(flag, 1.5, 0.06, 0.06, K.M.dark, 0.75, 0, 0.22); K.box(flag, 0.42, 0.3, 0.05, K.M.mark, 1.42, 0.16, 0.22);
+  // Kap: buzlu su ya da sıcak su; termometrenin haznesi onun içine girer.
+  const cup = new THREE.Group(); cup.position.set(X, Y0 - 0.38, 0.12); g.add(cup);
+  const water = K.std({ color: 0x6fc8f0, transparent: true, opacity: 0.5, depthWrite: false }), hot = K.std({ color: 0xff8a4a, transparent: true, opacity: 0.55, depthWrite: false });
+  const liquid = K.cyl(cup, 0.62, 0.62, water, 0, -0.16, 0); K.cyl(cup, 0.68, 0.78, K.M.glass, 0, -0.1, 0);
+  const ice = [[-0.4, 0.06], [0.4, -0.02], [0.24, 0.16]].map(([a, b]) => K.box(cup, 0.22, 0.2, 0.22, K.M.ice, a, b, 0.25));
+  const steam = Array.from({ length: 5 }, (_, i) => { const o = K.ball(cup, 0.08 + i * 0.01, K.std({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false }), 0, 0, 0.3); o.castShadow = false; return o; });
   const mark = ringMark(K, g);
-  let level = 2, fx = X0;
+  let level = 2, fy = at(8);
   return {
     group: g,
     parts: () => ({ column, flag, cup }),
-    anchors: { tick: (n) => V(at(n), 0.1, 0.4), flag: () => V(fx + 0.25, 1.75, 0.4), cup: () => V(X0 + 0.5, -1.3, 0.8), zero: () => V(at(2), -0.72, 0.4), fifty: () => V(at(12), -0.72, 0.4), top: () => V(at(level), 1.0, 0.4), ask: () => V(0.4, -1.6, 0.9), name: () => V(0, -1.15, 0.9) },
+    anchors: { tick: (n) => V(X + (n % 2 ? -0.62 : 0.62), at(n), 0.4), flag: () => V(X + 1.75, fy + 0.5, 0.4), cup: () => V(X + 1.75, Y0 - 0.5, 0.5), zero: () => V(X - 2.1, at(2), 0.4), fifty: () => V(X - 2.1, at(12), 0.4), top: () => V(X + 2.5, at(level), 0.4), ask: () => V(1.4, -1.5, 0.9), name: () => V(1.2, -1.2, 0.9) },
     update({ step, sample, v, cond, dt, time, opened }) {
       const observing = step === 'tahmin' || step === 'deney', result = step === 'kanit';
       const T = observing ? (sample >= 20 ? 50 : 0) : result && opened ? cond.T : 0;
       level = ease(level, 2 + T / 5, dt, 1.4);
-      const end = at(level) - X0 + 0.25; column.scale.x = end; column.position.x = X0 - 0.25 + end / 2;
+      const h = at(level) - Y0 + 0.2; column.scale.y = h; column.position.y = Y0 - 0.2 + h / 2;
       const warm = (observing && sample >= 20) || (result && opened);
       liquid.material = warm ? hot : water;
-      ice.forEach((o) => { o.visible = !warm; }); steam.forEach((o, i) => { const k = (time * 0.6 + i / 5) % 1; o.visible = warm; o.position.set(Math.sin(i * 2 + time) * 0.2, 0.35 + k * 0.9, 0.3); });
-      flag.visible = !observing && v > 0; fx = ease(fx, at(v), dt, 10); flag.position.set(fx, 0.25, 0);
-      mark(result && opened && Math.abs(level - (2 + cond.T / 5)) < 0.15 ? v === 2 + cond.T / 5 : null, at(v), 0.42, 0.6, time, 0.75);
+      ice.forEach((o) => { o.visible = !warm; }); steam.forEach((o, i) => { const k = (time * 0.6 + i / 5) % 1; o.visible = warm; o.position.set(0.45 + Math.sin(i * 2 + time) * 0.15, 0.2 + k * 0.8, 0.35); });
+      flag.visible = !observing && v > 0; fy = ease(fy, at(v || 8), dt, 10); flag.position.set(X, fy, 0);
+      mark(result && opened && Math.abs(level - (2 + cond.T / 5)) < 0.15 ? v === 2 + cond.T / 5 : null, X, at(v), 0.4, time, 0.6);
     },
   };
 }

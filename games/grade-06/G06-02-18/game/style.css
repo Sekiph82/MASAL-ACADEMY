@@ -145,3 +145,7 @@ button.mark.on:disabled{opacity:1}
 button.mark.tick2{min-width:56px;width:56px;height:76px;min-height:76px;padding:0;border-radius:10px;font-size:18px;background:rgba(58,42,72,.86);border-width:2px;touch-action:none}
 button.mark.tick2.on{background:#ff6a2a;border-color:#fff;color:#180a08}
 button.mark.zone.small{min-width:96px;max-width:128px;font-size:17px;padding:4px 6px}
+button.mark.tick2.rows{height:56px;min-height:56px;width:66px;min-width:66px}
+.lens{position:fixed;box-sizing:border-box;border:4px solid #d9a54a;border-radius:12px;box-shadow:0 0 0 2px #140c18,0 6px 18px #0008;pointer-events:none;z-index:1}
+.lens[hidden]{display:none}
+.lens span{position:absolute;left:6px;top:4px;padding:1px 8px;border-radius:8px;background:#140c18cc;color:#ffe2a0;font-weight:700;font-size:15px}

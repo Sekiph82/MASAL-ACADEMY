@@ -2,6 +2,7 @@
 import * as THREE from './assets/three/three.module.js';
 import { flames } from './efekt.js';
 import { createBench } from './tezgah.js';
+import { createSet } from './set.js';
 import { SUN, HAZE, glsl, rockGeometry, rockMaterial, groundMaterial, skyDome, seaPlane, massif, mountainMaterial, lavaMaterial } from './manzara.js';
 export { SUN, glsl, rockGeometry };
 
@@ -593,10 +594,12 @@ export function createWorld(ERA, settings, tex, renderer, small) {
       }
     }
     if (C.shelter) {
-      course.add(shelter(C));
+      const hut = shelter(C); course.add(hut); course.userData.hut = hut;
       const rig = testRig(C, tex); course.add(rig.group); course.userData.rig = rig;
       const bench = job && createBench(job, tex);
       if (bench) { bench.group.position.copy(rig.group.position); course.add(bench.group); course.userData.bench = bench; }
+      const place = job && createSet(job, tex);
+      if (place) { place.position.copy(rig.group.position); place.visible = false; course.add(place); course.userData.place = place; }
       if (id === 'ders') { const wall = abutment(C, hazardMat, mid); course.add(wall.group); course.userData.abutment = wall; }
       if (id === 'yarik' || id === 'krater') { const door = gate(C); course.add(door); course.userData.gate = door; }
       const broken = trap(C); course.add(broken); course.userData.trap = broken;
@@ -645,5 +648,7 @@ export function createWorld(ERA, settings, tex, renderer, small) {
     key.target.position.copy(focus);
   }
 
-  return { scene, load, stream, follow, uniforms, fogColor, get course() { return C; }, get group() { return course; } };
+  // Tezgâhın iş ışığı: hep sahnededir (gölgelendirici yeniden derlenmesin), yalnız sığınakta yanar.
+  const work = new THREE.PointLight(0xffdcb0, 0, 18, 1.4); scene.add(work);
+  return { work, scene, load, stream, follow, uniforms, fogColor, get course() { return C; }, get group() { return course; } };
 }

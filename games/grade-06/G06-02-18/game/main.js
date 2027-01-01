@@ -428,6 +428,14 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       bench.group.visible = mode === 'shelter' || view || hold > 0;
       if (bench.group.visible) bench.update({ step: mode === 'shelter' ? S.step : 'kanit', sample: S.sample, v: S.gap, cond: mode === 'shelter' && S.step === 'rehber' ? R.guideCase(S) : R.cond(S), digits: window.ISLER.digits, dt, time, wrong: view || hold > 0 ? (S.built?.ok ? null : S.built?.code) : S.step === 'yanlis' ? S.wrong : null, opened: view || hold > 0 ? viewOpened() : false, tried: S.tried });
     }
+    // Tezgâh kulübenin önünde havada durmaz: kulübe çekilir, işin kendi yeri (duvar, zemin, ışık) görünür.
+    {
+      const u = world.group.userData, staged = mode === 'shelter' || view || hold > 0;
+      if (u.hut) u.hut.visible = !staged;
+      if (u.place) u.place.visible = (!!bench && bench.group.visible) || (!!rig && rig.group.visible);
+      world.work.intensity = staged && rig ? 16 : 0;
+      if (staged && rig) world.work.position.copy(rig.group.position).add(spot2.set(-0.6, 1.5, 4.2));
+    }
     // Gece limanı: yolcu iskelede yürüyüp yanına gidilen nesnenin başında durur.
     if (bench && mode === 'shelter' && J.phase === 'exam') {
       const r = bench.group.position, goal = DOCK[S.place] - 2.9;
@@ -476,6 +484,21 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     renderer.shadowMap.needsUpdate = (frameNo++ & 1) === 0;
     if (draw) { renderer.render(scene, camera); drawnAt = now; }
 
+    // Büyüteç (gece levhası): ek yeri ayrı bir pencerede büyütülür; 1-2 cm'lik boşluk da görülür.
+    const lensOn = J.id === 'levha' && !!bench && bench.group.visible && !doll.on && (mode === 'shelter' || view || hold > 0);
+    lensEl.hidden = !lensOn;
+    if (lensOn) {
+      const h = Math.round(Math.min(216, H * 0.245)), w = Math.round(h * 1.5), left = Math.round(W / 2 - w / 2), low = 14;
+      Object.assign(lensEl.style, { left: `${left}px`, bottom: `${low}px`, width: `${w}px`, height: `${h}px` });
+      if (draw) {
+        lensCam.aspect = w / h; lensCam.updateProjectionMatrix();
+        lensCam.position.copy(bench.group.position).add(spot2.set(1.9, 1.0, 2.9)); lensCam.lookAt(spot2.copy(bench.group.position).add({ x: 1.9, y: 0.65, z: 0 }));
+        renderer.setScissorTest(true); renderer.setViewport(left, low, w, h); renderer.setScissor(left, low, w, h);
+        renderer.render(scene, lensCam);
+        renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+      }
+    }
+
     // Ayna: kül arkada görünsün.
     const mirror = !software && opts.mirror && hold <= 0 && (mode === 'ride' || mode === 'free') && !doll.on && !(cam.orbit > 0.4) && gap < 40;
     if (mirror) {
@@ -505,6 +528,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   let hold = 0, holdLen = 0, cheerT = 0;
   const HOLD = { kopru: 3.4, liman: 7.2, other: 3.2 }, DOCK_T = 2.2;
   const cheerEl = el('div', 'cheer', '', $('toast').parentElement);
+  const lensEl = el('div', 'lens', '', $('toast').parentElement); lensEl.hidden = true; el('span', '', t('ui.lens'), lensEl);
+  const lensCam = new THREE.PerspectiveCamera(24, 1.5, 0.1, 400);
   const viewing = () => { const S = K.S; return !!S.built && (hold > 0 || S.screen === 'passed' || S.screen === 'done'); };
   const viewT = () => (hold > 0 ? holdLen - hold : 99);
   /** Değişim ekranda başladı mı (limanda hangi yerlerde: bit maskesi). */
@@ -741,7 +766,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (J.id === 'percin') tag(t(`job.percin.demo${S.sample / 10}`), local('name'), 0, 0, S.sample ? 'hot' : 'soft');
       if (J.id === 'mandal') [0, 1, 2].forEach((i) => { tag(t(`job.mandal.rod${i}`), local('demoName', i), 0, -12, 'soft'); if (S.sample) tag(t('job.mandal.moved', { n: [2, 1, 0][i] * (S.sample / 10) }), local('demoEnd', i), 90, -6, 'hot'); });
       if (J.id === 'boru') [0, 1].forEach((i) => tag(t(`job.boru.demo${i}${S.sample ? 'h' : ''}`), local('demoName', i), 0, -10, S.sample ? 'hot' : 'soft'));
-      if (J.id === 'termo') { tag(t(S.sample >= 20 ? 'job.termo.hot' : 'job.termo.ice'), local('cup'), 130, 0, 'soft'); for (let n = 0; n <= 16; n += 2) tag(String(n), local('tick', n), 0, 22, 'tick'); if (S.sample) tag(t('job.termo.line', { n: S.sample >= 20 ? 12 : 2 }), local('top'), 0, -50, 'gap'); }
+      if (J.id === 'termo') { tag(t(S.sample >= 20 ? 'job.termo.hot' : 'job.termo.ice'), local('cup'), 0, 0, 'soft'); for (let n = 0; n <= 16; n += 2) tag(String(n), local('tick', n), 0, 0, 'tick'); if (S.sample) tag(t('job.termo.line', { n: S.sample >= 20 ? 12 : 2 }), local('top'), 0, 0, 'gap'); }
     }
     if (S.step === 'tahmin') {
       el('p', 'q', t(`${k}.predict`), p).dataset.gaGoal = '';
@@ -796,7 +821,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       const help = R.help(S);
       if (exam) { if (help) el('p', 'note', t(`${k}.help`, values), p); else if (S.tried >> S.place & 1) el('p', 'seen', t(`${k}.obs${S.place}`), p); }
       else {
-        if (help > 1) el('p', 'seen', t('ui.yourTrial', { x: t(`${k}.obs10`) }), p);
+        if (help > 1) el('p', 'seen', t('ui.yourTrial', { x: J.observe.map((n) => t(`${k}.obs${n}`)).join(' · ') }), p);
         if (help && S.fails) el('p', 'note', t(`${k}.help`, values), p); else if (help) el('p', 'note', t(`${k}.hint`), p);
       }
       controls(S, J, c, p, local);
@@ -833,7 +858,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     percin: (S, c) => { c.parts.forEach((p, i) => tag(t('seen.percin_ok', { part: t(`job.percin.part_${p}`) }), local('seat', i), 0, 16, 'gap')); },
     mandal: (S, c) => { [0, 1].forEach((i) => tag(t('seen.mandal_ok', { n: c.need[i] }), local('slot', i), 0, -34, 'gap')); },
     boru: (S, c) => { [0, 1].forEach((i) => tag(t('seen.boru_ok', { n: c.dT[i] / 10 }), local('mid', i), 0, i ? 62 : -92, 'gap')); },
-    termo: (S) => { tag(t('seen.termo', { n: S.gap }), local('top'), 0, -60, 'gap'); },
+    termo: (S) => { tag(t('seen.termo', { n: S.gap }), local('top'), 0, 0, 'gap'); },
     liman: () => { const m = viewOpened(); [0, 1, 2].forEach((i) => { if (hold <= 0 || (m >> i & 1 && viewPhase() === i * 2 + 1)) tag(t(`seen.liman${i}`), local('value', i), 0, -10, 'gap'); }); },
   };
   /** Yanlış kurulan şeyde ne olduğu nesnenin üstünde yazılır. */
@@ -846,7 +871,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     percin: (S, c) => { const d = window.ISLER.digits(S.gap, 4, 2), want = window.ISLER.digits(R.job(S).right(c), 4, 2); c.parts.forEach((p, i) => tag(t(d[i] === want[i] ? 'seen.percin_ok' : `fail.percin_${p}`, { part: t(`job.percin.part_${p}`) }), local('seat', i), 0, 16, d[i] === want[i] ? 'soft' : 'hot')); },
     mandal: (S, c) => { const d = window.ISLER.digits(S.gap, 4, 3), push = R.job(S).push; [0, 1].forEach((i) => { const mm = push[d[i]] * d[2]; tag(t(mm === c.need[i] ? 'seen.mandal_ok' : mm < c.need[i] ? 'fail.mandal_az' : 'fail.mandal_cok', { n: mm, m: c.need[i] }), local('slot', i), 0, -34, mm === c.need[i] ? 'soft' : 'hot'); }); },
     boru: (S, c) => { const room = R.job(S).room(S.gap); [0, 1].forEach((i) => { const need = c.dT[i] / 10; tag(t(room[i] === need ? 'seen.boru_ok' : room[i] < need ? 'fail.boru_az' : 'fail.boru_cok', { n: room[i], m: need }), local('mid', i), 0, i ? 62 : -92, room[i] === need ? 'soft' : 'hot'); }); },
-    termo: (S, c) => { tag(t('fail.termo', { n: 2 + c.T / 5, m: S.gap }), local('top'), 0, -60, 'hot'); },
+    termo: (S, c) => { tag(t('fail.termo', { n: 2 + c.T / 5, m: S.gap }), local('top'), 0, 0, 'hot'); },
   };
   function pairTags(S) {
     const J = R.job(S), d = window.ISLER.digits(S.gap, 5, 2);
@@ -992,16 +1017,16 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   /** Testere ya da bayrak: çizgiye dokunulur ya da parmak sürüklenir. */
   function spotControls(S, J, c, p, local) {
     const k = `job.${J.id}`, first = 1;
-    const nearest = (ev) => { let best = null, d = 1e9; for (const b of screenEl.querySelectorAll('[data-tick]')) { const r = b.getBoundingClientRect(), q = Math.abs(ev.clientX - (r.x + r.width / 2)); if (q < d) { d = q; best = Number(b.dataset.tick); } } return best; };
+    const nearest = (ev) => { let best = null, d = 1e9; for (const b of screenEl.querySelectorAll('[data-tick]')) { const r = b.getBoundingClientRect(), q = J.id === 'termo' ? Math.hypot(ev.clientX - (r.x + r.width / 2), ev.clientY - (r.y + r.height / 2)) : Math.abs(ev.clientX - (r.x + r.width / 2)); if (q < d) { d = q; best = Number(b.dataset.tick); } } return best; };
     for (let n = first; n <= J.max; n++) {
-      const b = button(screenEl, `yer-${n}`, String(n), `mark tick2${S.gap === n ? ' on' : ''}`);
+      const b = button(screenEl, `yer-${n}`, String(n), `mark tick2${J.id === 'termo' ? ' rows' : ''}${S.gap === n ? ' on' : ''}`);
       b.dataset.tick = n; b.setAttribute('aria-label', t(`${k}.tick`, { n }));
       b.addEventListener('pointerdown', (e) => follow(e, (ev) => { const m = nearest(ev); if (m && m !== K.S.gap && m !== n) act(`yer-${m}`); }));
-      pin(b, local(J.id === 'levha' ? 'ruler' : 'tick', n), 0, J.id === 'levha' ? 0 : n % 2 ? 128 : 46);
+      pin(b, local(J.id === 'levha' ? 'ruler' : 'tick', n), 0, 0);
     }
     tag(S.gap ? t(`${k}.val`, { n: S.gap }) : t(`${k}.drag`), local(J.id === 'levha' ? 'stock' : 'name'), 0, 0, 'gap').setAttribute('role', 'status');
     if (J.id === 'levha') { tag(t('ui.fixed'), local('fixed'), 20, -14, 'soft'); tag(t('job.levha.zone'), local('zone'), -30, -14, 'soft'); }
-    else { tag(t('job.termo.mark0'), local('zero'), -60, 180, 'soft'); tag(t('job.termo.mark50'), local('fifty'), 40, 180, 'soft'); if (S.gap > 0) tag(t('job.termo.flag'), local('flag'), 0, -6, 'hot'); }
+    else { tag(t('job.termo.mark0'), local('zero'), 0, 0, 'soft'); tag(t('job.termo.mark50'), local('fifty'), 0, 0, 'soft'); if (S.gap > 0) tag(t('job.termo.flag'), local('flag'), 0, 0, 'hot'); }
   }
   /** Ray işinin sayıları: her parçanın ısınması ve yanındaki boşluk. */
   function facts(c, local) {

@@ -10,8 +10,8 @@ const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 function kit(tex) {
   const std = (o) => new THREE.MeshStandardMaterial(o);
   const M = {
-    stone: std({ map: tex.rock, bumpMap: tex.rock, bumpScale: 3, color: 0x8a8496, roughness: 0.95 }),
-    dark: std({ color: 0x2a2630, metalness: 0.7, roughness: 0.5 }),
+    stone: std({ map: tex.rock, bumpMap: tex.rock, bumpScale: 3, color: 0xbcb4c6, roughness: 0.95, emissive: 0x241e28 }),
+    dark: std({ color: 0x75707f, metalness: 0.4, roughness: 0.45, emissive: 0x1c1a22 }),
     steel: std({ color: 0xc4cede, metalness: 0.45, roughness: 0.34, emissive: 0x0c0e14 }),
     brass: std({ map: tex.brass, bumpMap: tex.brass, bumpScale: 1.5, color: 0xffe0a0, metalness: 0.65, roughness: 0.32, emissive: 0x1c0f02 }),
     paint: std({ map: tex.drum, bumpMap: tex.drum, bumpScale: 2, color: 0xffd8c8, metalness: 0.4, roughness: 0.5, emissive: 0x200604, side: THREE.DoubleSide }),
@@ -20,7 +20,7 @@ function kit(tex) {
     fuel: std({ color: 0xff8a1e, emissive: 0x7a2c00, roughness: 0.3 }),
     rubber: std({ color: 0x18a0a0, roughness: 0.45, emissive: 0x043030 }),
     yellow: std({ color: 0xffd34a, emissive: 0x5a3e00, roughness: 0.55 }),
-    wood: std({ color: 0x6b4a32, roughness: 0.9 }),
+    wood: std({ map: tex.plank, color: 0xffd9a8, roughness: 0.85, emissive: 0x2a170a }),
     ice: std({ color: 0xbfe8ff, emissive: 0x0e3a5a, roughness: 0.15, metalness: 0.1 }),
     ink: new THREE.MeshBasicMaterial({ color: 0x1a1008 }),
     mark: new THREE.MeshBasicMaterial({ color: 0xff7a22 }),
@@ -76,7 +76,9 @@ function rayBench(K) {
   for (let i = 0; i < 26; i++) K.box(g, 0.14, 0.1, 1.1, K.M.wood, -3.6 + i * 0.3, -0.74, 0);
   const steel = () => K.M.steel.clone();
   const sunM = new THREE.MeshBasicMaterial({ color: 0xffd23a });
-  const sun = (parent, x, y) => { const o = K.ball(parent, 0.16, sunM, x, y, 0.1); o.castShadow = false; return o; };
+  const sun = (parent, x, y) => { const o = K.ball(parent, 0.16, sunM, x, y, 0.1); o.castShadow = false; K.cyl(parent, 0.012, 1.9 - y, K.M.dark, x, (y + 1.9) / 2, 0.06, 6).castShadow = false; return o; };
+  // Güneş göstergeleri boşta durmaz: iki direğe oturan askı kirişinden sarkar.
+  K.box(g, 7.9, 0.1, 0.12, K.M.wood, 0, 1.92, 0.06); for (const sx of [-1, 1]) K.box(g, 0.14, 4.3, 0.14, K.M.wood, sx * 3.9, -0.2, -0.1);
   // Üç ek yeri; üçüncüsü de taşa değil, bir ray parçasına bakar.
   const work = new THREE.Group(); g.add(work);
   const seg = [0, 1, 2].map(() => { const m = steel(); return { o: K.box(work, 1, 0.3, 0.34, m, 0, -0.52, 0.2), m }; });
@@ -523,6 +525,7 @@ function wireBench(K) {
   const rods = [0, 1, 2].map((i) => {
     const x = -2.3 + i * 2.3;
     K.box(work, 1.5, 0.16, 0.3, K.M.dark, x, 1.55, 0);
+    if (!i) { K.box(work, 7.2, 0.14, 0.2, K.M.wood, 0, 1.72, -0.05); for (const sx of [-1, 1]) K.box(work, 0.16, 4.1, 0.16, K.M.wood, sx * 3.55, -0.3, -0.25); }
     return { x, o: K.cyl(work, 0.11, 1, K.std({ metalness: 0.65, roughness: 0.3 }), x, 0, 0), tip: K.ball(work, 0.2, K.M.brass, x, 0, 0) };
   });
   // Sonuç görünümü: iki direk arasında üç tel.
