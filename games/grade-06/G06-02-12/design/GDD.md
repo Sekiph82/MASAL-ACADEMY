@@ -52,3 +52,7 @@ Vaka kuralları `game/cases.js` içinde; her vaka tek bir iş ister (liste: BECE
 Fener karardı; biri aynaları oynattı. Her izde yapılan fizik işi kanıt panosuna bir ipucu yazar, liman haritasında o yer yanık kalır. Şüpheliler (Çırak, Camcı, Saatçi, Balıkçı) ışığın yolu ve yüzeyin türüyle elenir. 10. izde dönüş: aynalar saklamak için değil onarmak için oynatılmış. 20. izden sonra suçlu ve en güçlü kanıt seçilir, iki yardımsız kâğıt çizimi yapılır; son: çırak aynayı kazayla kırmış, yerine pürüzlü levha koymuş.
 Karakterler olaya katılır: kedi Kömür doğru cevapta ışığın vardığı yere koşar, Lodos ışığın vardığı yeri gösterir ve yanlışta başını sallar.
 Yeni işler: 3. iz pencere ve gelme açısı tahmini; 14. iz kırık-leke eşleme; 20. iz kur, kaydet, çöz, yeniden aç.
+
+## Sahneler (2027-01-01, ikinci tur)
+Liman haritası (boyalı, 20 yer): çözülen yer ışık alır, parlak ışın sıradaki yere yürür. Mantar pano: dört şüpheli portresi, büyük yeni ipucu, küçük eskiler. 6, 11 ve 18. izde şüpheliyi çocuk eler: çizili gelen ışın ve normalden yansıyan ışının gideceği yeri seçer. Karar: suçlu, sonra onu gösteren üç ipucu. Kapanış: bütün liman aydınlık, fenerde çocuğun son aynasının açısı; "Haritaya dön" ile tek yer yeniden oynanır. 15. izde Reis kürek çeker, 10. izde kedi yedek aynayı iter.
+Görseller: art/job-harbourmap.json, job-suspects.json, job-clues.json (Codex ImageGen).

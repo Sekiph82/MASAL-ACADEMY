@@ -127,7 +127,7 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
 
 /* İzler arasında: liman haritası, mantar pano, karar, kapanış */
-#term { font-size: 17px; color: var(--amber); line-height: 1.25; }
+#term { font-size: 18px; color: var(--amber); line-height: 1.25; }
 #term:empty { display: none; }
 #board { position: absolute; inset: 0; display: flex; padding: 6px; background: #0b1130; z-index: 3; }
 .mapwrap { position: relative; flex: 1; display: grid; place-items: center; container-type: size; }
@@ -167,7 +167,7 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px
 .suspects { flex: none; display: flex; gap: 14px; justify-content: center; }
 .suspects figure { margin: 0; padding: 5px 5px 2px; text-align: center; }
 .suspects img { display: block; width: 76px; height: 76px; }
-.suspects figcaption { font-size: 17px; font-weight: 700; }
+.suspects figcaption { font-size: 18px; font-weight: 700; }
 .suspects figure.out img { filter: grayscale(1) opacity(0.55); }
 .suspects figure.out::after { content: '✕'; position: absolute; inset: 0 0 18px; display: grid; place-items: center; font: 700 74px Arial, sans-serif; color: #c4372c; }
 .lower { position: relative; flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: 40% 1fr; gap: 16px; }
@@ -177,7 +177,7 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px
 .big h3, .ask h3 { font-size: 19px; }
 .big img { width: 132px; max-height: 34%; min-height: 0; object-fit: contain; }
 .big p { font-size: 18px; }
-.big .small { font-size: 17px; }
+.big .small { font-size: 18px; }
 .big.new { background: #fff6cf; }
 .cards { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 68px; gap: 10px; align-content: start; }
 .card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; border: 0; padding: 3px; border-radius: 4px; background: #f6f0dc; box-shadow: 0 3px 6px rgba(40, 20, 0, 0.4); }
@@ -191,7 +191,7 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px
 .seen path { fill: none; stroke: #ffd27a; stroke-width: 3; }
 .seen path.normal { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 6 5; }
 .seen path.out { stroke: #66e3d4; }
-.seen text { fill: #f6efd8; font: 700 13px Arial, sans-serif; }
+.seen text { fill: #f6efd8; font: 700 15px Arial, sans-serif; }
 .seen .here { position: absolute; width: 76px; height: 76px; translate: -50% -108%; border-radius: 50%; background: #f6f0dc; border: 2px solid var(--brass); }
 .seen .place { position: absolute; width: 50px; height: 50px; translate: -50% -50%; border-radius: 50%; display: grid; place-items: center; padding: 0; font: 700 22px Arial, sans-serif; color: #2b1a00; background: #ffd27a; border: 3px solid #fff3cf; }
 .seen span.place.right { background: #66e3d4; }
@@ -202,7 +202,7 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px
 .accused { margin: 0; padding: 8px; text-align: center; font-weight: 700; }
 .accused img { width: 120px; display: block; }
 .choices { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-.pincard { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 3px solid transparent; padding: 6px; font-size: 17px; line-height: 1.2; }
+.pincard { display: flex; flex-direction: column; align-items: center; gap: 2px; border: 3px solid transparent; padding: 6px; font-size: 18px; line-height: 1.2; }
 .pincard::before { display: none; }
 .pincard.pinned { border-color: #c4372c; background: #fff6cf; }
 .pincard.pinned::before { display: block; }
