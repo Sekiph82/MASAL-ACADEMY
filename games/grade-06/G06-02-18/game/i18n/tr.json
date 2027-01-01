@@ -483,5 +483,11 @@
  "job.ray.goal": "Hedef: raydan geç",
  "job.balon.goal": "Hedef: küle kapılmadan geç",
  "job.kablo.goal": "Hedef: telden geç",
- "ui.replay": "Level {n}'i yeniden oyna"
+ "ui.replay": "Level {n}'i yeniden oyna",
+ "job.balon.env_sun": "delik · taş güneşte kızmış",
+ "job.balon.env_ice": "delik · taş buz tutmuş",
+ "job.balon.env_still": "delik · gece: taş da balon da serin",
+ "job.balon.task_sun": "Taş gün boyu güneşte kızmış: balon bacada ısınacak. Sonunda deliği tam kapatacak balona dokun.",
+ "job.balon.task_ice": "Taşın üstü buz tutmuş: balon bacada soğuyacak. Sonunda deliği tam kapatacak balona dokun.",
+ "job.balon.task_still": "Gece taş da balon da aynı serinlikte: hava değişmeyecek. Deliği tam kapatacak balona dokun."
 }

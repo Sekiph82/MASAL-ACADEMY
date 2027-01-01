@@ -348,7 +348,9 @@ describe('G06-02-18 seçme ve sıralama', () => {
   it('ray, balon ve tel işlerinde doğru cevap turdan tura değişir', () => {
     for (const id of ['ray', 'balon', 'kablo']) {
       const job = ISLER.JOBS.find((j: any) => j.id === id);
-      expect([id, new Set(job.conds.map((c: any) => job.right(c))).size]).toEqual([id, job.conds.length]);
+      const right = job.conds.map((c: any) => job.right(c));
+      expect([id, job.conds.length, new Set(job.conds.map((c: any) => JSON.stringify(c))).size]).toEqual([id, 6, 6]);
+      for (let i = 0; i < 6; i++) expect([id, i, right[i] !== right[(i + 1) % 6]]).toEqual([id, i, true]);
     }
   });
   it('tel sırası dokunarak kurulur ve silinip yeniden yapılır', () => {

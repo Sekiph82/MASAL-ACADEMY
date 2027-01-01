@@ -710,7 +710,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       button(p, 'yeniden', t('why.retryBench'), 'big');
     } else {
       const values = c.t ? { a: c.t[0], b: c.t[1], c: c.t[2] } : { ...c, t: c.dT, m: 80 * (c.kat || 1) };
-      const task = exam ? `${k}.at${S.place}` : J.id === 'halka' ? `${k}.task${c.want.join('')}` : J.id === 'kavanoz' && c.only !== undefined ? `${k}.task${c.only}` : J.id === 'balon' ? `${k}.task_${c.env}` : J.id === 'kablo' ? `${k}.task_${c.dir}` : `${k}.task`;
+      const task = exam ? `${k}.at${S.place}` : J.id === 'halka' ? `${k}.task${c.want.join('')}` : J.id === 'kavanoz' && c.only !== undefined ? `${k}.task${c.only}` : J.id === 'balon' ? `${k}.task_${c.say || c.env}` : J.id === 'kablo' ? `${k}.task_${c.dir}` : `${k}.task`;
       el('p', 'q', t(task, values), p).dataset.gaGoal = '';
       // Kendi denemesinin kaydı; yardım gerekince ipucu onun yerini alır. Sınavda yalnız o yerde yaptığı deneme.
       // 1. tur: deneme kaydı ve ipucu. 2. tur: yalnız hatırlatma. 3. tur: tek başına. Yanlıştan sonra yol gösterilir.
@@ -746,7 +746,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
         b.setAttribute('aria-pressed', String(S.gap === i));
         pin(b, local(ray ? 'joint' : 'item', i), 0, ray ? 72 : 34);
       }
-      if (!ray) tag(t(`job.balon.env_${c.env}`), local('hole'), 0, -8, 'hot');
+      if (!ray) tag(t(`job.balon.env_${c.say || c.env}`), local('hole'), 0, -8, 'hot');
       return;
     }
     if (J.type === 'order') {

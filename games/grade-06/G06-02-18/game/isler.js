@@ -45,7 +45,8 @@
       errors: ['E_RAY_YON', 'E_DERZ_SICAKLIK', 'E_DERZ_BOSLUK'],
       predict: 'uzar', observe: [10, 20],
       // sun: parçanın aldığı güneş (1 gölge, 2 yarı gölge, 3 tam güneş) = uzama; gap: yanındaki boşluk (1 dar, 3 geniş).
-      conds: [{ sun: [1, 3, 2], gap: [2, 2, 2] }, { sun: [2, 2, 2], gap: [3, 2, 1] }, { sun: [3, 1, 2], gap: [1, 2, 3] }],
+      conds: [{ sun: [1, 3, 2], gap: [2, 2, 2] }, { sun: [2, 2, 2], gap: [3, 2, 1] }, { sun: [3, 1, 2], gap: [1, 2, 3] },
+        { sun: [2, 1, 3], gap: [2, 2, 2] }, { sun: [2, 2, 2], gap: [2, 1, 3] }, { sun: [1, 2, 3], gap: [2, 3, 1] }],
       ...pickJob((c) => c.sun.findIndex((s, i) => s > c.gap[i]), (c) => (new Set(c.sun).size === 1 ? 'E_DERZ_BOSLUK' : 'E_DERZ_SICAKLIK')),
       fault: () => 'ray_dar',
       ask: { n: 4, code: 'E_RAY_YON' },
@@ -86,7 +87,8 @@
       id: 'balon', phase: 'independent', course: 'yan',
       errors: ['E_GAZ_YON', 'E_AZ_SIS', 'E_COK_SIS'],
       predict: 'uzar', observe: [10, 20],
-      conds: [{ env: 'hot' }, { env: 'cold' }, { env: 'same' }],
+      // say: aynı fiziğin başka durumu (güneşte kızan taş, buz tutan taş, balonla aynı serinlik).
+      conds: [{ env: 'hot' }, { env: 'cold' }, { env: 'same' }, { env: 'hot', say: 'sun' }, { env: 'cold', say: 'ice' }, { env: 'same', say: 'still' }],
       // v: 0 küçük, 1 tam delik boyunda, 2 büyük balon.
       ...pickJob((c) => 1 - SWELL[c.env], (c, v) => (v - 1 + SWELL[c.env] < 0 ? 'E_AZ_SIS' : 'E_COK_SIS')),
       fault: () => 'baca',
@@ -96,7 +98,8 @@
       id: 'kablo', phase: 'independent', course: 'kablo', inRide: true,
       errors: ['E_SOGUMA_YON', 'E_TEL_SIRA_TERS', 'E_TEL_SIRA'],
       predict: 'kisalir', observe: [10, 20],
-      conds: [{ set: ['alu', 'cam', 'bakir'], dir: 'azalan' }, { set: ['celik', 'alu', 'cam'], dir: 'artan' }, { set: ['bakir', 'celik', 'alu'], dir: 'artan' }],
+      conds: [{ set: ['alu', 'cam', 'bakir'], dir: 'azalan' }, { set: ['celik', 'alu', 'cam'], dir: 'artan' }, { set: ['bakir', 'celik', 'alu'], dir: 'artan' },
+        { set: ['cam', 'bakir', 'celik'], dir: 'azalan' }, { set: ['bakir', 'alu', 'celik'], dir: 'artan' }, { set: ['cam', 'alu', 'celik'], dir: 'azalan' }],
       type: 'order', max: 63, start: () => 0,
       // v: dokunma sırası; her basamak (tabanı 4) o sırada seçilen telin numarası + 1.
       right: (c) => pack([0, 1, 2].sort((a, b) => (c.dir === 'artan' ? 1 : -1) * (GROWTH[c.set[a]] - GROWTH[c.set[b]])).map((i) => i + 1), 4),
