@@ -1,0 +1,306 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "assets/era/dunya.jpg",
+   "kind": "image",
+   "source": {
+    "sha256": "8e3c81ef400fd36f3cacada07d7ecf8c54690f7aae0b08c7fb1deeee861ee08e",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "original",
+    "url": "oyunun kendi karesi",
+    "author": "MASAL Academy",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/era/logo-era.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "14716c8614f49183d5f7027e78dd3e7cf469f59f456b34b8ac7c4f8881de3e3c",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "games/grade-06/G06-01-24/game/assets/era/logo-era.webp",
+    "author": "ERA Academy",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/img/sky.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "34c8d28a44c2c2397f120b7c45217304fe665f209f58009e5393a85287c9f473",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/imagegen.json",
+    "author": "Codex ImageGen (proje üretimi)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/img/meadow.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "e2dd3cb5ebdda2469f52642bb5d66e9b33af8fd5e0db4ab63efecdc4b8aff21d",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/imagegen.json",
+    "author": "Codex ImageGen (proje üretimi)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/img/rock.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "0c3e9dcb749dc2fa0405adf4ebaa01a6050f4a79aa271841e43f82a0a53818ac",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/imagegen.json",
+    "author": "Codex ImageGen (proje üretimi)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/polyfork/field-sheep-6e8829.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "a38b9034437fc4b0f9dda7860fc06a2e8d791a490273a01d43a940b2b9d1b604",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://polyfork.dev/asset/field-sheep-6e8829",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/galata-tower-istanbul-66f476.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "19a6bd4cad16eb1c263864dc96b3e9aac52fc5213ad6fb13783b31f4210d8d79",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://polyfork.dev/asset/galata-tower-istanbul-66f476",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/hagia-sophia-istanbul-d04051.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "7b7f5c8fa29c18000c0269e0d08c23803b55584ccb1249933a1abcf44ec6b242",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://polyfork.dev/asset/hagia-sophia-istanbul-d04051",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/istanbul-apartman-flats-dad46e.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "e90f451a7980bb38908ab0a2a09db4fb13ddc97963d0ca0494347efb49e8d2b3",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://polyfork.dev/asset/istanbul-apartman-flats-dad46e",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/istanbul-bosphorus-vapur-916a9c.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "a239acb59a5d7eb94cb410fccbe378049799bfb24bb15f1d7874e89e18ffce21",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://polyfork.dev/asset/istanbul-bosphorus-vapur-916a9c",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/istanbul-corner-apartman-with-20a8d3.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "f5509e6c72d51943c5e81d3a36e596c57fdee3c6b5e0cb0742caf06410b3ddbe",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://polyfork.dev/asset/istanbul-corner-apartman-with-20a8d3",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/istanbul-neighbourhood-mosque-d9766c.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "d29ea7aeb882ae517008fc1040cb32ee82adaab2e41bf7a7f9a94da7b14e816e",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://polyfork.dev/asset/istanbul-neighbourhood-mosque-d9766c",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/istanbul-ottoman-timber-house-dff930.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "692ba379c50a667eac4132863b3d22db4653993477642b7ba492d8dcf8a7b829",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://polyfork.dev/asset/istanbul-ottoman-timber-house-dff930",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/sailboat-3ee283.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "b6626a0f5c7e29c9314b971be9ef446176545a95696bbb0bd8565c76755db9c5",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://polyfork.dev/asset/sailboat-3ee283",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/trees/selvi-kabuk.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "8558d654479395805288132ee896775a4c731379e8dc97ba70e31ca237ca91cc",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "ProcThreeTree (games/grade-06/G06-06-07 kopyası)",
+    "author": "ProcThreeTree; dokular MASAL Academy",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/trees/selvi-yaprak.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "44886811d0f81a6c892d810b94a1ab7711f2d5ec4056266fcb036e4453c7064e",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "ProcThreeTree (games/grade-06/G06-06-07 kopyası)",
+    "author": "ProcThreeTree; dokular MASAL Academy",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/trees/selvi.agac",
+   "kind": "model",
+   "source": {
+    "sha256": "0d0e3d73a6ee4d767a40a735b7b1d3013a65bca921539cd66ceef6257ddf418c",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "ProcThreeTree (games/grade-06/G06-06-07 kopyası)",
+    "author": "ProcThreeTree; dokular MASAL Academy",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/three/three.core.js",
+   "kind": "code",
+   "source": {
+    "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/three/three.module.js",
+   "kind": "code",
+   "source": {
+    "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/three/addons/loaders/GLTFLoader.js",
+   "kind": "code",
+   "source": {
+    "sha256": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/three/addons/utils/BufferGeometryUtils.js",
+   "kind": "code",
+   "source": {
+    "sha256": "7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/three/addons/utils/SkeletonUtils.js",
+   "kind": "code",
+   "source": {
+    "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "fonts/display-latin-ext.woff2",
+   "kind": "font",
+   "source": {
+    "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "Atkinson Hyperlegible Next",
+    "author": "Braille Institute",
+    "license": "OFL-1.1"
+   }
+  },
+  {
+   "path": "fonts/display.woff2",
+   "kind": "font",
+   "source": {
+    "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "Atkinson Hyperlegible Next",
+    "author": "Braille Institute",
+    "license": "OFL-1.1"
+   }
+  },
+  {
+   "path": "harita-veri.js",
+   "kind": "data",
+   "source": {
+    "sha256": "7d49644be46c0ad1e411df272d161e8feb9145c1fc0e3457a126aa29f01b4c74",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2",
+    "tool": "art/bake-map.mjs",
+    "author": "Natural Earth",
+    "license": "Public-Domain"
+   }
+  }
+ ]
+}
