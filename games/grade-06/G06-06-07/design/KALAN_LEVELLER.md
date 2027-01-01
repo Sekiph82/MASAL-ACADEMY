@@ -8,6 +8,9 @@ Metin kaynağı (AÇIK): DKAB.6.3.2 b için ayet/hadis ve vatan, millet, bayrak,
 MEB sorusu yeri: her bölüm sonunda MEB durağı; yalnız kaynağı ve kullanım hakkı doğrulanmış soru konur, yoksa boş kalır.
 
 
+## El hareketleri (21–180 için de bağlayıcı)
+Her eylem `design/EL_HAREKETLERI.md`deki bir harekete bağlanır; bir hareket 20 levellik her dilimde en çok üç işte kullanılır. Balık ağı (ritimle birlikte çekme), örme, merdiven tutma, fırçalama, kürek, böcek, dikim ve deniz kabuğu işleri levelin gereci olur; ayrı mini oyun olarak eklenmez. Deniz kabuğu, böcek ve balık 1–20’de henüz işin gereci değildir; 21–40 yazılırken önce bunlar yerleştirilir.
+
 ## Bölüm 6 — Halinden oku (bak, dinle, ölç) (DKAB.6.3.2)
 MEB durağı: merhamet ve ilişkili kavramları ayırma
 
