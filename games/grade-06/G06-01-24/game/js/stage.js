@@ -1052,8 +1052,8 @@ function spotsUpdate() {
   const board = document.getElementById('method'), left = board.hidden ? 8 : board.getBoundingClientRect().right + 6;
   const move = (lo, hi, min, max) => (hi > max ? Math.max(min - lo, max - hi) : lo < min ? min - lo : 0);
   const placed = at.map((p) => { const g = shift[p.k]; return { x: p.x + move(g.x0, g.x1, left, innerWidth - 8), y: p.y + move(g.y0, g.y1, 92, floor - 6), o: p.o }; });
-  // yaklaşan canavarın dokunma alanı küplerinkine binmez: küpün üstüne çekilir
-  for (const m of placed) if (m.o.id.startsWith('meet-')) for (const t of placed) if (t.o.id.startsWith('take-') && Math.abs(m.x - t.x) < (m.o.w + t.o.w) / 2 && Math.abs(m.y - t.y) < (m.o.h + t.o.h) / 2) m.y = t.y - (m.o.h + t.o.h) / 2 - 2;
+  // canavarın (verme ve karşılama) dokunma alanı küplerinkine binmez: küpün üstüne çekilir
+  for (const m of placed) if (m.o.id === 'put' || m.o.id.startsWith('meet-')) for (const t of placed) if (t.o.id.startsWith('take-') && Math.abs(m.x - t.x) < (m.o.w + t.o.w) / 2 && Math.abs(m.y - t.y) < (m.o.h + t.o.h) / 2) m.y = t.y - (m.o.h + t.o.h) / 2 - 2;
   // kayan düğmeye dokunma sayılmaz: düğme yerinde tutulur; yeri (ya da kamera) değiştiyse kısa süre dokunulmaz, komşuya basılmaz
   const now = performance.now(), cam = G.view.cam.position; firstSpots ||= now; if (!camAt.p) camAt = { p: cam.clone(), t: -1e9 }; else if (camAt.p.distanceTo(cam) > 0.12) camAt = { p: cam.clone(), t: now };
   placed.forEach((p, i) => { const e = box_.children[i]; let r = stillAt.get(p.o.id); if (!r || Math.abs(p.x - r.x) > 6 || Math.abs(p.y - r.y) > 6) stillAt.set(p.o.id, r = { x: p.x, y: p.y, t: r ? now : -1e9 });
