@@ -467,7 +467,7 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
   const lamps = [[-5.6, -2.8, true], [7.6, -3.6], [-10.4, 10.6], [18.2, -3.4], [1.4, -6]].map(([x0, z0, fixed]) => { const [x, z] = fixed ? [x0, z0] : shift(x0, z0); block(x, z, 0.25); return lamp(root, x, z); });
   fence(root, -12.6, -3.6, -10.4, -4.8); fence(root, -20, 3, -20, 9); fence(root, 6, 17.6, 12.6, 17); fence(root, 17, -10.6, 20.4, -11.6);
   // Ağaçlar.
-  const fruitTrees = [[-2, 12.5, 'apple'], [-20, -7, 'apple'], [8.9, 6.6, 'apple', true], [9, -6, 'fig'], [19, -13, 'fig'], [-22, 6, 'fig']].map(([x0, z0, k, fixed]) => { const [x, z] = fixed ? [x0, z0] : shift(x0, z0); block(x, z, 0.6); return fruitTree(root, x, z, k); });
+  const fruitTrees = [[-2, 12.5, 'apple'], [-20, -7, 'apple'], [8.9, 6.6, 'apple', true, 0.68], [9, -6, 'fig', false, 0.66], [19, -13, 'fig'], [-22, 6, 'fig']].map(([x0, z0, k, fixed, size = 1]) => { const [x, z] = fixed ? [x0, z0] : shift(x0, z0); block(x, z, 0.6); const t = fruitTree(root, x, z, k); t.root.scale.setScalar(size); return t; }); // evlerin arasındaki iki ağaç küçük: iş yerini kapatmasın
   for (let i = 0; i < 46; i++) { const a = i * 2.39996, r = 24 + (i % 5) * 1.05, x = Math.cos(a) * r, z = Math.sin(a) * r; if (x > RIVER.x0 - 1.5 && x < RIVER.x1 + 1.5) continue; if (z > 17 && Math.abs(x) < 16) continue; if (!open(x, z) || taken(x, z)) continue; cypress(root, x, z, 0.8 + rnd() * 0.5); block(x, z, 0.55); }
   for (const [x, z] of [[-22, -13], [-6, -20], [8, -21], [20, 15], [6, -18], [-23, 12]]) { if (!open(x, z) || taken(x, z)) continue; cypress(root, x, z, 1.1); block(x, z, 0.6); }
   // Çiçek ve ot kümeleri (tek çizim çağrısı).
