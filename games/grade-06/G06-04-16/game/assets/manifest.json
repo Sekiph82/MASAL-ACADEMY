@@ -216,8 +216,8 @@
    "license": "MIT",
    "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
    "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
-   "bytes": 18866,
-   "sha256": "69783596ad96b1fd1a52c445adc6733a1fd39c20c79e40b29e8a6f467b587784"
+   "bytes": 19390,
+   "sha256": "670ed7f79a39acb3bbab9320cca67d88a3b6c8ba1a8618e1af6fd0e51f075f30"
   },
   {
    "path": "forest/wings.js",
