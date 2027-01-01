@@ -206,7 +206,9 @@
     // Fener yanmadı: karanlıkta kayaya çarpılır.
     if (f === 'karanlik' && w.s > A + 62) crash(w, f);
     // Kapı açılmadı: fren yapılır; durulursa kül yetişir, durulmazsa kapıya çarpılır.
-    if ((f === 'kapi' || f === 'erken') && w.s > A + 40) {
+    // Erken alarmda kapı birden iner: yavaşlamaya vakit yoktur, yolcu kapıya çarpar (kapı düşüşte görünür).
+    if (f === 'erken' && w.s >= A + 78.4) crash(w, f);
+    if (f === 'kapi' && w.s > A + 40) {
       w.v = Math.max(0, w.v - (input.egil ? 16 : 6) * DT);
       if (w.s >= A + 78.8 || w.v <= 3.4) crash(w, f);
     }
