@@ -566,7 +566,14 @@ export function createWorld(ERA, settings, tex, renderer, small) {
   const SIZE = 48, SECTOR = 90;
 
   function load(id) {
-    if (course) { scene.remove(course); course.traverse((o) => { if (o.geometry && !geos.includes(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); }); }
+    if (course) {
+      scene.remove(course);
+      course.traverse((o) => {
+        if (o.geometry && !geos.includes(o.geometry)) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose();
+        // Dokular ekran kartından boşaltılır (paylaşılan doku gerekince yeniden yüklenir); yoksa her seviyede birikir.
+        for (const m of [o.material].flat()) if (m) for (const k of ['map', 'emissiveMap', 'bumpMap']) m[k]?.dispose();
+      });
+    }
     for (const m of chunks.values()) m.geometry.dispose();
     chunks.clear(); mounds = [];
     C = D().COURSES[id]; course = new THREE.Group(); scene.add(course);

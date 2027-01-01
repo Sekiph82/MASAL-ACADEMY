@@ -189,7 +189,7 @@ function dayBench(K) {
   return {
     group: g,
     parts: () => ({ rock0: rows[0].rock, rock1: rows[1].rock }),
-    anchors: { rock: (i) => V(pts[i] + 0.5, ROWS[i].y - 0.05, 0.9), gap: (i) => V(pts[i] - 0.4, ROWS[i].y + 0.75, 0.8), beam: (i) => V(-0.8, ROWS[i].y, 0.6), step: (i) => V(-3.0, ROWS[i].y, 0.9), plate: (i) => V(pts[i] + 0.35, ROWS[i].y + 0.72, 0.8), name: () => V(-1.5, 2.25, 0.6), ask: () => V(0, -2.5, 0.9), x: (i, n) => V(NOON + n * U + 0.5, ROWS[i].y, 0.6) },
+    anchors: { rock: (i) => V(pts[i] + 0.5, ROWS[i].y - 0.05, 0.9), gap: (i) => V(pts[i] - 0.4, ROWS[i].y + 0.75, 0.8), beam: (i) => V(-0.8, ROWS[i].y, 0.6), step: (i) => V(-2.6, ROWS[i].y, 0.9), plate: (i) => V(pts[i] + 0.35, ROWS[i].y + 0.72, 0.8), name: () => V(-1.5, 2.25, 0.6), ask: () => V(0, -2.5, 0.9), x: (i, n) => V(NOON + n * U + 0.5, ROWS[i].y, 0.6) },
     update({ step, v, cond, dt, time, opened, tried }) {
       const result = step === 'kanit', d = dig(v, 12, 2);
       // Denemede ve sonuçta: önce öğle (uzar), sonra gece (büzülür).

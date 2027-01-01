@@ -290,7 +290,8 @@ describe('G06-02-18 öğretim', () => {
     for (const [, key] of readFileSync(join(dir, 'index.html'), 'utf8').matchAll(/data-i18n(?:-label)?="([^"]+)"/g)) expect([key, !!texts[key]]).toEqual([key, true]);
     expect(main).toContain('`${k}.intro`');
     for (const job of ISLER.JOBS as any[]) {
-      expect([job.id, !!texts[`job.${job.id}.intro`]]).toEqual([job.id, true]);
+      // Liman sınav ekranında üç iş listelenir; ayrı giriş cümlesi yoktur.
+      if (job.type !== 'uc') expect([job.id, !!texts[`job.${job.id}.intro`]]).toEqual([job.id, true]);
       if (job.ask) {
         const forms = job.ask.variants || 1;
         for (let f = 0; f < forms; f++) {

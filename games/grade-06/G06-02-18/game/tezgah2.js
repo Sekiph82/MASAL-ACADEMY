@@ -174,8 +174,8 @@ function rivetBench(K) {
       if (hits !== last) { if (hits > last) swing = 1; last = hits; }
       swing = Math.max(0, swing - dt * 3.2);
       hammer.visible = !observing;
-      // Beklerken başı masaya basar, sapı yukarıda durur; vururken havaya kalkar.
-      hammer.position.set(swing ? 1.35 : 3.75, swing ? 0.15 - 0.3 * swing : -1.75, 0.8); hammer.rotation.z = swing ? 0.55 - 1.4 * swing : Math.PI + 0.12;
+      // Beklerken masada yatar; vururken havaya kalkar.
+      hammer.position.set(swing ? 1.35 : 3.75, swing ? 0.15 - 0.3 * swing : -1.73, swing ? 1.0 : 0.95); hammer.rotation.z = swing ? 0.55 - 1.4 * swing : -Math.PI / 2;
       parts.forEach((id, i) => {
         const o = all[id];
         if (observing) {

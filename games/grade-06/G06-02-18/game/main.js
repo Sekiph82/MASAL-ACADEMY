@@ -750,7 +750,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     const at = S.step === 'tahmin' ? 0 : S.step === 'deney' ? 1 : 2;
     if (!exam) steps(p, at, J);
     // Giriş cümlesi işin ilk ekranında durur; yeni sözcükler orada açıklanır.
-    if (S.step === 'tahmin' || (!J.predict && S.step !== 'yanlis' && S.step !== 'sor')) el('p', 'intro', t(`${k}.intro`), p);
+    if (J.type !== 'uc' && (S.step === 'tahmin' || (!J.predict && S.step !== 'yanlis' && S.step !== 'sor'))) el('p', 'intro', t(`${k}.intro`), p);
     if (S.note === 'tasindi') el('p', 'note', t('ui.carried'), p);
     const observing = !exam && at < 2;
     if (observing && J.id === 'ray') {
@@ -779,7 +779,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (J.id === 'percin') tag(t(`job.percin.demo${S.sample / 10}`), local('name'), 0, 0, S.sample ? 'hot' : 'soft');
       if (J.id === 'mandal') [0, 1, 2].forEach((i) => { tag(t(`job.mandal.rod${i}`), local('demoName', i), 0, -12, 'soft'); if (S.sample) tag(t('job.mandal.moved', { n: [2, 1, 0][i] * (S.sample / 10) }), local('demoEnd', i), 90, -6, 'hot'); });
       if (J.id === 'boru') [0, 1].forEach((i) => tag(t(`job.boru.demo${i}${S.sample ? 'h' : ''}`), local('demoName', i), 0, -10, S.sample ? 'hot' : 'soft'));
-      if (J.id === 'termo') { tag(t(S.sample >= 20 ? 'job.termo.hot' : 'job.termo.ice'), local('cup'), short() ? -230 : 0, 0, 'soft'); for (let n = 0; n <= 16; n += 2) tag(String(n), local('tick', n), 0, 0, 'tick'); if (S.sample) tag(t('job.termo.line', { n: S.sample >= 20 ? 12 : 2 }), local('top'), 0, 0, 'gap'); }
+      if (J.id === 'termo') { tag(t(S.sample >= 20 ? 'job.termo.hot' : 'job.termo.ice'), local('cup'), short() ? -230 : -40, 0, 'soft'); for (let n = 0; n <= 16; n += 2) tag(String(n), local('tick', n), 0, 0, 'tick'); if (S.sample) tag(t('job.termo.line', { n: S.sample >= 20 ? 12 : 2 }), local('top'), 0, 0, 'gap'); }
     }
     if (S.step === 'tahmin') {
       el('p', 'q', t(`${k}.predict`), p).dataset.gaGoal = '';
@@ -791,6 +791,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
         if (line) pin(b, rigAt((r) => r.END + dx * r.UNIT * 0.5, -0.5), dx * 190, 92);
         else if (J.id === 'ray') pin(b, local('ask'), dx * 190, short() ? 62 : 30);
         else if (tall) pin(b, local('ask'), 0, -dx * 80);
+        // Termometrede seçenekler yanda alt alta: yükselir üstte, alçalır altta; kap yazısının üstüne binmez.
+        else if (J.id === 'termo') pin(b, local('ask'), 200, -150 - dx * 76);
         else pin(b, local('ask'), dx * 190, 26);
       });
     } else if (S.step === 'deney') {
