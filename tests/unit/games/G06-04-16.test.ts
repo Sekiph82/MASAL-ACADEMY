@@ -112,7 +112,9 @@ describe(`${ID} kurallar`, () => {
     expect(kinds(w, [0, 1, 2], ['you mustn’t', 'lights', 'a fire here'])).toBe('verb');
     expect(kinds(w, [0, 1, 2], ['you mustn’t', 'feed', 'a fire here'])).toBe('content');
     expect(kinds(w, [0, 1, 2], ['a fire here', 'light', 'you mustn’t'])).toBe('order');
-    for (const k of ['needNot', 'needMust', 'needShould', 'verb', 'article', 'place', 'content', 'order']) expect(tr[`fb.miss.${k}`]).toBeTruthy();
+    const f = ['we must', 'put out', 'the fire', 'some fire', 'a water'];
+    expect([kinds(f, [0, 1, 2], ['we must', 'put out', 'some fire']), kinds(f, [0, 1, 2], ['we must', 'put out', 'a water'])]).toEqual(['article.some', 'article.uncount']);
+    for (const k of ['needNot', 'needMust', 'needShould', 'verb', 'article.some', 'article.uncount', 'article.plural', 'place', 'content', 'order']) expect(tr[`fb.miss.${k}`]).toBeTruthy();
   });
 
   it('L2: yanlıştan sonra yalnız kaçan adım, yeni ipucuyla; iki kez doğru yapılmadan geçilmez', () => {
@@ -467,6 +469,13 @@ describe(`${ID} ulaşılabilen her durum`, () => {
         const clue = n === 2 || n === 5 ? tr[`clue.L${n}.${v}.${Math.min(2, S.step)}`] : tr[`clue.L${n}.${v}`];
         expect(clue, key).toBeTruthy();
         expect(clue, key).not.toMatch(/\bsame\b|\bthat (tree|camper|one)\b|\b(over|go|is) there\b/i);
+        // geri bildirim kendi başına anlaşılır: ekranda olmayan bir cümleye («ilk/ikinci cümle») gönderme yok
+        if (S.stage === 'wrong' || S.stage === 'right') {
+          expect(tr[S.last.key], `${key} ${S.last.key}`).toBeTruthy();
+          expect(tr[S.last.key], S.last.key).not.toMatch(/(ilk|ikinci|üçüncü|sıradaki|önceki) cümle|cümlesi/i);
+        }
+        // not bir tabeladır: kurulacak cümleyi (must / mustn’t) hazır vermez
+        if (n === 5) expect(tr[`note.L5.${v}`], key).not.toMatch(/must|should/i);
         if (S.stage === 'find') {
           const offered = acts.filter((a: string) => a.startsWith('take-')).map((a: string) => a.slice(5));
           let fits: string[] = [];

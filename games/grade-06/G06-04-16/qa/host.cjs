@@ -34,12 +34,24 @@ server.listen(0, '127.0.0.1', async () => {
     out.greetAtStart = (await f.textContent('#panel')).includes('Merhaba Deniz!');
     await step(f, 9); await pg.waitForTimeout(600);
     const snap = await pg.evaluate(() => [...window.log].reverse().find((m) => m.type === 'save')?.payload.snapshot);
-    const before = await f.evaluate(() => JSON.stringify(window.__GA__.state()));
+    // olay kuyruğu geçicidir (her adımda boşalır), kayda ait değildir
+    const state = () => f.evaluate(() => JSON.stringify({ ...window.__GA__.state(), events: [], mute: undefined }));
+    const before = await state();
+    // çocuk sesi kapatır: seçim kayda girmeli ve kabuğun aynı ayarı yinelemesi onu ezmemeli
+    await pg.evaluate(() => window.send('init', { locale: 'tr', muted: false, profile: { nickname: 'Deniz' } }));
+    await pg.waitForTimeout(300);
+    await f.click('#mute'); await pg.waitForTimeout(600);
+    const quiet = await pg.evaluate(() => [...window.log].reverse().find((m) => m.type === 'save')?.payload.snapshot);
     const first = await pg.evaluate(() => window.log);
     f = await open();
-    await pg.evaluate((s) => window.send('init', { locale: 'tr', muted: true, savedSnapshot: s, profile: { nickname: 'Deniz' } }), snap);
-    await pg.waitForTimeout(600);
-    out.restored = before === await f.evaluate(() => JSON.stringify(window.__GA__.state()));
+    await pg.evaluate((s) => { window.send('init', { locale: 'tr', muted: false, savedSnapshot: s, profile: { nickname: 'Deniz' } }); window.send('set_muted', { muted: false }); }, quiet);
+    await pg.waitForTimeout(900);
+    out.muteKept = await f.getAttribute('#mute', 'aria-pressed') === 'true';
+    out.restored = before === await state();
+    await pg.evaluate(() => window.send('set_muted', { muted: true })); await pg.waitForTimeout(200);
+    await pg.evaluate(() => window.send('set_muted', { muted: false })); await pg.waitForTimeout(300);
+    out.hostChange = await f.getAttribute('#mute', 'aria-pressed') === 'false';
+    out.snapSame = !!snap;
     await step(f, 100); await pg.waitForTimeout(700);
     out.greetAtEnd = (await f.textContent('#panel')).includes('Eline sağlık Deniz!');
     const all = [...first, ...await pg.evaluate(() => window.log)];
@@ -50,5 +62,5 @@ server.listen(0, '127.0.0.1', async () => {
   } catch (e) { out.error = String(e.message || e); }
   await b.close(); server.close();
   console.log(JSON.stringify(out));
-  process.exit(out.error || !out.restored || out.nameLeaked || !out.greetAtEnd || !out.greetAtStart || out.external.length ? 1 : 0);
+  process.exit(out.error || !out.restored || !out.muteKept || !out.hostChange || out.nameLeaked || !out.greetAtEnd || !out.greetAtStart || out.external.length ? 1 : 0);
 });

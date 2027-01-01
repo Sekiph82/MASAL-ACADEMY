@@ -44,6 +44,8 @@ const WHO = {
 };
 
 let t = null, nickname = '', muted = params.has('mute');
+// kabuğun ses ayarı ve çocuğun seçimi: seçim oyun kaydında tutulur; kayıt gelmeden (init) hiçbir şey kaydedilmez
+let hostMuted = false, childMute = null, known = false;
 let engine = null;                       // orman yüklenince dolar
 const A = { queue: [] };
 
@@ -291,7 +293,7 @@ function arrange(first) {
       const kind = { bottle: 'litterBottle', can: 'litterCan', newspaper: 'newspaper', jar: 'jar' };
       R.LITTER.forEach((thing, i) => E.kit.add(`collect-${i + 1}`, kind[thing], where[thing], 1.1 + i * 1.9, { gloss: .5, scale: thing === 'newspaper' || thing === 'jar' ? 1.3 : 1.2, blob: thing !== 'jar' }));
       const bh = heading(BIN_VIEW.from, BIN_VIEW.to), bs = [-bh[1], bh[0]];
-      lay.bins.forEach((b, i) => { const k = (i - 1.5) * .62; E.kit.add(`bin-${b}`, 'bin', onGround(BIN_VIEW.to[0] + bs[0] * k, BIN_VIEW.to[1] + bs[1] * k), Math.atan2(bh[1], bh[0]) + Math.PI); });
+      lay.bins.forEach((b, i) => { const k = (i - 1.5) * .62; E.kit.recycleBin(`bin-${b}`, b, onGround(BIN_VIEW.to[0] + bs[0] * k, BIN_VIEW.to[1] + bs[1] * k), Math.atan2(bh[1], bh[0]) + Math.PI); });
     }
     if (v === 'stumps') [[-.2, -1.0], [.85, -.55], [1.3, .35]].forEach(([dx, dy], i) => E.kit.add(`plant-${i + 1}`, 'soil', onGround(to[0] + dx, to[1] + dy, .0), 0, { scale: 1.3 }));
     E.place([from[0], from[1], 0], h, -.46);
@@ -373,6 +375,18 @@ function applyWork(E, S) {
   scene.carried = carried;
 }
 const HAND = new THREE.Vector3();
+const LITTER_KIND = { bottle: 'litterBottle', can: 'litterCan', newspaper: 'newspaper', jar: 'jar' };
+/** Ayırma adımı: istenen çöp insanın elindedir; kutuları örtmesin diye küçük ve aşağıda-sağda durur. */
+function holdLitter(E) {
+  const S = K.S, on = S.li === 3 && R.variant(S) === 'litter' && (S.stage === 'bin' || (S.stage === 'wrong' && S.back === 'bin'));
+  if (!on) { if (E.kit.get('held')) E.kit.remove('held'); return; }
+  const piece = R.litterNow(S), kind = LITTER_KIND[piece];
+  if (E.kit.get('held')?.kind !== kind) E.kit.add('held', kind, [0, 0, -9], 0, { gloss: .6, blob: false });
+  // kartın altında kalmaz: ekranda sağ alt üçte birde, kameraya göre sabit
+  const wide = E.camera.aspect > 1.9;
+  HAND.set(wide ? .36 : .27, wide ? -.17 : -.19, -.62).applyMatrix4(E.camera.matrixWorld);
+  E.kit.pose('held', [HAND.x, HAND.y, HAND.z], Math.atan2(E.camera.position.y - HAND.y, E.camera.position.x - HAND.x) + .6, .17 / E.kit.size(kind));
+}
 function holdCarried(E) {
   const it = scene.carried && E.kit.get(scene.carried); if (!it) return;
   const sign = it.kind === 'sign', s = sign ? .34 : .55;
@@ -395,12 +409,18 @@ function updateWorld() {
   if (v === 'fire' && S.done_work.includes('pour') && !scene.pouring) {
     for (const f of scene.fxList.slice()) if (f.id === 'flame' || f.id === 'smoke') { E.fx.remove(f.e); scene.fxList.splice(scene.fxList.indexOf(f), 1); }
     const it = E.kit.get('p-fire'); if (it && it.kind !== 'fireOut') { const at = it.pos.toArray(), scale = it.o.scale.x; E.kit.remove('p-fire'); E.kit.add('p-fire', 'fireOut', at, 0, { scale, gloss: .85 }); }
+    wisp(E);
   }
   if (v === 'stumps') for (const w of S.done_work) { const spot = E.kit.get(w); if (spot && spot.kind === 'soil') { const p = spot.pos.toArray(); E.kit.add(w, 'sapling', p, 0, { scale: .4 }); scene.grow = (scene.grow || []).concat(w); } }
 }
 
 // ------------------------------------------------------------ her kare: yakınlık, etiketler, yol gösterici
 const V3 = new THREE.Vector3();
+/** Sönmüş ateş ıslaktır ve tüter: ince, ak bir duman sürer. */
+function wisp(E) {
+  const it = E.kit.get('p-fire'); if (!it || scene.fxList.some((f) => f.id === 'wisp')) return;
+  const p = it.pos.toArray(); scene.fxList.push({ id: 'wisp', e: E.fx.add('wisp', [p[0], p[1], p[2] + .06]) });
+}
 /** Yanına gidilip seçilebilecek şeyler (doğrusu yanlışı belli değil). */
 function pickables() {
   const E = engine, S = K.S, stage = S.stage;
@@ -771,6 +791,7 @@ function label(E, id, pos, text, lift) {
 function frame(E, real) {
   const S = K.S;
   if (R.level(S).task && E.who === 'human') holdCarried(E);
+  holdLitter(E);
   // sincap kovuğun dibinde ya da ormanın çok uzağında kaybolursa göreve döner
   if (scene.glide) { glideFrame(E, real); for (const el of labelEls.values()) el.hidden = true; $('pick').hidden = true; $('landing').hidden = true; return; }
   chooseFocus(E, real); delivery(E, S, real); resultView(E, S, real); windFrame(E, S, real);
@@ -991,6 +1012,8 @@ function render() {
     card(`middle over ${stage}`);
     const h = document.createElement('h2'); h.textContent = t(stage === 'right' ? 'fb.title.right' : 'fb.title.wrong'); panel.append(h);
     const msg = p(t(S.last.key, vars(S.last.vars))); if (lastAction) msg.dataset.gaConfirmed = lastAction;
+    // geri bildirim «aşağıdaki ipucu» der: İngilizce cümle yanlış ekranında açık kalır
+    if (stage === 'wrong' && S.back !== 'bin') { p(t('hud.clue'), 'how'); p(sentenceFor(S), 'said-clue').lang = 'en'; }
     if (stage === 'right' && lv.n === 5 && /^fb\.ok\.L5\./.test(S.last.key)) p(t(`camper.done.${R.variant(S)}`), 'camper').lang = 'en';
     if (stage === 'right' && !lv.task && !S.more && S.clean < R.need(S)) p(t(S.hint > 0 ? 'fb.oneMore' : 'fb.oneMoreAlone'), 'how');
   } else if (stage === 'tell') {
@@ -1048,7 +1071,7 @@ function mapState() {
 }
 function showMap(open) {
   const E = engine; if (!E) return;
-  E.mapOpen = open; E.letGo();
+  E.mapOpen = open; E.letGo(); document.documentElement.toggleAttribute('data-map', open);
   if (open) E.map.open(mapState()); else E.map.close();
   $('map-btn').textContent = t(open ? 'map.close' : 'map.open');
 }
@@ -1058,7 +1081,8 @@ addEventListener('keydown', (e) => { if (e.code === 'Escape' && engine?.mapOpen)
 // ------------------------------------------------------------ köprü ve kayıt
 const relay = (events) => { for (const ev of events || []) if (ev.payload) bridge.emit(ev.type, ev.payload); };
 let saveTimer = null;
-function save() { if (!bridge.embedded) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => bridge.emit('save', { snapshot: K.api.snapshot() }), 250); }
+const saved = () => ({ ...K.api.snapshot(), ...(childMute === null ? {} : { mute: childMute }) });
+function save() { if (!bridge.embedded || !known) return; clearTimeout(saveTimer); saveTimer = setTimeout(() => bridge.emit('save', { snapshot: saved() }), 250); }
 function onStep(action) {
   const S = K.S, id = action.id;
   if (id === 'nosound') { render(); save(); return; }
@@ -1083,8 +1107,8 @@ function onStep(action) {
   arrange(); render();
   if (/^take-note_/.test(id) && S.done_work.includes(id.slice(5))) openNote(); else closeNote();
   if (E && S.li === 3) {
-    if (id === 'pour') { const run = show.pourAnim(E, scene.fxList); if (run) animate(3.6, (x) => { run(x); if (x >= 3.6) { scene.pouring = false; for (const f of scene.fxList.slice()) if (f.id === 'steam') { E.fx.remove(f.e); scene.fxList.splice(scene.fxList.indexOf(f), 1); } } }); }
-    if (piece) { const kind = { bottle: 'litterBottle', can: 'litterCan', newspaper: 'newspaper', jar: 'jar' }[piece], bin = E.kit.get(`bin-${id.slice(4)}`); if (bin) animate(.75, show.dropAnim(E, kind, bin.pos.toArray())); }
+    if (id === 'pour') { const run = show.pourAnim(E, scene.fxList); if (run) animate(3.6, (x) => { run(x); if (x >= 3.6) { scene.pouring = false; wisp(E); for (const f of scene.fxList.slice()) if (f.id === 'steam') { E.fx.remove(f.e); scene.fxList.splice(scene.fxList.indexOf(f), 1); } } }); }
+    if (piece) { const bin = E.kit.get(`bin-${id.slice(4)}`), held = E.kit.get('held'); if (bin) animate(1.25, show.dropAnim(E, LITTER_KIND[piece], bin.pos.toArray(), held?.pos.toArray())); }
     // iş bitince sonuç iki saniye yalnız kalır, sonra cümle panosu gelir
     if (S.stage === 'tell' && (id === 'pour' || id.startsWith('plant-') || piece)) { scene.hold = id === 'pour' ? 2.4 : 1.8; document.documentElement.dataset.result = '1'; }
   }
@@ -1098,7 +1122,7 @@ function chime(notes) {
 
 document.addEventListener('click', (e) => {
   wake();
-  if (e.target.closest('#mute')) { muted = !muted; syncMute(); if (!muted) wake(); return; }
+  if (e.target.closest('#mute')) { muted = !muted; childMute = muted; syncMute(); if (!muted) wake(); save(); return; }
   if (e.target.closest('#fell button')) { backToNest(); return; }
   if (e.target.closest('#note .listen')) { say(noteText(), .75); return; }
   if (e.target.closest('#note .go')) { closeNote(); return; }
@@ -1122,12 +1146,14 @@ window.GAI18n.then((table) => {
     return { version: 1, fill: 'G06-04-16', routes: [{ seed, actions: R.solve(H.S) }] };
   };
   bridge.on('init', (p) => {
-    muted = !!p.muted; nickname = typeof p.profile?.nickname === 'string' ? p.profile.nickname.trim().slice(0, 24) : '';
-    if (p.savedSnapshot) { try { const ok = R.restoreState(p.savedSnapshot, K.api.snapshot()); if (ok) K.api.restore(ok); } catch { /* bozuk kayıt: baştan */ } }
+    hostMuted = !!p.muted; known = true; childMute = typeof p.savedSnapshot?.mute === 'boolean' ? p.savedSnapshot.mute : null;
+    muted = hostMuted || childMute === true; nickname = typeof p.profile?.nickname === 'string' ? p.profile.nickname.trim().slice(0, 24) : '';
+    if (p.savedSnapshot) { try { const { mute: _m, ...snap } = p.savedSnapshot; const ok = R.restoreState(snap, K.api.snapshot()); if (ok) K.api.restore(ok); } catch { /* bozuk kayıt: baştan */ } }
     syncMute(); render();
   });
-  bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });
-  bridge.on('pause', () => { if (bridge.embedded) bridge.emit('save', { snapshot: K.api.snapshot() }); });
+  // kabuk «ready»den hemen sonra init ile aynı değeri yeniden yollar: değişmeyen değer çocuğun seçimini ezmez
+  bridge.on('set_muted', (p) => { if (!!p.muted === hostMuted) return; hostMuted = muted = childMute = !!p.muted; syncMute(); save(); });
+  bridge.on('pause', () => { if (bridge.embedded && known) bridge.emit('save', { snapshot: saved() }); });
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   K.api.reset(Number(params.get('seed')) || 1);
   render(); syncMute();

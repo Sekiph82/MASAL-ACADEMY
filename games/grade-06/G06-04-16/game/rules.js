@@ -19,12 +19,13 @@
   };
   /** Cümle kurma hatasının türü: her tür ayrı kartla anlatılır. */
   const VERBS = ['puts', 'putting', 'puts out', 'planting', 'plants', 'lights', 'to light', 'takes', 'taking', 'feeds', 'drops', 'leaves', 'cuts down'];
-  const ARTICLES = ['a litter', 'some fire', 'a water', 'a new trees', 'an animals', 'a water burning', 'a young trees'];
+  const ARTICLES = { 'some fire': 'some', 'a litter': 'uncount', 'a water': 'uncount', 'a water burning': 'uncount', 'a new trees': 'plural', 'a young trees': 'plural', 'an animals': 'plural' };
   function diagnose(words, answer, said) {
     const bad = said.filter((i) => !answer.includes(i)).map((i) => words[i]);
     const modal = bad.find((w) => /^(we|you) (must|mustn’t|should)$/.test(w));
     if (modal) return { kind: /mustn/.test(words[answer[0]]) ? 'needNot' : /must$/.test(words[answer[0]]) ? 'needMust' : 'needShould', bad: modal, good: words[answer[0]] };
-    for (const [kind, list] of [['verb', VERBS], ['article', ARTICLES]]) { const w = bad.find((x) => list.includes(x)); if (w) return { kind, bad: w }; }
+    const verb = bad.find((x) => VERBS.includes(x)); if (verb) return { kind: 'verb', bad: verb };
+    const art = bad.find((x) => ARTICLES[x]); if (art) return { kind: `article.${ARTICLES[art]}`, bad: art };
     const place = bad.find((w) => /^under /.test(w));
     if (place) return { kind: 'place', bad: place };
     return bad.length ? { kind: 'content', bad: bad[0] } : { kind: 'order', bad: '' };

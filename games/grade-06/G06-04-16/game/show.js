@@ -54,10 +54,15 @@ export function makeShow({ focus, aim, blocked, camUp, $ }) {
   }
 
   /** Ayrılan çöp kutusunun içine düşer. */
-  function dropAnim(E, kind, at) {
-    const [x, y, z] = at;
-    E.kit.add('res-drop', kind, [x, y, z + 1.25], 0, { scale: 1.5, gloss: .5, blob: false });
-    return (t) => { const u = clamp(t / .75); if (u >= 1) E.kit.remove('res-drop'); else E.kit.pose('res-drop', [x, y, z + 1.25 - .85 * u * u], u * 5, 1.5 * (1 - .35 * u)); };
+  // elden kutunun üstüne yay çizer, sonra kapaktan içeri kayar: her parçanın girdiği görülür
+  function dropAnim(E, kind, at, hand) {
+    const [x, y, z] = at, top = [x, y, z + .86], a = hand || [x, y, z + 1.25], big = 1.45, small = .17 / E.kit.size(kind);
+    E.kit.add('res-drop', kind, a, 0, { scale: small, gloss: .5, blob: false });
+    return (t) => {
+      if (t >= 1.25) { E.kit.remove('res-drop'); return; }
+      const u = clamp(t / .75), w = clamp((t - .75) / .5), pos = [0, 1, 2].map((k) => a[k] + (top[k] - a[k]) * u + (k === 2 ? Math.sin(Math.PI * u) * .25 - .42 * w * w : 0));
+      E.kit.pose('res-drop', pos, u * 4, (small + (big - small) * u) * (1 - .5 * w));
+    };
   }
 
   // ------------------------------------------------------------ süzülme

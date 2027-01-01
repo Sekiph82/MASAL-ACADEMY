@@ -228,13 +228,20 @@ function crumple(r, sx, sy, sz, amp, seed) {
 // kampçının kaldırdığı şey: kibrit kutusu ya da yiyecek
 const matchbox = () => merge([[box(.20, .13, .07), '#c9402a', at(0, 0, .035), 5], [box(.16, .09, .008), '#f4e6b0', at(0, 0, .074), 5], ...[-.04, 0, .04].map((y) => [cyl(.006, .006, .17, 6), '#d9b47a', at(.10, y, .09, 0, Math.PI / 2, 0), 2]), ...[-.04, 0, .04].map((y) => [ball(.015, 8, 6), '#b8261a', at(.19, y, .09), 5])]);
 const snack = () => merge([[ball(.10, 16, 10), '#c98a3a', at(-.04, -.05, .055, 0, 0, .5, 1.5, .9, .62), 6], [ball(.068, 16, 12), '#c2321f', at(.08, .08, .068), 5], [ball(.062, 16, 12), '#8fae2c', at(.12, -.06, .062), 5], [cyl(.006, .006, .04, 6), '#5a3a1c', at(.08, .08, .14), 2]]);
-const bag = () => merge([
-  [crumple(.20, 1, .92, .82, .11, 1), '#242a2e', at(0, 0, .105), 4],
-  [cyl(.052, .030, .07, 12), '#242a2e', at(0, 0, .295), 4],
-  [new THREE.ConeGeometry(.045, .11, 7), '#2b3236', at(-.035, 0, .355, Math.PI / 2, -.7, 0), 4],
-  [new THREE.ConeGeometry(.045, .11, 7), '#2b3236', at(.035, 0, .355, Math.PI / 2, .7, 0), 4],
-  [ring(.036, .010), '#d8a43a', at(0, 0, .305), 0],
-]);
+// çöp torbası: altı geniş ve yere oturmuş, boynu ipten büzülmüş, ağzı dışa açılan iki kulak düğümü
+const bag = () => {
+  const prof = [[0, 0], [.13, .004], [.19, .04], [.205, .10], [.185, .17], [.13, .23], [.062, .27], [.045, .29], [.062, .315], [.095, .345]].map(([r, z]) => new THREE.Vector2(r, z));
+  const body = new THREE.LatheGeometry(prof, 28), p = body.attributes.position;
+  for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + .10 * Math.sin(a * 7 + y * 21) * Math.min(1, y * 9) + (y > .3 ? .22 * Math.sin(a * 5) : 0); p.setXYZ(i, x * k, y, z * k); }
+  body.computeVertexNormals(); body.rotateX(Math.PI / 2);
+  return merge([
+    [body, '#2f5d46', null, 4],
+    [ring(.052, .013), '#e4b548', at(0, 0, .288), 0],
+    [cyl(.007, .007, .12, 6), '#e4b548', at(.085, 0, .255, 0, .75, 0), 0],
+    [ball(.018, 8, 6), '#e4b548', at(.13, 0, .21), 0],
+    ...[-1, 1].map((s) => [new THREE.ConeGeometry(.04, .11, 8), '#3a7256', at(s * .075, 0, .385, Math.PI / 2, s * .85, 0), 4]),
+  ]);
+};
 const bucket = () => merge([
   [cyl(.165, .125, .26, 24, true), '#c8ced4', at(0, 0, .13), 3],
   [cyl(.125, .125, .012, 24), '#8b969e', at(0, 0, .008), 3],
@@ -415,7 +422,7 @@ const lampOff = () => merge([[cyl(.07, .09, .035, 16), '#4a5258', at(0, 0, .018)
 const pole = () => merge([[cyl(.022, .030, .46, 10), '#a89278', at(0, 0, .23), 1]]);
 
 export const BUILD = { binoculars, compass, torch, rod, litterPiece, litterRest, fire: stonesAndLogs, fireOut, stumps, sapling, soil, tap, bag, bucket, youngTree, bin,
-  matchbox, snack, rope, flask, paper_map, tent, mushroom, rocks, bigLeaf, leafPile, saplings, stoneFloor, flowers, pond, jar, newspaper, plasticBottle, pot, paperbin: binOf('#3f6fa8'), plasticbin: binOf('#c9a032'), radio, lamp, lampOff, balloons, book, wrench, can, metalbin: binOf('#9aa4ac'), litterBottle, litterCan, litterPaper, litterBag, pole, birdbox, knot, nest, note, ...people };
+  matchbox, snack, rope, flask, paper_map, tent, mushroom, rocks, bigLeaf, leafPile, saplings, stoneFloor, flowers, pond, jar, newspaper, plasticBottle, pot, paperbin: binOf('#3f6fa8'), plasticbin: binOf('#c9a032'), glassbin: binOf('#3f8f55'), radio, lamp, lampOff, balloons, book, wrench, can, metalbin: binOf('#9aa4ac'), litterBottle, litterCan, litterPaper, litterBag, pole, birdbox, knot, nest, note, ...people };
 
 /** Levhanın ya da posterin yüzü: tahta/kâğıt üstüne yazı. */
 function boardTexture(lines, paper) {
@@ -427,6 +434,19 @@ function boardTexture(lines, paper) {
   let size = 84; const font = () => { x.font = `800 ${size}px Atkinson, system-ui, sans-serif`; };
   font(); while (size > 40 && (Math.max(...lines.map((l) => x.measureText(l).width)) > W - 76 || lines.length * size * 1.18 > H - 60)) { size -= 4; font(); }
   lines.forEach((l, i) => x.fillText(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * size * 1.18));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t;
+}
+
+/** Kutu resimleri: madde örneği (toplanan dört çöpün kendisi değil, eşleştirme yazıyla yapılır). */
+function binTexture(what) {
+  const c = document.createElement('canvas'), S = c.width = c.height = 256, x = c.getContext('2d');
+  x.fillStyle = '#f7f2e2'; x.beginPath(); x.roundRect(6, 6, S - 12, S - 12, 34); x.fill();
+  x.strokeStyle = x.fillStyle = '#23302a'; x.lineWidth = 13; x.lineJoin = x.lineCap = 'round';
+  const line = (pts, close) => { x.beginPath(); pts.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); if (close) x.closePath(); x.stroke(); };
+  if (what === 'paper') { line([[70, 44], [154, 44], [192, 82], [192, 212], [70, 212]], true); line([[154, 44], [154, 82], [192, 82]]); for (const y of [112, 144, 176]) line([[96, y], [166, y]]); }
+  else if (what === 'plastic') { line([[76, 96], [180, 96], [164, 214], [92, 214]], true); line([[64, 94], [192, 94]]); line([[128, 94], [146, 40], [178, 40]]); }
+  else if (what === 'glass') { line([[80, 46], [176, 46], [166, 112], [146, 136], [110, 136], [90, 112]], true); line([[128, 138], [128, 208]]); line([[92, 212], [164, 212]]); }
+  else { x.beginPath(); x.ellipse(96, 86, 34, 46, 0, 0, 7); x.stroke(); line([[96, 132], [96, 214]]); for (const a of [144, 166, 188]) line([[a, 44], [a, 100]]); line([[144, 100], [188, 100]]); line([[166, 100], [166, 214]]); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t;
 }
 
@@ -483,6 +503,14 @@ export function propKit(B, U, { bark, images = {} } = {}) {
     item.kind = 'person'; blob(item, .7, .7); item.billboard = yaw === null;
     return item;
   }
+  /** Ayırma kutusu: kendi rengi ve önünde o maddenin resmi (adı üstündeki İngilizce yazıdadır). */
+  function recycleBin(id, what, pos, yaw) {
+    const item = add(id, `${what}bin`, pos, yaw, { gloss: .45 });
+    const g = new THREE.PlaneGeometry(.27, .27).rotateX(Math.PI / 2).rotateZ(Math.PI / 2);
+    const tex = binTexture(what); item.textures = [tex];
+    mesh(item, g, PIC_VS, PIC_FS, { uPic: tex, uRim: 0 }, [.174, 0, .27]);
+    return item;
+  }
   function remove(id) {
     const it = items.get(id);
     if (!it) return;
@@ -512,7 +540,7 @@ export function propKit(B, U, { bark, images = {} } = {}) {
     }
     return out;
   };
-  return { add, sign, person, pose, remove, clear, rim, move, face, size, corners, items, get: (id) => items.get(id) };
+  return { add, sign, recycleBin, person, pose, remove, clear, rim, move, face, size, corners, items, get: (id) => items.get(id) };
 }
 
 // ------------------------------------------------------------ duman, alev, damla
@@ -530,8 +558,8 @@ function ringSprite() {
 /** Hareketli parçacıklar: 'smoke' yükselir, 'flame' titrer, 'drip' düşer. Işık hesabı yok (ucuz). */
 export function particles(B) {
   const list = [];
-  const TEX = { steam: sprite('rgba(250,250,252,1)', 'rgba(235,240,245,0)'), splash: sprite('rgba(230,248,255,1)', 'rgba(150,205,240,0)'), noise: ringSprite(), glow: sprite('rgba(255,245,190,.9)', 'rgba(255,220,120,0)'), smoke: sprite('rgba(235,235,240,.9)', 'rgba(235,235,240,0)'), flame: sprite('rgba(255,235,150,1)', 'rgba(255,90,10,0)'), drip: sprite('rgba(200,240,255,1)', 'rgba(90,170,230,0)') };
-  const SPEC = { noise: { n: 1, size: .34, opacity: .9, life: 1.1 }, glow: { n: 1, size: .7, opacity: .45, life: 2 }, smoke: { n: 30, size: .24, opacity: .38, life: 4.5 }, flame: { n: 26, size: .34, opacity: 1, life: .7 }, drip: { n: 10, size: .035, opacity: 1, life: .55 }, steam: { n: 40, size: .34, opacity: .75, life: 1.6 }, splash: { n: 18, size: .09, opacity: .95, life: .6 } };
+  const TEX = { steam: sprite('rgba(250,250,252,1)', 'rgba(235,240,245,0)'), splash: sprite('rgba(230,248,255,1)', 'rgba(150,205,240,0)'), noise: ringSprite(), glow: sprite('rgba(255,245,190,.9)', 'rgba(255,220,120,0)'), smoke: sprite('rgba(235,235,240,.9)', 'rgba(235,235,240,0)'), wisp: sprite('rgba(235,238,242,.9)', 'rgba(235,238,242,0)'), flame: sprite('rgba(255,235,150,1)', 'rgba(255,90,10,0)'), drip: sprite('rgba(200,240,255,1)', 'rgba(90,170,230,0)') };
+  const SPEC = { wisp: { n: 14, size: .17, opacity: .5, life: 3.2 }, noise: { n: 1, size: .34, opacity: .9, life: 1.1 }, glow: { n: 1, size: .7, opacity: .45, life: 2 }, smoke: { n: 30, size: .24, opacity: .38, life: 4.5 }, flame: { n: 26, size: .34, opacity: 1, life: .7 }, drip: { n: 10, size: .035, opacity: 1, life: .55 }, steam: { n: 40, size: .34, opacity: .75, life: 1.6 }, splash: { n: 18, size: .09, opacity: .95, life: .6 } };
   // musluktan akan su: aşağı kayan çizgili sütun (damla değil, akıntı olduğu uzaktan belli olsun)
   function stream(pos, h) {
     const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
@@ -547,7 +575,7 @@ export function particles(B) {
     if (kind === 'stream') return stream(pos, h);
     const spec = SPEC[kind], g = new THREE.Group();
     const mat = new THREE.SpriteMaterial({ map: TEX[kind], transparent: true, depthWrite: false, opacity: spec.opacity, blending: kind === 'flame' || kind === 'glow' ? THREE.AdditiveBlending : THREE.NormalBlending, color: kind === 'flame' ? 0xffffff : 0xcfd3da });
-    if (kind === 'noise') mat.color.setRGB(3, 2.4, 1); else if (kind === 'glow') mat.color.setRGB(3, 2.6, 1.5); else if (kind === 'flame') mat.color.setRGB(5, 3, 1.4); else if (kind === 'smoke') mat.color.setRGB(.55, .56, .60); else if (kind === 'steam') mat.color.setRGB(2.2, 2.3, 2.4); else mat.color.setRGB(1.4, 2.2, 3);
+    if (kind === 'noise') mat.color.setRGB(3, 2.4, 1); else if (kind === 'glow') mat.color.setRGB(3, 2.6, 1.5); else if (kind === 'flame') mat.color.setRGB(5, 3, 1.4); else if (kind === 'smoke') mat.color.setRGB(.55, .56, .60); else if (kind === 'wisp') mat.color.setRGB(1.5, 1.55, 1.65); else if (kind === 'steam') mat.color.setRGB(2.2, 2.3, 2.4); else mat.color.setRGB(1.4, 2.2, 3);
     for (let i = 0; i < spec.n; i++) { const s = new THREE.Sprite(mat.clone()); if (kind === 'noise') s.center.set(-.45, .5); g.add(s); } // ses dalgaları radyonun yanında durur, üstünü kapatmaz
     g.position.fromArray(pos); g.renderOrder = 12; B.scene.add(g);
     const e = { kind, g, spec };
@@ -560,7 +588,8 @@ export function particles(B) {
     const d = eye ? Math.hypot(eye.x - g.position.x, eye.y - g.position.y) : 9, fade = kind === 'smoke' ? Math.min(1, Math.max(0, (d - .5) / 2.5)) : 1;
     g.children.forEach((s, i) => {
       const u = (t / spec.life + i / spec.n) % 1, a = i * 2.4;
-      if (kind === 'smoke') { s.position.set(Math.sin(a) * .10 + u * u * .55, Math.cos(a) * .10 + u * .2, .12 + u * 2.3); s.scale.setScalar(spec.size * (.4 + u * 1.5)); s.material.opacity = spec.opacity * Math.min(1, u * 6) * (1 - u) * fade; }
+      if (kind === 'wisp') { s.position.set(Math.sin(a) * .07 + u * u * .18, Math.cos(a) * .07, .10 + u * .85); s.scale.setScalar(spec.size * (.4 + u * 1.2)); s.material.opacity = spec.opacity * Math.min(1, u * 5) * (1 - u); }
+      else if (kind === 'smoke') { s.position.set(Math.sin(a) * .10 + u * u * .55, Math.cos(a) * .10 + u * .2, .12 + u * 2.3); s.scale.setScalar(spec.size * (.4 + u * 1.5)); s.material.opacity = spec.opacity * Math.min(1, u * 6) * (1 - u) * fade; }
       else if (kind === 'flame') { s.position.set(Math.sin(a) * .14 * (1 - u), Math.cos(a * 1.7) * .14 * (1 - u), .12 + u * .68); s.scale.setScalar(spec.size * (1 - u * .7)); s.material.opacity = 1 - u; }
       else if (kind === 'steam') { s.position.set(Math.sin(a) * (.14 + u * .25), Math.cos(a * 1.3) * (.14 + u * .25), .10 + u * .9); s.scale.setScalar(spec.size * (.5 + u * 1.3)); s.material.opacity = spec.opacity * Math.min(1, u * 5) * (1 - u); }
       else if (kind === 'noise') { s.position.set(0, 0, -.2); s.scale.setScalar(spec.size * (.8 + u * .35)); s.material.opacity = (1 - u * .8) * spec.opacity; }
