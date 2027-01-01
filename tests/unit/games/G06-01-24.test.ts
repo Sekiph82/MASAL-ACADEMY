@@ -151,7 +151,7 @@ describe('G06-01-24 kurallar', () => {
     const S = R.init(9);  
     const T = R.migrate(JSON.parse(JSON.stringify(S)));
     expect(T.hold).toBe(S.hold); expect(T.item).toEqual(S.item); expect(R.taskId(T)).toBe(R.taskId(S));
-    expect(R.migrate({ v: 1, li: 0 })).toBeNull(); const old = { v: 3, seed: 5, item: [], used: {}, errors: {}, completed: { 'G06-01-24-L04': true } }; const M = R.migrate(old); expect(M.v).toBe(4); expect(Object.keys(M.completed).length).toBeGreaterThan(0); expect(R.migrate({ v: 3, li: 99 })).toBeNull(); expect(R.migrate(null)).toBeNull();
+    expect(R.migrate({ v: 1, li: 0 })).toBeNull(); const old = { v: 3, seed: 5, item: [], used: {}, errors: {}, completed: { 'G06-01-24-L04': true } }; const M = R.migrate(old); expect(M.v).toBe(5); expect(Object.keys(M.completed).length).toBeGreaterThan(0); expect(R.migrate({ v: 3, li: 99 })).toBeNull(); expect(R.migrate(null)).toBeNull();
   });
 });
 
@@ -302,7 +302,7 @@ describe('G06-01-24 ikinci çözücü: her sorunun her seçeneği', () => {
       const [a1, b1] = ints(C.monster(id, v)[0].head);
       C.monster(id, v).forEach((s: any, k: number) => {
         if (s.mode !== 'one') { expect(s.items.filter((i: any) => isPrime(i.v)).length).toBeGreaterThan(0); expect(s.solution.reduce((p: number, i: number) => p * s.items[i].v, 1)).toBe(ints(s.big)[0]); return; }
-        const want = id === 'T04' ? (k ? (a1 + b1) / gcd(a1, b1) : gcd(a1, b1)) : id === 'T06' ? Math.floor(Number(s.ask.match(/\d+/)![0]) / lcm(a1, b1)) : lcm(a1, b1);
+        const want = id === 'T04' ? (k ? (a1 + b1) / gcd(a1, b1) : gcd(a1, b1)) : id === 'T06' ? Math.floor(Number(s.ask.match(/(\d+)\. saniye/)![1]) / lcm(a1, b1)) : lcm(a1, b1);
         expect(s.items.filter((i: any) => i.v === want), `${id} v${v} ${s.big}`).toHaveLength(1);
         expect(s.want).toBe(want);
       });
@@ -386,6 +386,122 @@ describe('G06-01-24 dosyalar', () => {
     for (const f of ['main.js', ...readdirSync(join(dir, 'js')).map((x) => `js/${x}`)]) {
       const r = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: readFileSync(join(dir, f), 'utf8'), encoding: 'utf8' });
       expect(r.status, `${f}: ${r.stderr.slice(0, 200)}`).toBe(0);
+    }
+  });
+});
+
+// ---------- Öğretim içeriği: üretilen HER soruda resim, tahta ve yanlış nedeni o sorunun sayılarıyla ve cevabıyla tutar. ----------
+const stageSrc = readFileSync(join(dir, 'js', 'stage.js'), 'utf8');
+const picture: (v: any) => string = new Function(`const clamp = (x, a, b) => Math.max(a, Math.min(b, x)); const esc = String; ${stageSrc.match(/function picture\(v\) \{[\s\S]*?\r?\n\}/)![0]} return picture;`)();
+const everyStop = () => Object.entries(C.STOPS as Record<string, any>).flatMap(([key, d]) => d.ids.flatMap((id: string) => Array.from({ length: 70 }, (_, v) => C.stop(key, id, v).map((s: any, k: number) => ({ id, k, s }))).flat()));
+const everyMonster = () => C.MONSTERS.concat('T06').flatMap((id: string) => Array.from({ length: C.TASKS.find((t: any) => t.id === id).variants }, (_, v) => C.monster(id, v).map((s: any, k: number) => ({ id, k, s }))).flat());
+/** Sorunun bütün yanlış cevaplarının nedenleri. */
+function reasons({ id, k, s }: any): { v: any; code: string; text: string }[] {
+  if (s.way === 'kick') return s.items.flatMap((i: any, n: number) => (i.err ? [{ v: i.label, ...C.diagnose(id, k, s, n) }] : []));
+  if (s.way === 'dial') return [...s.wrong.map((w: any) => w[0]), s.want + 1].map((n: number) => ({ v: n, ...C.diagnose(id, k, s, String(n).split('').map(Number)) }));
+  if (s.way === 'feed' && s.mode === 'one') return s.items.flatMap((i: any, n: number) => (i.v === s.want ? [] : [{ v: i.v, ...C.diagnose(id, k, s, [n]) }]));
+  if (s.way === 'feed') return s.items.map((i: any, n: number) => ({ v: i.v, ...C.diagnose(id, k, s, [n]) }));
+  return [s.solution.slice(1), [...s.solution, 0]].map((bag) => ({ v: C.value(s, bag), ...C.diagnose(id, k, s, bag) }));
+}
+const texts = (q: any) => { const m = C.method(q.s), mini = C.mini(q.s); return [...reasons(q).map((r) => r.text), ...(m ? m.steps : []), ...(mini ? [mini.ask, mini.why] : []), q.s.title, q.s.big, q.s.ask, q.s.expl, q.s.hint].filter(Boolean) as string[]; };
+const count = (html: string) => (html.match(/<i[ >]/g) || []).length;
+
+describe('G06-01-24 yöntem resmi: çizilen adet söylenen adettir', () => {
+  it('her sorunun resmi başlıktaki sayıları ve cevabı gösterir', () => {
+    const bad: string[] = [], seen = new Set<string>();
+    for (const q of everyStop()) {
+      const { s } = q, tid = s.tid, vis = C.method(s)?.vis; if (!vis) continue; seen.add(tid);
+      const html = picture(vis), n = count(html), title = s.title as string, right = s.way === 'kick' ? s.items[s.answer].label : '';
+      const no = (why: string) => bad.push(`${tid} ${title}: ${why}`);
+      if (tid === 'T07') { if (n !== 21) no(`21 yerine ${n}`); }
+      else if (tid === 'T12') { if (n !== Number(right)) no(`cevap ${right}, çizilen ${n}`); }
+      else if (tid === 'T13' || tid === 'T18') { const [a, b] = right.match(/\d+/g)!.map(Number); if (n !== a) no(`${a} bütün yerine ${n}`); if (!html.includes(`--n:${b}"`)) no(`parça sayısı ${b} değil`); }
+      else if (vis.k === 'bar') { const frac = title.match(/(\d+)\/(\d+)/), p = title.match(/%(\d+)/), want = frac ? [Number(frac[2]), Number(frac[1])] : [10, Number(p![1]) / 10]; const fill = [...html.matchAll(/--f:(\d+)%/g)].reduce((a, m) => a + Number(m[1]), 0) / 100; if (n !== want[0] || Math.abs(fill - want[1]) > 0.01) no(`çubuk ${fill}/${n}, beklenen ${want[1]}/${want[0]}`); }
+      else if (vis.k === 'table') { const row = tid === 'T30' ? tableRow(title) : null, cells = [...html.split('sayı</th>')[1].matchAll(/<td>(-?\d+)<\/td>/g)].map((m) => Number(m[1])); if (!cells.every((v) => title.includes(String(v))) || (row && row.join() !== cells.join())) no(`tablo ${cells}`); }
+      else if (vis.k === 'scale') { if (!ints(title).includes(Number(vis.r))) no(`terazi ${vis.r}`); for (const x of ints(vis.l)) if (!ints(title).includes(x)) no(`terazi ${vis.l}`); }
+    }
+    expect(bad.slice(0, 8)).toEqual([]);
+    expect([...seen].sort()).toEqual(expect.arrayContaining(['T07', 'T11', 'T12', 'T13', 'T14', 'T15', 'T16', 'T18', 'T20', 'T25', 'T27', 'T28', 'T30']));
+  });
+});
+
+describe('G06-01-24 tahta, yanlış nedeni ve küçük adım sorulan soruyu anlatır', () => {
+  it('fener sorusu sayma sorusudur: 0 sayılmaz, tahtadaki katlar sorulan ana kadardır, sayınca cevap çıkar', () => {
+    const bad: string[] = [];
+    for (const q of everyMonster().filter((x: any) => x.id === 'T06')) {
+      const { s } = q, [a, b] = ints(s.head), m = s.ask.match(/^0’dan sonra (\d+)\. saniye/);
+      if (!m) { bad.push(`sayımın başı belirsiz: ${s.ask}`); continue; }
+      const end = Number(m[1]), l = lcm(a, b), answer = Math.floor(end / l), at = `${s.big} ${end}`;
+      if (s.want !== answer || end % l === 0) bad.push(`cevap ${at}`);
+      const lists = C.method(s).steps.slice(0, 2).map((x: string) => ints(x.split(':')[1]));
+      for (const [k, n] of [a, b].entries()) if (lists[k].join() !== Array.from({ length: Math.floor(end / n) }, (_, i) => n * (i + 1)).join()) bad.push(`tahta listesi ${at}: ${lists[k]}`);
+      if (lists[0].filter((x: number) => lists[1].includes(x)).length !== answer) bad.push(`tahtadan sayınca cevap çıkmıyor ${at}`);
+      for (const r of reasons(q)) {
+        const t = `${at} / ${r.v}: ${r.text}`;
+        if (/katı|daha küçüğü/.test(r.text)) bad.push(`ortak kat sorusu gibi ${t}`);
+        if (/^Fazla/.test(r.text) && !(r.v > answer && r.v * l > end)) bad.push(t);
+        if (/^Eksik/.test(r.text) && !(r.v < answer)) bad.push(t);
+        if (/yanma sayısı/.test(r.text) && r.v !== Math.floor(end / a) && r.v !== Math.floor(end / b)) bad.push(t);
+        if (/ilk ortak yanış/.test(r.text) && r.v !== l) bad.push(t);
+      }
+      const mini = C.mini(s); if (!/KEZ/i.test(mini.ask) || Number(mini.options[mini.answer]) !== ints(mini.ask).length) bad.push(`küçük adım saymaya götürmüyor: ${mini.ask}`);
+    }
+    expect(bad.slice(0, 8)).toEqual([]);
+  });
+  it('kat ve bölen tahtalarında cevap listelerde görünür', () => {
+    for (const q of everyMonster().filter((x: any) => x.id === 'T02' || (x.id === 'T04' && x.k === 0))) {
+      const lists = C.method(q.s).steps.slice(0, 2).map((x: string) => ints(x.split(':')[1])), common = lists[0].filter((x: number) => lists[1].includes(x));
+      expect(q.id === 'T02' ? Math.min(...common) : Math.max(...common), q.s.head).toBe(q.s.want);
+    }
+  });
+  it('soruda olmayan bir şeyden (meyve, pide, elmas, kaleci…) söz edilmez', () => {
+    const nouns = [/elma(?!s)/i, /armut/i, /pide/i, /simi[td]/i, /elmas/i, /bilet/i, /çıkartma/i, /kaleci/i, /albüm/i, /bardak/i, /fener/i];
+    const bad: string[] = [];
+    for (const q of [...everyStop(), ...everyMonster()]) {
+      const asked = [q.s.title, q.s.big, q.s.ask, q.s.tag, q.s.head].join(' ');
+      for (const t of texts(q)) for (const n of [...nouns, ...(/elma|armut|meyve/i.test(asked) ? [] : [/meyve/i])]) if (n.test(t) && !n.test(asked)) bad.push(`${q.s.tid} ${asked.slice(0, 60)} :: ${t}`);
+    }
+    expect([...new Set(bad)].slice(0, 8)).toEqual([]);
+  });
+  it('sekize bölme sorulmaz', () => {
+    for (const q of everyStop().filter((x: any) => x.s.tid === 'T24')) expect(q.s.items.map((i: any) => Number(i.label)), q.s.title).not.toContain(8);
+  });
+});
+
+describe('G06-01-24 sayı ekleri: her sayı, her yazı', () => {
+  // Bağımsız okuyucu: sayıyı sözcükle yazar, eki son sözcüğe ekler.
+  const words = (n: number): string => (n >= 1000 ? `${n >= 2000 ? words(Math.floor(n / 1000)) + ' ' : ''}bin${n % 1000 ? ' ' + words(n % 1000) : ''}` : n >= 100 ? `${n >= 200 ? words(Math.floor(n / 100)) + ' ' : ''}yüz${n % 100 ? ' ' + words(n % 100) : ''}` : n >= 10 ? ['on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'][Math.floor(n / 10) - 1] + (n % 10 ? ' ' + words(n % 10) : '') : ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'][n]);
+  const abl = (n: number) => { const w = words(n), v = w.match(/[aeıioöuü]/g)!.pop()!; return `${/[çfhkpsşt]$/.test(w) ? 't' : 'd'}${'aıou'.includes(v) ? 'a' : 'e'}n`; };
+  it('ayrılma eki 0–3000 arasında okunuşa uyar', () => {
+    for (let n = 0; n <= 3000; n++) expect(C.ek(n, 'abl'), String(n)).toBe(`${n}’${abl(n)}`);
+  });
+  it('oyundaki bütün yazılarda sayıdan sonraki ek doğrudur; lira “₺’nın” alır', () => {
+    const kinds = ['acc', 'poss', 'dat', 'gen', 'loc', 'abl'], bad: string[] = [];
+    for (const q of [...everyStop(), ...everyMonster()]) for (const t of texts(q)) {
+      if (/₺’n[iuü]n/.test(t)) bad.push(t);
+      for (const m of t.matchAll(/(?<![\d,])(\d+)’([a-zçğıöşü]+)/g)) if (!/^l[iıuü]/.test(m[2]) && !kinds.some((k) => C.ek(Number(m[1]), k) === `${m[1]}’${m[2]}`)) bad.push(`${m[0]} :: ${t}`);
+      for (const m of t.matchAll(/(?<![\d,])(\d+)’([dt][ae]n)(?![a-zçğıöşü])/g)) if (m[2] !== abl(Number(m[1]))) bad.push(`${m[0]} :: ${t}`);
+    }
+    expect([...new Set(bad)].slice(0, 8)).toEqual([]);
+  });
+});
+
+describe('G06-01-24 eski kayıt: yeni sorular, ilerleme korunur', () => {
+  it('v4 kaydı açılır: biten leveller kalır, sorular yeniden üretilir', () => {
+    const S = R.init(9); let n = 0; while (Object.keys(S.completed).length < 6 && n++ < 400) step(S);
+    const old = JSON.parse(JSON.stringify(S)); old.v = 4; old.item = [{ way: 'carry', items: [{ v: 40, label: 'undefined' }], want: 1 }]; old.step = 0;
+    const T = R.migrate(old);
+    expect(T.v).toBe(5); expect(Object.keys(T.completed)).toEqual(Object.keys(S.completed)); expect(T.li).toBe(R.LEVELS.findIndex((l: any) => !S.completed[l.id])); expect(JSON.stringify(T.item)).not.toContain('undefined');
+    expect(R.migrate(JSON.parse(JSON.stringify(T))).item).toEqual(T.item);
+  });
+});
+
+describe('G06-01-24 tuşlanan cevapta listede olmayan yanlış', () => {
+  it('neden sorulan soruya göredir: örüntüde eşitlik denmez', () => {
+    for (const id of C.STOPS.V.ids) for (let v = 0; v < 70; v++) for (const s of C.stop('V', id, v)) {
+      const t = C.diagnose(id, 0, s, String(s.want + 1000).split('').map(Number)).text;
+      expect(t, s.title).not.toContain('undefined');
+      if (/eşitlik/.test(t)) expect(/adım|Örüntü|Tablo|Değeri|kaç eder/.test(s.title), `${s.title} :: ${t}`).toBe(false);
     }
   });
 });

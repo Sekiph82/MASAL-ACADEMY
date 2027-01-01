@@ -5,7 +5,7 @@
 | L01 | G06-01-24-T02-v* Obur'un ortak katı | G6-MAT-4 (MAT.6.1.4) | İki sayının en küçük ortak katını bir durumda bulur. | E_T02_DEGIL, E_T02_KUCUK |
 | L02 | G06-01-24-T09-v* Asal parça makinesi | G6-MAT-3 (MAT.6.1.3) | Bir sayıyı asal çarpanlarının çarpımı olarak yazar. | E_T09_BILESIK, E_T09_CARPIM |
 | L03 | G06-01-24-T04-v* Ortak sepetler | G6-MAT-4 (MAT.6.1.4) | İki çokluğu artansız paylaştıracak en büyük grup sayısını bulur ve grubun içeriğini hesaplar. | E_T04_BOLMEZ, E_T04_BUYUK, E_T04_ICERIK |
-| L04 | G06-01-24-T06-v* İki fener | G6-MAT-4 (MAT.6.1.4) | İki yinelenen olayın birlikte gerçekleştiği anı ortak katla bulur. | E_T06_KAT, E_T06_SIRA |
+| L04 | G06-01-24-T06-v* İki fener | G6-MAT-4 (MAT.6.1.4) | İki yinelenen olayın birlikte gerçekleştiği anı ortak katla bulur. | E_T06_KAT, E_T06_SIRA, E_T06_TEK, E_T06_AN |
 | L05 | G06-01-24-T13-v* Balık paylaşımı | G6-MAT-6 (MAT.6.1.6) | Bir doğal sayı bölümünü kesir olarak ifade eder. | E_T13_PAY |
 | L06 | G06-01-24-T11-v* Yüzdelik iskele | G6-MAT-7 (MAT.6.1.7) | Bir uzunluğun yüzdesini hesaplayıp o boyu kurar. | E_T11_KISA, E_T11_UZUN |
 | L07 | G06-01-24-T16-v* İndirimli tekne | G6-MAT-7 (MAT.6.1.7) | İndirimli fiyatı yüzdeyle hesaplayıp iki seçeneği karşılaştırır. | E_T16_INDIRIM, E_T16_UCRET |

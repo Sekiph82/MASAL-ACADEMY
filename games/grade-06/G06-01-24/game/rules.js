@@ -143,14 +143,22 @@
   const RULES = {
     LEVELS, ERROR_TO_LEVEL,
     init(seed) {
-      const S = { v: 4, seed: seed >>> 0 || 1, li: 0, rep: 0, kept: {}, streak: 0, used: {}, served: 0, errors: {}, completed: {}, done: false, events: [] };
+      const S = { v: 5, seed: seed >>> 0 || 1, li: 0, rep: 0, kept: {}, streak: 0, used: {}, served: 0, errors: {}, completed: {}, done: false, events: [] };
       startLevel(S, 0);
       S.events = [];
       return S;
     },
     migrate(old) {
       if (!old || !old.used || !old.completed || !Array.isArray(old.item)) return null;
-      if (old.v === 4) { const whole = (it) => Array.isArray(it) && it.length > 0 && it.every((q) => q && typeof q.way === 'string' && Array.isArray(q.items) && (q.way === 'dial' || q.items.length)); if (!(Number.isInteger(old.li) && old.li >= 0 && old.li < LEVELS.length) || !whole(old.item) || !old.item[old.step] || !old.errors || !old.kept || !Object.values(old.kept).every((x) => whole(x.item))) return null; const S = JSON.parse(JSON.stringify(old)); delete S.world; S.events = []; return S; }
+      if (old.v === 5) { const whole = (it) => Array.isArray(it) && it.length > 0 && it.every((q) => q && typeof q.way === 'string' && Array.isArray(q.items) && (q.way === 'dial' || q.items.length)); if (!(Number.isInteger(old.li) && old.li >= 0 && old.li < LEVELS.length) || !whole(old.item) || !old.item[old.step] || !old.errors || !old.kept || !Object.values(old.kept).every((x) => whole(x.item))) return null; const S = JSON.parse(JSON.stringify(old)); delete S.world; S.events = []; return S; }
+      // v4 kaydındaki sorular eski havuzdandır (yinelenen, bozuk): level ilerlemesi kalır, sorular yeniden üretilir.
+      if (old.v === 4) {
+        const S = this.init(old.seed); S.used = { ...old.used }; S.errors = { ...(old.errors || {}) }; S.served = old.served | 0;
+        for (const l of LEVELS) if (old.completed[l.id]) S.completed[l.id] = true;
+        const li = LEVELS.findIndex((l) => !S.completed[l.id]);
+        startLevel(S, li < 0 ? 0 : li); S.done = li < 0; S.events = [];
+        return S;
+      }
       if (old.v !== 2 && old.v !== 3) return null;
       // Eski kayıt açılır: aynı görev tek başına çözülmüşse yeni yolda da tamamdır; yol ilk eksik levelden sürer.
       const was = oldOrder(old.v), solved = new Set(Object.keys(old.completed).map((id) => was[Number(id.slice(-2)) - 1]).filter((x) => x && x.phase === 'independent').map((x) => x.task));

@@ -238,5 +238,14 @@ body:has(#ask:not([hidden])) #banner { display: none; }
 #prog { left: 258px !important; transform: none !important; }
 #combo { display: none !important; }
 
-/* Küpün işaret oku altta durur: üstte olunca küpün sayısını örtüyordu. */
-#spots .spot.thing[data-ga-action^="take-"] .cue{top:auto;bottom:-30px;transform:translateX(-50%) rotate(180deg)}
+/* İşaret oku hiçbir sayıyı örtmez: dünyadaki eşyanın altında, düğmenin sol üst köşesinde. */
+#spots .spot .cue{top:auto;bottom:-30px;transform:translateX(-50%) rotate(180deg)}
+#spots .spot.num .cue,#spots .spot.pl .cue{top:-9px;bottom:auto;left:-6px;width:22px;height:22px;line-height:22px;font-size:13px;transform:rotate(-45deg)}
+#method .pies{gap:4px}
+#method .pies i{width:34px;height:34px}
+#method .rows{grid-template-columns:repeat(var(--c),14px)}
+#method .rows i{width:14px;height:14px}
+#ask .stones{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:2px 0}
+#ask .stones span{display:flex;align-items:center;gap:5px;font-size:14px}
+#ask .stones u{display:grid;grid-template-columns:repeat(10,8px);gap:2px;text-decoration:none}
+#ask .stones i{width:8px;height:8px;border-radius:3px;background:#6b7490}

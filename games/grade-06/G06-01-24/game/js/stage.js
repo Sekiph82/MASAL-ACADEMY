@@ -289,7 +289,7 @@ function waveStation(done) {
   const q = { t: 'W', wave: true, r, x: r.cx, y, target: new V3(r.cx, y, r.cz - 2.6), dyn: [], items: [], mons: new Map(), built: false, done, spawn: new V3(r.cx, y, r.cz + 5.2) };
   for (const sol of G.S.solids) if (Math.hypot(sol.x - r.cx, sol.z - r.cz) < 7.5) sol.off = true;
   // İlk örnek: çocuk halkalı küpün hemen yanında başlar (ilk dokunuşta alır; canavara yürümek ona kalır).
-  const s = K.S; if (s.served === 0 && s.li === 0 && s.hold === null) { const sp = R.stepOf(s), n = sp.items.length, k = s.order.indexOf(sp.solution[0]); q.spawn = new V3(r.cx + (k - (n - 1) / 2) * Math.min(2.1, 11.5 / n), y, r.cz + 3.4); }
+  const s = K.S; if (s.served === 0 && s.li === 0 && s.hold === null) { const sp = R.stepOf(s), n = sp.items.length, k = s.order.indexOf(sp.solution[0]); const gapx = Math.min(2.1, 11.5 / n); q.spawn = new V3(r.cx + (k - (n - 1) / 2) * gapx + (k < n - 1 ? gapx : -gapx) / 2, y, r.cz + 3.5); } // küpün önünü kapatmaz, yine de erişir
   return q;
 }
 const waveLevels = () => R.LEVELS.map((l, i) => ({ l, i })).filter((x) => x.l.wave === level().wave);
@@ -304,7 +304,7 @@ function addMonster(q, li, k, fromSky) {
     m.fat *= Math.pow(0.5, dt); const mine = K.S.li === li;
     M.animGulper(f, G.t + k, { open: m.open || (mine && st.open === 'W' ? 0.2 + Math.sin(G.t * 4) * 0.08 : 0), fat: m.fat, pose: m.pose, snap: m.snap, look: { x: clamp((H.pos.x - p.x) / 6, -1, 1), y: 0 } });
     m.ring.visible = mine && st.open === 'W'; m.arrow.visible = m.ring.visible; m.arrow.position.set(p.x, p.y + m.h + 0.95 + Math.sin(G.t * 6) * 0.12, p.z);
-    if (m.lb) m.lb.material.opacity = mine ? 1 : 0.55;
+    if (m.lb) m.lb.visible = mine || st.open !== 'W'; // sıradaki canavarın yazısı sorulanın üstüne çıkmasın
   };
   st.upd.push(m.upd); q.mons.set(li, m);
   if (fromSky && !calm()) tw(0.45 + k * 0.12, (e) => { f.position.y = p.y + (1 - e) * 11; }, E.in).then(() => { sfx('slam'); shake(0.4); parts.burst(p.x, p.y + 0.3, p.z, ['#fff', '#ffe066'], 14, { up: 4 }); });
@@ -329,7 +329,7 @@ function syncWave(q) {
     for (const o of q.items) {
       const ring_ = halo(); ring_.visible = true; ring_.scale.setScalar(0.75); ring_.material.color.set('#ffffff'); ring_.position.set(o.p.x, o.p.y + 0.06, o.p.z); q.dyn.push(ring_);
       if (o.gone) continue;
-      const g = new T.Group(), cube = numberCube(sp.items[o.i].v, CUBE[s.order.indexOf(o.i) % CUBE.length], 1.05); cube.position.y = 0.62; g.add(cube); const tag = label(String(sp.items[o.i].label ?? sp.items[o.i].v), 0.7, { bg: '#fffaf0', color: '#141a2e', border: '#1c2340' }); tag.position.y = 1.75; g.add(tag); o.g = put_(q, g, o.p);
+      const g = new T.Group(), cube = numberCube(sp.items[o.i].v, CUBE[s.order.indexOf(o.i) % CUBE.length], 1.05); cube.position.y = 0.62; g.add(cube); const tag = label(String(sp.items[o.i].label ?? sp.items[o.i].v), 0.7, { bg: '#fffaf0', color: '#141a2e', border: '#1c2340', sw: 0 }); tag.position.y = 1.75; g.add(tag); o.g = put_(q, g, o.p);
       if (popNow && st.open === 'W') popIn(o.g, s.order.indexOf(o.i), o.p);
     }
   }
@@ -514,9 +514,10 @@ function syncRoom(q) {
   if (q.kind === 'N') {
     const u = 4.6 / (sp.want + (sp.built || 0)); let h = 0;
     if (sp.built) { h = sp.built * u; const m = vb((b) => b.box(2.3, h * 0.97, 1.7, 0, h / 2, 0, '#8a93a8', { r: 0.1 })); const lb = label(`hazır: ${sp.builtLabel}`, 0.6); lb.position.set(-2.6, h / 2, 0); m.add(lb); put_(q, m, new V3(q.x, q.y, q.target.z)); }
-    s.bag.forEach((i, k) => { const v = sp.items[i].v * u, m = vb((b) => b.box(2.2, v * 0.94, 1.6, 0, v / 2, 0, BC[k % 6], { r: 0.1 })); put_(q, m, new V3(q.x, q.y + h, q.target.z)); const lb = label(sp.items[i].label, 0.55); lb.position.set(1.7, v / 2, 0); m.add(lb); h += v; if (!fresh && k === s.bag.length - 1) fall(m); });
+    let top_ = -9; /* yazılar üst üste binmez: aynı blok art arda ise tek yazı */
+    s.bag.forEach((i, k) => { const v = sp.items[i].v * u, m = vb((b) => b.box(2.2, v * 0.94, 1.6, 0, v / 2, 0, BC[k % 6], { r: 0.1 })); put_(q, m, new V3(q.x, q.y + h, q.target.z)); const same = (j) => s.bag[j] === i; if (!same(k + 1)) { let from = k; while (from > 0 && same(from - 1)) from--; const run = k - from + 1, y = Math.max(h + v - (run * v) / 2, top_ + 0.66), lb = label(run > 1 ? `${run} × ${sp.items[i].label}` : sp.items[i].label, 0.55); lb.position.set(run > 1 ? 2.2 : 1.8, y - h, 0); m.add(lb); top_ = y; } h += v; if (!fresh && k === s.bag.length - 1) fall(m); });
     put_(q, vb((b) => b.box(0.16, 4.6, 0.16, -1.8, 2.3, 0, '#8a5a35', { r: 0.03 }).box(3.8, 0.12, 0.12, 0, 4.6, 0, '#ffe066', { r: 0.03 })), new V3(q.x, q.y, q.target.z));
-    put_(q, label(sp.goal, 1.0, { color: '#ffe066' }), new V3(q.x, q.y + (innerHeight < 620 ? 4.3 : 5.4), q.target.z)); // alçak ekranda hedef yazısı üstten kesilmesin
+    put_(q, label(sp.goal, 1.0, { color: '#ffe066' }), new V3(q.x - 4.4, q.y + 4, q.target.z)); // hedef, direğin solunda: blok yazılarına binmez, üstten kesilmez
     return;
   }
   if (q.kind === 'V') return;
@@ -736,7 +737,7 @@ function waveStep(q, a, before, res) {
   }
   const m = q.mons.get(res.li), i = res.chosen[res.chosen.length - 1], lv = R.LEVELS[res.li];
   const item = res.li === s.li ? null : s.kept[res.li]?.item, v = a.id.startsWith('feed-') ? Number(a.id.slice(5)) : null;
-  const value = (document.querySelector(`#spots [data-ga-action="${a.id}"] b`)?.textContent) || st.heldValue;
+  const value = res.ok ? res.value : R.stepOf(s).items[i]?.v; // fırlatılan küpün üstünde çocuğun verdiği sayı yazar
   if (!res.ok) {
     H.combo = 0; ui.combo(0); card();
     throwTo(m, value ?? '?').then(() => { if (!m) return; sfx('spit'); shake(0.3); pop3('PTÜÜ!', m.p.x + 1.4, q.y + 2.4, m.p.z + 1.2, { h: 0.85, color: '#ffb3c7' }); parts.burst(m.p.x, q.y + 1.6, m.p.z + 1, BC, 10, { up: 5 }); m.open = 1; wait(0.6).then(() => { m.open = 0; }); });
@@ -934,6 +935,7 @@ function bigCard(q, sp) {
     row = `<p class="grab"${s.hold !== null ? ' data-ga-goal' : ''}>${s.hold !== null ? 'Küpü canavara götür!' : 'Doğru küpü al, canavara götür!'}</p>`;
   } else row = `<p class="grab"${s.hold !== null ? ' data-ga-goal' : ''}>${s.hold !== null ? 'Küpü canavara götür!' : 'Doğru küpü al, canavara götür!'}</p>`;
   const conf = lastAct && lastAct !== 'listen' ? ` data-ga-confirmed="${lastAct}"` : '';
+  if (sp.stones) row = stones(sp.stones) + row;
   return `<div class="head"><button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><div class="mid">${flash ? `<b class="done">${esc(st.flash.text)}</b>` : `<b>${R.modeled(s) ? '<i>Örnek</i> ' : ''}${esc(big)}</b>`}<p class="${say_?.tone || 'info'}" data-ga-goal${conf}>${esc(flash ? (R.level(s).wave ? 'Harika! Sıradaki canavar.' : 'Harika!') : sub_)}</p>${expl}${s.why ? `<small class="why">${esc(s.why)}</small>` : ''}${stateRow(q, sp)}</div>${hint ? `<button class="bulbx" data-ga-action="hint" aria-label="İpucu">${I.bulb}</button>` : '<span></span>'}</div>${row}`;
 }
 export function card() {
@@ -1051,6 +1053,8 @@ const gap = (p) => Math.hypot(H.pos.x - p.x, H.pos.z - p.z);
 function runTo(x, z, r, hop) { st.goTo = { x, z, r, hop, until: G.t + 9 }; }
 function note(id, text) { lastAct = id; st.note = { text, until: G.t + 2.2 }; card(); }
 /** Dokunulan şey uzaksa oraya koşulur ve false döner. */
+/** Koşu bitince istenen iş kendiliğinden yapılır: ikinci dokunuş gerekmez. */
+function arrive(g) { st.goTo = null; G.move.x = G.move.z = 0; if (g.then && R.actions(K.S).some((a) => a.id === g.then)) act(g.then); }
 function near(id, p, reach, stand, text = 'Oraya koşuyorsun. Yanına varınca yine dokun.') {
   if (gap(p) <= reach) return true;
   // kendiliğinden koşu boşluk atlayamaz: arada boşluk varsa çocuk kendisi yürüyüp zıplar
@@ -1061,8 +1065,9 @@ function near(id, p, reach, stand, text = 'Oraya koşuyorsun. Yanına varınca y
 function goUpdate() {
   const g = st.goTo; if (!g) return;
   if (G.stick || Object.values(G.keys || {}).some(Boolean) || !G.canMove || G.t > g.until) { st.goTo = null; return; }
+  if (g.m) { g.x = g.m.p.x; g.z = g.m.p.z + 3.2; if (gap(g.m.p) <= 3.8) return arrive(g); } // canavar kımıldıyorsa hedef de kımıldar
   const dx = g.x - H.pos.x, dz = g.z - H.pos.z, d = Math.hypot(dx, dz);
-  if (d <= g.r) { st.goTo = null; G.move.x = G.move.z = 0; return; }
+  if (d <= g.r) return arrive(g);
   // bir şeye takıldıysa: önce zıpla, yine ilerlemiyorsa bırak (çocuk yeniden dokunur ya da kendisi yürür)
   if (g.best == null || d < g.best - 0.15) { g.best = d; g.since = G.t; g.hopped = false; } else if (G.t - g.since > 0.45 && !g.hopped) { g.hopped = true; H.buf = 0.2; } else if (G.t - g.since > 1.3) { st.goTo = null; G.move.x = G.move.z = 0; return; }
   G.move.x = dx / d; G.move.z = dz / d;
@@ -1087,8 +1092,8 @@ function reachFor(id) {
   if (q.g && /^(take|back)/.test(id)) return !near(id, at(q.g.lane, q.g.za), 6.5, at(q.g.lane, q.g.za + 1.6));
   if (q.wave) {
     const m = q.mons.get(s.li);
-    if (k === 'take') { const o = q.items.find((x) => x.i === i); return o ? !near(id, o.p, 1.7, at(o.p.x, o.p.z + 0.9), 'Küpe koşuyorsun. Varınca yine dokun, al.') : false; }
-    if (k === 'put' && m) return !near(id, m.p, 4.2, at(m.p.x, m.p.z + 3.2), 'Canavara götürüyorsun. Yanında yine dokun.');
+    if (k === 'take') { const o = q.items.find((x) => x.i === i); if (!o || near(id, o.p, 1.7, at(o.p.x, o.p.z + 0.9), 'Küpe koşuyorsun: varınca alınır.')) return false; if (st.goTo) st.goTo.then = id; return true; }
+    if (k === 'put' && m && !near(id, m.p, 4.2, at(m.p.x, m.p.z + 3.2), 'Canavara götürüyorsun: varınca verilir.')) { if (st.goTo) Object.assign(st.goTo, { m, then: id }); return true; }
   }
   return false;
 }
@@ -1104,11 +1109,11 @@ function pressure(q, dt) {
     if (b && b.vz < -2 && Math.abs(b.z - kz) < 0.7 && Math.abs(b.x - kx) < 1.05 && b.y < 1.8) { b.vz = 7; b.vx = (b.x - kx) * 5; b.vy = 4; sfx('bonk'); shake(0.3); pop3('TUTTU!', kx, q.y + 2.6, kz, { h: 0.8, color: '#ffb3c7' }); note('keeper', 'Kaleci tuttu! Boş ana denk getir.'); }
   }
   if (q.wave && st.open === q.t && !st.cine) {
-    const holding = s.hold !== null;
+    const holding = s.hold !== null; st.holdAt = holding ? st.holdAt ?? G.t : null; const grace = holding && G.t - st.holdAt < 4;
     for (const m of q.mons.values()) {
       m.home ||= m.p.clone();
-      if (holding) { const dx = H.pos.x - m.p.x, dz = H.pos.z - m.p.z, d = Math.hypot(dx, dz) || 1, v = (H.speed > 0.2 || m.chasing) ? 0.75 : 0; if (v) m.chasing = true; m.p.x += dx / d * v * dt; m.p.z += dz / d * v * dt;
-        if (d < 1.7) { act('drop'); st.goTo = null; H.vz = 10; H.vy = 7; H.air = true; H.stun = 0.5; sfx('hurt'); shake(0.6); note('drop', 'Canavar çarptı, küp düştü! Yeniden al.'); m.chasing = false; m.p.copy(m.home); sync(q); }
+      if (holding) { const dx = H.pos.x - m.p.x, dz = H.pos.z - m.p.z, d = Math.hypot(dx, dz) || 1, v = (H.speed > 0.2 || m.chasing) && !(grace && d < 2.4) ? 0.75 : 0; if (v) m.chasing = true; m.p.x += dx / d * v * dt; m.p.z += dz / d * v * dt;
+        if (d < 1.7 && !grace) { act('drop'); st.goTo = null; H.vz = 10; H.vy = 7; H.air = true; H.stun = 0.5; sfx('hurt'); shake(0.6); note('drop', 'Canavar çarptı, küp düştü! Yeniden al.'); m.chasing = false; m.p.copy(m.home); sync(q); }
       } else { m.chasing = false; m.p.lerp(m.home, Math.min(1, dt * 2)); }
       m.f.position.x = m.p.x; m.f.position.z = m.p.z; m.ring.position.set(m.p.x, m.p.y + 0.07, m.p.z); if (m.lb) m.lb.position.set(m.p.x, m.p.y + m.h, m.p.z);
       if (m.blk) { m.blk.x0 = m.p.x - 1.1; m.blk.x1 = m.p.x + 1.1; m.blk.z0 = m.p.z - 1; m.blk.z1 = m.p.z + 1; }
@@ -1124,16 +1129,18 @@ function picture(v) {
   if (!v) return '';
   const cell = (on) => `<i class="${on ? 'on' : ''}"></i>`;
   if (v.k === 'rows') return `<div class="rows" style="--c:${v.c}">${Array.from({ length: v.r * v.c }, () => cell(true)).join('')}</div>`;
-  if (v.k === 'pie') return `<div class="pies">${Array.from({ length: Math.min(v.pies, 6) }, () => `<i style="--n:${v.n}"></i>`).join('')}</div>`;
+  if (v.k === 'pie') return `<div class="pies">${Array.from({ length: v.pies }, () => `<i style="--n:${v.n}"></i>`).join('')}</div>`;
   if (v.k === 'bar') { const n = v.of || 10, on = v.of ? v.part : v.part / 10; return `<div class="pbar" style="--c:${n}">${Array.from({ length: n }, (_, k) => `<i style="--f:${Math.round(clamp(on - k, 0, 1) * 100)}%"></i>`).join('')}</div>`; }
   if (v.k === 'scale') return `<div class="beam"><b>${esc(v.l)}</b><s>=</s><b>${esc(v.r)}</b></div>`;
   if (v.k === 'table') return `<table class="tbl"><tr><th>n</th>${v.row.map((_, i) => `<td>${i + 1}</td>`).join('')}</tr><tr><th>sayı</th>${v.row.map((x) => `<td>${x}</td>`).join('')}</tr></table>`;
   return '';
 }
+/** Örüntü sorusunda adımlardaki taşlar: sayısı kadar taş çizilir. */
+function stones(row) { return `<div class="stones">${row.map((v, k) => `<span><b>${k + 1}. adım</b><u>${'<i></i>'.repeat(v)}</u></span>`).join('')}</div>`; }
 function methodBoard() {
   const e = document.getElementById('method'); let html = '';
   const q = st && !st.free ? cur_() : null;
-  if (q && st.open === skey() && !q.attacking) { const s = K.S, sp = R.stepOf(s); if (R.modeled(s) || s.wrong >= 1) { const m = C.method(sp); if (m) html = `<h3>Nasıl yapılır?</h3>${picture(m.vis)}<ol>${m.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`; } }
+  if (q && st.open === skey() && !q.attacking && !q.wait && !q.praise) { /* cevap oynarken tahta yeni sorunun yöntemini göstermez */ const s = K.S, sp = R.stepOf(s); if (R.modeled(s) || s.wrong >= 1) { const m = C.method(sp); if (m) html = `<h3>Nasıl yapılır?</h3>${picture(m.vis)}<ol>${m.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`; } }
   if (e.dataset.html !== html) { e.dataset.html = html; e.innerHTML = html; e.hidden = !html; }
   G.sideShift = html ? 150 : 0; // tahta solda durur, dünya sağa kayar: sayıların üstü örtülmez
 }
