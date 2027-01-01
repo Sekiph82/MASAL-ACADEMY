@@ -174,7 +174,8 @@ function rivetBench(K) {
       if (hits !== last) { if (hits > last) swing = 1; last = hits; }
       swing = Math.max(0, swing - dt * 3.2);
       hammer.visible = !observing;
-      hammer.position.set(swing ? 1.35 : 3.5, swing ? 0.15 - 0.3 * swing : -0.35, 1.0); hammer.rotation.z = 0.55 - 1.4 * swing;
+      // Beklerken başı masaya basar, sapı yukarıda durur; vururken havaya kalkar.
+      hammer.position.set(swing ? 1.35 : 3.75, swing ? 0.15 - 0.3 * swing : -1.75, 0.8); hammer.rotation.z = swing ? 0.55 - 1.4 * swing : Math.PI + 0.12;
       parts.forEach((id, i) => {
         const o = all[id];
         if (observing) {
@@ -218,8 +219,9 @@ function latchBench(K) {
     const bolt = K.box(g, 0.55, 0.52, 0.6, K.M.brass.clone(), 0, y, 0.1);
     const notch = K.box(g, 0.14, 0.95, 0.2, new THREE.MeshBasicMaterial({ color: GREEN }), 0, y + 0.1, -0.35);
     const ticks = Array.from({ length: 10 }, (_, n) => K.box(g, 0.03, n % 5 ? 0.14 : 0.26, 0.04, K.M.yellow, x0 + 3.6 + 0.55 + n * UMM, y - 0.25, 0.5));
+    const pots = [0, 1, 2].map((n) => { const p = new THREE.Group(); g.add(p); K.cyl(p, 0.2, 0.18, K.M.dark, x0 + 0.6 + n * 1.05, y - 0.66, 0.55); K.cyl(p, 0.24, 0.05, K.M.brass, x0 + 0.6 + n * 1.05, y - 0.56, 0.55); return p; });
     const burners = [0, 1, 2].map((n) => { const f = flames(); f.mesh.position.set(x0 + 0.6 + n * 1.05, y - 0.55, 0.55); f.mesh.rotation.y = Math.PI / 2; f.mesh.scale.set(0.4, 0.55, 0.45); g.add(f.mesh); return f; });
-    return { y, x0, empty, rod, m, bolt, notch, ticks, burners };
+    return { y, x0, empty, rod, m, bolt, notch, ticks, burners, pots };
   });
   const rack = [0, 1, 2].map((r) => { const x = -2.5 + r * 2.1; K.box(g, 1.75, 0.2, 0.6, K.M.dark, x, -2.05, 0.35); const o = K.box(g, 1.6, 0.3, 0.4, ROD[r], x, -1.82, 0.35); return { o, x }; });
   // Deney: üç çubuk tek ocakla ısıtılır, uçları cetvele karşı izlenir.
@@ -243,7 +245,7 @@ function latchBench(K) {
       const PUSH = [2, 1, 0];
       slots.forEach((s, k) => {
         const which = k ? b : a, mm = which < 3 ? PUSH[which] * n : 0, need = cond.need[k];
-        for (const o of [s.empty, s.bolt, s.notch, ...s.ticks]) o.visible = !observing;
+        for (const o of [s.empty, s.bolt, s.notch, ...s.ticks, ...s.pots]) o.visible = !observing;
         s.rod.visible = !observing && which < 3;
         const len = 3.6 + mm * UMM * push;
         if (which < 3) { s.rod.material = ROD[which]; s.rod.scale.x = len; s.rod.position.x = s.x0 + len / 2; }

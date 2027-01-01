@@ -418,7 +418,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
         } else {
           const r = world.group.userData.rig.group.position, side = J.type === 'uc' ? DOCK[S.place] : 0;
           r.x += side;
-          fixedCam(r.x + 0.6, r.y + 1.7, r.z + (J.id === 'ray' ? 10.4 : 9.6), r.x + 0.2, r.y - 0.35, r.z, 40, off, dt);
+          fixedCam(r.x + 0.6, r.y + 1.7, r.z + (J.id === 'ray' || J.id === 'balon' ? 10.4 : 9.6), r.x + 0.2, r.y - 0.35, r.z, 40, off, dt);
           r.x -= side;
         }
       } else if (mode === 'passed' || mode === 'done') {
@@ -1074,7 +1074,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       [0, 1].forEach((i) => {
         tag(t(`${k}.beam${i}`), local('beam', i), 0, 0, 'soft');
         tag(t('job.ray.gapcm', { n: d[i] }), local('gap', i), -110, 8, 'gap').setAttribute('role', 'status');
-        nudge(`ara-${i}-eksi`, `ara-${i}-arti`, local('rock', i), 0, 46, { x: 40 }, d[i] <= 0, d[i] >= J.hi);
+        nudge(`ara-${i}-eksi`, `ara-${i}-arti`, local('step', i), 0, 0, { x: 36 }, d[i] <= 0, d[i] >= J.hi);
         const g = el('div', 'grip', '⇆'); g.setAttribute('role', 'slider'); g.setAttribute('aria-label', t(`${k}.grip${i}`)); g.setAttribute('aria-valuenow', String(d[i]));
         g.addEventListener('pointerdown', (e) => {
           e.preventDefault(); SES.unlock();
@@ -1083,6 +1083,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
         });
         pin(g, local('rock', i), 0, 0);
       });
+      tag(t(`${k}.plate`), local('plate', 0), 20, -6, 'soft');
       [0, 1].forEach((n) => { const b = button(screenEl, `bak-${n}`, `${n ? '🌙' : '☀'} ${t(`${k}.look${n}`)}`, `mark tool ${n ? 'cold' : 'hot'}${S.look === n + 1 ? ' on' : ''}`); b.setAttribute('aria-pressed', String(S.look === n + 1)); pin(b, local('name'), n ? 190 : -30, 0); });
       return;
     }

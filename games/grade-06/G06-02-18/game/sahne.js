@@ -129,6 +129,30 @@ function mergeGeometries(list) {
   return out;
 }
 
+/**
+ * Kıpırdamayan süsler (gemi güvertesi, sığınak yeri, yol işaretleri) gereç başına tek ağda birleşir: görünüş aynı,
+ * çizim çağrısı kat kat azalır. Yalnız doğrudan çocuk olan, saydam olmayan, tek parça ağlar birleştirilir.
+ */
+function bake(group) {
+  const bins = new Map();
+  for (const o of group.children) {
+    const a = o.geometry?.attributes;
+    if (!o.isMesh || o.isInstancedMesh || o.children.length || !o.visible || Array.isArray(o.material) || o.material.transparent || !o.geometry.index || !a.uv || !a.normal) continue;
+    const key = `${o.material.uuid}|${+o.castShadow}|${+o.receiveShadow}|${o.renderOrder}`;
+    if (!bins.has(key)) bins.set(key, []);
+    bins.get(key).push(o);
+  }
+  for (const list of bins.values()) {
+    if (list.length < 2) continue;
+    const first = list[0];
+    const im = new THREE.Mesh(mergeGeometries(list.map((o) => { o.updateMatrix(); return o.geometry.clone().applyMatrix4(o.matrix); })), first.material);
+    im.castShadow = first.castShadow; im.receiveShadow = first.receiveShadow; im.renderOrder = first.renderOrder;
+    for (const o of list) { o.geometry.dispose(); group.remove(o); }
+    group.add(im);
+  }
+  return group;
+}
+
 /** Köprü: kayaya sabit uçtan uzanan çelik kiriş. gap: bırakılan aralık (cm), heat: 0..1 genleşme oranı. */
 function bridge(C) {
   const B = C.bridge, g = new THREE.Group(), L = B.b - B.a, N = 34;
@@ -193,7 +217,7 @@ function shelter(C) {
   const face = new THREE.CanvasTexture(c); face.colorSpace = THREE.SRGBColorSpace;
   const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({ map: face })); sign.position.set(2.34, 2.35, 0); sign.rotation.y = Math.PI / 2; g.add(sign);
   g.position.set(x, y - 0.2, -s); g.rotation.y = -Math.PI / 2; g.scale.setScalar(1.5);
-  return g;
+  return bake(g);
 }
 
 /** Varış kemeri ve raylar. */
@@ -203,7 +227,7 @@ function railMesh(C, r) {
   const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), pts.length * 3, 0.085, 10), metal);
   tube.castShadow = true; g.add(tube);
   pts.forEach((p, i) => { if (i % 3 === 0 || i === pts.length - 1) g.add(box(0.14, 0.9, 0.14, metal, p.x, p.y - 0.45, p.z)); });
-  return g;
+  return bake(g);
 }
 
 function ship(C) {
@@ -227,7 +251,7 @@ function ship(C) {
   const funnel = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 2, 6, 24), hull); funnel.position.set(7.5, y + 3, -(K.b - 6));
   const collar = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.9, 24), white); collar.position.set(7.5, y + 4.6, -(K.b - 6)); g.add(funnel, collar);
   for (let i = 0; i < 5; i++) g.add(box(0.9, 0.9, 0.1, light, -11 + i * 1.5, y + 3.6, -(K.b - 8.55)));
-  return g;
+  return bake(g);
 }
 
 /** Vadinin üstünden geçen ray ya da çelik tel. set(ok, why, t): t 0..1 ısınma/soğuma. */
@@ -310,7 +334,7 @@ function extras(C, rockMat, geo) {
     }
   }
   g.userData.lamp = tunnelLamp;
-  return g;
+  return bake(g);
 }
 
 /** Boş köy: yolun iki yanında terk edilmiş evler (sıvalı ve ahşap), çökük çatılar, karanlık pencereler. */
@@ -395,7 +419,7 @@ function ocean(C) {
     beads.computeBoundingSphere(); wave.add(beads);
     return { wave, side, hw, cx };
   });
-  g.userData.set = (waves) => walls.forEach((w, i) => { const k = waves?.[i]?.fall ?? 0; w.wave.position.x = w.cx + w.side * (1 - k * k) * (w.hw * 2 + 4); w.wave.scale.y = 0.55 + 0.45 * k; });
+  g.userData.set = (waves) => walls.forEach((w, i) => { const k = waves?.[i]?.fall ?? 0; w.wave.visible = (waves?.[i]?.t ?? -1) >= 0; w.wave.position.x = w.cx + w.side * (1 - k * k) * (w.hw * 2 + 4); w.wave.scale.y = 0.55 + 0.45 * k; });
   g.userData.set();
   return g;
 }
@@ -642,7 +666,7 @@ export function createWorld(ERA, settings, tex, renderer, small) {
       const bench = job && createBench(job, tex);
       if (bench) { bench.group.position.copy(rig.group.position); course.add(bench.group); course.userData.bench = bench; }
       const place = job && createSet(job, tex);
-      if (place) { place.position.copy(rig.group.position); place.visible = false; course.add(place); course.userData.place = place; }
+      if (place) { bake(place); place.position.copy(rig.group.position); place.visible = false; course.add(place); course.userData.place = place; }
       if (id === 'ders') { const wall = abutment(C, hazardMat, mid); course.add(wall.group); course.userData.abutment = wall; }
       if (id === 'yarik' || id === 'krater' || id === 'yar' || id === 'orman') { const door = gate(C, id === 'orman' ? 79 : 58); course.add(door); course.userData.gate = door; }
       const broken = trap(C); course.add(broken); course.userData.trap = broken;

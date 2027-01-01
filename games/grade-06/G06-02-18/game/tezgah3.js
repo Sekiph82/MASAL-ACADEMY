@@ -132,12 +132,19 @@ function torchBench(K) {
     return { s, ring, plate, shaft, cap, outer, inner, fire, torch, spray, puff, grow: 0, shrink: 0, free: 0 };
   });
   const marks = [ringMark(K, g), ringMark(K, g)];
+  // Masada duran iki araç: meşale ve buz spreyi (düğmeleri üstlerinde).
+  const torchProp = new THREE.Group(), sprayProp = new THREE.Group(); g.add(torchProp, sprayProp);
+  K.cyl(torchProp, 0.11, 0.62, K.M.paint, -1.25, -1.94, 1.0); K.cyl(torchProp, 0.16, 0.12, K.M.dark, -1.25, -1.58, 1.0);
+  const pilot = flames(); pilot.mesh.position.set(-1.25, -1.5, 1.0); pilot.mesh.scale.set(0.28, 0.4, 0.3); pilot.mesh.rotation.y = Math.PI / 2; torchProp.add(pilot.mesh);
+  K.cyl(sprayProp, 0.2, 0.56, K.M.ice, 0.25, -1.96, 1.0); K.cyl(sprayProp, 0.09, 0.14, K.M.dark, 0.25, -1.61, 1.0); K.box(sprayProp, 0.22, 0.08, 0.1, K.M.dark, 0.34, -1.52, 1.0);
   return {
     group: g,
     parts: () => ({ left: units[0].shaft, right: units[1].shaft }),
-    anchors: { outer: (i) => V(AT[i].x, AT[i].y + 0.92, 0.9), inner: (i) => V(AT[i].x, AT[i].y, 1.1), name: (i) => V(AT[i].x, 2.15, 0.6), state: (i) => V(AT[i].x, -2.05, 0.9), tool: (k) => V(-0.5 + (k ? 0.75 : -0.75), -1.3, 1.0), ask: () => V(0, -2.5, 0.9) },
+    anchors: { outer: (i) => V(AT[i].x, AT[i].y + 0.92, 0.9), inner: (i) => V(AT[i].x, AT[i].y, 1.1), name: (i) => V(AT[i].x, 2.15, 0.6), state: (i) => V(AT[i].x, -2.05, 0.9), tool: (k) => V(-0.5 + (k ? 0.75 : -0.75), -1.1, 1.0), ask: () => V(0, -2.5, 0.9) },
     update({ step, v, cond, dt, time, opened }) {
       const result = step === 'kanit', d = dig(v, 13, 2);
+      [torchProp, sprayProp].forEach((p, n) => (p.visible = !result && cond.items.some((x) => x.only === undefined || x.only === n)));
+      pilot.set(time, 0.5);
       units.forEach((u, i) => {
         const c = cond.items[i], o = d[i] ? d[i] - 1 : -1, target = o < 0 ? -1 : Math.floor(o / 6), tool = o < 0 ? -1 : Math.floor(o / 3) % 2, secs = o < 0 ? 0 : (o % 3) + 1;
         u.ring.visible = c.kind === 'ring'; u.plate.visible = c.kind === 'plug';
@@ -165,14 +172,15 @@ function torchBench(K) {
 // ------------------------------------------------------------------ 18: gece ve gündüz — tek aralık, iki sınav
 function dayBench(K) {
   const g = new THREE.Group(), U = 0.34;
-  const ROWS = [{ y: 0.75, len: 80 }, { y: -0.85, len: 160 }];
+  const ROWS = [{ y: 0.75, len: 80, from: -1.7 }, { y: -0.85, len: 160, from: -3.8 }]; // 160 m'lik kiriş iki kat uzun çizilir
   K.table(g, 0, -2.25, 8.4);
   const sky = K.ball(g, 0.34, new THREE.MeshBasicMaterial({ color: 0xffd23a }), 0, 2.2, -0.3); sky.castShadow = false;
   const rows = ROWS.map((r) => {
     const m = K.M.steel.clone(), beam = K.box(g, 1, 0.42, 0.7, m, 0, r.y, 0), lip = K.box(g, 1, 0.1, 0.8, K.M.paint, 0, r.y + 0.28, 0);
-    K.box(g, 0.4, 1.0, 0.9, K.M.dark, -4.0, r.y, 0);
+    K.box(g, 0.4, 1.0, 0.9, K.M.dark, r.from - 0.2, r.y, 0);
+    const plate = K.box(g, 1, 0.08, 0.72, K.M.brass, 0, r.y + 0.42, 0.02);
     const rock = K.box(g, 1.0, 1.0, 1.0, K.M.stone, 0, r.y - 0.05, 0), pit = K.box(g, 1, 0.08, 0.6, K.M.ink, 0, r.y - 0.24, 0.1);
-    return { m, beam, lip, rock, pit, gap: 0, dl: 0 };
+    return { m, beam, lip, rock, pit, plate, gap: 0, dl: 0 };
   });
   const marks = [ringMark(K, g), ringMark(K, g)];
   let heat = 0;
@@ -181,7 +189,7 @@ function dayBench(K) {
   return {
     group: g,
     parts: () => ({ rock0: rows[0].rock, rock1: rows[1].rock }),
-    anchors: { rock: (i) => V(pts[i] + 0.5, ROWS[i].y - 0.05, 0.9), gap: (i) => V(pts[i] - 0.4, ROWS[i].y + 0.75, 0.8), beam: (i) => V(-2.4, ROWS[i].y, 0.6), name: () => V(-1.5, 2.25, 0.6), ask: () => V(0, -2.5, 0.9), x: (i, n) => V(NOON + n * U + 0.5, ROWS[i].y, 0.6) },
+    anchors: { rock: (i) => V(pts[i] + 0.5, ROWS[i].y - 0.05, 0.9), gap: (i) => V(pts[i] - 0.4, ROWS[i].y + 0.75, 0.8), beam: (i) => V(-0.8, ROWS[i].y, 0.6), step: (i) => V(-3.0, ROWS[i].y, 0.9), plate: (i) => V(pts[i] + 0.35, ROWS[i].y + 0.72, 0.8), name: () => V(-1.5, 2.25, 0.6), ask: () => V(0, -2.5, 0.9), x: (i, n) => V(NOON + n * U + 0.5, ROWS[i].y, 0.6) },
     update({ step, v, cond, dt, time, opened, tried }) {
       const result = step === 'kanit', d = dig(v, 12, 2);
       // Denemede ve sonuçta: önce öğle (uzar), sonra gece (büzülür).
@@ -192,12 +200,14 @@ function dayBench(K) {
         r.gap = ease(r.gap, d[i], dt, 10);
         const grow = heat > 0 ? a * heat : b * heat, end = NOON + grow * U, rock = NOON + r.gap * U;
         const stop = Math.min(end, rock);
-        r.beam.scale.x = stop + 3.8; r.beam.position.x = (stop - 3.8) / 2;
+        const from = ROWS[i].from; r.beam.scale.x = stop - from; r.beam.position.x = (stop + from) / 2;
         // Yer yetmezse kiriş ortasından kabarır.
         const jam = Math.max(0, end - rock);
         r.beam.position.y = ROWS[i].y + Math.min(0.5, jam * 0.8); r.beam.rotation.z = jam ? Math.sin(time * 14) * 0.02 : 0;
         r.lip.scale.x = r.beam.scale.x; r.lip.position.set(r.beam.position.x, r.beam.position.y + 0.28, 0); r.lip.rotation.z = r.beam.rotation.z;
         r.rock.position.x = pts[i] = rock; r.rock.position.x += 0.5;
+        // Levha kayaya bağlıdır; boyu öğle uzaması ile gece kısalmasının toplamı kadardır.
+        r.plate.scale.x = (a + b) * U; r.plate.position.x = rock - ((a + b) * U) / 2;
         r.pit.visible = rock - stop > 0.05; r.pit.scale.x = Math.max(0.01, rock - stop); r.pit.position.x = (rock + stop) / 2;
         if (heat > 0) heatTint(r.m, heat * 0.5); else coldTint(r.m, -heat * 0.5);
         marks[i](result && opened && Math.abs(heat) > 0.9 ? d[i] === a : null, rock, ROWS[i].y, 1.0, time, 1.0);

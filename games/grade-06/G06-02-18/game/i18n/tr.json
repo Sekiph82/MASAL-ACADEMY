@@ -232,8 +232,8 @@
  "job.balon.sample": "deneme balonu (90 cm)",
  "job.balon.test": "Taşı ısıt, balonun genişliğini izle.",
  "job.balon.heat": "Isıt: +10 °C",
- "job.balon.obs10": "10 °C ısındı → balon yaklaşık 1 cm genişledi",
- "job.balon.obs20": "20 °C ısındı → balon yaklaşık 2 cm genişledi",
+ "job.balon.obs10": "10 °C ısındı → balon yaklaşık 1 cm genişledi (büyüteçle büyük görünür)",
+ "job.balon.obs20": "20 °C ısındı → balon yaklaşık 2 cm genişledi (büyüteçle büyük görünür)",
  "job.balon.proof": "Bak: balon bacada deliğe oturuyor.",
  "job.balon.passTitle": "Baca kapandı!",
  "job.balon.pass": "Gördün: balon bacada beklediğin gibi davrandı ve deliğe oturdu.",
@@ -1200,5 +1200,6 @@
  "job.son.sor22": "2 cm kısalır",
  "job.son.sor23": "Boyu aynı kalır",
  "why.E_SON_MIKTAR.title": "Miktarı say",
- "why.E_SON_MIKTAR": "Her 10 °C için aynı miktar eklenir. Boy iki kat olursa değişme de iki kat olur. Yön: ısınan büyür, soğuyan küçülür."
+ "why.E_SON_MIKTAR": "Her 10 °C için aynı miktar eklenir. Boy iki kat olursa değişme de iki kat olur. Yön: ısınan büyür, soğuyan küçülür.",
+ "job.tek.plate": "kapak levhası"
 }
