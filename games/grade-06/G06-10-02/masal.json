@@ -155,7 +155,8 @@
       "errorCodes": [
         "E_FT_PLACE"
       ],
-      "mappingStatus": "candidate"
+      "mappingStatus": "candidate",
+      "ruleSource": "FIBA Official Basketball Rules 2026, md. 44.2.4 ve Diyagram 7: atışı kullananın rakipleri potaya en yakın iki yerde, takım arkadaşları sonraki iki yerde, bir rakip daha üçüncü sırada; kalanlar serbest atış çizgisi uzantısının ve üç sayı çizgisinin gerisinde"
     },
     {
       "levelId": "G06-10-02-L10",
@@ -325,7 +326,7 @@
       "errorCodes": [
         "E_NEW_SPACE",
         "E_NEW_PASS",
-        "E_NEW_REASON"
+        "E_NEW_AREA"
       ],
       "outcomeIds": [
         "G6-BES-15",
@@ -335,7 +336,8 @@
         "independent"
       ],
       "mappingStatus": "candidate",
-      "scopeNote": "Transfer task: handball drawn in the same gym; no help. Not evidence of learning."
+      "scopeNote": "Transfer task: handball drawn in the same gym; no help. Not evidence of learning.",
+      "ruleSource": "IHF Rules of the Game (Indoor Handball), kural 1 (40 x 20 m saha, 6 m kale alanı, 9 m kesik çizgi, 7 m işareti) ve kural 6:1 (kale alanına yalnız kaleci girer) https://www.ihf.info/sites/default/files/2022-03/09A%20-%20Rules%20of%20the%20Game_Indoor%20Handball_E.pdf"
     }
   ],
   "errorToLevel": {
@@ -390,7 +392,7 @@
     "E_SCORE_POINTS": "G06-10-02-L20",
     "E_NEW_SPACE": "G06-10-02-L21",
     "E_NEW_PASS": "G06-10-02-L21",
-    "E_NEW_REASON": "G06-10-02-L21"
+    "E_NEW_AREA": "G06-10-02-L21"
   },
   "upstream": {
     "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",

@@ -142,7 +142,7 @@
         "K20"
       ],
       "newConcepts": [],
-      "goal": "Serbest atışta oyuncuları sıraya iki takım birer atlayarak yerleştir.",
+      "goal": "Serbest atışta atışı kimin kullandığına bakıp oyuncuları şeritteki yerlerine yerleştir.",
       "minutes": 2,
       "errorCodes": [
         "E_FT_PLACE"
@@ -341,12 +341,12 @@
         "K21"
       ],
       "newConcepts": [],
-      "goal": "Öğrendiğin boş alan ve pas yolunu hentbolda yardımsız kullan.",
+      "goal": "Boş alan ve pas yolunu hentbolda, kale alanı kuralıyla birlikte kullan.",
       "minutes": 2,
       "errorCodes": [
         "E_NEW_SPACE",
         "E_NEW_PASS",
-        "E_NEW_REASON"
+        "E_NEW_AREA"
       ]
     }
   ]

@@ -21,6 +21,8 @@ const LOOKS = {
   '9': { number: '9', eye: 0x3b2316, skin: 0xc99066, hair: 'ponytail', hairColor: 0x6b3f1f, girl: true, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0x23283a },
   '14': { number: '14', eye: 0x2b1a10, skin: 0xe2ac84, hair: 'crop', hairColor: 0x17100b, shirt: 0x1f6fe0, shorts: 0x17325c, socks: 0xffffff, shoes: 0xe8e8ee },
 };
+// The handball goalkeeper wears a shirt of another colour.
+LOOKS['1'] = { ...LOOKS['2'], number: '1', shirt: 0x8a5cc2, sleeve: 0x8a5cc2, legs: 0x2b3147 };
 const COACH = { skin: 0xc99470, hair: 'short', hairColor: 0x2a2a2e, shirt: 0x2e9e57, sleeve: 0x2e9e57, legs: 0x2b3147, shorts: 0x2b3147, socks: 0x2b3147, shoes: 0x20242f, whistle: true, scale: 1.25 };
 
 function canvasTexture(w, h, draw) {
@@ -28,6 +30,27 @@ function canvasTexture(w, h, draw) {
   draw(c.getContext('2d'), w, h);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
   return t;
+}
+
+// Handball court, IHF Rules of the Game, rule 1: 40 x 20 m; goal 3 m wide; goal area line 6 m and free-throw
+// line (dashed) 9 m from the goal, as quarter circles round the posts joined by a straight line; 7 m and 4 m marks.
+function handTexture() {
+  return canvasTexture(2000, 1000, (g) => {
+    const M = 50;
+    g.fillStyle = '#2f8f6b'; g.fillRect(0, 0, 2000, 1000);
+    g.strokeStyle = '#ffffff';
+    const arc = (r) => { g.beginPath(); g.arc(0, 8.5 * M, r * M, -Math.PI / 2, 0); g.arc(0, 11.5 * M, r * M, 0, Math.PI / 2); };
+    for (const side of [0, 1]) {
+      g.save();
+      if (side) { g.translate(2000, 0); g.scale(-1, 1); }
+      arc(6); g.closePath(); g.fillStyle = '#f2b441'; g.fill(); g.lineWidth = 7; arc(6); g.stroke();
+      g.setLineDash([22, 18]); arc(9); g.stroke(); g.setLineDash([]);
+      g.beginPath(); g.moveTo(7 * M, 9.5 * M); g.lineTo(7 * M, 10.5 * M); g.moveTo(4 * M, 10 * M - 8); g.lineTo(4 * M, 10 * M + 8); g.stroke();
+      g.restore();
+    }
+    g.lineWidth = 7; g.strokeRect(4, 4, 1992, 992);
+    g.beginPath(); g.moveTo(1000, 0); g.lineTo(1000, 1000); g.stroke();
+  });
 }
 
 // FIBA court markings at 100 px per metre: 28 x 15 m, keys 4.9 x 5.8, three-point arc 6.75 m, rim 1.575 m from the baseline.
@@ -78,7 +101,18 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
 
   // The hall floor is a frame around the court, never under it: two floors on top of each other flicker.
   for (const [w, d, x, z] of [[16, 50, -22, 0], [16, 50, 22, 0], [28, 17.5, 0, -16.25], [28, 17.5, 0, 16.25]]) add(new THREE.PlaneGeometry(w, d), mat(0xb9824c), x, 0, z).rotation.x = -Math.PI / 2;
-  floor(28, 15, new THREE.MeshStandardMaterial({ map: courtTexture(), roughness: 0.42 }), 0);
+  const court = floor(28, 15, new THREE.MeshStandardMaterial({ map: courtTexture(), roughness: 0.42 }), 0);
+  // Two sets of floor and baskets/goals; only one is ever shown.
+  const basketKit = new THREE.Group(), handKit = new THREE.Group(); handKit.visible = false; scene.add(basketKit, handKit);
+  basketKit.add(court);
+  const handFloor = floor(40, 20, new THREE.MeshStandardMaterial({ map: handTexture(), roughness: 0.5 }), 0.02); handKit.add(handFloor);
+  for (const side of [-1, 1]) {
+    const part = (w, h, d, color, x, y, z) => handKit.add(box(w, h, d, color, x, y, z));
+    for (let i = 0; i < 10; i += 1) for (const z of [-1.54, 1.54]) part(0.16, 0.2, 0.16, i % 2 ? 0xffffff : 0xd9442f, side * 20, 0.1 + i * 0.2, z);
+    for (let i = 0; i < 16; i += 1) part(0.16, 0.16, 0.195, i % 2 ? 0xffffff : 0xd9442f, side * 20, 2.08, -1.46 + i * 0.195);
+    const netMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.8 });
+    handKit.add(add(new THREE.BoxGeometry(1.1, 2, 3, 4, 7, 10), netMat, side * 20.6, 1.02, 0));
+  }
 
   // walls, windows, banners
   box(46, 14, 0.4, 0xf1e6cc, 0, 7, -15.5);
@@ -89,6 +123,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
 
   // hoops
   const nets = {};
+  const hoopStart = scene.children.length;
   for (const side of [-1, 1]) {
     box(0.22, 3.2, 0.22, 0x44506b, side * 14.7, 1.6, 0);
     box(1.5, 0.16, 0.16, 0x44506b, side * 13.95, 3.15, 0);
@@ -99,6 +134,8 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     const net = add(new THREE.CylinderGeometry(0.35, 0.22, 0.65, 12, 4, true), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true }), side * 12.4, 2.72, 0);
     nets[side] = net;
   }
+
+  for (const part of scene.children.slice(hoopStart)) basketKit.add(part);
 
   // stands with cheering children
   const crowd = [];
@@ -156,25 +193,32 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   }
 
   // bench, substitutes and the coach on the far sideline
+  const benchStart = scene.children.length;
   box(5.2, 0.14, 0.6, 0x8a5a2e, -5, 0.62, -9.2); box(5.2, 0.6, 0.1, 0x8a5a2e, -5, 1.05, -9.5);
   for (const x of [-7.2, -5, -2.8]) box(0.12, 0.6, 0.5, 0x44506b, x, 0.3, -9.2);
   // The bench wears its own numbers: no child in the hall shares one.
   const extras = ['4', '8'].map((n, i) => { const kid = makeKid({ ...LOOKS[n], number: ['13', '17', '18'][i], hairColor: [0x7a4a22, 0x17100b, 0x3b2316][i] }); kid.root.scale.setScalar(KID); kid.root.position.set(-6.6 + i * 1.6, 0.35, -9.05); kid.play('sit'); scene.add(kid.root); return kid; });
   const coach = makeKid(COACH); coach.root.scale.setScalar(KID); coach.root.position.set(-1.2, 0, -8.5); coach.play('ready'); scene.add(coach.root); extras.push(coach);
 
+  const bench = new THREE.Group(); scene.add(bench);
+  for (const part of scene.children.slice(benchStart, -1)) bench.add(part);
+
   // ---- players and ball
   const players = new Map(); // id -> { kid, root, goal, pose, face }
   function ensure(id, number, team) {
-    if (players.has(id)) return players.get(id);
+    const have = players.get(id);
+    if (have?.number === number) return have;
+    if (have) scene.remove(have.root); // the same place on the roster, another shirt (the goalkeeper)
     const kid = makeKid(LOOKS[number]);
     kid.root.scale.setScalar(KID);
     const disc = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.5, 28), new THREE.MeshBasicMaterial({ color: team === 'ours' ? 0x0d47a1 : 0xb3261e }));
     disc.rotation.x = -Math.PI / 2; disc.position.y = 0.02; kid.root.add(disc);
     const reach = new THREE.Mesh(new THREE.CircleGeometry(90 * 0.0335 / KID, 36), new THREE.MeshBasicMaterial({ color: 0xff4a32, transparent: true, opacity: 0.2, depthWrite: false }));
     reach.rotation.x = -Math.PI / 2; reach.position.y = 0.015; reach.visible = false; kid.root.add(reach);
+    kid.root.traverse((o) => { if (o.isMesh && o !== disc && o !== reach) o.userData.body = true; });
     shade(kid.root);
     scene.add(kid.root);
-    const p = { kid, root: kid.root, reach, team, goal: null, speed: 7, pose: 'ready', face: null, jump: 0 };
+    const p = { number, kid, root: kid.root, reach, team, goal: null, speed: 7, pose: 'ready', face: null, jump: 0 };
     players.set(id, p);
     return p;
   }
@@ -210,11 +254,12 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     const g = new THREE.Group(); g.position.set(x, 0, z); marks.add(g);
     const solid = (geo, color, px, py, pz) => add(geo, mat(color), px, py, pz, g);
     if (id === 'teacher') return; // the coach already stands there
+    g.scale.setScalar({ bag: 1.8, water: 1.4, bottle: 2.4, line: 1.4 }[id] ?? 1); // big enough to see from the coach's seat on a tablet
     if (id === 'bag') { const bag = solid(new THREE.CapsuleGeometry(0.34, 0.8, 4, 14), 0x2e9e57, 0, 0.34, 0); bag.rotation.z = Math.PI / 2; solid(new THREE.TorusGeometry(0.24, 0.05, 8, 20, Math.PI), 0x14213d, 0, 0.66, 0); }
     else if (id === 'water') { for (const [px, pz, r] of [[0, 0, 0.75], [0.6, 0.25, 0.4], [-0.55, -0.2, 0.35]]) { const m = add(new THREE.CircleGeometry(r, 28), new THREE.MeshStandardMaterial({ color: 0x4fb6ff, roughness: 0.05, metalness: 0.5, transparent: true, opacity: 0.85 }), px, 0.015 + r * 0.004, pz, g); m.rotation.x = -Math.PI / 2; } }
     else if (id === 'bottle') { solid(new THREE.CylinderGeometry(0.14, 0.14, 0.62, 14), 0x35b6c9, 0, 0.31, 0); solid(new THREE.CylinderGeometry(0.07, 0.07, 0.14, 10), 0xffffff, 0, 0.69, 0); }
     else if (id === 'table') { solid(new THREE.BoxGeometry(2.4, 0.12, 0.9), 0x8a5a2e, 0, 0.95, 0); solid(new THREE.BoxGeometry(2.3, 0.85, 0.08), 0x2f6fbf, 0, 0.47, 0.38); solid(new THREE.BoxGeometry(0.9, 0.5, 0.2), 0x14213d, 0, 1.27, 0); solid(new THREE.BoxGeometry(0.3, 0.22, 0.04), 0xffd447, -0.2, 1.28, 0.12); solid(new THREE.BoxGeometry(0.3, 0.22, 0.04), 0xffd447, 0.2, 1.28, 0.12); }
-    else solid(new THREE.BoxGeometry(2.2, 0.02, 0.16), 0x1f6fe0, 0, 0.02, 0); // a taped team line: harmless
+    else solid(new THREE.BoxGeometry(2.2, 0.02, 0.34), 0x1f6fe0, 0, 0.02, 0); // a taped team line: harmless
   }
   function setMarks({ spots = [], mark = [], things = [] }) {
     marks.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.transparent) o.material.dispose(); } });
@@ -222,6 +267,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     for (const s of spots) {
       if (s.lane) continue;
       const w = toWorld(s);
+      if (s.slot !== undefined) { flat(new THREE.PlaneGeometry(1.5, 1.1), 0x14213d, 0.9, w.x, w.z); flat(new THREE.PlaneGeometry(1.3, 0.9), 0xfff27a, 0.95, w.x, w.z, 0.024); continue; }
       if (s.board) { // a target on the backboard itself
         const face = (geo, color, x) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, depthWrite: false })); m.rotation.y = -Math.PI / 2; m.position.set(x, s.h, w.z); marks.add(m); };
         face(new THREE.CircleGeometry(0.11, 24), 0xfff27a, 12.77); face(new THREE.RingGeometry(0.11, 0.15, 24), 0x14213d, 12.76);
@@ -246,16 +292,18 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
 
   // ---- camera: as close as it can be with every player, spot and (when asked) the hoop on screen
   const cam = { pos: V(0, 13, 22), look: V(0, 1, -1), wantPos: V(0, 13, 22), wantLook: V(0, 1, -1) };
-  let attack = 1, first = true, extra = [], wide = false, pose = null;
+  let attack = 1, first = true, extra = [], wide = false, pose = null, both = false;
   const probe = new THREE.PerspectiveCamera();
-  const fromCoach = (x, z, d, pos, look) => { pos.set(x, d * 0.5, z + d * 0.86); look.set(x, 1, z - 0.6); };
+  const fromCoach = (x, z, d, pos, look) => { pos.set(x, d * 0.72, z + d * 0.7); look.set(x, 1, z - 0.6); };
   function frameCamera() {
     if (pose?.type === 'hoop') { cam.wantPos.set(attack * 9.2, 4.0, 2.3); cam.wantLook.set(attack * 12.7, 3.05, 0); return; }
     if (pose?.type === 'near') { const w = toWorld(pose); fromCoach(w.x, w.z, pose.wide ? 16 : 11, cam.wantPos, cam.wantLook); return; }
     const points = [...players.values()].filter((p) => p.root.visible).map((p) => p.goal ?? p.root.position).concat(extra).map((p) => ({ x: p.x, z: p.z }));
     if (!points.length) return;
     const tall = points.flatMap((p) => [V(p.x - 0.7, 0, p.z + 0.4), V(p.x + 0.7, 0, p.z + 0.4), V(p.x, 1.6 * KID + 0.6, p.z)]);
-    if (wide) tall.push(V(attack * 13, 3.9, 0), V(attack * 13, 0, 0));
+    if (handKit.visible) tall.push(V(attack * 20, 2.2, -1.6), V(attack * 20, 0, 1.6));
+    else if (wide) tall.push(V(attack * 13, 3.9, 0), V(attack * 13, 0, 0));
+    if (both) tall.push(V(-attack * 13, 3.9, 0), V(-attack * 13, 0, 0));
     const xs = tall.map((p) => p.x), zs = points.map((p) => p.z);
     const x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
     probe.copy(camera);
@@ -363,13 +411,13 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     onSound: (f) => { heard = f; },
     busy: () => !settled(),
     attack: () => attack,
-    setSport(hand) { ball.scale.setScalar(hand ? 0.66 : 1); ball.material.color.set(hand ? 0x5aa9ff : 0xffffff); },
+    setSport(hand) { basketKit.visible = !hand; handKit.visible = hand; bench.position.z = hand ? -1.9 : 0; ball.scale.setScalar(hand ? 0.66 : 1); ball.material.color.set(hand ? 0x5aa9ff : 0xffffff); },
     project(x, y, z) { const p = V(x, y, z).project(camera); return { x: (p.x + 1) / 2 * canvas.clientWidth, y: (1 - p.y) / 2 * canvas.clientHeight }; },
     position: (id) => (players.get(id)?.root.visible ? players.get(id).root.position : null),
     // list: [{ id, number, team, at: {x,y} on the rules board, pose, face: id | {x,y} }]
     place(list, { snap = false, holder: who = null, reach = false, hoop = 1, showHoop = false, view = null } = {}) {
       if (hoop !== attack) { attack = hoop; snap = true; }
-      wide = showHoop; pose = view;
+      wide = showHoop; pose = view; both = false;
       for (const item of list) {
         const p = ensure(item.id, item.number, item.team), to = toWorld(item.at);
         p.root.visible = true; p.hand = item.hand || 0; p.pose = item.pose || 'ready'; p.reach.visible = !!reach && item.team === 'rival'; p.reach.scale.setScalar(typeof reach === 'number' ? reach / 90 : 1);
@@ -395,14 +443,26 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       holder = null; heard?.('pass');
       return new Promise((resolve) => { flight = { from, to, k: 0, time, arc, bounce }; waiting.push(() => { holder = holderAfter ?? (typeof target === 'string' ? target : null); resolve(); }); });
     },
-    async shoot(id) {
-      const p = players.get(id); p.jump = 1; p.pose = 'cheer';
-      if (!wide || pose) { wide = true; pose = null; frameCamera(); }
-      const from = ball.position.clone(), rim = V(attack * 12.4, 3.15, 0);
-      holder = null; netSide = attack;
+    // One basket for `side` (the basket we attack, or -side). The shooter first stands where that many points are
+    // scored: inside the three-point arc for 2, outside it for 3.
+    async shoot(id, { points = 2, side = attack } = {}) {
+      const p = players.get(id);
+      if (!wide || pose || (side !== attack && !both)) { wide = true; pose = null; both = side !== attack; frameCamera(); }
+      if (p?.root.visible) {
+        const away = Math.hypot(side * 12.4 - p.root.position.x, p.root.position.z);
+        if (points === 3 ? away < 7.2 || away > 8.6 : away > 6 || away < 1.5) {
+          const r = points === 3 ? 7.6 : 4.6;
+          p.goal = { x: side * (12.4 - r * 0.86), z: (p.root.position.z < 0 ? -1 : 1) * r * 0.5 }; p.speed = Math.max(9, away);
+          p.face = { x: side * 12.4, z: 0 }; holder = id;
+          await new Promise((resolve) => { waiting.push(resolve); });
+        }
+        p.jump = 1; p.pose = 'cheer'; p.face = { x: side * 12.4, z: 0 };
+      }
+      const from = p?.root.visible ? ball.position.clone() : V(side * 5, 2.6, 1.5), rim = V(side * 12.4, 3.15, 0);
+      ball.visible = true; holder = null; netSide = side;
       await new Promise((resolve) => { flight = { from, to: () => rim, k: 0, time: 0.85, arc: 2.1 }; waiting.push(resolve); });
       netSwing = 1; excitement = 4; heard?.('swish');
-      await new Promise((resolve) => { flight = { from: rim.clone(), to: () => V(attack * 12.4, 0.3, 0.4), k: 0, time: 0.55, arc: 0 }; waiting.push(resolve); });
+      await new Promise((resolve) => { flight = { from: rim.clone(), to: () => V(side * 12.4, 0.3, 0.4), k: 0, time: 0.55, arc: 0 }; waiting.push(resolve); });
     },
     jump(id) { const p = players.get(id); if (p) p.jump = 1; },
     // A badly aimed shot: up to the wrong place on the board, then down.
@@ -429,6 +489,37 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       const url = canvas.toDataURL('image/png');
       renderer.setSize(size.x || 300, size.y || 150, false);
       return url;
+    },
+    // For the tests: of every child on the court, the share of its body that no other child or goal hides.
+    visibility() {
+      const target = new THREE.WebGLRenderTarget(640, Math.round(640 / camera.aspect)), pixels = new Uint8Array(640 * target.height * 4);
+      const list = [...players].filter(([, p]) => p.root.visible), saved = [], hidden = [];
+      list.forEach(([, p], i) => {
+        const paint = new THREE.MeshBasicMaterial({ toneMapped: false }); paint.color.setRGB((i + 1) / 20, 0, 0, THREE.LinearSRGBColorSpace);
+        p.root.traverse((o) => { if (!o.isMesh) return; if (o.userData.body) { saved.push([o, o.material]); o.material = paint; } else if (o.visible) { o.visible = false; hidden.push(o); } });
+      });
+      for (const o of scene.children) if (o.visible && !list.some(([, p]) => p.root === o) && !o.isLight) { o.visible = false; hidden.push(o); }
+      const background = scene.background, clear = renderer.getClearColor(new THREE.Color()).getHex();
+      scene.background = null; renderer.setClearColor(0x000000, 1);
+      const count = (i) => {
+        renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, camera); renderer.readRenderTargetPixels(target, 0, 0, 640, target.height, pixels);
+        let n = 0; const red = Math.round((i + 1) * 255 / 20);
+        for (let k = 0; k < pixels.length; k += 4) if (Math.abs(pixels[k] - red) < 4) n += 1;
+        return n;
+      };
+      const out = {};
+      list.forEach(([id, p], i) => {
+        const seen = count(i);
+        for (const [, q] of list) if (q !== p) q.root.visible = false;
+        const alone = count(i);
+        for (const [, q] of list) q.root.visible = true;
+        out[id] = { share: alone ? seen / alone : 0, pixels: seen };
+      });
+      renderer.setRenderTarget(null); renderer.setClearColor(clear, 1); scene.background = background;
+      for (const [o, m] of saved) o.material = m;
+      for (const o of hidden) o.visible = true;
+      target.dispose();
+      return out;
     },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
   };

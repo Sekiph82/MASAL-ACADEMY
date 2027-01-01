@@ -95,7 +95,7 @@ const mistakes = new Set();
 if (from) await game().evaluate((from) => {
   const R = window.GAME_RULES, save = window.__GA__.snapshot();
   for (const step of R.STEPS.slice(0, from)) save.completed[step.levelId] = [...new Set([...(save.completed[step.levelId] || []), step.phase])];
-  save.us = 30; save.them = 28;
+  [save.us, save.them] = R.scoreBefore(from); // the score the match table has at this step
   R.jumpTo(save, R.STEPS[from].li);
   Object.assign(save, { si: from });
   window.__GA__.restore(save);

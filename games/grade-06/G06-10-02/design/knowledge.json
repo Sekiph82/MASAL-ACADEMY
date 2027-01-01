@@ -177,7 +177,7 @@
     {
       "id": "K20",
       "kind": "decision",
-      "statement": "Serbest atışta boyalı alanın kenarındaki yerler iki takım arasında birer atlayarak dolar.",
+      "statement": "Serbest atışta şeritte potaya en yakın iki yer atışı kullananın rakiplerine, sonraki iki yer takım arkadaşlarına aittir.",
       "source": "games/grade-06/G06-10-02/design/KAYNAK.md",
       "misconception": "Atış sırasında herkes istediği yere durur.",
       "mechanic": "Çocuk oyuncuyu sıradaki yere sürükler.",
@@ -186,7 +186,7 @@
     {
       "id": "K21",
       "kind": "decision",
-      "statement": "Bu kez yardım yok: basketbolda öğrendiğini yeni bir oyunda kullan.",
+      "statement": "Hentbolda kale alanına yalnız kaleci girer; boş alan ve pas yolu orada da aranır.",
       "source": "games/grade-06/G06-10-02/design/KAYNAK.md",
       "misconception": "Fikir yalnız basketbolda işe yarar.",
       "mechanic": "Hentbolda oyuncuyu sürükler ve pas verir.",

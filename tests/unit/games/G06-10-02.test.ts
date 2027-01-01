@@ -75,14 +75,15 @@ function createSolver() {
         return [arms[rivals[0].pose]!];
       }
       case 'lane': {
-        const who = view.who as string;
-        const sameTeam = (p: any) => p.id[0] === who[0];
-        // The next place on a side belongs to the team that does not stand nearest the hoop there.
-        return pick(spots.filter((s) => s.x === 720 && [...players, ...rivals].some((p) => p.x === 775 && !sameTeam(p) && Math.abs(p.y - s.y) < 1)));
+        // FIBA Diagram 7: nearest the basket stand the shooter's opponents, next the shooter's team-mates.
+        const shooter = view.ball as string, hoopX = view.hoop > 0 ? 850 : 50;
+        const row = shooter[0] === (view.who as string)[0] ? [70, 115] : [0, 70];
+        return pick(spots.filter((s) => Math.abs(s.y - 280) > 80 && Math.abs(s.y - 280) < 130 && Math.abs(hoopX - s.x) > row[0]! && Math.abs(hoopX - s.x) < row[1]!));
       }
       case 'help': { const near = rivals.filter((r) => gap(r, carrier) < 100).length; return [near >= 2 ? 's-cut' : 's-go']; }
       case 'lanes': {
         const lane = (id: string) => spots.find((s) => `s-${s.id}` === id)!.y;
+        if (view.say.includes('Topu süren')) return ['s-mid'];
         return options.filter((o) => !players.some((p) => p.x >= 200 && p.id !== view.who && Math.abs(p.y - lane(o)) < 2));
       }
       case 'break': {
@@ -123,6 +124,20 @@ function createSolver() {
       case 'tired': return players.filter((p) => p.pose === 'tired').map((p) => `p-${p.id}`);
       case 'table': return ['h-table'];
       case 'dead': return ['b-dead'];
+      case 'handspace': {
+        // Not in the goal area (6 m from the goal), no rival on the spot, free pass line.
+        const goal = 450 + 20 / 0.0335;
+        const area = (s: Pt) => Math.hypot((goal - s.x) * 0.0335, Math.max(0, Math.abs(s.y - 280) * 0.032 - 1.5)) < 6;
+        return pick(spots.filter((s) => !area(s) && free(s) && clear(carrier, s)));
+      }
+      case 'keeper': return rivals.filter((r) => r.number === '1').map((r) => `r-${r.id}`);
+      case 'shot': {
+        const shooter = P('p4');
+        if (rivals.every((r) => gap(r, shooter) >= 70)) return ['h-hoop'];
+        const needThree = view.say.includes('3 sayı');
+        const outside = (s: Pt) => Math.hypot((850 - s.x) * 0.0335, (s.y - 280) * 0.032) > 6.75;
+        return players.filter((p) => p.id !== 'p4' && p.x > 500 && free(p) && clear(shooter, p) && (!needThree || outside(p))).map((p) => `p-${p.id}`);
+      }
       case 'last': {
         const needThree = view.say.includes('3 sayı');
         const outside = (s: Pt) => Math.hypot((850 - s.x) * 0.0335, (s.y - 280) * 0.032) > 6.75;
@@ -201,18 +216,16 @@ describe('Basketbol Koçu', () => {
     }
   });
 
-  it('only the missed or helped situation comes back, once, standing elsewhere', () => {
-    const si = R.STEPS.findIndex((x: any) => x.li === 7); // two situations
-    for (const help of ['hint', 'mistake']) {
-      const s = start(si, 0);
-      const layout = () => R.view(s).rivals.map((r: any) => `${r.x},${r.y}`).join();
-      const first = layout();
+  it('after a hint or a slip only the missed step comes back, once, on another layout', () => {
+    for (const li of [5, 7]) for (const help of ['hint', 'mistake']) {
+      const si = R.STEPS.findIndex((x: any) => x.li === li), s = start(si, 0);
+      const moves = R.plays(si, 0)[0].moves.length;
       tap(s, help === 'hint' ? 'hint' : R.view(s).options.find((o: string) => !R.goodActions(s).has(o))!);
-      let plays = 0, last = -1;
-      while (!s.over) { if (s.t !== last || s.picks.length === 0) { if (s.picks.length === 0) plays += 1; last = s.t; } tap(s, good(s)); }
-      expect(plays).toBe(3);
-      expect(first).toBeTruthy();
-      expect(s.completed['G06-10-02-L08']).toEqual(['independent']);
+      let asked = 0, again = 0;
+      while (!s.over && asked < 60) { if (s.need) again += 1; tap(s, good(s)); asked += 1; }
+      expect(s.over).toBe(true);
+      expect(again, `L${li + 1} ${help}`).toBeGreaterThan(0);
+      expect(again, `L${li + 1} ${help}`).toBeLessThan(moves);
     }
   });
 
@@ -275,16 +288,21 @@ describe('Basketbol Koçu', () => {
     expect(R.migrate(null)).toBeNull();
   });
 
-  it('a save of the unpublished second version opens with its finished levels and score, at every place', () => {
+  it('a save of the two review builds opens with its finished levels and the score of the table, at every place', () => {
     for (let si = 0; si < 27; si += 1) {
       const two = { game: 'G06-10-02', ver: 2, si, v: 0, t: 0, picks: [], us: 10, them: 8, completed: { 'G06-10-02-L01': ['guided'], 'G06-10-02-L07': ['guided', 'independent'] } };
       const old = R.migrate(two);
       expect(R.restorable(old), `si ${si}`).toBe(true);
-      expect([old.us, old.them]).toEqual([10, 8]);
+      expect([old.us, old.them]).toEqual(R.scoreBefore(old.si));
       expect(old.completed['G06-10-02-L07']).toEqual(['guided']);
       const s = { ...old };
       tap(s, 'start');
       expect(playStep(s).over).toBe(true);
+      const three = R.migrate({ ...two, ver: 3 });
+      expect(R.restorable(three)).toBe(true);
+      const t = { ...three };
+      tap(t, 'start');
+      expect(playStep(t).over).toBe(true);
     }
   });
 
@@ -310,6 +328,90 @@ describe('Basketbol Koçu', () => {
     tap(s, R.view(s).options.find((o: string) => !R.goodActions(s).has(o))!);
     playStep(s);
     expect([s.us, s.them]).toEqual([before + 5, before + 3]);
+  });
+
+  it('the match is one story: every point is a basket of the table and the clock only runs down', () => {
+    for (const seed of [1, 2, 3]) {
+      const s = R.init(seed);
+      let last = { period: '', seconds: 600, us: 0, them: 0 }, shown = [0, 0];
+      for (const id of R.solve(R.init(seed))) {
+        const step = s.si;
+        tap(s, id);
+        if (s.fx?.type === 'basket' && s.fx.n === s.seq) {
+          if (s.fx.ours) { expect([2, 3, 5]).toContain(s.fx.ours); shown[0]! += s.fx.ours; }
+          if (s.fx.theirs) { expect([2, 3]).toContain(s.fx.theirs); shown[1]! += s.fx.theirs; }
+        }
+        expect([s.us, s.them], `step ${step}`).toEqual(shown);
+        const view = R.view(s);
+        if (view.clock) {
+          const [m, sec] = view.clock.split(':').map(Number), seconds = m! * 60 + sec!;
+          if (view.period === last.period) expect(seconds).toBeLessThanOrEqual(last.seconds);
+          last = { period: view.period, seconds, us: s.us, them: s.them };
+        }
+      }
+      expect([s.us, s.them]).toEqual([35, 33]);
+    }
+    const end = R.BOARD[R.LAST_MATCH];
+    expect(end.clock).toBe('0:40');
+    expect(R.scoreBefore(R.LAST_MATCH)).toEqual([30, 33]);
+  });
+
+  it('free throw: the shooter is named and on the line, our players never take the places that are the rivals\'', () => {
+    const si = R.STEPS.findIndex((x: any) => x.li === 8);
+    for (let v = 0; v < 8; v += 1) {
+      const s = start(si, v);
+      while (!s.over) {
+        const view = R.view(s), ours = view.ball[0] === 'p', hoopX = view.hoop > 0 ? 850 : 50;
+        expect(view.hoop).toBe(ours ? 1 : -1);
+        if (s.t === 0 && s.picks.length === 0) expect(view.say).toContain(ours ? 'bizim 12 numara' : 'rakibin 2 numarası');
+        tap(s, good(s));
+        if (s.t === 0 && s.picks.length === 0) continue;
+        const lane = [...R.view(s).players, ...R.view(s).rivals].filter((p: any) => Math.abs(p.y - 280) > 80 && Math.abs(p.y - 280) < 130);
+        for (const p of lane) {
+          const d = Math.abs(hoopX - p.x);
+          if (d < 70) expect(p.id[0] === view.ball[0], 'nearest the basket: the opponents of the shooter').toBe(false);
+          else if (d < 115) expect(p.id[0] === view.ball[0], 'second places: the team of the shooter').toBe(true);
+        }
+      }
+    }
+  });
+
+  it('the coach never demonstrates before a level played alone', () => {
+    for (let si = 0; si < R.STEPS.length; si += 1) {
+      if (R.STEPS[si].phase === 'guided') continue;
+      const s = R.init(1);
+      for (const step of R.STEPS.slice(0, si)) s.completed[step.levelId] = [...(s.completed[step.levelId] ?? []), step.phase];
+      R.jumpTo(s, R.STEPS[si].li);
+      if (R.STEPS[s.si].phase !== 'guided') expect(s.demo).toBeNull();
+    }
+  });
+
+  it('the next task never opens on the picture just played, through fifty runs of every level', () => {
+    const picture = (s: any) => { const v = R.view(s); return JSON.stringify([v.players, v.rivals, v.spots, v.things, v.ball]); };
+    for (let li = 0; li < R.LEVELS.length; li += 1) {
+      const s = R.init(1 + li);
+      Object.assign(s, { started: true });
+      let last = '';
+      for (let run = 0; run < 50; run += 1) {
+        R.jumpTo(s, li);
+        let guard = 0, opened = -1;
+        while (!s.over && guard++ < 80) {
+          if (s.demo === null) {
+            const key = s.si * 10000 + s.v * 10 + s.t;
+            if (key !== opened) { opened = key; const now = picture(s); expect(now, `L${li + 1} run ${run}`).not.toBe(last); last = now; }
+          }
+          tap(s, good(s));
+        }
+      }
+    }
+  });
+
+  it('the fouler is not named before the child is asked for it', () => {
+    const si = R.STEPS.findIndex((x: any) => x.li === 14);
+    for (let v = 0; v < 6; v += 1) {
+      const s = start(si, v);
+      while (!s.over) { const view = R.view(s); if (view.kind === 'who' || view.kind === 'ref') expect(view.say + s.msg.text).not.toMatch(/7 numara/); tap(s, good(s)); }
+    }
   });
 
   it('the right text button is neither always the longest nor always the shortest', () => {

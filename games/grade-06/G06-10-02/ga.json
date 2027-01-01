@@ -19,7 +19,7 @@
     "rollouts": 1,
     "rolloutDepth": 6
   },
-  "version": "0.5.0",
+  "version": "0.6.0",
   "i18n": {
     "locales": [
       "tr"

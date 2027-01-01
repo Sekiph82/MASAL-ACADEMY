@@ -25,8 +25,8 @@ TBF'nin Türkçe kural kitabı (tbf.org.tr) otomatik erişime kapalıydı; Türk
 | L18 | Isınma yavaştan hızlıya; soğumada yavaş yürüyüş, sonra durarak germe | WABC Level 1, 3.3.1 Warm up and cool down https://wabc.fiba.com/manual/level-1/l1-player/l1-3-physical-preparation/3-3-physical-recovery/3-3-1-warm-up-and-cool-down/ |
 | L19 | Değişikliği yedek oyuncu skor masasında ister; hakem işaret etmeden sahaya girmez | FIBA 2026, md. 19.3.1, 19.3.4 |
 | L20 | Üçlük çizgisinin dışından 3, içinden 2 sayı | FIBA 2026, md. 16.2.1 |
-| L09 | Serbest atış şeridindeki ribaund yerlerine iki takım sırayla (dönüşümlü) dizilir | FIBA 2026, md. 44.2.4 |
-| L21 | Aktarım görevi: boş alan ve pas yolu fikri hentbolda yardımsız kullanılır | Oyuna özgü aktarım; hentbol kuralı sorulmaz |
+| L09 | Serbest atış şeridinde potaya en yakın iki yer atışı kullananın rakiplerinin, sonraki iki yer takım arkadaşlarınındır | FIBA Official Basketball Rules 2026, md. 44.2.4 ve Diyagram 7: atışı kullananın rakipleri potaya en yakın iki yerde, takım arkadaşları sonraki iki yerde, bir rakip daha üçüncü sırada; kalanlar serbest atış çizgisi uzantısının ve üç sayı çizgisinin gerisinde |
+| L21 | Aktarım görevi: boş alan ve pas yolu fikri hentbolda kullanılır; yeni kural: kale alanına yalnız kaleci girer | IHF Rules of the Game (Indoor Handball), kural 1 (40 x 20 m saha, 6 m kale alanı, 9 m kesik çizgi, 7 m işareti) ve kural 6:1 (kale alanına yalnız kaleci girer) https://www.ihf.info/sites/default/files/2022-03/09A%20-%20Rules%20of%20the%20Game_Indoor%20Handball_E.pdf (kural metni arama sonuçlarından doğrulandı; PDF elle açılmadı) |
 
 WABC ve sözlük sayfaları arama sonuçlarındaki alıntılardan okundu (site doğrudan açılamadı); sayfaların tamamı elle denetlenmedi.
 
