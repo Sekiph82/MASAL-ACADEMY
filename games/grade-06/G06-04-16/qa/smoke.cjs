@@ -47,6 +47,8 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
       let far = { d: 1e9, n: 0, turn: -1.2, left: 0 }, down = false, stuck = 0, lastC = null; const trace = []; let sr = null; const end = Date.now() + limit; let said = 0;
       while (Date.now() < end) {
         const s = await guard(info(), 'bilgi ' + action); at = 'döngü ' + action;
+        // atmaca yakaladıysa: düğmeye dokunup yeniden dener (kayda geçer)
+        if (await page.evaluate(() => !document.getElementById('fell').hidden)) { if (down) { await touch('touchEnd', []); down = false; } await page.waitForTimeout(600); await shot(`caught-${action}`); await page.locator('#fell button').tap(); (log.hawk ||= []).push(action); await page.waitForTimeout(1200); continue; }
         if (Date.now() - said > 20000) { said = Date.now(); console.error('yürü', action, s.c.map((v) => v.toFixed(1)).join(), 'pitch', s.pitch.toFixed(2), s.near, s.grounded); }
         // uzaktan çıkan düğmeyle yetinmez: nesnenin yanına kadar gider (yakında bakış ona döner)
         if (s.near === action && (s.who === 'jay' || Math.hypot(s.at[0] - s.c[0], s.at[1] - s.c[1]) < (s.who === 'human' ? 1.05 : .55))) break;
@@ -266,6 +268,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
       await shot(`${tag}-0-giris`); await tapAction('ready'); await page.waitForTimeout(1500);
       await shot(`${tag}-1-basla`);
       let wrong = wrongFirst ? (n === 1 ? 2 : 1) : 0, k = 0, approached = false, glowSeen = false;
+      let wrongSay = n >= 6 && n <= 10;
       // sincap bölümlerinde ilk geçişte bir kez bilerek kaçırılır (düşüş görülür), sonraki geçişte sıçrayış karesi alınır
       missNext = [1, 5].includes(n) ? `${tag}-3-dusus` : null; leapShot = [1, 5].includes(n) ? `${tag}-2-yol` : null;
       // harita: aç, ad dinle, dünya beklesin, kâğıdın dışına dokun
@@ -274,13 +277,16 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
         const s = await state();
         if (s.li !== n - 1 || s.stage === 'done' || s.stage === 'intro') return;
         if (s.stage === 'right' || s.stage === 'wrong') { await shot(`${tag}-${s.stage}${k++}`); await tapAction(s.good); await page.waitForTimeout(1200); continue; }
+        if (s.stage === 'tell' && s.li >= 5 && wrongSay && /^word-/.test(s.good)) { wrongSay = false; const ids = await page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(), st = R.step(S); return [...st.answer].reverse().map((i) => `word-${i}`).concat('say'); }); for (const id of ids) await tapAction(id); continue; }
         if (s.stage === 'tell') { if (s.good === 'say') await shot(`${tag}-4-cumle`); await tapAction(s.good); continue; }
         let action = s.good;
         if (s.hint === 2 && !glowSeen) { glowSeen = true; await mapCheck(`${tag}-harita-isik`); }
         if (wrong && s.li < 4 && ['find'].includes(s.stage)) { action = await page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(); const t = R.target(S); const lay = R.layout(S); if (S.li === 0) return `take-${lay.log.find((x) => x !== t)}`; if (S.li === 1 || S.li === 4) return null; if (S.li === 2) return `take-${R.PROBLEMS.find((x) => x !== t)}`; return null; }) || action; wrong--; }
+        // L6–L10: her bölümde ilk adımda bir kez yanlış yer ya da eşya seçilir
+        if (wrong && s.li >= 5 && s.stage === 'find') { action = await page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(), st = R.step(S); return `take-${R.layout(S).opts[st.opts.join()].find((x) => !st.ans.includes(x))}`; }); wrong--; }
         if (action !== 'help') {
           const squirrel = await page.evaluate(() => window.__WX__.engine.who === 'squirrel');
-          if (squirrel && /^take-/.test(action)) await climb(action); else await walk(action);
+          if (squirrel && /^take-/.test(action) && (s.li < 5 || s.li > 9)) await climb(action); else await walk(action);
           if (!squirrel && !approached) await shot(`${tag}-2-yol`);
         }
         if (!approached) { await shot(`${tag}-2-secim`); approached = true; }
@@ -292,7 +298,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
     }
     // önceki bölümler kuraldan geçilir (çağrı süresi kısa kalsın)
     if (FROM > 1) { await page.evaluate((li) => { for (let i = 0; i < 600 && window.__GA__.state().li < li; i++) window.__GA__.step(window.GAME_RULES.goodAction(window.__GA__.state())); }, FROM - 1); await page.waitForTimeout(2000); }
-    for (let n = FROM; n <= LEVELS; n++) { await page.evaluate(() => window.__WX__.engine.resetFrames()); await playLevel(n, n === 1 || n === 3); log.frames[`L${n}`] = await page.evaluate(() => ({ ...window.__WX__.engine.frames(), ...window.__WX__.engine.info() })); }
+    for (let n = FROM; n <= LEVELS; n++) { await page.evaluate(() => window.__WX__.engine.resetFrames()); await playLevel(n, n === 1 || n === 3 || (n >= 6 && n <= 10)); log.frames[`L${n}`] = await page.evaluate(() => ({ ...window.__WX__.engine.frames(), ...window.__WX__.engine.info() })); }
     if (LEVELS === 20) {
       await shot('son'); await page.locator('#b-free').tap(); await page.waitForTimeout(2000); await shot('serbest'); await mapCheck('serbest-harita');
     }

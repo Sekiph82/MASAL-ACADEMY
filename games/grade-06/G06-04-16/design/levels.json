@@ -76,9 +76,9 @@
     "K1"
    ],
    "newConcepts": [
-    "etkinlik ve gereç"
+    "under/behind/between/in"
    ],
-   "goal": "bu iş için gereken İKİ eşyayı al (sıra önemli değil).",
+   "goal": "Atmaca gelince söylenen yere saklan, yerini İngilizce söyle.",
    "minutes": 3
   },
   {
@@ -89,9 +89,9 @@
     "K1"
    ],
    "newConcepts": [
-    "on/under/behind/between"
+    "because / to + eylem"
    ],
-   "goal": "dört pusuladan ipucundaki yerde olanı al.",
+   "goal": "Baykuş avdayken gereken eşyayı al, nedenini söyle.",
    "minutes": 3
   },
   {
@@ -102,9 +102,9 @@
     "K1"
    ],
    "newConcepts": [
-    "mustn't"
+    "mustn’t ile güvenli yer"
    ],
-   "goal": "kurala uyan yerin üstüne uç ve seç.",
+   "goal": "Yasakları eleyip güvenli yere saklan, kuralı söyle.",
    "minutes": 3
   },
   {
@@ -115,9 +115,9 @@
     "K1"
    ],
    "newConcepts": [
-    "şu anki eylem"
+    "can’t / emir cümlesi"
    ],
-   "goal": "cümlede anlatılan kişiyi bul ve seç.",
+   "goal": "Civcive uygun yeri seç ve İngilizce tarif et.",
    "minutes": 3
   },
   {
@@ -128,9 +128,9 @@
     "K1"
    ],
    "newConcepts": [
-    "neden–sonuç"
+    "first / then"
    ],
-   "goal": "bu sonucun SEBEBİNİ bul ve bildir.",
+   "goal": "Önce saklan, sonra eşyayı al, ne yaptığını anlat.",
    "minutes": 3
   },
   {

@@ -185,9 +185,37 @@ function humanScene(E, n, steps, layout, fx) {
 }
 
 /** Bir adımın nesnelerini kurar; oyuncunun başlayacağı yeri de verir. */
+/** L6–L10 «atmaca avda»: sincabın önünde, yerde dört saklanma yeri ya da dört eşya; yerleri turdan tura döner. */
+const HUNT_LOOK = [2.9, -.35];
+export const HUNT_START = { at: [1.45, -.42], look: HUNT_LOOK };
+export const CHICK_HOME = [2.12, -.36];
+const HIDEOUT = {
+  h_under: (E, id, x, y) => E.kit.add(id, 'shelterLeaf', g(x, y), .7, { scale: 1.15, blob: false }),
+  h_behind: (E, id, x, y) => E.kit.add(id, 'mushroom', g(x, y), 2.4, { scale: .7 }),
+  h_between: (E, id, x, y, h) => { for (const k of [-1, 1]) E.kit.add(k < 0 ? id : `${id}-2`, 'rocks', g(x - h[1] * k * .2, y + h[0] * k * .2), k < 0 ? 1 : 4.2, { scale: 1.15 }); },
+  h_in: (E, id, x, y, h) => E.kit.add(id, 'hollowlog', g(x, y), Math.atan2(h[1], h[0]), { scale: .9 }),
+  h_on: (E, id, x, y) => E.kit.add(id, 'flatStone', g(x, y), .6, { scale: .9 }),
+  h_rocks: (E, id, x, y) => E.kit.add(id, 'rocks', g(x, y), 1.3, { scale: 1.6 }),
+  h_fire: (E, id, x, y, h, fx) => { E.kit.add(id, 'fire', g(x, y), 0, { scale: .6 }); E.kit.add(`${id}-2`, 'flames', g(x, y), 0, { scale: .8, blob: false }); },
+  h_water: (E, id, x, y) => { E.kit.add(id, 'pond', g(x, y), 0, { scale: .5, blob: false }); E.water.puddle(x, y, .17); },
+  h_saplings: (E, id, x, y) => E.kit.add(id, 'saplings', g(x, y), 1.1, { scale: .62, blob: false }),
+};
+function huntSpots(E, ids, n, fx) {
+  const arc = rotate([[17, 1.4], [-4, 1.6], [-24, 1.4], [-46, 1.25]], n);
+  // kurtarılacak civciv ortada, açıkta durur
+  if (ids.includes('h_on')) E.kit.add('chick', 'chick', g(...CHICK_HOME), Math.PI + .5, { scale: 1.15 });
+  return ids.map((id, i) => {
+    const [a, d] = arc[i], r = a * Math.PI / 180, x = HUNT_START.at[0] + d * Math.cos(r), y = HUNT_START.at[1] + d * Math.sin(r), h = heading([x, y], HUNT_START.at);
+    if (HIDEOUT[id]) HIDEOUT[id](E, id, x, y, h, fx);
+    else E.kit.add(id, id, g(x, y, .004), Math.atan2(h[1], h[0]) + 1.3, { scale: (id === 'rod' ? .36 : .24) / E.kit.size(id), gloss: .6 });
+    return { id, item: id, at: g(x, y, .05), reach: .42, look: id.startsWith('h_') ? [id] : undefined };
+  });
+}
+
 export function buildStep(E, { n, who, opts, variantIndex, steps, layout, fx }) {
   if (who === 'squirrel') {
     const course = /^(at_|note_|camp_)/.test(opts[0]);
+    if (n >= 6 && n <= 10) return { cands: huntSpots(E, opts, variantIndex, fx), start: { at: g(...HUNT_START.at, .04), look: heading(HUNT_START.at, HUNT_START.look), pitch: -.22 } };
     const cands = course ? placeSpots(E, opts) : n === 7 ? prepSpots(E) : SIGN_TEXT[opts[0]] ? squirrelSigns(E, opts, variantIndex) : squirrelItems(E, n, opts, variantIndex);
     const limb = !(n === 7 || SIGN_TEXT[opts[0]]);
     return { cands, start: limb ? { at: null, look: null, pitch: -.3 } : { at: g(...(SIGN_TEXT[opts[0]] ? SIGN_START : SQ_START.at), .04), look: heading(SQ_START.at, SQ_START.look), pitch: -.12 } };

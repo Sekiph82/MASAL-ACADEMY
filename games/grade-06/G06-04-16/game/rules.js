@@ -18,7 +18,7 @@
       alt: { words: ['we mustn’t', 'cut down', 'young trees', 'we should', 'cuts down', 'a young trees'], answer: [0, 1, 2] } },
   };
   /** Cümle kurma hatasının türü: her tür ayrı kartla anlatılır. */
-  const VERBS = ['puts', 'putting', 'puts out', 'planting', 'plants', 'lights', 'to light', 'takes', 'taking', 'feeds', 'drops', 'leaves', 'cuts down'];
+  const VERBS = ['hides', 'going', 'stands', 'puts', 'putting', 'puts out', 'planting', 'plants', 'lights', 'to light', 'takes', 'taking', 'feeds', 'drops', 'leaves', 'cuts down'];
   const ARTICLES = { 'some fire': 'some', 'a litter': 'uncount', 'a water': 'uncount', 'a water burning': 'uncount', 'a new trees': 'plural', 'a young trees': 'plural', 'an animals': 'plural' };
   function diagnose(words, answer, said) {
     const bad = said.filter((i) => !answer.includes(i)).map((i) => words[i]);
@@ -81,17 +81,43 @@
   const board = (n) => put([`board_${n}`], `board_${n}`, 'E_MATCH', 'ui.plantSign');
   const ideas = (title, good) => [lift(TITLES, title, 'E_MATCH'), board(1), Object.assign(any(SUGGEST, good, 'E_MATCH', null, 'ui.lift'), { carry: true }), board(2), Object.assign(any(SUGGEST, good, 'E_MATCH', null, 'ui.lift'), { carry: true }), board(3)];
   const finale = (item, problem, words, answer) => [p(['torch', 'compass', 'rope', 'flask'], item, 'E_THING', 'squirrel'), p(['fire', 'litter', 'river', 'stumps'], problem, 'E_PROBLEM', 'jay', 'ui.report'), say(words, answer, 'E_SENTENCE', 'human')];
+  const HIDE = ['h_under', 'h_behind', 'h_between', 'h_in'];
+  const SAFE = ['h_fire', 'h_water', 'h_saplings', 'h_rocks'];
+  const ITEMS = ['torch', 'rope', 'rod', 'paper_map'];
+  const hide = (spot, words, answer) => [p(HIDE, spot, 'E_PREP', null, 'ui.hide'), say(words, answer)];
+  const fetch = (item, words, answer) => [p(ITEMS, item, 'E_NEED', null, 'ui.take'), say(words, answer)];
+  const safe = (spot, words, answer) => [p(SAFE, spot, 'E_RULE', null, 'ui.hide'), say(words, answer)];
+  const rescue = (spot, words, answer) => [p(['h_under', 'h_behind', 'h_in', 'h_on'], spot, 'E_RESCUE', null, 'ui.chick'), say(words, answer)];
+  const escape = (spot, item, words, answer) => [p(HIDE, spot, 'E_ESCAPE', null, 'ui.hide'), p(['torch', 'rope', 'rod', 'flask'], item, 'E_NEED', null, 'ui.take'), say(words, answer)];
   const TASKS = {
     2: { who: 'squirrel', mode: 'day', drill: true, variants: { a: trail(['river', 'tent', 'oak']), b: trail(['tent', 'oak', 'river']), c: trail(['oak', 'river', 'tent']) } },
     5: { who: 'squirrel', mode: 'day', drill: true, variants: {
       a: message('river', 'tent', ['you mustn’t', 'light', 'a fire here', 'you must', 'lights', 'feed']),
       b: message('oak', 'oak', ['you must', 'take', 'your litter home', 'you mustn’t', 'taking', 'drop']),
       c: message('river', 'oak', ['you mustn’t', 'feed', 'the animals', 'you must', 'feeds', 'an animals']) } },
-    6: { who: 'squirrel', mode: 'night', variants: { a: two('tent', 'torch'), b: two('rod', 'bucket'), c: two('paper_map', 'flask') } },
-    7: { who: 'squirrel', mode: 'fog', fixed: true, variants: Object.fromEntries(['behind', 'between', 'under', 'on'].map((x) => [x, [p(PREP, x, 'E_PREP')]])) },
-    8: { who: 'jay', mode: 'day', variants: { a: [p(CAMPS, 'stones', 'E_RULE', null, 'ui.camp')], b: [p(CAMPS, 'water', 'E_RULE', null, 'ui.camp')], c: [p(CAMPS, 'saplings', 'E_RULE', null, 'ui.camp')] } },
-    9: { who: 'jay', mode: 'day', variants: Object.fromEntries(PEOPLE.map((x) => [x, [p(PEOPLE, x, 'E_ACTIVITY', null, 'ui.person')]])) },
-    10: { who: 'jay', mode: 'fog', variants: Object.fromEntries(REASON.map((x) => [x, [p(REASON, x, 'E_CAUSE', null, 'ui.report')]])) },
+    // L6–L10 «atmaca avda»: sincap İngilizce sözü anlayıp saklanır, yük kaçırır, yavru kurtarır; sonra kendi cümlesini kurar
+    6: { who: 'squirrel', mode: 'day', variants: {
+      under: hide('h_under', ['I am', 'on', 'under', 'the big leaf'], [0, 2, 3]),
+      behind: hide('h_behind', ['I am', 'behind', 'in', 'the mushroom'], [0, 1, 3]),
+      between: hide('h_between', ['I am', 'between', 'under', 'the two rocks'], [0, 1, 3]),
+      in: hide('h_in', ['I am', 'on', 'in', 'the log'], [0, 2, 3]) } },
+    7: { who: 'squirrel', mode: 'night', variants: {
+      torch: fetch('torch', ['We need', 'a torch', 'a rod', 'because', 'it is dark'], [0, 1, 3, 4]),
+      rope: fetch('rope', ['We need', 'a rope', 'a torch', 'to tie', 'the tent'], [0, 1, 3, 4]),
+      rod: fetch('rod', ['We need', 'a rod', 'a rope', 'to catch', 'fish'], [0, 1, 3, 4]),
+      paper_map: fetch('paper_map', ['We need', 'a map', 'a rod', 'to find', 'the way'], [0, 1, 3, 4]) } },
+    8: { who: 'squirrel', mode: 'day', variants: {
+      rocks: safe('h_rocks', ['You mustn’t', 'hide', 'hides', 'near the fire'], [0, 1, 3]),
+      saplings: safe('h_saplings', ['You mustn’t', 'go', 'going', 'near the water'], [0, 1, 3]),
+      water: safe('h_water', ['You mustn’t', 'stand', 'stands', 'near the rocks'], [0, 1, 3]) } },
+    9: { who: 'squirrel', mode: 'fog', variants: {
+      in: rescue('h_in', ['Hide', 'on', 'in', 'the log'], [0, 2, 3]),
+      under: rescue('h_under', ['Go', 'under', 'on', 'the big leaf'], [0, 1, 3]),
+      behind: rescue('h_behind', ['Hide', 'behind', 'in', 'the mushroom'], [0, 1, 3]) } },
+    10: { who: 'squirrel', mode: 'day', variants: {
+      a: escape('h_behind', 'rope', ['First', 'I hid.', 'Then', 'I took', 'the rope', 'the rod'], [0, 1, 2, 3, 4]),
+      b: escape('h_in', 'flask', ['First', 'I hid.', 'Then', 'I took', 'the bottle', 'the torch'], [0, 1, 2, 3, 4]),
+      c: escape('h_between', 'torch', ['First', 'I hid.', 'Then', 'I took', 'the torch', 'the map'], [0, 1, 2, 3, 4]) } },
     11: { who: 'jay', mode: 'night', hidden: true, variants: { a: [p(NEWS, 'fire', 'E_DETAIL', null, 'ui.report'), p(NEWS, 'litter', 'E_DETAIL', null, 'ui.report')], b: [p(NEWS, 'river', 'E_DETAIL', null, 'ui.report'), p(NEWS, 'tap', 'E_DETAIL', null, 'ui.report')], c: [p(NEWS, 'stumps', 'E_DETAIL', null, 'ui.report'), p(NEWS, 'fire', 'E_DETAIL', null, 'ui.report')] } },
     12: { who: 'human', mode: 'day', variants: { a: sign(['nopick', 'yespick', 'noswim', 'nothrow'], 'nopick', 'flowers'), b: sign(['nothrow', 'yesthrow', 'nopick', 'nofire'], 'nothrow', 'water'), c: sign(['nofire', 'yesfire', 'noswim', 'nopick'], 'nofire', 'leaves') } },
     13: { who: 'human', mode: 'day', variants: {
@@ -118,7 +144,7 @@
       b: finale('rope', 'litter', ['We should', 'pick up', 'picking', 'the litter'], [0, 1, 3]),
       c: finale('flask', 'river', ['We should', 'clean', 'cleans', 'the river'], [0, 1, 3]) } },
   };
-  const TASK_CODES = { E_TRAIL: 2, E_NOTE: 5, E_CAMP: 5, E_PREP: 7, E_RULE: 8, E_ACTIVITY: 9, E_CAUSE: 10, E_DETAIL: 11, E_NEG: 12, E_MODAL: 13, E_3R: 14, E_LINK: 15, E_SIGN: 16, E_TRANSFER: 18, E_MATCH: 19 };
+  const TASK_CODES = { E_TRAIL: 2, E_NOTE: 5, E_CAMP: 5, E_PREP: 6, E_RULE: 8, E_RESCUE: 9, E_ESCAPE: 10, E_NEED: 7, E_DETAIL: 11, E_NEG: 12, E_MODAL: 13, E_3R: 14, E_LINK: 15, E_SIGN: 16, E_TRANSFER: 18, E_MATCH: 19 };
   for (const [n, task] of Object.entries(TASKS)) {
     const codes = new Set();
     for (const v of Object.values(task.variants)) for (const s of v) codes.add(s.code);
@@ -235,12 +261,12 @@
       const order = LEVELS.map((_, i) => (good(snap.order[i], i) ? snap.order[i].slice() : fresh.order[i]));
       const num = (x) => Number.isInteger(x) && x >= 0;
       const STAGES = ['intro', 'find', 'tool', 'do', 'bin', 'tell', 'right', 'wrong', 'done'];
-      const whole = (snap.ver === 2 || snap.ver === 3) && good(snap.order[snap.li], snap.li) && STAGES.includes(snap.stage) && num(snap.vi) && num(snap.step) && num(snap.clean) && num(snap.sorted) && num(snap.round) && num(snap.hint)
+      const whole = (snap.ver === 4 || ((snap.ver === 2 || snap.ver === 3) && snap.li < 5)) && good(snap.order[snap.li], snap.li) && STAGES.includes(snap.stage) && num(snap.vi) && num(snap.step) && num(snap.clean) && num(snap.sorted) && num(snap.round) && num(snap.hint)
         && list(snap.done_work) && list(snap.said) && list(snap.events) && list(snap.solved) && ((snap.stage !== 'right' && snap.stage !== 'wrong') || typeof snap.last?.key === 'string');
       const keep = { order, shuffleSeed: num(snap.shuffleSeed) ? snap.shuffleSeed : fresh.shuffleSeed, tried: obj(snap.tried), missed: obj(snap.missed), wrongs: obj(snap.wrongs), errors: obj(snap.errors),
         solved: list(snap.solved) ? snap.solved.filter((x) => typeof x === 'string') : [], done: snap.done === true && snap.stage === 'done', reading: snap.reading === true };
       if (whole) {
-        const S = { ...fresh, ...snap, ...keep, ver: 3, events: [] };
+        const S = { ...fresh, ...snap, ...keep, ver: 4, events: [] };
         try {
           // eski kayıtta haber görevinin yarısı başka ipucuna geçmiş olabilir: görev notundan yeniden kurulur
           if (errand(S) && !['intro', 'done'].includes(S.stage)) {
@@ -257,7 +283,7 @@
       const S = {
         order: LEVELS.map((l) => shuffle(t, l.variants)), shuffleSeed: Math.floor(t.rand() * 1e9),
         li: 0, vi: 0, step: 0, stage: 'intro', hint: 0, done_work: [], said: [], last: null, round: 0,
-        clean: 0, sorted: 0, back: null, asked: 0, drill: 0, more: null, alt: false, ver: 3, reading: false, tried: {}, missed: {}, wrongs: {}, glow: false, errors: {}, solved: [], events: [], done: false,
+        clean: 0, sorted: 0, back: null, asked: 0, drill: 0, more: null, alt: false, ver: 4, reading: false, tried: {}, missed: {}, wrongs: {}, glow: false, errors: {}, solved: [], events: [], done: false,
       };
       startLevel(S, 0);
       return S;
@@ -319,7 +345,7 @@
         if (id === 'say') {
           const ok = S.said.join(',') === s.answer.join(','), text = sentenceText(s.words, S.said);
           attempt(S, `say-${S.step + 1}`, ok, code, text);
-          if (!ok) { const d = diagnose(s.words, s.answer, S.said); fail(`fb.miss.${d.kind}`, { text, bad: d.bad, good: d.good }); }
+          if (!ok) { const d = diagnose(s.words, s.answer, S.said); fail(d.kind === 'order' && level(S).n >= 6 && level(S).n <= 10 ? 'fb.miss.word.order' : `fb.miss.${d.kind}`, { text, bad: d.bad, good: d.good }); }
           else advance(`fb.ok.L${level(S).n}.${v}`, { text });
           return;
         }

@@ -270,7 +270,7 @@ describe(`${ID} içerik ve paket`, () => {
   it('her görev çeşidinin İngilizce ipucu, Türkçe yardımı ve geri bildirimi var', () => {
     for (const l of R.LEVELS) {
       for (const v of l.variants) {
-        for (const k of l.n === 20 ? [0, 1, 2].map((i) => `clue.L20.${v}.${i}`) : [`clue.L${l.n}.${v}`]) expect(tr[k], k).toMatch(/[.?]$/);
+        for (const k of l.n === 20 ? [0, 1, 2].map((i) => `clue.L20.${v}.${i}`) : [`clue.L${l.n}.${v}`]) expect(tr[k], k).toMatch(/[.?!]$/);
         if (l.n <= 4 && !l.task) expect(tr[`help.L${l.n}.${v}`], `help.L${l.n}.${v}`).toBeTruthy();
         else expect(tr[`fb.ok.L${l.n}.${v}`], `fb.ok.L${l.n}.${v}`).toBeTruthy();
       }
@@ -391,6 +391,29 @@ describe(`${ID} L05–L20`, () => {
     expect(new Set(R.LEVELS.slice(4).map((l: any) => tr[`goal.L${l.n}.${l.who}`])).size).toBe(16);
     expect(new Set(R.LEVELS.map((l: any) => l.who))).toEqual(new Set(['squirrel', 'jay', 'human']));
     expect(new Set(R.LEVELS.map((l: any) => l.mode))).toEqual(new Set(['day', 'fog', 'night']));
+  });
+
+  it('rastgele dokunmak L04–L10’da öğrenme saymaz: 20 tohumda en çok 1 (60 dokunuş)', () => {
+    for (const n of [4, 5, 6, 7, 8, 9, 10]) {
+      let passed = 0;
+      for (let seed = 1; seed <= 20; seed++) {
+        const S = fresh(seed); const t = tools(seed * 31 + n);
+        play(S, (x) => x.li === n - 1 && x.stage === 'intro');
+        for (let i = 0; i < 60 && S.li === n - 1 && !S.done; i++) R.apply(S, t.pick(R.actions(S).filter((a: any) => !['listen', 'slow', 'help', 'nosound'].includes(a.id))));
+        if (S.li > n - 1) passed++;
+      }
+      expect(passed, `L${n}`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('L06–L10: her bölümde seçim ve İngilizce cümle birlikte gerekir; saklanma sözü cümlede yinelenir', () => {
+    for (const l of R.LEVELS.slice(5, 10)) l.variants.forEach((_: string, vi: number) => {
+      const steps = R.steps(at(l.n, vi));
+      expect(steps[0].opts.length).toBe(4);
+      expect(steps.at(-1).words.length).toBeGreaterThan(steps.at(-1).answer.length);
+      expect(tr[`tell.L${l.n}`]).toBeTruthy();
+      expect(tr[`clue.L${l.n}.${l.variants[vi]}`]).toMatch(/^[A-Z]/);
+    });
   });
 
   it('her ipucu çeşidi çözülür; her adımdaki her yanlış seçenek nedenini söyler ve doğru sayılmaz', () => {
