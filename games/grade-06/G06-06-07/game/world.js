@@ -253,19 +253,46 @@ function fence(parent, x0, z0, x1, z1) {
 }
 
 // ——— bitkiler ———
+// Elma, incir ve selvi: SamG-Coder/ProcThreeTree (MIT) ile üretildi; lisans: game/THIRD_PARTY/procthreetree-LICENSE.
+// .agac dosyası: gövde ve yaprak için konum, doku yeri, sıra ve yön (sıkıştırılmış); dokular webp.
+async function loadTree(ad) {
+  const tex = (k) => new THREE.TextureLoader().loadAsync(`assets/agaclar/${ad}-${k}.webp`).then((x) => { x.colorSpace = THREE.SRGBColorSpace; x.flipY = false; x.wrapS = x.wrapT = THREE.RepeatWrapping; x.anisotropy = 4; return x; });
+  const [buf, leafTex, barkTex] = await Promise.all([fetch(`assets/agaclar/${ad}.agac`).then((r) => r.arrayBuffer()), tex('yaprak'), tex('kabuk')]);
+  const len = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, len))), out = { leafTex, barkTex };
+  let at = 4 + len;
+  const take = (T, n) => { const a = new T(buf, at, n); at += Math.ceil(a.byteLength / 4) * 4; return a; };
+  for (const [k, h] of Object.entries(head)) {
+    const g = new THREE.BufferGeometry(), p = Float32Array.from(take(Int16Array, h.n * 3), (v) => (v / 32767) * h.s), u = Float32Array.from(take(Uint16Array, h.n * 2), (v, i) => h.u0[i & 1] + (v / 65535) * h.u1[i & 1]);
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2));
+    g.setIndex(new THREE.BufferAttribute(take(Uint16Array, h.i), 1)); g.setAttribute('normal', new THREE.BufferAttribute(Float32Array.from(take(Int8Array, h.n * 3), (v) => v / 127), 3));
+    out[k] = g;
+  }
+  return out;
+}
+const TREES = Object.fromEntries(await Promise.all(['elma', 'incir', 'selvi'].map(async (k) => [k, await loadTree(k)])));
+const treeMat = (ad, part, fore) => { const k = `tree:${ad}:${part}`; if (!mats.has(k)) mats.set(k, part === 'leaf' ? seeThrough(new THREE.MeshStandardMaterial({ map: TREES[ad].leafTex, color: new THREE.Color(1.9, 1.9, 1.6), roughness: 0.85, alphaTest: 0.4, side: THREE.DoubleSide }), 'leaf', fore, !fore) : seeThrough(new THREE.MeshStandardMaterial({ map: TREES[ad].barkTex, color: new THREE.Color(1.7, 1.45, 1.2), roughness: 0.95 }), undefined, fore, !fore)); return mats.get(k); };
 // Yaprak kütlesi: hafif dalgalı yuvarlak; normaller merkezden dışa, böylece köşe ve yüz görünmez.
 const leafGeo = new THREE.SphereGeometry(1, 11, 8), farLeaf = new THREE.SphereGeometry(1, 10, 7);
 { const a = leafGeo.attributes.position, n = leafGeo.attributes.normal, v = new THREE.Vector3(); for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i); v.multiplyScalar(1 + 0.07 * Math.sin(v.x * 7) * Math.sin(v.y * 6 + 1) * Math.sin(v.z * 7 + 2)); a.setXYZ(i, v.x, v.y, v.z); v.normalize(); n.setXYZ(i, v.x, v.y, v.z); } }
+/** Meyveyi, baktığı yöndeki en dış yaprağın üstüne taşır (taç dolgun olduğu için içeride kaybolmasın). */
+function onLeaves(f, leaf, turn) {
+  const a = leaf.attributes.position, c = new THREE.Vector3(0, 0.55, 0), d = f.position.clone().sub(c).normalize(), up = new THREE.Vector3(0, 1, 0), v = new THREE.Vector3(); let far = 0.6;
+  for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyAxisAngle(up, turn); v.y -= 2.25; v.sub(c); const t = v.dot(d); if (t > far && v.addScaledVector(d, -t).length() < 0.22) far = t; }
+  f.position.copy(c).addScaledVector(d, far);
+}
 /** Meyve ağacı: sallanabilir taç, dallarda görünen meyveler. */
 export function fruitTree(parent, x, z, kind) {
   const g = group(x, z, parent), crown = new THREE.Group();
-  cyl(0.2, 0.34, 1.7, mat(0x9a6a46, { map: textures().wood }), 0, 0.85, 0, g, 10);
+  const ad = kind === 'apple' ? 'elma' : 'incir', turn = x * 1.3 + z;
+  // Taç gizlenince dallar da kesilir: yalnız gövde kalır, kurumuş ağaç görünümü olmaz.
+  const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 100), key = `bark:${x}:${z}`;
+  mats.set(key, seeThrough(new THREE.MeshStandardMaterial({ map: TREES[ad].barkTex, color: new THREE.Color(1.7, 1.45, 1.2), roughness: 0.95, clippingPlanes: [cut] })));
+  const bark = mesh(TREES[ad].bark, mats.get(key), 0, 0, 0, g); bark.rotation.y = turn;
   crown.position.y = 2.25; g.add(crown);
-  for (const [px, py, pz, r, c] of [[0, 0.2, 0, 1.08, 0x5aa84a], [-0.72, -0.12, 0.25, 0.7, 0x6cbb52], [0.74, -0.08, 0.2, 0.74, 0x52a046], [0.18, 0.8, 0.12, 0.7, 0x74c058], [0, 0, -0.62, 0.78, 0x4e9a44], [-0.45, 0.55, 0.3, 0.56, 0x68b64e], [0.55, 0.45, -0.2, 0.6, 0x60ae4a], [0.15, -0.25, 0.7, 0.5, 0x62b04c]]) mesh(leafGeo, leafMat(c), px, py, pz, crown).scale.setScalar(r);
+  const leaves = mesh(TREES[ad].leaf, treeMat(ad, 'leaf', false), 0, -2.25, 0, crown); leaves.rotation.y = turn;
   const fruit = [[-0.85, -0.35, 0.8], [0.75, -0.3, 0.85], [0.05, 0.3, 1.13], [-0.35, 0.75, 0.8]].map(([px, py, pz]) => { const f = goods(kind); f.position.set(px, py, pz); crown.add(f); return f; });
-  for (const f of fruit) mergeStatic(f, new Set());
-  mergeStatic(crown, new Set(fruit));
-  return { root: g, crown, fruit, kind, x, z };
+  for (const f of fruit) { onLeaves(f, TREES[ad].leaf, turn); mergeStatic(f, new Set()); }
+  return { root: g, crown, fruit, bark, cut, kind, x, z };
 }
 export function goods(kind) {
   const g = new THREE.Group();
@@ -274,19 +301,17 @@ export function goods(kind) {
   else { const fan = new THREE.SphereGeometry(0.24, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2); const a = fan.attributes.position; for (let i = 0; i < a.count; i++) { const an = Math.atan2(a.getZ(i), a.getX(i)), k = 1 + 0.09 * Math.cos(an * 11); a.setX(i, a.getX(i) * k); a.setZ(i, a.getZ(i) * k); } fan.computeVertexNormals(); mesh(fan, mat(0xf7c6ae, { roughness: 0.4 }), 0, -0.08, 0, g).scale.y = 0.55; ball(0.06, mat(0xe8a58c), 0, -0.06, -0.2, g, 8); }
   return g;
 }
-// Selvi: tek, sivrilen biçim; kenarı yumuşakça girintili.
-const cypressGeo = (() => {
-  const prof = [[0.05, 0], [0.5, 0.22], [0.72, 0.7], [0.74, 1.25], [0.66, 1.85], [0.52, 2.45], [0.36, 3.0], [0.2, 3.45], [0.02, 3.85]].map(([r, y]) => new THREE.Vector2(r, y));
-  const geo = new THREE.LatheGeometry(prof, 12), a = geo.attributes.position;
-  for (let i = 0; i < a.count; i++) { const seg = Math.floor(i / prof.length) % 12, ring = i % prof.length, k = 1 + 0.12 * Math.sin(seg * 2.6 + ring * 2.1) + 0.06 * Math.sin(seg * 5.3 - ring * 3.7); a.setX(i, a.getX(i) * k); a.setZ(i, a.getZ(i) * k); a.setY(i, a.getY(i) + (ring && ring < prof.length - 1 ? 0.09 * Math.sin(seg * 3.9 + ring) : 0)); }
-  geo.computeVertexNormals();
-  return geo;
-})();
-function cypress(parent, x, z, s) {
-  const g = group(x, z, parent); g.scale.setScalar(s);
-  cyl(0.12, 0.18, 0.9, post(0x8a5f3e), 0, 0.45, 0, g, 8);
-  mesh(cypressGeo, leafMat(0x479255, true), 0, 0.6, 0, g).rotation.y = x * 1.7 + z;
-  tagFore(g);
+// Selviler tek çizimde (örnekli); yerleri buildIsland sırasında toplanır.
+const cypresses = [];
+const cypress = (parent, x, z, s) => { cypresses.push([x, z, s]); };
+function plantCypresses(parent) {
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+  return ['bark', 'leaf'].map((part) => {
+    const g = TREES.selvi[part].clone(), base = new Float32Array(cypresses.length * 2), im = new THREE.InstancedMesh(g, treeMat('selvi', part, true), cypresses.length);
+    cypresses.forEach(([x, z, s], i) => { base[i * 2] = x; base[i * 2 + 1] = z; im.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(up, x * 1.7 + z), new THREE.Vector3(s, s, s))); });
+    g.setAttribute('aBase', new THREE.InstancedBufferAttribute(base, 2)); im.castShadow = im.receiveShadow = true; parent.add(im);
+    return im;
+  });
 }
 
 // ——— canlılar ve eşyalar ———
@@ -492,7 +517,8 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
   G.contact(root, [[-8.6, -1.6, 7.4, 6.4, 0.55], [-16, -0.5, 9.4, 6, 0.15], [2, -15, 8.6, 6], [9, 15, 7, 6, Math.PI + 0.4], [-9, 22, 7, 6, 2.9], [23, -8, 7, 6, -0.5], [-2.2, -11.4, 4, 2.4, 0.25],
     ...solid.filter((b) => b.r >= 0.6 && b.r <= 1.5).map((b) => [b.x, b.z, b.r * 3.1])]);
   const floats = harbour(root), lines = strings(root, taken);
-  mergeStatic(root, new Set([sea, ...clouds, ...fruitTrees.map((f) => f.crown), ...floats.map((f) => f.g), ...lines]));
+  plantCypresses(root);
+  mergeStatic(root, new Set([sea, ...clouds, ...fruitTrees.flatMap((f) => [f.crown, f.bark]), ...floats.map((f) => f.g), ...lines]));
   function update(t, dt) {
     // Tekne ve yüzenler denizle aynı dalga formülüne biner.
     for (const f of floats) {

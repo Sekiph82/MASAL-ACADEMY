@@ -42,3 +42,17 @@ Hareketi azalt açıkken: rüzgâr 0, parçacık yok, ez-uzat ve vuruş duraklam
 - Çiçek: sap, iki yaprak ve beş taçlı tek örneklenmiş ağ (köşe rengi), taş gibi görünen tomurcukların yerine.
 - Toprak yatağı: ahşap çerçeve, kesek ve filiz (`play.js`).
 - Sonuç kamerası: işin kendisine yaklaşır (`good.focus`).
+
+## Ağaçlar (ProcThreeTree, sahip onayı 2027-01-01)
+Elma, incir ve selvi `game/assets/agaclar/` dosyalarından (MIT, `game/THIRD_PARTY/procthreetree-LICENSE`). Selviler tek örnekli çizim. Çocuğun güneyindeki meyve ağacında taç gizlenirken dallar da 1,6 m üstünden kesilir (yalnız gövde kalır).
+
+Aynı sahne, 1400×876, bu dizüstünde (Iris Xe, Direct3D11), ağaçsız → ağaçlı:
+
+| Görünüş | Çizim ortancası (ms) | Üçgen | Kare p95 (ms) |
+|---|---|---|---|
+| Deniz | 6,6 → 10,7 | 116 bin → 336 bin | 16,7 → 16,7 |
+| Meydan | 10,9 → 19,8 | 229 bin → 494 bin | 16,8 → 16,7 |
+| Ev önü | 11,2 → 15,4 | 173 bin → 418 bin | 16,8 → 16,8 |
+| İmece | 18,7 → 10,7 | 231 bin → 471 bin | 16,8 → 16,7 |
+
+Süreler makine yüküne göre oynar; üçgen sayısı kesindir. Tablette ölçülmedi.

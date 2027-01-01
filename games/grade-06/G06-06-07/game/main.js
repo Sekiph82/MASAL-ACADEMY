@@ -43,6 +43,7 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: !soft, powerPrefer
 const quality = { quality: 'HIGH', reducedMotion: reduced };
 ERA.configureRenderer(THREE, renderer, quality);
 renderer.setPixelRatio(soft ? 0.5 : Math.min(devicePixelRatio, 1.5));
+renderer.localClippingEnabled = true; // gizlenen tacın dalları kesilir
 renderer.toneMappingExposure = 0.92;
 renderer.shadowMap.enabled = !soft; renderer.shadowMap.type = THREE.PCFShadowMap;
 G.grade();
@@ -758,7 +759,8 @@ function frame(now) {
     if (!inside && moving > 0 && dist(tr.x, tr.z) < 1.15) shake(i, clock);
     const k = clock - st.shake;
     // Kamera ile çocuk arasındaki ağacın tepesi çekilir.
-    tr.crown.visible = !(tr.z > player.root.position.z + 0.5 && tr.z - player.root.position.z < 9 && Math.abs(tr.x - player.root.position.x) < 2.6);
+    tr.crown.visible = !(tr.z > player.root.position.z + 0.5 && tr.z - player.root.position.z < 11 && Math.abs(tr.x - player.root.position.x) < (tr.kind === 'fig' ? 3.6 : 2.8));
+    tr.cut.constant = tr.crown.visible ? 100 : 1.6;
     tr.crown.rotation.z = st.shake && k < 0.7 ? Math.sin(k * 30) * 0.08 * (1 - k / 0.7) : 0;
     if (!st.n && clock > st.back) { st.n = 3; tr.fruit.forEach((f) => { f.visible = true; }); }
   });

@@ -646,6 +646,105 @@
     "license": "codex-imagegen-owner",
     "sha256": "db5c6acb3110349bddb93997043886abc66780bb9c36af7392e245b7e4b1af74"
    }
+  },
+  {
+   "path": "agaclar/elma-kabuk.webp",
+   "kind": "image",
+   "source": {
+    "kind": "third-party",
+    "tool": "SamG-Coder/ProcThreeTree",
+    "manifest": "game/THIRD_PARTY/procthreetree-LICENSE",
+    "license": "MIT",
+    "sha256": "056cf6d6c537151e086a7008488dddc44772dbb1a5675c04c39be67ba24c5e53"
+   }
+  },
+  {
+   "path": "agaclar/elma-yaprak.webp",
+   "kind": "image",
+   "source": {
+    "kind": "third-party",
+    "tool": "SamG-Coder/ProcThreeTree",
+    "manifest": "game/THIRD_PARTY/procthreetree-LICENSE",
+    "license": "MIT",
+    "sha256": "41e33a62dbd7e9d8d493fbfbc6f26b674a651bb0ed0fd1e501fcac5185154dbc"
+   }
+  },
+  {
+   "path": "agaclar/elma.agac",
+   "kind": "model",
+   "source": {
+    "kind": "third-party",
+    "tool": "SamG-Coder/ProcThreeTree",
+    "manifest": "game/THIRD_PARTY/procthreetree-LICENSE",
+    "license": "MIT",
+    "sha256": "d435ef30d97ae9862a4ee17b60386eef9a0964af99e53f5ed656cbcdc05358e0"
+   }
+  },
+  {
+   "path": "agaclar/incir-kabuk.webp",
+   "kind": "image",
+   "source": {
+    "kind": "third-party",
+    "tool": "SamG-Coder/ProcThreeTree",
+    "manifest": "game/THIRD_PARTY/procthreetree-LICENSE",
+    "license": "MIT",
+    "sha256": "587721b60f99fe4f5841fb631d572eb5d77c4d6e217453e87487ee655fb8b606"
+   }
+  },
+  {
+   "path": "agaclar/incir-yaprak.webp",
+   "kind": "image",
+   "source": {
+    "kind": "third-party",
+    "tool": "SamG-Coder/ProcThreeTree",
+    "manifest": "game/THIRD_PARTY/procthreetree-LICENSE",
+    "license": "MIT",
+    "sha256": "3acc9a6060b35c0cb04b084db686831463ab759afb5f0e893a0f559d54e7e804"
+   }
+  },
+  {
+   "path": "agaclar/incir.agac",
+   "kind": "model",
+   "source": {
+    "kind": "third-party",
+    "tool": "SamG-Coder/ProcThreeTree",
+    "manifest": "game/THIRD_PARTY/procthreetree-LICENSE",
+    "license": "MIT",
+    "sha256": "2255532be77933210ceacf19a481236398414b6d63d45bb7e6bb25b7bcf629eb"
+   }
+  },
+  {
+   "path": "agaclar/selvi-kabuk.webp",
+   "kind": "image",
+   "source": {
+    "kind": "third-party",
+    "tool": "SamG-Coder/ProcThreeTree",
+    "manifest": "game/THIRD_PARTY/procthreetree-LICENSE",
+    "license": "MIT",
+    "sha256": "8558d654479395805288132ee896775a4c731379e8dc97ba70e31ca237ca91cc"
+   }
+  },
+  {
+   "path": "agaclar/selvi-yaprak.webp",
+   "kind": "image",
+   "source": {
+    "kind": "third-party",
+    "tool": "SamG-Coder/ProcThreeTree",
+    "manifest": "game/THIRD_PARTY/procthreetree-LICENSE",
+    "license": "MIT",
+    "sha256": "44886811d0f81a6c892d810b94a1ab7711f2d5ec4056266fcb036e4453c7064e"
+   }
+  },
+  {
+   "path": "agaclar/selvi.agac",
+   "kind": "model",
+   "source": {
+    "kind": "third-party",
+    "tool": "SamG-Coder/ProcThreeTree",
+    "manifest": "game/THIRD_PARTY/procthreetree-LICENSE",
+    "license": "MIT",
+    "sha256": "0d0e3d73a6ee4d767a40a735b7b1d3013a65bca921539cd66ceef6257ddf418c"
+   }
   }
  ]
 }
