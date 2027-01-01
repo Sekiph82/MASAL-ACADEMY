@@ -116,3 +116,12 @@ Mevcut üretim sırası, sahiplik, branch, görev hedefleri ve G6/G7 kapıları 
 ## 8. X gönderilerindeki oyunlar (31 Aralık 2026)
 
 On dokuz oyun incelendi; ayrıntı ve on üç eşleştirme önerisi: [X_OYUNLARI_RAPORU_2026-12-31.md](research/X_OYUNLARI_RAPORU_2026-12-31.md). Kodu kullanılabilen kaynak: [thom-reilly/opus-demos](https://github.com/thom-reilly/opus-demos) (MIT, bd44dc164420d135f05fdd54e08811cfb3ae2d6d).
+
+## 2027-01-01 — Sahibin gönderdiği iki repo ve Kültür Yolculuğu adayları
+
+| Repo | Ne var? | Hangi oyun | Lisans |
+|---|---|---|---|
+| [emollick/ai-portals](https://github.com/emollick/ai-portals) | Kodla üretilen 471 3D dünya; oyun değil, kamera kendisi uçar | Sahne kaynağı: Kültür Yolculuğu (ebru, uçurtma), İpek Yolu, Medeniyet Kurucusu, Desen Fabrikası, Harita Kaptanı; kesinleşmedi | CC BY-NC-SA 4.0: ticari olmayan kullanım, kaynak adı, uyarlama aynı lisansla paylaşılır. İçindeki bazı parçaların kendi lisansı var (THIRD-PARTY-NOTICES.txt) |
+| [emollick/historical_fun](https://github.com/emollick/historical_fun) | 18 tarih gizeminin kanıt ve olasılık raporu; oyun yok, İngilizce | Zaman Makinesi için yalnız "kanıtı tart, kararını söyle" yöntemi | MIT (içindeki alıntı kaynakların hakları ayrı) |
+| [nischal93-xyz/ek-din-kathmandu-ma](https://github.com/nischal93-xyz/ek-din-kathmandu-ma) | Eski Katmandu'da bayram günü, 7 görev ve 14 küçük oyun | Kültür Yolculuğu adayı (sahip kararı bekliyor) | Lisans yok; yalnız fikir |
+| [gokayfem/waldo-stripes-soft](https://github.com/gokayfem/waldo-stripes-soft) | Kalabalık şenlik kasabası | Kültür Yolculuğu, kalabalık sahnesi adayı | MIT |
