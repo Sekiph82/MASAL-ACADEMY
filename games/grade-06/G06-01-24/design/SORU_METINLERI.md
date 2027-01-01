@@ -29,9 +29,9 @@ Her kartta: **başlık** (ne isteniyor), satır (ne yapacak), mor açıklama (il
 ## L04 Canavar Meydanı 4: Fener sayacı
 
 - Başlık: Fenerler 4 ve 6 saniyede bir yanıyor
-- Satır: İlk 48 saniyede kaç kez birlikte yanarlar?
-- Açıklama: Birlikte yandıkları anlar iki sayının ortak katlarıdır.
-- Ekrandaki sayılar: 3 · 4 · 5 · 6 · 8 · 12
+- Satır: 0’dan sonra 28. saniyeye kadar kaç kez birlikte yanar?
+- Açıklama: Sayaç 0’da başlar, 0. saniye sayılmaz. Birlikte yandıkları anlar ortak katlardır.
+- Ekrandaki sayılar: 1 · 2 · 3 · 4 · 7 · 12
 - Yalnız bu ekranı gören çocuk: Adadaki sayı küpünü yanına gidip alır, canavara götürür.
 
 ## L05 Futbol 1: Balık paylaşımı
@@ -67,12 +67,12 @@ Her kartta: **başlık** (ne isteniyor), satır (ne yapacak), mor açıklama (il
 - Satır: Bir oyuncu kaç elmas alır?
 - Açıklama: İki adım: önce kaleciye gideni çıkar, sonra kalanı eşit böl.
 - Ekrandaki sayılar: 30 · 21 · 9
-- Yanlış nedeni: 30 → Önce kaleciye giden 72 elması çıkar. | 9 → Oyuncular kalanı paylaşır, kalecininkini değil.
+- Yanlış nedeni: 30 → Önce kaleciye giden 72 elması çıkar. | 9 → Paylaşılan kalandır, kaleciye giden değil.
 - Yalnız bu ekranı gören çocuk: Doğru cevabın yazdığı kaleye dokunur ya da topu sürüp şut atar.
 
 ## L09 TNT Duvarı 1: Asal kapı
 
-- Başlık: Hangi sayıdaki bloklar yalnız tek sıra dizilir?
+- Başlık: Hangi sayıda blok yalnız tek sıra olur?
 - Satır: Asal sayıyı bul ve onun TNT’sini patlat.
 - Açıklama: Asal sayı: yalnız 1’e ve kendisine bölünür.
 - Ekrandaki sayılar: 47 · 87 · 35 · 49
@@ -135,11 +135,11 @@ Her kartta: **başlık** (ne isteniyor), satır (ne yapacak), mor açıklama (il
 
 ## L16 Batan Taşlar 4: Bölünmeyen taş
 
-- Başlık: 520 sayısı hangisine kalansız bölünmez?
+- Başlık: 315 sayısı hangisine kalansız bölünmez?
 - Satır: O sayının yazdığı taşa zıpla.
 - Açıklama: Kalansız bölünme: artan olmaz.
-- Ekrandaki sayılar: 8 · 10 · 3 · 4
-- Yanlış nedeni: 8 → 520 ÷ 8 = 65, artan yok. | 10 → 520 ÷ 10 = 52, artan yok. | 4 → 520 ÷ 4 = 130, artan yok.
+- Ekrandaki sayılar: 9 · 10 · 3 · 5
+- Yanlış nedeni: 9 → 315 ÷ 9 = 35, artan yok. | 3 → 315 ÷ 3 = 105, artan yok. | 5 → 315 ÷ 5 = 63, artan yok.
 - Yalnız bu ekranı gören çocuk: Doğru taşa dokunur ya da zıplayıp üstünde durur.
 
 ## L17 Kasa 1: Ters işlem kasası
@@ -160,8 +160,8 @@ Her kartta: **başlık** (ne isteniyor), satır (ne yapacak), mor açıklama (il
 
 ## L19 Kasa 3: Örüntü kasası
 
-- Başlık: Adım 1, 2, 3, 4 → taş 13, 22, 31, 40. 23. adım?
-- Satır: 23. adımdaki sayıyı tuşla.
+- Başlık: Adım 1, 2, 3, 4 → taş sayısı 13, 22, 31, 40. 23. adımda kaç taş?
+- Satır: 23. adımda kaç taş olur? Tuşla.
 - Açıklama: Her adımda aynı sayı artar: artış × n, sonra baştaki fark.
 - Yanlış nedeni: 207 → 9 × 23 = 207; 1. adım 9 değil 13, farkı ekle. | 49 → 49 yalnız 5. adım. | başka sayı → yerine koy, eşitlik tutmuyor
 - Yalnız bu ekranı gören çocuk: Kasa kapısındaki tuşlarla sayıyı yazıp “Aç”a basar.
@@ -176,11 +176,11 @@ Her kartta: **başlık** (ne isteniyor), satır (ne yapacak), mor açıklama (il
 
 ## L21 Sandık Avı 1: Fıçı doldurma
 
-- Başlık: 8 litre süt, 1/4 litrelik bardaklar
+- Başlık: 5 litre süt, 1/3 litrelik bardaklar
 - Satır: Kaç bardak dolar? O sandığı aç.
-- Açıklama: 1 litreden 4 bardak çıkar.
-- Ekrandaki sayılar: 8 · 32 · 4 · 12
-- Yanlış nedeni: 8 → Her litreden birden çok bardak çıkar. | 4 → 4 bardak yalnız 1 litreden. | 12 → Toplama değil: her litreden 4 bardak çıkar.
+- Açıklama: 1 litreden 3 bardak çıkar.
+- Ekrandaki sayılar: 5 · 15 · 3 · 8
+- Yanlış nedeni: 5 → Her litreden birden çok bardak çıkar. | 3 → 3 bardak yalnız 1 litreden. | 8 → Toplama değil: her litreden 3 bardak çıkar.
 - Yalnız bu ekranı gören çocuk: Doğru sandığa dokunur ya da yanında “Aç”a basar.
 
 ## L22 Sandık Avı 2: Halat düğümü
@@ -219,7 +219,7 @@ Her kartta: **başlık** (ne isteniyor), satır (ne yapacak), mor açıklama (il
 ## L26 Sayı Kulesi 1: Yarım köprü
 
 - Başlık: Kulenin boyu 4,1 m olacak
-- Satır: 2,05 m hazır. Kalan boyu koy.
+- Satır: 2,05 m hazır. Kalanı koy, “Kule tamam” de.
 - Açıklama: Önce aynı birime çevir: 1 m = 100 cm = 1000 mm; 1 km = 1000 m.
 - Yalnız bu ekranı gören çocuk: Kulenin yanındaki bloklara dokunup kuleyi kurar.
 
@@ -240,7 +240,7 @@ Her kartta: **başlık** (ne isteniyor), satır (ne yapacak), mor açıklama (il
 ## L29 Sayı Kulesi 4: Top mesafesi
 
 - Başlık: İki yolun toplamı kadar kule: 0,6 km ve 290 m
-- Satır: Kilometreyi metreye çevir, blokları koy.
+- Satır: Metreye çevir, blok koy; tam olunca “Kule tamam” de.
 - Açıklama: Önce aynı birime çevir: 1 m = 100 cm = 1000 mm; 1 km = 1000 m.
 - Yalnız bu ekranı gören çocuk: Kulenin yanındaki bloklara dokunup kuleyi kurar.
 
@@ -256,7 +256,7 @@ Her kartta: **başlık** (ne isteniyor), satır (ne yapacak), mor açıklama (il
 ## L31 Big Burpo 2: Burpo’nun kuralı
 
 - Başlık: n: 1, 2, 3 → taş: 7, 13, 19
-- Satır: n’inci adımın kuralını Burpo’ya ver.
+- Satır: n. adımda kaç taş olur? Kuralını Burpo’ya ver.
 - Açıklama: Kural, her n için tablodaki sayıyı vermeli.
 - Ekrandaki sayılar: 6n + 1 · 6n + 2 · n + 6 · 7n
 - Yanlış nedeni: 6n + 2 → n = 1 için 6n + 2 = 8, tabloda 7. | n + 6 → n = 2 için n + 6 = 8, tabloda 13. | 7n → n = 2 için 7n = 14, tabloda 13.
