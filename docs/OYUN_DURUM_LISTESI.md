@@ -102,7 +102,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| My Daily Adventure | Okul ve günlük yaşam rutinleri | 🟠 Yapılıyor | Canlıdan sahip isteğiyle kaldırıldı. Eksik nesneler sahneye kondu, 20 level ve 45 görev (1ba3af5d); inceleme 61/100: sahneler düzeldi, örnek ekranları ve oynanış düzeltiliyor. |
+| My Daily Adventure | Okul ve günlük yaşam rutinleri | 🟠 Yapılıyor | Canlıdan sahip isteğiyle kaldırıldı. Eksik nesneler sahneye kondu, 20 level ve 45 görev (0950fe6a); inceleme 69/100 (önce 61): bir arkadaş taşınırken diğerinin çocuğun arkasında kalması ve 17. level düzeltiliyor. |
 | Time Traveller | Günlük rutinlerin sıralanması, zaman ve sıra sayıları | 💡 Fikri seçildi | Örnek oyun seçildi: Sonic. Tasarımı ve yapımı başlamadı. |
 | Breakfast Café | Ülkelerin yemek kültürleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Restaurant Manager | Yemekler ve kültürler arası iletişim | 💡 Fikri seçildi | Örnek oyun seçildi: Papa’s yemek oyunları. Tasarımı ve yapımı başlamadı. |
