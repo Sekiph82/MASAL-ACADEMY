@@ -121,19 +121,20 @@ const torch = () => merge([
   [box(.028, .012, .008), '#f2c14e', at(.01, 0, .052)],
   [cyl(.024, .024, .016), '#3a3d42', at(-.072, 0, .028, 0, Math.PI / 2, 0)],
 ]);
-// olta: kalın sap, büyük makara, iri kırmızı-beyaz mantar ve görünen misina (dalın üstünde de seçilsin)
-const rod = () => merge([
-  [cyl(.011, .020, .30, 10), '#8a5a22', at(.03, 0, .036, 0, Math.PI / 2, 0)],
-  [cyl(.026, .026, .10, 14), '#e0b26a', at(-.16, 0, .036, 0, Math.PI / 2, 0)],
-  [cyl(.046, .046, .030, 22), '#c4ccd4', at(-.075, -.006, .048, Math.PI / 2, 0, 0), 3],
-  [ring(.046, .007), '#d9b25a', at(-.075, -.024, .048, Math.PI / 2, 0, 0), 3],
-  [box(.012, .05, .012), '#3a2a1a', at(-.075, -.045, .072)],
-  ...[0, 1, 2].map((i) => [ring(.016, .004, 12), '#c4ccd4', at(.01 + i * .075, 0, .05 - i * .002, 0, Math.PI / 2, 0), 3]),
-  [ball(.040), '#e0301f', at(.14, .085, .040)],
-  [ball(.0405), '#f8f4e8', at(.14, .085, .052, 0, 0, 0, 1, 1, .62)],
-  [cyl(.006, .006, .045, 8), '#e0301f', at(.14, .085, .095)],
-  [cyl(.0035, .0035, .10, 6), '#f4f6fa', at(.16, .04, .048, 0, Math.PI / 2, -1.2)],
-]);
+// gerçek olta: mantar saplı, uca doğru incelen ve hafif bükülen uzun çubuk, halkalar, makara ve kolu, uçtan sarkan misina, mantar ve iğne
+const rod = () => {
+  const P = (u) => [-.30 + u * .84, 0, .040 + .20 * u * u], line = '#f4f6fa', p = [];
+  const seg = (a, b, r0, r1, col, mat) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A); const g = new THREE.CylinderGeometry(r1, r0, d.length(), 9).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); p.push([g, col, at(...A.clone().add(B).multiplyScalar(.5).toArray()), mat]); };
+  seg(P(0), P(.14), .032, .030, '#f0c98c', 5); seg(P(.14), P(.19), .028, .026, '#2a2a30', 3);
+  for (let i = 0; i < 9; i++) { const u = .19 + i * .09; seg(P(u), P(u + .09), .021 - i * .0017, .019 - i * .0017, '#e4572e', 0); }
+  for (const u of [.34, .55, .74, .90, 1]) { const q = P(u); p.push([ring(.012, .0028, 12), '#d9dde4', at(q[0], q[1], q[2] - .014, 0, Math.PI / 2, 0), 3]); }
+  const r = P(.17); p.push([cyl(.062, .062, .034, 20), '#c4ccd4', at(r[0], 0, r[2] - .048, Math.PI / 2, 0, 0), 3], [ring(.062, .009), '#d9b25a', at(r[0], .016, r[2] - .048, Math.PI / 2, 0, 0), 3], [ball(.012, 8, 6), '#c0392b', at(r[0] + .028, .034, r[2] - .048), 0]);
+  seg(r.map((v, k) => v - [0, 0, .01][k]), [r[0] + .02, 0, r[2] - .04], .006, .006, '#c4ccd4', 3); seg([r[0], .02, r[2] - .048], [r[0] + .028, .032, r[2] - .048], .004, .004, '#2a2a30', 3);
+  const tip = P(1); seg(tip, [tip[0] + .05, .09, .040], .0022, .0022, line, 0);
+  const b = [tip[0] + .05, .09, .040]; p.push([ball(.034), '#e0301f', at(...b), 0], [ball(.0345), '#f8f4e8', at(b[0], b[1], b[2] + .010, 0, 0, 0, 1, 1, .6), 0], [cyl(.005, .005, .04, 8), '#e0301f', at(b[0], b[1], b[2] + .045), 0]);
+  p.push([ring(.018, .0035, 12), '#c4ccd4', at(b[0] - .07, b[1] + .01, .012), 3]);
+  return merge(p);
+};
 
 // ------------------------------------------------------------ çevre sorunları ve çözümleri
 const bottle = (color = '#7fd0ee') => [
@@ -173,13 +174,15 @@ const litterRest = () => merge([
   ...moved(paperParts(), at(.0, -.24, 0, 0, 0, 1.2)),
 ]);
 const can = () => merge(moved(canParts(), at(0, 0, .075, 0, -Math.PI / 2, 0)));
-const stonesAndLogs = () => {
+const campfire = (out) => () => {
   const p = [];
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; p.push([new THREE.IcosahedronGeometry(.075, 1), i % 2 ? '#8d8a82' : '#a5a197', at(Math.cos(a) * .3, Math.sin(a) * .3, .035, i, i * 2, i * 3, 1, 1, .75), 6]); }
-  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + .5; p.push([cyl(.035, .045, .40, 9), '#5c4636', at(Math.cos(a) * .10, Math.sin(a) * .10, .11, 0, Math.PI / 2 - .55, a + Math.PI), 1]); }
-  p.push([cyl(.20, .22, .012, 20), '#1b1512', at(0, 0, .012)]);
+  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; p.push([new THREE.IcosahedronGeometry(.075, 1), out ? (i % 2 ? '#4a4844' : '#5a5852') : i % 2 ? '#8d8a82' : '#a5a197', at(Math.cos(a) * .3, Math.sin(a) * .3, .035, i, i * 2, i * 3, 1, 1, .75), out ? 3 : 6]); }
+  // sönünce odunlar kara ve ıslak (parlak), ortada su birikintisi
+  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + .5; p.push([cyl(.035, .045, .40, 9), out ? '#0d0a09' : '#5c4636', at(Math.cos(a) * .10, Math.sin(a) * .10, .11, 0, Math.PI / 2 - .55, a + Math.PI), out ? 3 : 1]); }
+  p.push([cyl(out ? .26 : .20, out ? .27 : .22, .012, 24), out ? '#1c2a34' : '#1b1512', at(0, 0, .012), out ? 3 : 0]);
   return merge(p);
 };
+const stonesAndLogs = campfire(false), fireOut = campfire(true);
 const stumps = () => {
   const p = [];
   for (const [x, y, r, h] of [[0, 0, .24, .34], [.72, .38, .17, .25], [-.55, .55, .19, .30], [.25, -.68, .15, .22]]) {
@@ -311,15 +314,17 @@ const birdbox = () => merge([
   [cyl(.045, .045, .006, 18), '#140d06', at(-.119, 0, .16, 0, Math.PI / 2, 0), 0], [ring(.048, .008, 18), '#5a3a1c', at(-.121, 0, .16, 0, Math.PI / 2, 0), 2],
   [cyl(.045, .045, .006, 18), '#140d06', at(0, -.129, .16, Math.PI / 2, 0, 0), 0], [cyl(.045, .045, .006, 18), '#140d06', at(0, .129, .16, Math.PI / 2, 0, 0), 0],
 ]);
+// gövdedeki gerçek kovuk: kabuğa gömülü koyu oyuk, kalın düzensiz kabuk dudağı, içte soluk halka; arkası gövdenin içinde
 const knot = () => merge([
-  [cyl(.10, .10, .012, 24), '#120c08', at(-.005, 0, .12, 0, Math.PI / 2, 0), 0],
-  [ring(.115, .034, 28), '#6a4a30', at(.012, 0, .12, 0, Math.PI / 2, 0), 1], [ring(.15, .020, 28), '#5a3e28', at(-.004, 0, .12, 0, Math.PI / 2, 0), 1],
-  [box(.11, .20, .022), '#5c4632', at(.05, 0, .006), 1],
+  [cyl(.102, .102, .05, 26), '#070402', at(-.004, 0, .14, 0, Math.PI / 2, 0), 0],
+  [ring(.108, .018, 30), '#3c2814', at(.014, 0, .14, 0, Math.PI / 2, 0), 1],
+  ...Array.from({ length: 16 }, (_, i) => { const a = i / 16 * Math.PI * 2, r = .132 + .012 * Math.sin(i * 5); return [ball(.022, 10, 8), i % 2 ? '#4a3420' : '#5e442a', at(-.006, Math.cos(a) * r, .14 + Math.sin(a) * r * 1.12, a, 0, 0, .75, 1, 1.35), 1]; }),
 ]);
+// çalı çırpıdan yuva: üst üste geçen ince dallar ve içinde üç benekli yumurta
 const nest = () => merge([
-  ...Array.from({ length: 5 }, (_, i) => [ring(.11 - i * .004, .014, 22), i % 2 ? '#8a6a3c' : '#a8884e', at(.01 * Math.sin(i * 2), .01 * Math.cos(i * 3), .012 + i * .012, .12 * Math.sin(i * 5), .12 * Math.cos(i * 4), i), 2]),
-  [cyl(.10, .07, .012, 22), '#5a4024', at(0, 0, .008), 6],
-  ...Array.from({ length: 14 }, (_, i) => { const a = i * 2.4; return [cyl(.003, .003, .13, 5), '#b9975c', at(Math.cos(a) * .11, Math.sin(a) * .11, .035, .5 * Math.sin(i), Math.PI / 2, a + 1.3), 2]; }),
+  [cyl(.085, .055, .02, 22), '#4a3018', at(0, 0, .012), 6],
+  ...Array.from({ length: 70 }, (_, i) => { const a = i * 2.39996, lv = (i % 7) / 7, r = .085 + .035 * ((i * 13) % 5) / 5; return [cyl(.0035, .0028, .105 + .03 * ((i * 7) % 3), 5), ['#7a5a32', '#a8884e', '#5a3f22', '#c0a064'][i % 4], at(Math.cos(a) * r, Math.sin(a) * r, .018 + lv * .065, .22 * Math.sin(i * 1.7), Math.PI / 2 + .2 * Math.cos(i * 2.3), a + Math.PI / 2 + .35 * Math.sin(i)), 2]; }),
+  ...[[-.030, .012], [.028, .026], [.012, -.032]].flatMap(([x, y], i) => [[ball(.030, 16, 12), '#d8ecea', at(x, y, .052, .4 * i, .3, i, 1, 1, 1.28), 0], ...[0, 1, 2, 3].map((k) => [ball(.0042, 6, 5), '#6a5238', at(x + Math.cos(k * 2 + i) * .022, y + Math.sin(k * 2 + i) * .022, .064 + (k % 3) * .006), 0])]),
 ]);
 const note = () => merge([
   [box(.13, .095, .012), '#f6f1df', at(0, 0, .012, 0, 0, 0), 5], [box(.13, .095, .004), '#fffaea', at(.004, .004, .030, .28, 0, 0), 5],
@@ -409,7 +414,7 @@ const wrench = () => merge([[box(.20, .036, .022), '#c8d0d6', at(0, 0, .018), 3]
 const lampOff = () => merge([[cyl(.07, .09, .035, 16), '#4a5258', at(0, 0, .018), 3], [cyl(.012, .012, .34, 8), '#4a5258', at(0, 0, .20), 3], [new THREE.CylinderGeometry(.06, .13, .13, 20, 1, true).rotateX(Math.PI / 2), '#59707a', at(0, 0, .41), 3], [ball(.055), '#59606a', at(0, 0, .37), 0]]);
 const pole = () => merge([[cyl(.022, .030, .46, 10), '#a89278', at(0, 0, .23), 1]]);
 
-export const BUILD = { binoculars, compass, torch, rod, litterPiece, litterRest, fire: stonesAndLogs, stumps, sapling, soil, tap, bag, bucket, youngTree, bin,
+export const BUILD = { binoculars, compass, torch, rod, litterPiece, litterRest, fire: stonesAndLogs, fireOut, stumps, sapling, soil, tap, bag, bucket, youngTree, bin,
   matchbox, snack, rope, flask, paper_map, tent, mushroom, rocks, bigLeaf, leafPile, saplings, stoneFloor, flowers, pond, jar, newspaper, plasticBottle, pot, paperbin: binOf('#3f6fa8'), plasticbin: binOf('#c9a032'), radio, lamp, lampOff, balloons, book, wrench, can, metalbin: binOf('#9aa4ac'), litterBottle, litterCan, litterPaper, litterBag, pole, birdbox, knot, nest, note, ...people };
 
 /** Levhanın ya da posterin yüzü: tahta/kâğıt üstüne yazı. */
@@ -525,8 +530,8 @@ function ringSprite() {
 /** Hareketli parçacıklar: 'smoke' yükselir, 'flame' titrer, 'drip' düşer. Işık hesabı yok (ucuz). */
 export function particles(B) {
   const list = [];
-  const TEX = { splash: sprite('rgba(230,248,255,1)', 'rgba(150,205,240,0)'), noise: ringSprite(), glow: sprite('rgba(255,245,190,.9)', 'rgba(255,220,120,0)'), smoke: sprite('rgba(235,235,240,.9)', 'rgba(235,235,240,0)'), flame: sprite('rgba(255,235,150,1)', 'rgba(255,90,10,0)'), drip: sprite('rgba(200,240,255,1)', 'rgba(90,170,230,0)') };
-  const SPEC = { noise: { n: 1, size: .34, opacity: .9, life: 1.1 }, glow: { n: 1, size: .7, opacity: .45, life: 2 }, smoke: { n: 30, size: .24, opacity: .38, life: 4.5 }, flame: { n: 26, size: .34, opacity: 1, life: .7 }, drip: { n: 10, size: .035, opacity: 1, life: .55 }, splash: { n: 18, size: .09, opacity: .95, life: .6 } };
+  const TEX = { steam: sprite('rgba(250,250,252,1)', 'rgba(235,240,245,0)'), splash: sprite('rgba(230,248,255,1)', 'rgba(150,205,240,0)'), noise: ringSprite(), glow: sprite('rgba(255,245,190,.9)', 'rgba(255,220,120,0)'), smoke: sprite('rgba(235,235,240,.9)', 'rgba(235,235,240,0)'), flame: sprite('rgba(255,235,150,1)', 'rgba(255,90,10,0)'), drip: sprite('rgba(200,240,255,1)', 'rgba(90,170,230,0)') };
+  const SPEC = { noise: { n: 1, size: .34, opacity: .9, life: 1.1 }, glow: { n: 1, size: .7, opacity: .45, life: 2 }, smoke: { n: 30, size: .24, opacity: .38, life: 4.5 }, flame: { n: 26, size: .34, opacity: 1, life: .7 }, drip: { n: 10, size: .035, opacity: 1, life: .55 }, steam: { n: 40, size: .34, opacity: .75, life: 1.6 }, splash: { n: 18, size: .09, opacity: .95, life: .6 } };
   // musluktan akan su: aşağı kayan çizgili sütun (damla değil, akıntı olduğu uzaktan belli olsun)
   function stream(pos, h) {
     const c = document.createElement('canvas'); c.width = 64; c.height = 256; const x = c.getContext('2d');
@@ -542,7 +547,7 @@ export function particles(B) {
     if (kind === 'stream') return stream(pos, h);
     const spec = SPEC[kind], g = new THREE.Group();
     const mat = new THREE.SpriteMaterial({ map: TEX[kind], transparent: true, depthWrite: false, opacity: spec.opacity, blending: kind === 'flame' || kind === 'glow' ? THREE.AdditiveBlending : THREE.NormalBlending, color: kind === 'flame' ? 0xffffff : 0xcfd3da });
-    if (kind === 'noise') mat.color.setRGB(3, 2.4, 1); else if (kind === 'glow') mat.color.setRGB(3, 2.6, 1.5); else if (kind === 'flame') mat.color.setRGB(5, 3, 1.4); else if (kind === 'smoke') mat.color.setRGB(.55, .56, .60); else mat.color.setRGB(1.4, 2.2, 3);
+    if (kind === 'noise') mat.color.setRGB(3, 2.4, 1); else if (kind === 'glow') mat.color.setRGB(3, 2.6, 1.5); else if (kind === 'flame') mat.color.setRGB(5, 3, 1.4); else if (kind === 'smoke') mat.color.setRGB(.55, .56, .60); else if (kind === 'steam') mat.color.setRGB(2.2, 2.3, 2.4); else mat.color.setRGB(1.4, 2.2, 3);
     for (let i = 0; i < spec.n; i++) { const s = new THREE.Sprite(mat.clone()); if (kind === 'noise') s.center.set(-.45, .5); g.add(s); } // ses dalgaları radyonun yanında durur, üstünü kapatmaz
     g.position.fromArray(pos); g.renderOrder = 12; B.scene.add(g);
     const e = { kind, g, spec };
@@ -557,6 +562,7 @@ export function particles(B) {
       const u = (t / spec.life + i / spec.n) % 1, a = i * 2.4;
       if (kind === 'smoke') { s.position.set(Math.sin(a) * .10 + u * u * .55, Math.cos(a) * .10 + u * .2, .12 + u * 2.3); s.scale.setScalar(spec.size * (.4 + u * 1.5)); s.material.opacity = spec.opacity * Math.min(1, u * 6) * (1 - u) * fade; }
       else if (kind === 'flame') { s.position.set(Math.sin(a) * .14 * (1 - u), Math.cos(a * 1.7) * .14 * (1 - u), .12 + u * .68); s.scale.setScalar(spec.size * (1 - u * .7)); s.material.opacity = 1 - u; }
+      else if (kind === 'steam') { s.position.set(Math.sin(a) * (.14 + u * .25), Math.cos(a * 1.3) * (.14 + u * .25), .10 + u * .9); s.scale.setScalar(spec.size * (.5 + u * 1.3)); s.material.opacity = spec.opacity * Math.min(1, u * 5) * (1 - u); }
       else if (kind === 'noise') { s.position.set(0, 0, -.2); s.scale.setScalar(spec.size * (.8 + u * .35)); s.material.opacity = (1 - u * .8) * spec.opacity; }
       else if (kind === 'glow') { s.position.set(0, 0, 0); s.scale.setScalar(spec.size * (1 + .05 * Math.sin(t * 6))); s.material.opacity = spec.opacity; }
       else if (kind === 'splash') { const r = .05 + u * .20; s.position.set(Math.cos(a) * r, Math.sin(a) * r, .03 + .16 * u * (1 - u) * 2); s.scale.setScalar(spec.size * (1 - u * .5)); s.material.opacity = spec.opacity * (1 - u); }

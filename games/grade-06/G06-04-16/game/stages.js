@@ -32,9 +32,9 @@ export function problem(E, fx, name, [x, y], scale = 1, dirty = true) {
 // ------------------------------------------------------------ sincap
 /** Dal yolundaki kalıcı yerler: üç ağaçta kuş evi, kovuk ve yuva; çadır ağacının altında çadır. Cevaptan bağımsızdır. */
 export function courseProps(E) {
-  const put = (id, kind, key, scale, lift = 0) => { const m = mouth(key); return E.kit.add(id, kind, [m.at[0] + m.dir[0] * .08, m.at[1] + m.dir[1] * .08, m.at[2] + lift], Math.atan2(m.dir[1], m.dir[0]), { scale, blob: false }); };
-  put('feature-river', 'birdbox', 'river', 1.35, -.02); put('feature-oak', 'knot', 'oak', 1.25, -.02); put('feature-tent', 'nest', 'tent', 1.5, -.03);
-  E.kit.add('tent', 'tent', g(...LITTER_AT.tent), -1.9, { scale: 2.6 });
+  const put = (id, kind, key, scale, lift = 0, out = .08) => { const m = mouth(key); return E.kit.add(id, kind, [m.at[0] + m.dir[0] * out, m.at[1] + m.dir[1] * out, m.at[2] + lift], Math.atan2(m.dir[1], m.dir[0]), { scale, blob: false }); };
+  put('feature-river', 'birdbox', 'river', 1.35, -.02); put('feature-oak', 'knot', 'oak', 1.25, -.1, -.065); put('feature-tent', 'nest', 'tent', 1.6, -.03);
+  E.kit.add('tent', 'tent', g(...LITTER_AT.tent), Math.atan2(TREES.tent.at[1] - LITTER_AT.tent[1], TREES.tent.at[0] - LITTER_AT.tent[0]), { scale: 4.2 });
 }
 /** Yer görevleri: gidilecek ağacın ağzı. */
 const PLACE_SPOT = { at_oak: 'oak', at_river: 'river', at_tent: 'tent' };

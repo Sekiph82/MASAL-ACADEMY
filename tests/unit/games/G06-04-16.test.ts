@@ -105,6 +105,55 @@ describe(`${ID} kurallar`, () => {
     expect(spots.size).toBe(4);
   });
 
+  it('her yanlış cümle kendi gerçek nedenini alır', () => {
+    const kinds = (words: string[], answer: number[], said: string[]) => R.diagnose(words, answer, said.map((w) => words.indexOf(w))).kind;
+    const w = ['you mustn’t', 'light', 'a fire here', 'you must', 'lights', 'feed'];
+    expect(kinds(w, [0, 1, 2], ['you must', 'light', 'a fire here'])).toBe('needNot');
+    expect(kinds(w, [0, 1, 2], ['you mustn’t', 'lights', 'a fire here'])).toBe('verb');
+    expect(kinds(w, [0, 1, 2], ['you mustn’t', 'feed', 'a fire here'])).toBe('content');
+    expect(kinds(w, [0, 1, 2], ['a fire here', 'light', 'you mustn’t'])).toBe('order');
+    for (const k of ['needNot', 'needMust', 'needShould', 'verb', 'article', 'place', 'content', 'order']) expect(tr[`fb.miss.${k}`]).toBeTruthy();
+  });
+
+  it('L2 ve L5: yanlıştan sonra yalnız kaçan adım, yeni ipucuyla; iki kez doğru yapılmadan geçilmez', () => {
+    for (const li of [1, 4]) {
+      const S = fresh(3);
+      play(S, (x) => x.li === li && x.stage === 'find');
+      act(S, R.goodAction(S)); // ilk adım tamam
+      expect(S.step).toBe(1);
+      const vi = S.vi, wrong = R.actions(S).map((a: any) => a.id).find((id: string) => id.startsWith('take-') && id !== R.goodAction(S))!;
+      act(S, wrong);
+      act(S, 'again');
+      expect([S.step, S.vi, S.hint]).toEqual([1, vi + 1, 1]);
+      act(S, R.goodAction(S));
+      expect([S.stage, S.step, S.more]).toEqual(['right', 1, 'step']);
+      act(S, 'next');
+      expect([S.step, S.vi, S.hint, S.stage]).toEqual([1, vi + 2, 0, 'find']);
+      act(S, R.goodAction(S));
+      expect(S.step).toBe(2);
+    }
+  });
+
+  it('dördüncü bölüm: yanlış sorun yeri cümleyle ayırt edilir; cümle yanlışından sonra bir de yeni cümle kurulur', () => {
+    const S = fresh(2);
+    play(S, (x) => x.li === 3 && x.stage === 'tool');
+    act(S, `tool-${R.FIX[R.variant(S)].tool}`);
+    const decoys = R.actions(S).map((a: any) => a.id).filter((id: string) => id.startsWith('try-'));
+    expect(decoys).toHaveLength(2);
+    const copy = JSON.parse(JSON.stringify(S));
+    act(copy, decoys[0]);
+    expect([copy.stage, copy.last.key, copy.last.code]).toEqual(['wrong', 'fb.miss.site', 'E_SOLUTION']);
+    play(S, (x) => x.stage === 'tell');
+    S.said = [...R.sentence(S).answer].reverse();
+    act(S, 'say'); act(S, 'again');
+    play(S, (x) => x.stage === 'right');
+    expect(S.last.key).toBe('fb.ok.sayAgain');
+    act(S, 'next');
+    expect([S.stage, S.alt, S.hint]).toEqual(['tell', true, 0]);
+    play(S, (x) => x.stage === 'right');
+    expect(S.last.key).toBe('fb.ok.say.alt');
+  });
+
   it('yardım ilk iki bölümde hep, sonraki bölümlerde yalnız yanlıştan sonra açık', () => {
     const S = fresh(1);
     act(S, 'ready');
@@ -121,10 +170,9 @@ describe(`${ID} kurallar`, () => {
     expect(S.stage).toBe('do');
     play(S, (x) => x.stage === 'tell');
     const copy = JSON.parse(JSON.stringify(S));
-    const wrongForm = R.layout(S).words.find((i: number) => !fix.answer.includes(i));
-    for (const i of fix.answer.map((a: number, k: number) => (k === 1 ? wrongForm : a))) act(S, `word-${i}`);
+    S.said = fix.answer.map((a: number, k: number) => (k === 1 ? fix.words.findIndex((w: string) => /^(puts|puts out|plants)$/.test(w)) : a));
     act(S, 'say');
-    expect(S.last.key).toBe('fb.miss.form');
+    expect(S.last.key).toBe('fb.miss.verb');
     for (const i of [...fix.answer].reverse()) act(copy, `word-${i}`);
     act(copy, 'say');
     expect(copy.last.key).toBe('fb.miss.order');

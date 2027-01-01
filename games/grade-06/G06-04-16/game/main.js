@@ -5,7 +5,7 @@ import { loadAll } from './forest/load.js';
 import { makeShared, build } from './forest/build.js';
 import { World, groundZ, limbAxis, landAxis } from './forest/world.js';
 import { Squirrel } from './forest/squirrel.js';
-import { TREES, mouth, route } from './course.js';
+import { TREES, mouth, route, line, PATHS } from './course.js';
 import { Jay } from './forest/jay.js';
 import { Human } from './forest/human.js';
 import { Paws } from './forest/paws.js';
@@ -18,8 +18,9 @@ import { propKit, particles, onGround } from './props.js';
 import { feeders, BAR, RIM } from './forest/feeders.js';
 import { stream } from './water.js';
 import { buildStep, problem, nearSuggestions, courseProps, YAW } from './stages.js';
-import { SITES, LITTER_AT, BIN_VIEW, FIRST_SPOTS, treeSpot, logPoint, SQUIRREL_SPOTS, arenaPoint, riverY, guideArea, glowArea } from './places.js';
+import { SITES, LITTER_AT, BIN_VIEW, FIRST_SPOTS, onLimb, treeSpot, logPoint, SQUIRREL_SPOTS, arenaPoint, riverY, guideArea, glowArea } from './places.js';
 import { mapView } from './map.js';
+import { makeShow } from './show.js';
 import * as ERA from './era-graphics.js';
 
 const $ = (id) => document.getElementById(id);
@@ -72,6 +73,8 @@ async function boot() {
   THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
   const { data: D, img, steps } = assets, U = Object.assign(makeShared(), { uTidy: { value: new THREE.Vector3() } }), B = build(D, img, U, { litter: Q.litter, tufts: Q.tufts, lodNear: Q.lodNear, clear: CLEAR }), world = new World(D, B);
   const animals = { squirrel: new Squirrel(world, calm), jay: new Jay(world, calm), human: new Human(world, calm) };
+  // çatalda sıkışan sincap en yakın dal yoluna alınır
+  animals.squirrel.trails = Object.values(PATHS).flatMap((p) => [...line(p.near, .06, .06).p, ...line(p.far, .06, .06).p]);
   Object.assign(animals.jay, { max: 4.5, edge: 19 }); // bütün sorun yerleri (en uzağı yuvadan ~16 m) sınırın içinde
   const paws = new Paws(D, U, B.scene, world, calm), wings = new Wings(U, B.scene), post = new Post(renderer, U, { samples: Q.samples, shafts: Q.shafts }), sound = new Sound(steps);
   const camera = new THREE.PerspectiveCamera(74, 1, .006, 420);
@@ -145,8 +148,9 @@ async function boot() {
   const frames = [];
   function tick(real) {
     T += real * player.slow; U.uTime.value = T;
-    const moving = engine.live;
-    if (!moving) { idle += real; player.speed = 0; if (who !== 'jay') player.update(real, { x: 0, y: 0 }); }
+    const moving = engine.live && !engine.cine;
+    if (engine.cine) { input.jump = false; player.speed = 0; }
+    else if (!moving) { idle += real; player.speed = 0; if (who !== 'jay') player.update(real, { x: 0, y: 0 }); }
     else if (!engine.hover) player.update(real, input);
     else { input.jump = false; player.speed = 0; } // kuş gösterdiği yerin başında asılı durur
     camera.position.copy(player.eye); camera.quaternion.copy(player.quat); engine.lens?.(camera, real);
@@ -166,7 +170,7 @@ async function boot() {
     // yemliğe konan kuş fıstık yer
     if (who === 'jay' && !pick.busy && player.table?.ready && !emptied.has(player.table.i)) { const i = player.table.i; emptied.add(i); engine.feeding = i; pick.start(i, 'jay', houses.laid[i], houses.put, { what: 'peanut', nut: (n, M) => M.copy(houses.nut[i][n * 6]) }); }
     if (pick.busy && pick.update(real, camera, player, paws, () => sound.play('nut' + pick.i % 3, .7), (i, bites) => houses.fill(i, bites))) engine.picked?.();
-    if (who === 'squirrel') { if (player.tumble > 0) paws.hide(); else paws.update(Math.min(real, .05) * player.slow, player); } // takla atarken kendi gövdesi görüntüyü kapatmasın
+    if (who === 'squirrel') { if (player.tumble > 0 || engine.cine) paws.hide(); else paws.update(Math.min(real, .05) * player.slow, player); } // takla atarken kendi gövdesi görüntüyü kapatmasın
     else if (who === 'jay') { if (engine.hover) wings.hide(); else wings.update(real, player); }
     for (const e of player.events) sound.event(e, player.slow); sound.frame(player, real);
     engine.frame?.(real, T);
@@ -191,7 +195,7 @@ async function boot() {
 
   const map = mapView({ el: $('map'), trees: B.trees, log: D.placed.log[1], say, t });
   $('map').querySelector('h2').textContent = t('map.title'); $('map').querySelector('.map-clue button').textContent = t('ui.listen'); $('map').querySelector('.name-card button').textContent = t('ui.slow');
-  engine = { map, mapOpen: false, THREE, renderer, camera, U, B, D, world, animals, kit, fx, pick, guide, sound, paws, input, Q, live: false, hold: false, frame: null, picked: null,
+  engine = { map, mapOpen: false, THREE, renderer, camera, U, B, D, world, animals, kit, fx, pick, guide, sound, paws, input, Q, live: false, cine: false, hold: false, frame: null, picked: null,
     become, place, tick, letGo, setMode, unfocus, release, hover: false, water, get mode() { return modeName; }, get who() { return who; }, get player() { return player; },
     frames: () => ERA.summarizeFrameTimes(frames), resetFrames: () => { frames.length = 0; }, info: () => ({ profile: Q.name, scale, width: canvas.width, height: canvas.height, tris: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
   become('squirrel'); place(null); resize();
@@ -225,6 +229,7 @@ function setupWorld(E) {
 /** Kural durumuna göre nesneleri ve oyuncuyu yerleştirir. */
 function arrange(first) {
   const E = engine; if (!E || !K.S) return;
+  if (scene.glide) endGlide(E);
   const S = K.S, v = R.variant(S), lay = R.layout(S);
   const key = `${S.li}:${S.vi}:${S.round}`;
   const newRound = key !== scene.key && !(scene.key.startsWith(`${S.li}:${S.vi}:`) && ['find', 'tool'].includes(S.stage));
@@ -246,7 +251,7 @@ function arrange(first) {
     lay.log.forEach((thing, i) => {
       const [tree, inside] = FIRST_SPOTS[i], pos = treeSpot(tree, inside), m = mouth(tree), along = Math.atan2(m.dir[1], m.dir[0]);
       // olta dal boyunca yatar; öteki eşyalar dala yan durur ki yüzleri gelene görünsün
-      E.kit.add(thing, thing, pos, thing === 'rod' ? along : along + 1.3, { gloss: .5, scale: (thing === 'rod' ? .24 : .15) / E.kit.size(thing), blob: false });
+      E.kit.add(thing, thing, pos, thing === 'rod' ? along : along + 1.3, { gloss: .5, scale: (thing === 'rod' ? .36 : .15) / E.kit.size(thing), blob: false });
       scene.cands.push({ id: thing, item: thing, at: [pos[0], pos[1], pos[2] + .03] });
     });
     E.place(null); E.player.pitch = -.28;
@@ -258,10 +263,17 @@ function arrange(first) {
     scene.guide = scene.cands.map((c) => c.at);
   } else {
     E.become('human');
-    const from = START[v], to = site(v), h = heading(from, to), side = [-h[1], h[0]];
+    const from = START[v], to = site(v), straight = heading(from, to), far = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    // doğru yer her turda sağda, ortada ya da solda kalır: bakış yönü cevabı söylemez
+    const SPREAD = [-.62, 0, .62], spin = ([x, y], a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), 0];
+    const slot = (S.vi + R.SITE_DECOYS.indexOf(v) + S.round) % 3, h = spin(straight, -SPREAD[slot]), side = [-h[1], h[0]];
     const pt = (f, s, lift = 0) => onGround(from[0] + h[0] * f + side[0] * s, from[1] + h[1] * f + side[1] * s, lift);
+    const others = R.SITE_DECOYS.filter((p) => p !== v);
+    scene.spots = { [v]: to };
+    SPREAD.filter((_, i) => i !== slot).forEach((a, i) => { const d = spin(h, a), p = others[i], at = [from[0] + d[0] * Math.min(far, 7), from[1] + d[1] * Math.min(far, 7)]; scene.spots[p] = at; buildProblem(E, p, at); });
+    if (v !== 'stumps') [[-.2, -1.0], [.85, -.55], [1.3, .35]].forEach(([dx, dy], i) => E.kit.add(`soil-${i + 1}`, 'soil', onGround(scene.spots.stumps[0] + dx, scene.spots.stumps[1] + dy), 0, { scale: 1.3 }));
     // araçlar kampın çevresine dağınık durur, sıraya dizilmez
-    lay.tools.forEach((tool, i) => { const [f, s] = [[1.7, -1.25], [2.9, -.15], [1.8, 1.05], [3.4, 1.55]][i], pos = pt(f, s); E.kit.add(`tool-${tool}`, TOOL_KIND[tool], pos, Math.atan2(h[1], h[0]) + Math.PI, { gloss: .5, scale: 1.35 }); scene.cands.push({ id: tool, item: `tool-${tool}`, at: pos, reach: .95, label: `obj.${tool}`, dim: .45 }); });
+    lay.tools.forEach((tool, i) => { const [f, s] = [[2.5, -1.2], [3.0, -.42], [3.0, .42], [2.5, 1.2]][i], pos = pt(f, s); E.kit.add(`tool-${tool}`, TOOL_KIND[tool], pos, Math.atan2(h[1], h[0]) + Math.PI, { gloss: .5, scale: 1.35 }); scene.cands.push({ id: tool, item: `tool-${tool}`, at: pos, reach: .95, label: `obj.${tool}`, dim: .45 }); });
     scene.h = h; scene.side = side; scene.pt = pt; scene.site = to; scene.from3 = [from[0], from[1], 0];
     if (v === 'litter') {
       courseProps(E);
@@ -275,7 +287,7 @@ function arrange(first) {
     }
     if (v === 'stumps') [[-.2, -1.0], [.85, -.55], [1.3, .35]].forEach(([dx, dy], i) => E.kit.add(`plant-${i + 1}`, 'soil', onGround(to[0] + dx, to[1] + dy, .0), 0, { scale: 1.3 }));
     E.place([from[0], from[1], 0], h, -.46);
-    scene.guide = [pt(2.2, 0)]; scene.from = [from[0], from[1], 0];
+    scene.guide = [pt(2.2, 0)]; scene.from = [from[0], from[1], 0]; scene.v = v;
   }
   updateWorld();
 }
@@ -288,16 +300,20 @@ function arrangeTask(E, S, key, sameScene) {
   if (!sameScene || S.stage === 'intro') { scene = { key, cands: [], fxList: [], group: '' }; E.kit.clear(); E.fx.clear(); near = null; E.water.clear(); E.water.setDirty(0); E.setMode(R.level(S).mode); }
   scene.key = key;
   E.U.uTidy.value.set(2.3, -.55, R.whoOf(S) === 'squirrel' ? 1.9 : 0);
-  const group = who === 'human' ? 'human' : step.opts ? `${who}:${step.opts.join()}` : scene.group;
+  // yalnız söyleme adımı (kayıttan dönünce de) bir önceki seçim adımının sahnesinde geçer
+  const built0 = step.opts ? step : R.steps(S).slice(0, S.step + 1).reverse().find((x) => x.opts);
+  const group = who === 'human' ? 'human' : built0?.opts ? `${who}:${built0.opts.join()}` : scene.group;
   if (scene.group !== group) {
     E.kit.clear(); E.fx.clear(); E.water.clear(); E.water.setDirty(0); scene.fxList = []; near = null;
     E.become(who);
-    if (who === 'squirrel' && /^(at_|note_|camp_)/.test(step.opts?.[0] || '')) courseProps(E);
-    const built = buildStep(E, { n, who, opts: step.opts ? R.layout(S).opts[step.opts.join()] : null, variantIndex: S.vi, steps: R.steps(S), layout: R.layout(S).opts, fx: scene.fxList });
+    if (who === 'squirrel' && /^(at_|note_|camp_)/.test(built0?.opts?.[0] || '')) courseProps(E);
+    const built = buildStep(E, { n, who, opts: built0?.opts ? R.layout(S).opts[built0.opts.join()] : null, variantIndex: S.vi, steps: R.steps(S), layout: R.layout(S).opts, fx: scene.fxList });
     // dal yolunda görev ilerlerken sincap yuvaya ışınlanmaz: gittiği yerden devam eder
     const goOn = who === 'squirrel' && S.step > 0 && scene.who === 'squirrel';
     scene.group = group; scene.who = who; scene.all = built.cands || null; scene.byId = built.all || null;
     if (!goOn) E.place(built.start.at, built.start.look, built.start.pitch);
+    // süzülme bölümü kovukta değil, dalın üstünde başlar: ağaca dönünce «Süzül» çıkar
+    if (!goOn && n === 2) E.place(onLimb(1.25), [1, 0, 0], -.12);
   }
   if (who === 'human') {
     applyWork(E, S);
@@ -360,16 +376,17 @@ function updateWorld() {
   const E = engine, S = K.S; if (!E) return;
   if (R.level(S).task || S.li !== 3) return;
   const v = R.variant(S);
-  // anlatırken yaptığın iş karşında dursun
-  if (S.stage === 'tell' && !scene.faced) { scene.faced = true; E.place(scene.from, scene.h, -.4); }
-  if (!['intro', 'tool'].includes(S.stage)) for (const k of R.TOOLS) E.kit.remove(`tool-${k}`);
+  if (!['intro', 'tool'].includes(S.stage) && !(S.stage === 'wrong' && S.back === 'tool')) for (const k of R.TOOLS) E.kit.remove(`tool-${k}`);
   if (v === 'litter') {
-    E.kit.remove('p-litter');
     for (const w of S.done_work) if (!(E.pick.busy && scene.picking === w)) E.kit.remove(w);
     // ayırma zamanı: dört kutu karşıda, adları görünür
     if (S.stage === 'bin' && !scene.atBins) { scene.atBins = true; E.place(onGround(...BIN_VIEW.from), heading(BIN_VIEW.from, BIN_VIEW.to), -.38); }
   }
-  if (v === 'fire' && S.done_work.includes('pour')) for (const f of scene.fxList.slice()) if (f.id === 'flame' || f.id === 'smoke') { E.fx.remove(f.e); scene.fxList.splice(scene.fxList.indexOf(f), 1); }
+  // kayıttan dönüşte de ateş sönük, odunlar kara ve ıslak
+  if (v === 'fire' && S.done_work.includes('pour') && !scene.pouring) {
+    for (const f of scene.fxList.slice()) if (f.id === 'flame' || f.id === 'smoke') { E.fx.remove(f.e); scene.fxList.splice(scene.fxList.indexOf(f), 1); }
+    const it = E.kit.get('p-fire'); if (it && it.kind !== 'fireOut') { const at = it.pos.toArray(), scale = it.o.scale.x; E.kit.remove('p-fire'); E.kit.add('p-fire', 'fireOut', at, 0, { scale, gloss: .85 }); }
+  }
   if (v === 'stumps') for (const w of S.done_work) { const spot = E.kit.get(w); if (spot && spot.kind === 'soil') { const p = spot.pos.toArray(); E.kit.add(w, 'sapling', p, 0, { scale: .25 }); scene.grow = (scene.grow || []).concat(w); } }
 }
 
@@ -382,7 +399,9 @@ function pickables() {
   if (stage === 'tool') return scene.cands.map((x) => ({ action: `tool-${x.id}`, at: x.at, item: x.item }));
   if (stage === 'do') {
     const v = R.variant(S);
-    return R.FIX[v].works.filter((w) => !S.done_work.includes(w)).map((w) => { const item = w === 'pour' ? 'p-fire' : w, it = E.kit.get(item); return it && { action: w, at: it.pos.toArray(), item }; }).filter(Boolean);
+    const own = R.FIX[v].works.filter((w) => !S.done_work.includes(w)).map((w) => [w, w === 'pour' ? 'p-fire' : w]);
+    const decoys = S.done_work.length ? [] : R.SITE_DECOYS.filter((p) => p !== v).map((p) => [`try-${p}`, `p-${p}`]);
+    return own.concat(decoys).map(([action, item]) => { const it = E.kit.get(item); return it && { action, at: it.pos.toArray(), item }; }).filter(Boolean);
   }
   if (stage === 'bin') return R.BINS.map((b) => ({ action: `bin-${b}`, at: E.kit.get(`bin-${b}`).pos.toArray(), item: `bin-${b}` }));
   return [];
@@ -513,6 +532,7 @@ function frameOn(E, x) {
   if (!focus.clear) { focus.pos.copy(E.player.eye).addScaledVector(camUp, .06); focus.clear = E.who === 'jay'; }
   aim(E, mid, .10, .10);
 }
+const show = makeShow({ focus, aim, blocked, camUp, $ });
 /** Nesne ekranda ortanın biraz sağında ve üstünde (ox, oy: -1…1). */
 function aim(E, mid, ox, oy) {
   const fwd = mid.clone().sub(focus.pos), d = fwd.length(); fwd.divideScalar(d);
@@ -576,17 +596,82 @@ function delivery(E, S, real) {
   const u = Math.max(0, Math.min(1, (cut.t - .5) / 1.6));
   E.kit.pose('kept', [0, 1, 2].map((k) => cut.from[k] + (cut.to[k] - cut.from[k]) * u + (k === 2 ? Math.sin(Math.PI * u) * .75 + u * .42 : 0)), cut.yaw, 1.5 * (1 - .75 * Math.max(0, u - .7) / .3));
   // yakın çekim: kampçı sincaba (kameraya) dönük, panonun üstündeki boşlukta
-  const [x, y, z] = who.ground, face = heading([x, y], who.at), mid = focus.at.set(x, y, z + .95);
-  // alçak ekranda pano daha çok yer tutar: biraz uzaktan ve daha yukarıdan çerçevelenir
-  const low = innerHeight <= 650, tanV = Math.tan(E.camera.fov * Math.PI / 360), d = 1.9 / (2 * tanV * (low ? .38 : .52));
-  const dir = new THREE.Vector3(face[0], face[1], 0);
-  for (const turn of [0, .4, -.4, .8, -.8, 1.4, -1.4]) {
-    const v = dir.clone().applyAxisAngle(camUp, turn);
-    focus.pos.set(x + v.x * d, y + v.y * d, z + 1.6);
-    if (!blocked(focus.pos, mid, camp)) break;
+  const [x, y, z] = who.ground, face = heading([x, y], who.at);
+  show.frameAbove(E, new THREE.Vector3(x, y, z + .9), .95, new THREE.Vector3(face[0], face[1], 0), { lift: .22, except: camp });
+}
+
+// ------------------------------------------------------------ sonuç görüntüsü: yapılan iş gözün önünde
+/** Sonuç ekranında karşıda duracak nesneler. */
+function subjects(E, S) {
+  const lv = R.level(S);
+  if (lv.task) {
+    const id = (S.stage === 'wrong' && S.last?.vars?.pick) || S.done_work.at(-1); if (!id) return [];
+    const c = scene.byId?.[id] || (scene.all || []).find((x) => x.id === id);
+    return [c?.item, id].filter((x) => x && E.kit.get(x)).slice(0, 1);
   }
-  aim(E, mid.clone(), 0, low ? .48 : S.stage === 'tell' ? .38 : .30);
-  focus.on = 'cut'; focus.k = 1;
+  if (S.li === 0) return [S.last?.vars?.got || S.last?.vars?.want || R.target(S)].filter((x) => E.kit.get(x));
+  if (S.li !== 3) return [];
+  const v = R.variant(S);
+  if (S.stage === 'wrong' && S.back === 'tool') return [`tool-${S.last.vars.got || S.last.vars.item}`].filter((x) => E.kit.get(x));
+  if (S.stage === 'wrong' && S.last?.vars?.here) return [`p-${S.last.vars.here}`];
+  if (v === 'litter') return R.BINS.map((b) => `bin-${b}`);
+  return v === 'fire' ? ['p-fire'] : R.FIX.stumps.works;
+}
+function resultView(E, S, real) {
+  for (const a of (scene.anims || []).slice()) { a.t += real; a.run(a.t); if (a.t >= a.dur) scene.anims.splice(scene.anims.indexOf(a), 1); }
+  if (scene.hold > 0) scene.hold -= real;
+  const root = document.documentElement;
+  if (scene.hold > 0) root.dataset.result = '1'; else delete root.dataset.result;
+  if (!['tell', 'right', 'wrong'].includes(S.stage) || (S.li === 4 && scene.cut) || S.li === 2) { scene.framed = null; return; }
+  const ids = subjects(E, S); if (!ids.length) { scene.framed = null; return; }
+  const key = `${S.stage}.${S.step}.${ids.join()}.${innerWidth}x${innerHeight}.${Math.round($('panel').getBoundingClientRect().top)}`;
+  if (scene.framed?.key !== key) {
+    const box = show.around(E, ids); if (!box) return;
+    const from = S.li === 3 && scene.from ? new THREE.Vector3(...scene.from) : E.player.eye.clone();
+    show.frameAbove(E, box.mid, box.radius, from.sub(box.mid), { except: ids[0], min: S.li === 3 ? 1.9 : E.who === 'squirrel' ? .45 : 1.2 });
+    scene.framed = { key, pos: focus.pos.clone(), at: focus.at.clone() };
+  }
+  focus.pos.copy(scene.framed.pos); focus.at.copy(scene.framed.at); focus.on = 'cut'; focus.k = 1;
+}
+const animate = (dur, run) => (scene.anims ||= []).push({ t: 0, dur, run });
+
+// ------------------------------------------------------------ süzülme (ikinci bölüm)
+function beginGlide() {
+  const E = engine, key = scene.aim; if (!E || !key || scene.glide) return;
+  scene.glide = show.startGlide(E, key); scene.glide.steer = 0; E.cine = true; E.letGo(); near = null; E.kit.rim(null);
+  E.sound.play('rustle', .6); $('do').replaceChildren(); $('balance').hidden = false; $('balance').querySelector('span').textContent = t('glide.balance');
+}
+function glideFrame(E, real) {
+  const g = scene.glide, state = show.glide(E, g, real, -E.input.x * real * 1.4 - g.steer); g.steer = 0;
+  $('balance').querySelector('b').style.left = `${50 - Math.max(-1, Math.min(1, g.off)) * 46}%`;
+  $('balance').classList.toggle('danger', Math.abs(g.off) > .6);
+  if (state === 'fly') return;
+  endGlide(E);
+  if (state === 'fall') { E.sound.play('land', .9, .7); chime([196, 147]); return showFell(E, { text: 'fell.glide', go: () => {} }); }
+  E.place(g.land.at, g.land.face, -.12); E.sound.play('land', .6); render();
+}
+function endGlide(E) { scene.glide = null; scene.aim = null; E.cine = false; unfocus(); $('balance').hidden = true; }
+let dragX = null;
+addEventListener('pointerdown', (e) => { dragX = e.clientX; });
+addEventListener('pointermove', (e) => { if (scene.glide && dragX !== null) { scene.glide.steer += (e.clientX - dragX) / (innerWidth * .28); dragX = e.clientX; } });
+addEventListener('pointerup', () => { dragX = null; });
+
+// ------------------------------------------------------------ rüzgâr (beşinci bölüm): not ağızdayken dur
+function windFrame(E, S, real) {
+  const box = $('wind');
+  const on = R.level(S).n === 5 && S.stage === 'find' && S.step === 1 && E.live && E.who === 'squirrel' && !E.player.den && $('fell').hidden;
+  if (!on) { if (!box.hidden) { box.hidden = true; $('whirl').classList.remove('gust'); } scene.windT = 0; scene.wind = null; return; }
+  scene.windT = (scene.windT || 0) + real;
+  const state = show.windState(scene.windT);
+  box.hidden = state === 'calm'; box.className = state; if (!box.hidden) box.textContent = t(state === 'warn' ? 'wind.warn' : 'wind.stop');
+  $('whirl').classList.toggle('gust', state === 'gust');
+  if (state === 'gust' && scene.wind !== 'gust') E.sound.play('rustle', .9, .6);
+  scene.wind = state;
+  if (state === 'gust' && (E.input.x || E.input.y || E.input.jump || !E.player.grounded)) {
+    const note = S.done_work.find((w) => w.startsWith('note_')); box.hidden = true; $('whirl').classList.remove('gust'); scene.windT = 0;
+    chime([196, 147]); E.letGo();
+    showFell(E, { title: 'wind.lost.title', text: 'wind.lost.text', button: 'wind.lost.go', go: () => { const key = note.slice(5), at = treeSpot(key, false), m = mouth(key); E.place(at, [m.at[0] - at[0], m.at[1] - at[1], 0], -.15); } });
+  }
 }
 
 const labelEls = new Map();
@@ -608,7 +693,10 @@ function frame(E, real) {
   const S = K.S;
   if (R.level(S).task && E.who === 'human') holdCarried(E);
   // sincap kovuğun dibinde ya da ormanın çok uzağında kaybolursa göreve döner
-  chooseFocus(E, real); delivery(E, S, real);
+  if (scene.glide) { glideFrame(E, real); for (const el of labelEls.values()) el.hidden = true; return; }
+  chooseFocus(E, real); delivery(E, S, real); resultView(E, S, real); windFrame(E, S, real);
+  const aimed = R.level(S).n === 2 && S.stage === 'find' && E.live && E.who === 'squirrel' && !E.player.den && E.player.grounded ? show.aimedTree(E) : null;
+  if (aimed !== (scene.aim || null)) { scene.aim = aimed; renderActions(); }
   let found = E.hover ? near : reachTarget();
   // kuş süzülürken durmaz: gördüğü yerin düğmesi birkaç saniye kalır
   if (E.who === 'jay') {
@@ -624,6 +712,8 @@ function frame(E, real) {
     const pos = E.kit.get(`bin-${b}`).pos;
     if (Math.hypot(E.player.c.x - pos.x, E.player.c.y - pos.y) < 9) want(`bin-${b}`, pos.toArray(), t(`en.bin.${b}`), .72);
   }
+  // bakıldıktan sonra yerin İngilizce adı görünür (önce değil)
+  if (R.level(S).n === 2 && ['right', 'wrong'].includes(S.stage)) { const id = subjects(E, S)[0], it = id && E.kit.get(id); if (it) want('seen', it.pos.toArray(), t(`name.at_${id.split('-')[1]}`), .3); }
   for (const [key, el] of labelEls) if (!used.has(key)) el.hidden = true;
   if (scene.grow?.length) for (const w of scene.grow.slice()) { const it = E.kit.get(w); if (!it) { scene.grow.splice(scene.grow.indexOf(w), 1); continue; } const s = Math.min(1.25, it.o.scale.x + real * 1.2); it.o.scale.setScalar(s); it.s.scale.setScalar(s); if (s >= 1.25) scene.grow.splice(scene.grow.indexOf(w), 1); }
   // kaynaktaki kural: yüksekten düşen sincap yuvadan yeniden başlar (görev durumu korunur)
@@ -635,6 +725,7 @@ function frame(E, real) {
   let left = [];
   if (S.stage === 'tool') left = scene.guide.map((p) => [p[0], p[1]]);
   else if (S.stage === 'bin') left = R.BINS.map((bin) => E.kit.get(`bin-${bin}`).pos.toArray());
+  else if (S.stage === 'do' && !S.done_work.length) left = Object.values(scene.spots || {}); // ok üç yerin ortasını gösterir, doğruyu değil
   else if (S.stage === 'do' && R.variant(S) !== 'litter') left = R.FIX[R.variant(S)].works.filter((w) => !S.done_work.includes(w)).map((w) => (w === 'pour' ? E.kit.get('p-fire') : E.kit.get(w))?.pos.toArray()).filter(Boolean);
   let area = E.live && !R.level(S).task ? guideArea(E.D.placed.log[1], S.li, S.stage, left) : null;
   if (E.live && R.level(S).task && scene.guide.length) { const at = [0, 1].map((k) => scene.guide.reduce((s, p) => s + p[k], 0) / scene.guide.length); area = { at, r: Math.max(2, ...scene.guide.map((p) => Math.hypot(p[0] - at[0], p[1] - at[1]))) + 1 }; }
@@ -649,12 +740,14 @@ function fallen(E) {
   E.letGo(); near = null; E.kit.rim(null); $('do').replaceChildren(); E.player.pitch = -.8; chime([196, 147]); E.sound.play('land', .9, .7);
   downed = setTimeout(() => showFell(E), 1300);
 }
-function showFell(E) {
-  downed = null; E.hold = true; $('fell').hidden = false;
-  $('fell').querySelector('h2').textContent = t('fell.title'); $('fell').querySelector('p').textContent = t('fell.text'); $('fell').querySelector('button').textContent = t('fell.go');
+let fellGo = null;
+function showFell(E, own) {
+  downed = null; E.hold = true; $('fell').hidden = false; fellGo = own?.go || null;
+  $('fell').querySelector('h2').textContent = t(own?.title || 'fell.title'); $('fell').querySelector('p').textContent = t(own?.text || 'fell.text'); $('fell').querySelector('button').textContent = t(own?.button || 'fell.go');
 }
 function backToNest() {
-  const E = engine; $('fell').hidden = true; E.hold = false; E.place(null); E.player.pitch = -.28; E.fell = (E.fell || 0) + 1; E.tick(.016);
+  const E = engine; $('fell').hidden = true; E.hold = false;
+  if (fellGo) { const go = fellGo; fellGo = null; go(); E.tick(.016); return; } E.place(null); E.player.pitch = -.28; E.fell = (E.fell || 0) + 1; E.tick(.016);
 }
 
 // ------------------------------------------------------------ serbest oyun: palamut avı (kaynaktaki iş)
@@ -698,8 +791,19 @@ function syncMute() {
 function wake() { if (engine && !muted && !engine.sound.ctx) engine.sound.start().catch(() => {}); }
 
 // ------------------------------------------------------------ paneller
-const sentenceFor = (S) => (S.li === 0 ? `${t(`clue.L1.${R.variant(S)}`)} ${t(`clue.at.${FIRST_SPOTS[R.layout(S).log.indexOf(R.variant(S))][0]}`)}` : null) ?? t(S.li === 19 ? `clue.L20.${R.variant(S)}.${S.step}` : `clue.L${S.li + 1}.${R.variant(S)}`);
-const helpFor = (S) => { const n = S.li + 1; return t(n === 4 && S.stage === 'tell' ? `help.tell.${R.variant(S)}` : n <= 4 && !R.level(S).task ? `help.L${n}.${R.variant(S)}` : `help.L${n}`); };
+function sentenceFor(S) {
+  const v = R.variant(S), n = S.li + 1;
+  if (S.li === 0) return `${t(`clue.L1.${v}`)} ${t(`clue.at.${FIRST_SPOTS[R.layout(S).log.indexOf(v)][0]}`)}`;
+  if (n === 2 || n === 5) return t(`clue.L${n}.${v}.${Math.min(2, S.step)}`);
+  if (n === 4 && S.alt) return t(`clue.alt.${v}`);
+  return t(n === 20 ? `clue.L20.${v}.${S.step}` : `clue.L${n}.${v}`);
+}
+const helpFor = (S) => {
+  const n = S.li + 1;
+  // ilk bölümde önce yalnız yer sözü, istenirse eşya sözü
+  if (n === 1) return S.asked > 1 ? `${t('help.L1.place')} ${t(`help.L1.${R.variant(S)}`)}` : t('help.L1.place');
+  return t(n === 4 && S.stage === 'tell' ? `help.tell.${R.variant(S)}` : n === 3 || n === 4 ? `help.L${n}.${R.variant(S)}` : `help.L${n}`);
+};
 const wordName = (k) => t(`word.${k}`);
 function vars(v = {}) {
   const o = { ...v };
@@ -725,13 +829,13 @@ function renderActions() {
   const box = $('do'); box.replaceChildren();
   if (['intro', 'right', 'wrong'].includes(S.stage) && !free) {
     const id = S.stage === 'intro' ? 'ready' : S.stage === 'right' ? 'next' : 'again';
-    const text = S.stage === 'intro' ? t(`intro.go.${R.level(S).who}`) : t(S.stage === 'right' ? (S.hint > 0 ? 'ui.alone' : S.clean < R.need(S) ? 'ui.oneMore' : 'ui.next') : 'ui.tryNew');
+    const text = S.stage === 'intro' ? t(`intro.go.${R.level(S).who}`) : t(S.stage === 'right' ? (S.more ? 'ui.alone' : R.drills(S) ? 'ui.next' : S.hint > 0 ? 'ui.alone' : S.clean < R.need(S) ? 'ui.oneMore' : 'ui.next') : 'ui.tryNew');
     btn(id, 'btn go ga-button', text, box).dataset.gaPrompt = id;
   } else if (near && ['find', 'tool', 'do', 'bin'].includes(S.stage)) {
     const a = near.action;
     const key = S.stage === 'find' ? (R.level(S).task ? R.step(S).verb || (engine.who === 'jay' ? 'ui.report' : engine.who === 'squirrel' ? 'ui.take' : 'ui.this') : S.li === 2 ? 'ui.report' : 'ui.take') : S.stage === 'tool' ? 'ui.use' : S.stage === 'bin' ? 'ui.drop' : a === 'pour' ? 'ui.pour' : a.startsWith('plant') ? 'ui.plant' : 'ui.pickUp';
     btn(a, 'btn go ga-button', t(key), box);
-  }
+  } else if (scene.aim && S.stage === 'find' && !scene.glide) { const b = btn(null, 'btn go', t('ui.glide'), box); b.id = 'b-glide'; b.addEventListener('click', beginGlide); }
 }
 // alçak ekranda ipucu kartı okunduktan sonra (çocuk yürümeye başlayınca) tek satıra iner; dokununca açılır
 let foldKey = '';
@@ -762,15 +866,15 @@ function render() {
   $('clue-kind').hidden = !clueOn; $('clue-kind').textContent = clueOn ? t(secret ? 'hud.announcement' : 'hud.clue') : '';
   progress(S, lv, !free && ['find', 'tool', 'do', 'bin', 'tell'].includes(stage));
   const now = $('now'), step = lv.task && !free && stage === 'find' ? R.step(S) : null;
-  now.hidden = !step || lv.n === 20; now.textContent = now.hidden ? '' : t(`now.${step.verb ? step.verb.slice(3) : eye === 'jay' ? 'report' : eye === 'squirrel' ? 'take' : 'this'}`);
+  now.hidden = !step || lv.n === 20; now.textContent = now.hidden ? '' : lv.n === 2 ? t('now.glide') : t(`now.${step.verb ? step.verb.slice(3) : eye === 'jay' ? 'report' : eye === 'squirrel' ? 'take' : 'this'}`);
   const plan = $('plan'); plan.replaceChildren(); plan.hidden = !(lv.n === 20 && clueOn);
   if (!plan.hidden) [0, 1, 2].forEach((i) => { const li = document.createElement('li'); li.textContent = t(`plan.L20.${i}`); li.className = i < S.step ? 'full' : i === S.step ? 'now' : ''; plan.append(li); });
   const help = $('help-text');
-  help.hidden = !(S.hint > 0 && lv.phase !== 'independent' && ['find', 'tool', 'do', 'bin', 'tell'].includes(stage));
+  help.hidden = !(S.asked > 0 && lv.phase !== 'independent' && ['find', 'tool', 'do', 'bin', 'tell'].includes(stage));
   help.textContent = help.hidden ? '' : helpFor(S);
   const tools = $('tools'); tools.replaceChildren();
   if (clueOn) { btn('listen', 'tool ga-button', t('ui.listen'), tools); btn('slow', 'tool ga-button', t('ui.slow'), tools); }
-  if (ids.has('help')) btn('help', 'tool ga-button', t(lv.hidden ? 'ui.showText' : 'ui.help'), tools);
+  if (ids.has('help') && stage !== 'tell') btn('help', 'tool ga-button', t(lv.hidden ? 'ui.showText' : S.asked ? 'ui.helpMore' : 'ui.help'), tools);
 
   const panel = $('panel'); panel.replaceChildren(); panel.hidden = true;
   const card = (cls) => { panel.hidden = false; panel.className = cls; };
@@ -780,28 +884,31 @@ function render() {
     card('middle over');
     const h = document.createElement('h2'); h.textContent = t(`intro.title.L${lv.n}`); panel.append(h);
     p((S.li === 0 && nickname ? t('greet.start', { name: nickname }) + ' ' : '') + t(`intro.L${lv.n}`)).dataset.gaGoal = 'intro';
-    p(t(`intro.how.${lv.who}`), 'how');
+    if (lv.n === 4) p(t('intro.eg.L4'), 'how');
+    p(t(`intro.how.${lv.n === 2 ? 'L2' : lv.who}`), 'how');
   } else if (stage === 'right' || stage === 'wrong') {
     card(`middle over ${stage}`);
     const h = document.createElement('h2'); h.textContent = t(stage === 'right' ? 'fb.title.right' : 'fb.title.wrong'); panel.append(h);
     const msg = p(t(S.last.key, vars(S.last.vars))); if (lastAction) msg.dataset.gaConfirmed = lastAction;
-    if (stage === 'right' && S.clean < R.need(S)) p(t(S.hint > 0 ? 'fb.oneMore' : 'fb.oneMoreAlone'), 'how');
+    if (stage === 'right' && lv.n === 5 && S.last.key.startsWith('fb.ok.L5')) p(t(`camper.done.${R.variant(S)}`), 'camper').lang = 'en';
+    if (stage === 'right' && !lv.task && !S.more && S.clean < R.need(S)) p(t(S.hint > 0 ? 'fb.oneMore' : 'fb.oneMoreAlone'), 'how');
   } else if (stage === 'tell') {
     card('tell');
-    p(t(lv.task ? `tell.L${lv.n}` : `tell.${R.variant(S)}`));
+    if (lv.n === 5) p(t('camper.ask'), 'camper').lang = 'en';
+    p(t(lv.task ? `tell.L${lv.n}` : S.alt ? 'tell.alt' : `tell.${R.variant(S)}`));
     p(sentenceFor(S), 'said-clue').lang = 'en';
     if (!lv.task && S.li === 3 && R.variant(S) === 'litter') p(t('hud.litter', { done: R.LITTER.length, total: R.LITTER.length }));
     else { let done = 0, total = 1; if (lv.task) { total = R.steps(S).length; done = S.step; } else { const w = R.FIX[R.variant(S)].works.length, bin = R.variant(S) === 'litter' ? R.LITTER.length : 0; total = 2 + w + bin; done = total - 1; } p(t('hud.steps', { done, left: total - done })); }
     const words = R.sentence(S).words;
     const line = document.createElement('div'); line.className = 'line'; line.lang = 'en';
-    line.textContent = S.said.length ? `${R.sentenceText(words, S.said)}${S.said.length === (lv.task ? R.step(S).answer.length : R.FIX[R.variant(S)].answer.length) ? '.' : ' …'}` : '…'; panel.append(line);
+    line.textContent = S.said.length ? `${R.sentenceText(words, S.said)}${S.said.length === R.sentence(S).answer.length ? '.' : ' …'}` : '…'; panel.append(line);
     const row = document.createElement('div'); row.className = 'row'; panel.append(row);
     for (const i of lv.task ? R.layout(S).words[S.step] : R.layout(S).words) { const b = btn(`word-${i}`, 'btn word ga-button', words[i], row); b.lang = 'en'; if (S.said.includes(i)) b.remove(); }
     const row2 = document.createElement('div'); row2.className = 'row'; panel.append(row2);
     if (ids.has('undo')) btn('undo', 'btn ga-button', t('ui.undo'), row2);
     if (ids.has('say')) { const b = btn('say', 'btn go ga-button', t('ui.say'), row2); b.dataset.gaPrompt = 'say'; }
     if (ids.has('help')) btn('help', 'btn ga-button', t('ui.help'), row2);
-    if (S.hint > 0) p(help.textContent, 'how');
+    if (help.textContent) p(help.textContent, 'how');
   } else if (stage === 'done') {
     card('middle');
     const h = document.createElement('h2'); h.textContent = t('ending.title'); panel.append(h);
@@ -869,7 +976,16 @@ function onStep(action) {
   else if (S.stage === 'wrong') chime([233, 196]);
   relay(S.events); save();
   near = null; E?.kit.rim(null);
+  const piece = E && S.li === 3 && id.startsWith('bin-') && S.stage !== 'wrong' ? R.layout(S).sort[S.sorted - 1] : null;
+  if (E && S.li === 3 && id === 'pour') scene.pouring = true;
   arrange(); render();
+  if (E && S.li === 3) {
+    if (id === 'pour') { const run = show.pourAnim(E, scene.fxList); if (run) animate(3.6, (x) => { run(x); if (x >= 3.6) { scene.pouring = false; for (const f of scene.fxList.slice()) if (f.id === 'steam') { E.fx.remove(f.e); scene.fxList.splice(scene.fxList.indexOf(f), 1); } } }); }
+    if (piece) { const kind = { bottle: 'litterBottle', can: 'litterCan', newspaper: 'newspaper', jar: 'jar' }[piece], bin = E.kit.get(`bin-${id.slice(4)}`); if (bin) animate(.75, show.dropAnim(E, kind, bin.pos.toArray())); }
+    // iş bitince sonuç iki saniye yalnız kalır, sonra cümle panosu gelir
+    if (S.stage === 'tell' && (id === 'pour' || id.startsWith('plant-') || piece)) { scene.hold = id === 'pour' ? 2.4 : 1.8; document.documentElement.dataset.result = '1'; }
+  }
+  if (S.stage === 'right' && R.level(S).n === 5 && id === 'say') say(t(`camper.done.${R.variant(S)}`), .88);
   if (['find', 'tool'].includes(S.stage) && (id === 'ready' || id === 'again' || id === 'next')) say(sentenceFor(S));
 }
 function chime(notes) {

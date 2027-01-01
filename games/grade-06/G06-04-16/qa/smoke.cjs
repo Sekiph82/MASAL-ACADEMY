@@ -93,7 +93,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
     }
     // ------------------------------------------------------------ sincap: dal yolundan kendi yürür ve sıçrar (yerine konmaz)
     const C = await import(pathToFileURL(path.join(root, 'course.js')).href), { limbAxis } = await import(pathToFileURL(path.join(root, 'forest/world.js')).href);
-    const sq = () => page.evaluate(() => { const E = window.__WX__.engine, p = E.player, f = p.f, u = p.up; return { c: p.c.toArray(), f: f.toArray(), up: u.toArray(), grounded: p.grounded, fell: !document.getElementById('fell').hidden, whirl: !document.getElementById('whirl').hidden }; });
+    const sq = () => page.evaluate(() => { const E = window.__WX__.engine, p = E.player, f = p.f, u = p.up; return { c: p.c.toArray(), f: f.toArray(), up: u.toArray(), grounded: p.grounded, fell: !document.getElementById('fell').hidden, whirl: !document.getElementById('whirl').hidden, wind: !document.getElementById('wind').hidden }; });
     const nearIdx = (pts, c) => pts.reduce((b, p, i) => { const d = Math.hypot(p[0] - c[0], p[1] - c[1]); return d < b[1] ? [i, d] : b; }, [0, 1e9]);
     const line = (key, part) => C.line(C.PATHS[key][part], .06, .06).p;
     /** Sincap hangi ağaç yolunda? (yuvada: null) */
@@ -127,6 +127,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
         const s = await sq(), w = wps[i];
         if (Date.now() - told > 20000) { told = Date.now(); const q = await page.evaluate(() => [window.__WX__.near?.action || null, window.__WX__.focus.on]); console.error('dal', i, '/', wps.length, s.c.map((v) => v.toFixed(2)).join(), '→', w.p.map((v) => v.toFixed(2)).join(), s.grounded, q.join()); }
         if (s.fell) { await up(); return 'fell'; }
+        if (s.wind && s.grounded) { await up(); await page.waitForTimeout(300); continue; } // rüzgârda çocuk durur
         const want = w.p.map((v, k) => v - s.c[k]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], flat = want.map((v, k) => v - s.up[k] * dot(want, s.up));
         const cr = [s.f[1] * flat[2] - s.f[2] * flat[1], s.f[2] * flat[0] - s.f[0] * flat[2], s.f[0] * flat[1] - s.f[1] * flat[0]];
         const err = Math.atan2(dot(cr, s.up), dot(s.f, flat)), hd = Math.hypot(want[0], want[1]);

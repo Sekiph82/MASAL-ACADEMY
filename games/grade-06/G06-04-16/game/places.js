@@ -12,7 +12,7 @@ export const LIMB_S = [1.0, 1.55, 2.1, 2.65, 3.2, 3.75]; // sonraki görevlerde 
 /** Dalın üstünde duran bir nesnenin ayak noktası. */
 export const onLimb = (s) => { const [x, y, z] = limbAxis(s); return [x, y, z + limbR(s) - .004]; };
 /** Toplanacak çöplerin yerleri: ipucundaki yer sözleriyle bulunur. Kutunun (jar) yeri devrik kütüğün üstü. */
-export const LITTER_AT = { bottle: [10.4, -4.4], can: [-8.6, .4], paper: [5.3, 12.6], tent: [4.6, 14.0] };
+export const LITTER_AT = { bottle: [10.4, -4.4], can: [-8.6, .4], paper: [7.7, 10.2], tent: [9.6, 10.4] };
 export const BIN_VIEW = { from: [.9, 1.3], to: [3.6, 1.9] };
 
 /**

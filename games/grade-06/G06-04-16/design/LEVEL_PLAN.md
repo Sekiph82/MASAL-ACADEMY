@@ -27,3 +27,11 @@ Sayım: **20 farklı görev** (her satır başka bir iş). Tekrarlar (aynı böl
 
 Uygulamada plandan farklar: L06 iki eşyayı sırayla değil istediği sırada alır (çanta çizimi yok, eşya kaybolur); L08 dört kamp yeri (yaprak, su, genç ağaç, taş); L04 dört alet ve dört kutu (el feneri ve metal kutusu eklendi); L12 dört levhadan birini eline alır, dört yerden birine diker; L13 ve L15 dört sorundan birini bulur, dört aletten birini alır, işi kendisi yapar (musluk/ateş/çöp/kesik ağaç) ve cümleyi kurar; L14 dört atıktan birini dört kutudan/saksıdan birine götürür; L16 dört levha (sessizlik, yol, yuva, besleme) ve her ipucunun tek doğru levhası vardır; L18 dört şeyden rahatsız edeni kendisi durdurur; L19 dört başlık ve altı öneriden poster diker; L17 bilgi tablosu yerine ipucu kartındaki not okunur; L19 posteri ormana dikili levhalardan kurar, yazma yoktur; L18 yazmak yerine parçalarla cümle kurar.
 Zayıf yan: sözcük listesi ve İngilizce cümleler öğretmenle doğrulanmalı. 154–161 (konuşma/yazma üretimi) kısmen: makine konuşma puanlamaz.
+
+## 2027-01-01 — L1–L5 ikinci inceleme sonrası (oyundaki hâl; yukarıdaki tabloyla ayrıştığı yerde bu geçerli)
+
+- **Sonuç görüntüsü (ortak):** iş bitince kamera işin başında kalır, sonuç ~2 sn yalnız izlenir, sonra pano gelir; doğru/yanlış kartında da görünür (`game/show.js`, `resultView`).
+- **L1:** bul ve al. Türkçe yardım yalnız istenince, iki kademe: önce yer sözü, sonra eşya sözü.
+- **L2:** iz sürme **süzülerek**: ağaca dön, «Süzül», rüzgâra karşı parmağı ters sürükle; dengelemezse düşer. Yanlıştan sonra yalnız kaçan adım, yeni ipucuyla; bir yardımlı + bir yardımsız doğru.
+- **L4:** üç sorun yeri birlikte durur, yeri cümle belirler; yanlış yere iş yapılırsa ayrı kart. Cümle yanlışında aynı cümle + yeni bir yasak cümlesi. Her yanlış türünün ayrı nedeni (must/mustn’t, fiil biçimi, a/an, yer sözü, içerik, sıra). Bölümden önce should/must/mustn’t örneği.
+- **L5:** notu **rüzgârda** taşır (uyarı gelince dur; yürürsen not uçar), kampçıyla İngilizce konuşur; karar yalnız must/mustn’t değil, fiil ve içerik çeldiricili.

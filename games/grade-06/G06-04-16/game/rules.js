@@ -10,10 +10,26 @@
   const TOOLS = ['bag', 'bucket', 'sapling', 'torch'];
   // cümle parçaları küçük harfle; baştaki `answer` sayısı kadarı cümlenin kendisi, gerisi gerçek hatalardan yanlış parçalar
   const FIX = {
-    litter: { tool: 'bag', works: ['collect-1', 'collect-2', 'collect-3', 'collect-4'], words: ['we should', 'put', 'the litter', 'in the bins', 'puts', 'putting', 'under the bins', 'a litter', 'we mustn’t'], answer: [0, 1, 2, 3] },
-    fire: { tool: 'bucket', works: ['pour'], words: ['we must', 'put out', 'the fire', 'we mustn’t', 'puts out', 'some fire', 'a water'], answer: [0, 1, 2] },
-    stumps: { tool: 'sapling', works: ['plant-1', 'plant-2', 'plant-3'], words: ['we should', 'plant', 'new trees', 'planting', 'plants', 'a new trees', 'we mustn’t'], answer: [0, 1, 2] },
+    litter: { tool: 'bag', works: ['collect-1', 'collect-2', 'collect-3', 'collect-4'], words: ['we should', 'put', 'the litter', 'in the bins', 'puts', 'putting', 'under the bins', 'a litter', 'we mustn’t'], answer: [0, 1, 2, 3],
+      alt: { words: ['we mustn’t', 'drop', 'litter', 'in the forest', 'we should', 'drops', 'a litter', 'under the forest'], answer: [0, 1, 2, 3] } },
+    fire: { tool: 'bucket', works: ['pour'], words: ['we must', 'put out', 'the fire', 'we mustn’t', 'puts out', 'some fire', 'a water'], answer: [0, 1, 2],
+      alt: { words: ['we mustn’t', 'leave', 'a fire burning', 'we must', 'leaves', 'a water burning'], answer: [0, 1, 2] } },
+    stumps: { tool: 'sapling', works: ['plant-1', 'plant-2', 'plant-3'], words: ['we should', 'plant', 'new trees', 'planting', 'plants', 'a new trees', 'we mustn’t'], answer: [0, 1, 2],
+      alt: { words: ['we mustn’t', 'cut down', 'young trees', 'we should', 'cuts down', 'a young trees'], answer: [0, 1, 2] } },
   };
+  /** Cümle kurma hatasının türü: her tür ayrı kartla anlatılır. */
+  const VERBS = ['puts', 'putting', 'puts out', 'planting', 'plants', 'lights', 'to light', 'takes', 'taking', 'feeds', 'drops', 'leaves', 'cuts down'];
+  const ARTICLES = ['a litter', 'some fire', 'a water', 'a new trees', 'an animals', 'a water burning', 'a young trees'];
+  function diagnose(words, answer, said) {
+    const bad = said.filter((i) => !answer.includes(i)).map((i) => words[i]);
+    const modal = bad.find((w) => /^(we|you) (must|mustn’t|should)$/.test(w));
+    if (modal) return { kind: /mustn/.test(words[answer[0]]) ? 'needNot' : /must$/.test(words[answer[0]]) ? 'needMust' : 'needShould', bad: modal, good: words[answer[0]] };
+    for (const [kind, list] of [['verb', VERBS], ['article', ARTICLES]]) { const w = bad.find((x) => list.includes(x)); if (w) return { kind, bad: w }; }
+    const place = bad.find((w) => /^under /.test(w));
+    if (place) return { kind: 'place', bad: place };
+    return bad.length ? { kind: 'content', bad: bad[0] } : { kind: 'order', bad: '' };
+  }
+  const SITE_DECOYS = ['fire', 'stumps', 'litter'];
   // yerden toplanan dört çöp (collect-1..4 sırasıyla) ve her birinin kutusu
   const LITTER = ['bottle', 'can', 'newspaper', 'jar'];
   const BIN_OF = { bottle: 'plastic', can: 'metal', newspaper: 'paper', jar: 'glass' };
@@ -65,10 +81,10 @@
   const ideas = (title, good) => [lift(TITLES, title, 'E_MATCH'), board(1), Object.assign(any(SUGGEST, good, 'E_MATCH', null, 'ui.lift'), { carry: true }), board(2), Object.assign(any(SUGGEST, good, 'E_MATCH', null, 'ui.lift'), { carry: true }), board(3)];
   const finale = (item, problem, words, answer) => [p(['torch', 'compass', 'rope', 'flask'], item, 'E_THING', 'squirrel'), p(['fire', 'litter', 'river', 'stumps'], problem, 'E_PROBLEM', 'jay', 'ui.report'), say(words, answer, 'E_SENTENCE', 'human')];
   const TASKS = {
-    2: { who: 'squirrel', mode: 'day', variants: { a: trail(['river', 'tent', 'oak']), b: trail(['tent', 'oak', 'river']), c: trail(['oak', 'river', 'tent']) } },
-    5: { who: 'squirrel', mode: 'day', variants: {
-      a: message('river', 'tent', ['you mustn’t', 'light', 'a fire here', 'you must', 'lights', 'to light']),
-      b: message('oak', 'oak', ['you must', 'take', 'your litter home', 'you mustn’t', 'taking', 'takes']),
+    2: { who: 'squirrel', mode: 'day', drill: true, variants: { a: trail(['river', 'tent', 'oak']), b: trail(['tent', 'oak', 'river']), c: trail(['oak', 'river', 'tent']) } },
+    5: { who: 'squirrel', mode: 'day', drill: true, variants: {
+      a: message('river', 'tent', ['you mustn’t', 'light', 'a fire here', 'you must', 'lights', 'feed']),
+      b: message('oak', 'oak', ['you must', 'take', 'your litter home', 'you mustn’t', 'taking', 'drop']),
       c: message('river', 'oak', ['you mustn’t', 'feed', 'the animals', 'you must', 'feeds', 'an animals']) } },
     6: { who: 'squirrel', mode: 'night', variants: { a: two('tent', 'torch'), b: two('rod', 'bucket'), c: two('paper_map', 'flask') } },
     7: { who: 'squirrel', mode: 'fog', fixed: true, variants: Object.fromEntries(['behind', 'between', 'under', 'on'].map((x) => [x, [p(PREP, x, 'E_PREP')]])) },
@@ -132,7 +148,8 @@
   const optsOf = (S) => step(S).opts.filter((o) => step(S).keep || !S.done_work.includes(o));
   const rightOf = (S) => step(S).ans.filter((o) => step(S).keep || !S.done_work.includes(o));
   const whoOf = (S) => (level(S).task && step(S).who) || level(S).who;
-  const sentence = (S) => (level(S).task ? step(S) : FIX[variant(S)]);
+  const sentence = (S) => (level(S).task ? step(S) : S.alt ? FIX[variant(S)].alt : FIX[variant(S)]);
+  const drills = (S) => !!(level(S).task && TASKS[level(S).n].drill);
   const stageFor = (S) => (step(S).words ? 'tell' : 'find');
 
   /** Bu turda nesnelerin hangi yerde durduğu (yer sırası her denemede değişir). */
@@ -145,7 +162,7 @@
       return out;
     }
     if (S.li === 3) {
-      const f = FIX[variant(S)], wrong = shuffle(t, f.words.map((_, i) => i).slice(f.answer.length)).slice(0, 2);
+      const f = sentence(S), wrong = shuffle(t, f.words.map((_, i) => i).slice(f.answer.length)).slice(0, 3);
       return { tools: shuffle(t, TOOLS), bins: shuffle(t, BINS), sort: shuffle(t, LITTER), words: shuffle(t, f.answer.concat(wrong)) };
     }
     return {};
@@ -185,13 +202,13 @@
     S.glow = !!hint && (S.wrongs[S.li] || 0) >= 2 && S.li < 3 && !['independent', 'transfer', 'exam', 'assessment'].includes(level(S).phase);
     if (level(S).task) S.glow = false;
     S.hint = S.glow ? 2 : hint ? 1 : 0;
-    S.done_work = []; S.said = []; S.last = null; S.step = 0; S.sorted = 0; S.back = null;
+    S.done_work = []; S.said = []; S.last = null; S.step = 0; S.sorted = 0; S.back = null; S.asked = 0; S.drill = 0; S.more = null; S.alt = false;
     S.stage = level(S).task ? stageFor(S) : S.li === 3 ? 'tool' : 'find';
     S.round += 1;
     if (hint) emit(S, 'hint_used', { levelId: level(S).id, taskId: taskId(S), hintLevel: S.hint });
   }
   function startLevel(S, li) {
-    S.li = li; S.vi = 0; S.step = 0; S.clean = 0; S.sorted = 0; S.back = null; S.stage = 'intro'; S.hint = 0; S.glow = false; S.done_work = []; S.said = []; S.last = null; S.round += 1;
+    S.li = li; S.vi = 0; S.step = 0; S.clean = 0; S.sorted = 0; S.back = null; S.asked = 0; S.drill = 0; S.more = null; S.alt = false; S.stage = 'intro'; S.hint = 0; S.glow = false; S.done_work = []; S.said = []; S.last = null; S.round += 1;
     emit(S, 'level_started', { levelId: level(S).id, phase: level(S).phase });
   }
 
@@ -204,7 +221,7 @@
 
   const RULES = {
     LEVELS, ERROR_TO_LEVEL, CAMP, PROBLEMS, BINS, TOOLS, FIX, TASKS, step, steps, whoOf, sentence,
-    level, variant, layout, candidates, target, taskId, choices, need, LITTER, BIN_OF, litterNow, sentenceText,
+    level, variant, layout, candidates, target, taskId, choices, need, LITTER, BIN_OF, litterNow, sentenceText, diagnose, drills, SITE_DECOYS,
     /** Kayıttan dönüş: sağlam kısım korunur, bozuk kısım o bölümün başından kurulur; hiç sağlam şey yoksa null. */
     restoreState(snap, fresh) {
       if (!snap || typeof snap !== 'object' || !Array.isArray(snap.order) || !Number.isInteger(snap.li) || snap.li < 0 || snap.li >= LEVELS.length) return null;
@@ -214,7 +231,7 @@
       const order = LEVELS.map((_, i) => (good(snap.order[i], i) ? snap.order[i].slice() : fresh.order[i]));
       const num = (x) => Number.isInteger(x) && x >= 0;
       const STAGES = ['intro', 'find', 'tool', 'do', 'bin', 'tell', 'right', 'wrong', 'done'];
-      const whole = good(snap.order[snap.li], snap.li) && STAGES.includes(snap.stage) && num(snap.vi) && num(snap.step) && num(snap.clean) && num(snap.sorted) && num(snap.round) && num(snap.hint)
+      const whole = snap.ver === 2 && good(snap.order[snap.li], snap.li) && STAGES.includes(snap.stage) && num(snap.vi) && num(snap.step) && num(snap.clean) && num(snap.sorted) && num(snap.round) && num(snap.hint)
         && list(snap.done_work) && list(snap.said) && list(snap.events) && list(snap.solved) && ((snap.stage !== 'right' && snap.stage !== 'wrong') || typeof snap.last?.key === 'string');
       const keep = { order, shuffleSeed: num(snap.shuffleSeed) ? snap.shuffleSeed : fresh.shuffleSeed, tried: obj(snap.tried), missed: obj(snap.missed), wrongs: obj(snap.wrongs), errors: obj(snap.errors),
         solved: list(snap.solved) ? snap.solved.filter((x) => typeof x === 'string') : [], done: snap.done === true && snap.stage === 'done', reading: snap.reading === true };
@@ -230,7 +247,7 @@
       const S = {
         order: LEVELS.map((l) => shuffle(t, l.variants)), shuffleSeed: Math.floor(t.rand() * 1e9),
         li: 0, vi: 0, step: 0, stage: 'intro', hint: 0, done_work: [], said: [], last: null, round: 0,
-        clean: 0, sorted: 0, back: null, reading: false, tried: {}, missed: {}, wrongs: {}, glow: false, errors: {}, solved: [], events: [], done: false,
+        clean: 0, sorted: 0, back: null, asked: 0, drill: 0, more: null, alt: false, ver: 2, reading: false, tried: {}, missed: {}, wrongs: {}, glow: false, errors: {}, solved: [], events: [], done: false,
       };
       startLevel(S, 0);
       return S;
@@ -248,17 +265,21 @@
         if (S.said.length === step(S).answer.length) add('say');
       }
       else if (s === 'tool') for (const k of TOOLS) add(`tool-${k}`);
-      else if (s === 'do') { for (const w of FIX[variant(S)].works) if (!S.done_work.includes(w)) add(w); }
+      else if (s === 'do') {
+        for (const w of FIX[variant(S)].works) if (!S.done_work.includes(w)) add(w);
+        if (!S.done_work.length) for (const p of SITE_DECOYS) if (p !== variant(S)) add(`try-${p}`);
+      }
       else if (s === 'bin') for (const b of BINS) add(`bin-${b}`);
       else if (s === 'tell') {
         for (const i of layout(S).words) if (!S.said.includes(i)) add(`word-${i}`);
         if (S.said.length) add('undo');
-        if (S.said.length === FIX[variant(S)].answer.length) add('say');
+        if (S.said.length === sentence(S).answer.length) add('say');
       } else if (s === 'right') add('next');
       else if (s === 'wrong') add('again');
       // Yardım: ilk iki bölümde istenince; sonraki bölümlerde yalnız o bölümde yanlış yapıldıysa.
       // bağımsız bölümlerde Türkçe yardım yok; sesli duyuruda 'yazıyı göster' de yardımdır
-      if (S.hint === 0 && ['find', 'tool', 'bin', 'tell'].includes(s) && lv.phase !== 'independent' && (lv.n <= 2 || lv.hidden || S.missed[S.li])) add('help');
+      // yardım hiçbir zaman kendiliğinden açılmaz: istenir. İlk bölümde iki kademeli (önce yer sözü, sonra eşya).
+      if (S.asked < (lv.n === 1 ? 2 : 1) && ['find', 'tool', 'bin', 'tell'].includes(s) && lv.phase !== 'independent' && (lv.n <= 2 || lv.hidden || S.missed[S.li])) add('help');
       add('listen', { idle: true });
       // ses yoksa ya da kapalıysa sesli duyuru okunur: yardım sayılmaz, bölüm geçilebilir
       if (lv.hidden && !S.reading && ['find', 'tool', 'do', 'bin', 'tell'].includes(s)) add('nosound'); // boş eylem yalnız 'listen' (doğrulayıcı her adımda tek boş eylem ister)
@@ -271,25 +292,29 @@
       if (id === 'listen' || id === 'slow') return;
       if (id === 'nosound') { S.reading = true; return; }
       if (id === 'ready') { setup(S, false); return; }
-      if (id === 'help') { S.hint = 1; emit(S, 'hint_used', { levelId: level(S).id, taskId: taskId(S), hintLevel: 1 }); return; }
+      if (id === 'help') { S.asked += 1; S.hint = Math.max(1, S.hint); emit(S, 'hint_used', { levelId: level(S).id, taskId: taskId(S), hintLevel: 1 }); return; }
       const v = variant(S);
       if (level(S).task && (id.startsWith('take-') || id === 'say')) {
         const s = step(S), code = s.code;
+        const advance = (key, vars) => {
+          if (S.drill > 1) { S.drill -= 1; S.more = 'step'; S.stage = 'right'; S.last = { ok: true, key: 'fb.ok.again', vars, code: null }; return; }
+          S.drill = 0;
+          if (S.step + 1 < steps(S).length) { S.step += 1; S.said = []; S.hint = 0; S.asked = 0; S.stage = stageFor(S); }
+          else { S.stage = 'right'; S.last = { ok: true, key, vars, code: null }; }
+        };
+        const fail = (key, vars) => { S.back = S.stage; S.stage = 'wrong'; S.last = { ok: false, key, vars, code }; if (drills(S)) S.drill = 2; };
         if (id === 'say') {
           const ok = S.said.join(',') === s.answer.join(','), text = sentenceText(s.words, S.said);
-          const form = S.said.some((i) => !s.answer.includes(i));
           attempt(S, `say-${S.step + 1}`, ok, code, text);
-          if (!ok) { S.back = S.stage; S.stage = 'wrong'; S.last = { ok: false, key: form ? 'fb.miss.word' : 'fb.miss.order', vars: { text }, code }; }
-          else if (S.step + 1 < steps(S).length) { S.step += 1; S.said = []; S.hint = 0; S.stage = stageFor(S); }
-          else { S.stage = 'right'; S.last = { ok: true, key: `fb.ok.L${level(S).n}.${v}`, vars: { text }, code: null }; }
+          if (!ok) { const d = diagnose(s.words, s.answer, S.said); fail(`fb.miss.${d.kind}`, { text, bad: d.bad, good: d.good }); }
+          else advance(`fb.ok.L${level(S).n}.${v}`, { text });
           return;
         }
         const pick = id.slice(5), ok = rightOf(S).includes(pick);
         attempt(S, `pick-${S.step + 1}`, ok, code, pick);
-        if (!ok) { S.back = S.stage; S.stage = 'wrong'; S.last = { ok: false, key: `fb.miss.${code}`, vars: { pick }, code }; return; }
+        if (!ok) { fail(`fb.miss.${code}`, { pick }); return; }
         S.done_work.push(pick);
-        if (S.step + 1 < steps(S).length) { S.step += 1; S.hint = 0; S.stage = stageFor(S); }
-        else { S.stage = 'right'; S.last = { ok: true, key: `fb.ok.L${level(S).n}.${v}`, vars: { pick }, code: null }; }
+        advance(`fb.ok.L${level(S).n}.${v}`, { pick });
         return;
       }
       if (id.startsWith('take-')) {
@@ -306,6 +331,10 @@
         attempt(S, `bin-${S.sorted + 1}`, ok, 'E_BIN', `${item}>${bin}`);
         if (ok) { S.sorted += 1; S.hint = 0; if (S.sorted === LITTER.length) S.stage = 'tell'; }
         else { S.back = S.stage; S.stage = 'wrong'; S.last = { ok: false, key: 'fb.miss.bin', vars: { bin, item }, code: 'E_BIN' }; }
+      } else if (id.startsWith('try-')) {
+        const site = id.slice(4);
+        attempt(S, 'site', false, 'E_SOLUTION', site);
+        S.back = S.stage; S.stage = 'wrong'; S.last = { ok: false, key: 'fb.miss.site', vars: { here: site, problem: v }, code: 'E_SOLUTION' };
       } else if (FIX[v] && FIX[v].works.includes(id) && S.stage === 'do') {
         S.done_work.push(id);
         if (S.done_work.length === FIX[v].works.length) S.stage = v === 'litter' ? 'bin' : 'tell';
@@ -314,19 +343,26 @@
         if (S.said.length < sentence(S).answer.length) S.said.push(i);
       } else if (id === 'undo') S.said.pop();
       else if (id === 'say') {
-        const ok = S.said.join(',') === FIX[v].answer.join(',');
-        const text = sentenceText(FIX[v].words, S.said);
-        // yanlış fiil biçimi ile yanlış sıra ayrı anlatılır
-        const form = S.said.some((i) => !FIX[v].answer.includes(i));
-        judge(S, ok, 'sentence', 'E_SENTENCE', text, ok ? `fb.ok.say.${v}` : form ? 'fb.miss.form' : 'fb.miss.order', { text });
+        const f = sentence(S), ok = S.said.join(',') === f.answer.join(','), text = sentenceText(f.words, S.said);
+        const d = ok ? null : diagnose(f.words, f.answer, S.said);
+        // cümlede yanlış yapıldıysa: aynı cümle yardımla, sonra yeni bir cümle yardımsız
+        if (ok && S.drill > 1) { attempt(S, 'sentence', true, 'E_SENTENCE', text); S.drill = 1; S.more = 'alt'; S.stage = 'right'; S.last = { ok: true, key: 'fb.ok.sayAgain', vars: { text }, code: null }; }
+        else { judge(S, ok, 'sentence', 'E_SENTENCE', text, ok ? `fb.ok.say.${S.alt ? 'alt' : v}` : `fb.miss.${d.kind}`, { text, bad: d?.bad, good: d?.good }); if (!ok) S.drill = 2; }
       } else if (id === 'again') {
+        // iz sürme ve not görevinde yalnız kaçırılan adım, yeni bir ipucuyla yinelenir
+        if (drills(S) && S.back) {
+          S.vi += 1; S.stage = stageFor(S); S.back = null; S.said = []; S.done_work = S.done_work.slice(0, S.step); S.last = null; S.hint = 1; S.asked = 0; S.round += 1;
+          emit(S, 'hint_used', { levelId: level(S).id, taskId: taskId(S), hintLevel: 1 });
+        } else
         // yapılmış iş varsa yalnız yanlış adım yinelenir; bütün görev baştan başlamaz
         if (S.back && (S.step > 0 || S.sorted > 0 || S.done_work.length > 0 || S.back === 'tell')) {
           S.stage = S.back; S.back = null; S.said = []; S.last = null; S.hint = 1; S.round += 1;
           emit(S, 'hint_used', { levelId: level(S).id, taskId: taskId(S), hintLevel: 1 });
         } else { S.vi += 1; setup(S, true); }
       } else if (id === 'next') {
-        if (S.clean < need(S)) { S.vi += 1; const keep = S.clean; setup(S, false); S.clean = choices(S) < 3 ? keep : 0; return; } // yeterince yardımsız doğru yok: yeni ipucu
+        if (S.more === 'step') { S.more = null; S.vi += 1; S.said = []; S.done_work = S.done_work.slice(0, S.step); S.hint = 0; S.asked = 0; S.last = null; S.round += 1; S.stage = stageFor(S); return; }
+        if (S.more === 'alt') { S.more = null; S.alt = true; S.said = []; S.hint = 0; S.asked = 0; S.last = null; S.stage = 'tell'; return; }
+        if (!drills(S) && S.clean < need(S)) { S.vi += 1; const keep = S.clean; setup(S, false); S.clean = choices(S) < 3 ? keep : 0; return; } // yeterince yardımsız doğru yok: yeni ipucu
         const lv = level(S), r = S.tried[S.li] || { correct: true, independent: false };
         S.solved.push(lv.id);
         emit(S, 'level_completed', { levelId: lv.id, phase: lv.phase, tasksTotal: 1, tasksCorrect: r.correct ? 1 : 0, tasksIndependentCorrect: r.independent ? 1 : 0 });
@@ -343,6 +379,7 @@
       if (a.id.startsWith('take-')) return k(level(S).task ? rightOf(S).includes(a.id.slice(5)) : a.id.slice(5) === target(S));
       if (a.id.startsWith('tool-')) return k(a.id.slice(5) === FIX[variant(S)].tool);
       if (a.id.startsWith('bin-')) return k(a.id === `bin-${BIN_OF[litterNow(S)]}`);
+      if (a.id.startsWith('try-')) return k(false);
       if (a.id === 'say') return k(S.said.join(',') === sentence(S).answer.join(','));
       return [];
     },

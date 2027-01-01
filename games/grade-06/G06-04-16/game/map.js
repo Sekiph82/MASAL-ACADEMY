@@ -12,7 +12,7 @@ export function mapView({ el, trees, log, say, t }) {
   const art = {}; let last = null;
   for (const n of NAMES) { const i = new Image(); i.onload = () => { if (last && !el.hidden) draw(last); }; i.src = `art/map_${n}.webp`; art[n] = i; }
   // ad düğmeleri yerlerin yanında; çizgiyle yere bağlanır
-  const OFFSET = { nest: [-3.6, -2.6], log: [3.2, 2.4], river: [-3.4, -1.6], tent: [-4.2, 0] };
+  const OFFSET = { nest: [-3.6, -2.6], log: [3.2, 2.4], river: [-3.4, -1.6], tent: [2.8, 1.4] };
   let picked = '';
   for (const p of list) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'place'; b.lang = 'en'; b.textContent = p.name; b.dataset.place = p.id;
@@ -56,9 +56,14 @@ export function mapView({ el, trees, log, say, t }) {
       const big = tree.kind < 3, size = unit * (big ? 1.7 : .9) * tree.s;
       sprite(big ? 'oak' : 'tree', x, y - size * .28, size);
     }
-    // yuva ağacı
+    // yaşlı meşe (yuva ağacı): en büyük ağaç; kovuğunun ağzı sağa bakar, «arkası» bu yüzden sol yanıdır
     const [nx, ny] = P([0, 0]);
-    sprite('nest', nx, ny - unit * .7, unit * 2.5);
+    sprite('nest', nx, ny - unit * 1.2, unit * 4.6);
+    c.font = '800 18px Atkinson, sans-serif'; c.textAlign = 'left'; c.lineWidth = 5; c.strokeStyle = PAPER; c.strokeText(t('map.oakFront'), nx + unit * 1.2, ny - unit * 2.1); c.fillStyle = INK; c.fillText(t('map.oakFront'), nx + unit * 1.2, ny - unit * 2.1); c.textAlign = 'center';
+    // çadır: ormandaki gibi üçgen bir çadır
+    const [tx, ty] = P(places(log).find((p) => p.id === 'tent').at), k = unit * 1.15;
+    const tri = (pts, fill) => { c.beginPath(); pts.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](tx + a * k, ty + b * k)); c.closePath(); c.fillStyle = fill; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke(); };
+    tri([[-1.1, .35], [0, -1.15], [1.1, .35]], '#d9772f'); tri([[-.34, .35], [0, -.55], [.34, .35]], '#5a3314');
     // sincabın dal yolları: kahverengi çizgi, boşluk olan yerde kesik; uçlarında büyük ağaçlar
     for (const key of Object.keys(PATHS)) {
       line(PATHS[key].near, unit * .34, '#7a5a34'); line(PATHS[key].far, unit * .34, '#7a5a34');

@@ -61,6 +61,7 @@ export class Squirrel {
     // boşluğu kaçırıp düşerken (dal yüksekliğinden çok aşağıda) görüntü yuvarlanır
     this.tumble = !this.grounded && this.high - this.c.z > 2.2 ? (this.tumble || 0) + real : 0;
     input.jump = false;
+    this.unjam(dt, push);
     this.camera(real, dt);
     if (this.tumble && !this.calm) this.quat.multiply(this.q.setFromEuler(new THREE.Euler(.55 * Math.sin(this.tumble * 6), 0, this.tumble * 5.2)));
   }
@@ -101,6 +102,22 @@ export class Squirrel {
   ahead() {
     let want = 0; if (this.speed > .25 && !this.den) { const p = this.p1 ??= new THREE.Vector3(), L = .06 + .13 * this.speed, v = this.a.copy(this.v).normalize(); p.copy(this.c).addScaledVector(v, L); const h = this.w.query(p); if (h.d < BODY && h.n.dot(v) < -.25 && !(this.r > 5 && h.r < 5 && Math.abs(h.ax.z) > .8 && !this.climbs(h, v))) { want = Math.min(1, (BODY - h.d) / L); this.crown(h, this.wall ??= new THREE.Vector3()); } }
     this.near = want;
+  }
+  // Caught in a fork: pushing, and not getting anywhere. Carry it on along the nearest trail ahead (always onto wood).
+  unjam(dt, push) {
+    if (!this.grounded || this.den || push < .5) { this.jam = 0; this.mark = null; return; }
+    (this.mark ||= this.c.clone()); this.jam = (this.jam || 0) + dt;
+    if (this.jam < 1.3) return;
+    if (this.c.distanceTo(this.mark) < .16) {
+      const d = this.p4 ??= new THREE.Vector3(); let best = null, bd = 9;
+      for (const q of this.trails || []) {
+        d.set(q[0] - this.c.x, q[1] - this.c.y, 0); const far = d.length();
+        if (far < .22 || far > .9 || Math.abs(q[2] - this.c.z) > .5 || d.dot(this.f) / far < .35 || far >= bd) continue;
+        best = q; bd = far;
+      }
+      if (best) { this.c.set(best[0], best[1], best[2] + BODY); this.v.set(0, 0, 0); this.up.copy(Z); this.settle(30); this.f.z = 0; this.f.addScaledVector(this.up, -this.f.dot(this.up)).normalize(); }
+    }
+    this.jam = 0; this.mark.copy(this.c);
   }
   leap(input) {
     if (this.den) return;
