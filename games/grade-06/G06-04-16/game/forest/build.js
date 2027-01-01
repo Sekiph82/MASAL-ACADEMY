@@ -24,6 +24,21 @@ function material(U, vs, fs, { uniforms = {}, defines = {}, side = THREE.DoubleS
   const depth = new THREE.ShaderMaterial({ uniforms: u, defines: { ...defines, DEPTH: 1 }, vertexShader: vs, fragmentShader: fs, side: THREE.DoubleSide });
   return { main, depth };
 }
+/** MASAL: arka ağzın tüneli: kabuğun dış yüzünden oyuk duvarına; dış kenarı kabuğa doğru açılır. */
+function backTunnel(v) {
+  const N = 40, outer = new Float32Array(N).fill(-.28), best = new Float32Array(N);
+  for (let i = 0; i < v.length; i += 3) {
+    if (v[i] > -.05) continue;
+    for (let a = 0; a < N; a++) { const t = a / N * Math.PI * 2, d = Math.hypot(v[i + 1] - .072 * Math.cos(t), v[i + 2] - 6.564 - .085 * Math.sin(t)); if (d < .03 && (!best[a] || v[i] < best[a])) { best[a] = v[i]; outer[a] = v[i]; } }
+  }
+  const rings = [[1.34, -.004], [1.09, .012], [1.07, .08], [1.08, -1]], P = [], U = [], I = [];
+  rings.forEach(([k, dx], j) => { for (let a = 0; a <= N; a++) { const t = a / N * Math.PI * 2, x = dx < -.5 ? -.035 : outer[a % N] + dx; P.push(x, .066 * k * Math.cos(t), 6.564 + .078 * k * Math.sin(t)); U.push(a / N * 2, j * .3); } });
+  for (let j = 0; j < rings.length - 1; j++) for (let a = 0; a < N; a++) { const p = j * (N + 1) + a, q = p + N + 1; I.push(p, p + 1, q, p + 1, q + 1, q); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.setIndex(I); g.computeVertexNormals();
+  g.setAttribute('c', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3), 1));
+  // tünel kabuğu kesen sınamanın dışında kalır (yarıçapı delikten büyük)
+  return g;
+}
 const SOFT_EDGE = /* glsl */`
 float edge(float a, float cut){ return clamp((a - cut)/max(fwidth(a), 1e-4) + .5, 0., 1.); }
 `;
@@ -164,6 +179,16 @@ bool sightCut(vec3 p){ if (uSightFrom.w <= 0.) return false; for (int i = 0; i <
 void main(){
   #ifdef TREE
   if (sightCut(vP)) discard;
+  #else
+  // MASAL: kovuğun arka ağzı: gövdede ve oyuk duvarında gerçek delik, içinden gün ışığı görünür
+  if (vP.x < -.04 && vP.x > -.6 && (abs(vN.z) < .8 || vP.z > 6.52)) {
+    float rim = length(vec2(vP.y/.066, (vP.z - 6.564)/.078)) + (vnoise(vP.yz*55.) - .5)*.07;
+    if (rim < 1. && length(vP.xy) > .03) discard;
+    // içten görülen gövde arka yüzü gök ışığı almaz (delikte gri-mavi parçalar çıkıyordu)
+    #ifndef HOLLOW
+    if (!gl_FrontFacing && length(uEye.xy) < .27 && abs(vP.z - 6.56) < .22 && length(vP.xy) < .45) { gl_FragColor = vec4(.045, .024, .012, 1.); return; }
+    #endif
+  }
   #endif
   vec3 N = normalize(vN);
   #ifdef HOLLOW
@@ -418,6 +443,7 @@ export function build(D, IMG, U, opts = {}) {
   const meshGeo = (n) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(D[n + '.v'], 3)); g.setAttribute('normal', new THREE.BufferAttribute(D[n + '.n'], 3)); if (D[n + '.u']) g.setAttribute('uv', new THREE.BufferAttribute(D[n + '.u'], 2)); if (D[n + '.c']) g.setAttribute('c', new THREE.BufferAttribute(D[n + '.c'], 1)); g.setIndex(new THREE.BufferAttribute(D[n + '.f'], 1)); return g; };
   const G = {}; const geo = (n) => (G[n] ??= meshGeo(n));
   add(geo('trunk'), heroWood, 'cn'); add(geo('limb'), heroWood, 'cn'); add(geo('land'), heroWood, 'cn'); add(geo('cavity'), hollow, 'n');
+  add(backTunnel(D['trunk.v']), hollow, 'n');
   const placed = D.placed, mat4 = (a) => new THREE.Matrix4().set(...a);
   const log = mat4(placed.log[1]); add(geo('land'), heroWood, 'cn', (m) => { const o = new THREE.Mesh(geo('land'), m); o.matrixAutoUpdate = false; o.matrix.copy(log); return o; });
   const homeM = new THREE.Matrix4().makeRotationZ(2.2).scale(TMP.set(.98, .98, .98)).setPosition(0, 0, 1.6), Mi = new THREE.Matrix4();

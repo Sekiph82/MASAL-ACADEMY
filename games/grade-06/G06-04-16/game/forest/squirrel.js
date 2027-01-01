@@ -57,11 +57,8 @@ export class Squirrel {
       this.stride += this.v.length() * dt; this.speed = this.v.length();
       if (input.jump) this.leap(input);
     }
-    // MASAL: yuvanın dip duvarına yürüyen sincap kovuğun arkasından yaşlı meşenin öbür dalına çıkar (kabuk ekranı doldurmaz,
-    // arkadaki ağaca giden yol yuvadan hemen bulunur). Süzülme bölümünde o dallar yoktur: sincap çıkışa döner.
-    if (this.den && my > .1 && this.c.x < .04 && this.f.x < -.2 && !this.w.noPaths) { this.place([-.55, .02, 6.62], [-1, 0, 0]); this.pitch = -.2; this.kind = 'moss'; }
     else {
-    if (this.den && my > .1 && this.c.x < .04 && this.f.x < -.2) this.out = true; if (!this.den || my <= .1 || this.f.x > .97) this.out = false; if (this.out) { const th = Math.atan2(this.f.y, this.f.x), d = Math.atan2(-this.c.y * 3, 1) - th, w = Math.atan2(Math.sin(d), Math.cos(d)), nx = th + Math.sign(w) * Math.min(Math.abs(w), 4 * real); /* ağzın ortasına */ this.f.set(Math.cos(nx), Math.sin(nx), 0); this.v.set(0, 0, 0); }
+    if (this.den && my > .1 && this.c.x < .04 && this.f.x < -.2 && this.w.noPaths) this.out = true; if (!this.den || my <= .1 || this.f.x > .97) this.out = false; if (this.out) { const th = Math.atan2(this.f.y, this.f.x), d = Math.atan2(-this.c.y * 3, 1) - th, w = Math.atan2(Math.sin(d), Math.cos(d)), nx = th + Math.sign(w) * Math.min(Math.abs(w), 4 * real); /* ağzın ortasına */ this.f.set(Math.cos(nx), Math.sin(nx), 0); this.v.set(0, 0, 0); }
     }
     if (!this.grounded) this.fly(dt);
     // boşluğu kaçırıp düşerken (dal yüksekliğinden çok aşağıda) görüntü yuvarlanır

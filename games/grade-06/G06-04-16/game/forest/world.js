@@ -62,6 +62,9 @@ export class World {
     if (l > 1e-6) { d1 = l - .05; nx = ox / l * Math.sign(bx); ny = oy / l * Math.sign(by); nz = oz / l * Math.sign(bz); } else { const m = Math.max(qx, qy, qz); d1 = m - .05; nx = m === qx ? Math.sign(bx) : 0; ny = m === qx ? 0 : m === qy ? Math.sign(by) : 0; nz = m === qx || m === qy ? 0 : Math.sign(bz); }
     const e = Math.hypot(y / .052, (z - 6.560) / .062) || 1e-6, dr = (e - 1) * .055; let ty = y / (.052 * .052), tz = (z - 6.560) / (.062 * .062); const tl = Math.hypot(ty, tz) || 1; ty /= tl; tz /= tl; const cut = Math.max(.18 - x, x - .44);
     let d2 = dr, mx = 0, my = ty, mz = tz; if (cut > dr) { d2 = cut; mx = x > .3 ? 1 : -1; my = mz = 0; }
+    // MASAL: arka ağız: kovuktan dalın geldiği yana çıkan ikinci delik
+    { const er = Math.hypot(y / .062, (z - 6.562) / .074) || 1e-6, br = (er - 1) * .064, bc = Math.max(-.46 - x, x - .02), bd = Math.max(br, bc);
+      if (bd < d2) { let by2 = y / (.062 * .062), bz2 = (z - 6.562) / (.074 * .074); const bl = Math.hypot(by2, bz2) || 1; by2 /= bl; bz2 /= bl; d2 = bd; if (bc > br) { mx = x > -.2 ? 1 : -1; my = mz = 0; } else { mx = 0; my = by2; mz = bz2; } } }
     const k = .035, w = Math.min(1, Math.max(0, .5 + .5 * (d2 - d1) / k)); n.set(mx + (nx - mx) * w, my + (ny - my) * w, mz + (nz - mz) * w).normalize(); return d2 + (d1 - d2) * w - k * w * (1 - w);
   }
   blend(h, d, n, k, set) {                         // smooth union of what has been found so far with one more surface
@@ -79,7 +82,7 @@ export class World {
     // hollow trunk
     if (z < 7.6) { const ax = x - axisX(z), ay = y - axisY(z), rr = Math.hypot(ax, ay); if (rr < 1.2) {
       let d = rr - this.trunkR(Math.atan2(ay, ax), z), den = 0; n.set(ax / (rr || 1), ay / (rr || 1), 0); const er = .04; n.z = (this.trunkR(Math.atan2(ay, ax), z - er) - this.trunkR(Math.atan2(ay, ax), z + er)) / (2 * er) * .8; n.normalize();
-      if (z > 6.3 && z < 6.95 && x > -.2) { const m = this._m, v = -this.voidAt(x, y, z, m), k = .02, w = Math.min(1, Math.max(0, .5 + .5 * (v - d) / k)); n.multiplyScalar(1 - w).addScaledVector(m, -w).normalize(); d = d + (v - d) * w + k * w * (1 - w); den = v < 0 ? 0 : 0; if (v > d - .03 && x < .30) den = 1; }
+      if (z > 6.3 && z < 6.95 && x > -.5) { const m = this._m, v = -this.voidAt(x, y, z, m), k = .02, w = Math.min(1, Math.max(0, .5 + .5 * (v - d) / k)); n.multiplyScalar(1 - w).addScaledVector(m, -w).normalize(); d = d + (v - d) * w + k * w * (1 - w); den = v < 0 ? 0 : 0; if (v > d - .03 && x < .30) den = 1; }
       this.blend(h, d, n, K, (o) => { o.kind = den ? 'den' : 'claw'; o.r = .3; o.tree = 1; o.ax.set(0, 0, 1); o.den = den; }); } }
     // limb, neighbour's limb, fallen log, crown
     const b = { d: .4, i: -1, t: 0, r: 0, x: 0, y: 0, z: 0 }; let a = this.segs(this.hero, x, y, z, b);

@@ -52,7 +52,7 @@ server.listen(0, '127.0.0.1', async () => {
     await pg.evaluate(() => window.send('set_muted', { muted: false })); await pg.waitForTimeout(300);
     out.hostChange = await f.getAttribute('#mute', 'aria-pressed') === 'false';
     out.snapSame = !!snap;
-    await step(f, 100); await pg.waitForTimeout(700);
+    await step(f, 900); await pg.waitForTimeout(700);
     out.greetAtEnd = (await f.textContent('#panel')).includes('Eline sağlık Deniz!');
     const all = [...first, ...await pg.evaluate(() => window.log)];
     out.events = {}; for (const m of all) out.events[m.type] = (out.events[m.type] || 0) + 1;

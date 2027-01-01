@@ -21,6 +21,10 @@ void main(){
   #else
   vec3 w = aW/max(aW.x + aW.y + aW.z, 1e-4);
   #endif
+  #ifndef CLAW
+  // MASAL: pati daha yuvarlak ve dolgun
+  p += normalize(normal*vec3(1., uSide, 1.))*.00065*smoothstep(.3, .85, w.y);
+  #endif
   mat4 B = bones(w); vP = (B*vec4(p, 1.)).xyz; vN = normalize(mat3(B)*n); vR = position; gl_Position = projectionMatrix*viewMatrix*vec4(vP, 1.);
 }`;
 const SKIN_FS = /* glsl */`
@@ -28,11 +32,12 @@ varying vec3 vP, vN, vR;
 ${LIGHT}
 ${HASH}
 void main(){
-  vec3 N = normalize(vN)*(gl_FrontFacing ? 1. : -1.), n0 = normalize(vN);
+  // aynalanan pati üçgenleri ters döner: yön gl_FrontFacing'den alınmaz (sol pati gökten aydınlanıp gri görünüyordu)
+  vec3 N = normalize(vN), n0 = N;
   #ifdef CLAW
   vec3 alb = mix(vec3(.020,.013,.010), vec3(.11,.075,.05), smoothstep(.016, .026, vR.x)); float g = 2.4;
   #else
-  float under = smoothstep(.1, -.6, n0.z); vec3 alb = mix(vec3(.16,.075,.032), vec3(.40,.22,.15), under)*(.75 + .5*vnoise(vR.xy*2600.)); float g = .5;
+  float under = smoothstep(.1, -.6, n0.z); vec3 alb = mix(vec3(.25,.125,.055), vec3(.42,.25,.16), under)*(.92 + .16*vnoise(vR.xy*420.)); float g = .35;
   #endif
   gl_FragColor = vec4(lit(vP, N, alb, vec3(0.), .55, g, canopyShadow(vP, .02)*nearShadow(vP + uSun*.004)), 1.);
 }`;
@@ -43,10 +48,10 @@ attribute vec3 a0, a1, a2, a3, aD, aG, aW, aN, aC; varying vec3 vP, vN, vT, vC; 
 void main(){
   float s = position.x; vec3 p = s < .5 ? a0 : s < 1.5 ? a1 : s < 2.5 ? a2 : a3, t = s < .5 ? a1 - a0 : s < 1.5 ? a2 - a0 : s < 2.5 ? a3 - a1 : a3 - a2;
   // MASAL: elde tüy kısa: parmaklar ve tırnaklar görünür (uzun tüyle pati fırçaya benziyordu)
-  float hand = aW.y/max(aW.x + aW.y + aW.z, 1e-4), shortFur = mix(.46, .22, smoothstep(.3, .85, hand)); p = a0 + (p - a0)*shortFur;
+  float hand = aW.y/max(aW.x + aW.y + aW.z, 1e-4), shortFur = mix(.46, .0, smoothstep(.25, .6, hand)); p = a0 + (p - a0)*shortFur;
   p += aD*uPose.x + aG*uPose.y; vec3 n = aN; p.y *= uSide; t.y *= uSide; n.y *= uSide; mat4 B = bones(aW/max(aW.x + aW.y + aW.z, 1e-4));
   vP = (B*vec4(p, 1.)).xyz; vT = normalize(mat3(B)*t); vN = normalize(mat3(B)*n); vec3 V = uEye - vP; float d = length(V); vec3 w = normalize(cross(vT, V));
-  vP += w*position.y*max(.00006, d*uPx)*(1. - s*s/10.5); vC = aC*aC*.5; vS = s/3.; gl_Position = projectionMatrix*viewMatrix*vec4(vP, 1.);
+  vP += w*position.y*max(.00006, d*uPx)*(1.5 - s*s/10.5)*step(.04, shortFur); vC = aC*aC*.5; vS = s/3.; gl_Position = projectionMatrix*viewMatrix*vec4(vP, 1.);
 }`;
 const FUR_FS = /* glsl */`
 varying vec3 vP, vN, vT, vC; varying float vS;

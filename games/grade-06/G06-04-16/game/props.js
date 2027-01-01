@@ -176,10 +176,11 @@ const litterRest = () => merge([
 const can = () => merge(moved(canParts(), at(0, 0, .075, 0, -Math.PI / 2, 0)));
 const campfire = (out) => () => {
   const p = [];
-  for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; p.push([new THREE.IcosahedronGeometry(.075, 1), out ? (i % 2 ? '#4a4844' : '#5a5852') : i % 2 ? '#8d8a82' : '#a5a197', at(Math.cos(a) * .3, Math.sin(a) * .3, .035, i, i * 2, i * 3, 1, 1, .75), out ? 3 : 6]); }
-  // sönünce odunlar kara ve ıslak (parlak), ortada su birikintisi
-  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + .5; p.push([cyl(.035, .045, .40, 9), out ? '#0d0a09' : '#5c4636', at(Math.cos(a) * .10, Math.sin(a) * .10, .11, 0, Math.PI / 2 - .55, a + Math.PI), out ? 3 : 1]); }
-  p.push([cyl(out ? .26 : .20, out ? .27 : .22, .012, 24), out ? '#1c2a34' : '#1b1512', at(0, 0, .012), out ? 3 : 0]);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; p.push([new THREE.IcosahedronGeometry(.072, 1), i % 2 ? '#8d8a82' : '#a5a197', at(Math.cos(a) * .3, Math.sin(a) * .3, .035, i, i * 2, i * 3, 1, 1, .75), 6]); }
+  // sönünce: açık gri kül yığını, üstünde kara odunlar ve küllü uçlar (alev ve kor yok)
+  for (let i = 0; i < 4; i++) { const a = i / 4 * Math.PI * 2 + .5, t = at(Math.cos(a) * .10, Math.sin(a) * .10, .11, 0, Math.PI / 2 - .55, a + Math.PI); p.push([cyl(.035, .045, .40, 9), out ? '#15100d' : '#5c4636', t, out ? 0 : 1]); if (out) { const end = at(Math.cos(a) * .255, Math.sin(a) * .255, .045, 0, Math.PI / 2 - .55, a + Math.PI); p.push([cyl(.046, .048, .06, 9), '#5c4636', end, 1]); p.push([ball(.034, 10, 8), '#d6d3cc', at(0, 0, .19 + i * .004, 0, 0, 0, 1.2, 1.2, .5), 0]); } }
+  p.push([cyl(out ? .24 : .20, out ? .26 : .22, .016, 24), out ? '#b7b3aa' : '#1b1512', at(0, 0, .012), 0]);
+  if (out) for (let i = 0; i < 14; i++) { const a = i * 2.4, r = .06 + (i % 5) * .035; p.push([new THREE.IcosahedronGeometry(.022 + (i % 3) * .006, 0), i % 3 ? '#cfccc4' : '#2a2522', at(Math.cos(a) * r, Math.sin(a) * r, .03, i, i * 2, i, 1, 1, .6), 0]); }
   return merge(p);
 };
 const stonesAndLogs = campfire(false), fireOut = campfire(true);
@@ -411,8 +412,18 @@ const saplings = () => merge([[-.3, -.1], [.25, .2], [.05, -.35]].flatMap(([x, y
 const stoneFloor = () => merge(Array.from({ length: 16 }, (_, i) => { const a = i * 2.399, r = .42 * Math.sqrt(i / 16); return [crumple(.12, 1.2, 1, .28, .08, i), i % 2 ? '#8d8a82' : '#aaa59b', at(Math.cos(a) * r, Math.sin(a) * r, .012, 0, 0, a), 6]; }));
 const flowers = () => merge(Array.from({ length: 11 }, (_, i) => { const a = i * 2.4, r = .22 * Math.sqrt(i / 11), h = .16 + (i % 3) * .05, x = Math.cos(a) * r, y = Math.sin(a) * r, c = ['#e8d23c', '#d8558a', '#f2f0e6', '#8a6ad8'][i % 4]; return [[cyl(.005, .006, h, 6), '#4f7a2f', at(x, y, h / 2), 7], ...[0, 1, 2, 3, 4].map((k) => [ball(.022, 8, 6), c, at(x + Math.cos(k * 1.257) * .024, y + Math.sin(k * 1.257) * .024, h, 0, 0, k * 1.257, 1.2, .8, .3), 5]), [ball(.012), '#f2b134', at(x, y, h + .006), 5], [ball(.03, 8, 5), '#4f8a2f', at(x + .03, y, h * .4, 0, .4, a, 1.4, .6, .2), 7]]; }).flat());
 const pond = () => merge([...Array.from({ length: 13 }, (_, i) => { const a = i / 13 * Math.PI * 2; return [crumple(.065, 1.2, 1, .7, .10, i), i % 2 ? '#8d8a82' : '#a5a197', at(Math.cos(a) * .37, Math.sin(a) * .37, .03, 0, 0, a), 6]; })]);
-const jar = () => merge([[cyl(.075, .075, .18, 22, true), '#bfe4dc', at(0, 0, .10), 3], [cyl(.075, .075, .012, 22), '#9fc8c0', at(0, 0, .012), 3], [ring(.066, .008, 24), '#d8e8e4', at(0, 0, .20), 3], [cyl(.066, .070, .022, 22, true), '#bfe4dc', at(0, 0, .19), 3], [ring(.076, .004, 24), '#e8f4f0', at(0, 0, .172), 3]]);
-const newspaper = () => merge([...[0, 1, 2, 3].map((i) => [box(.24, .17, .012), i % 2 ? '#d9d6cb' : '#c9c5b8', at(.004 * i, -.003 * i, .008 + i * .013, 0, 0, .05 * i), 5]), ...[-.05, -.02, .01, .04].map((y) => [box(.19, .008, .003), '#55524a', at(.01, y, .056, 0, 0, .15), 0]), [box(.06, .05, .003), '#6a675f', at(-.06, .03, .057, 0, 0, .15), 0]]);
+// kavanoz: cam gövde, boyun, kırmızı metal kapak ve etiket
+const jar = () => merge([[cyl(.085, .085, .17, 22, true), '#bfe4dc', at(0, 0, .095), 3], [cyl(.085, .085, .012, 22), '#9fc8c0', at(0, 0, .012), 3], [cyl(.055, .085, .035, 22, true), '#bfe4dc', at(0, 0, .197), 3], [ring(.058, .007, 24), '#e8f4f0', at(0, 0, .218), 3], [cyl(.068, .068, .05, 24), '#c0392b', at(0, 0, .243), 0], [ring(.068, .006, 24), '#8e2a20', at(0, 0, .222), 0], [cyl(.088, .088, .085, 24, true), '#f3ecd9', at(0, 0, .092), 0], [cyl(.0895, .0895, .018, 24, true), '#c0392b', at(0, 0, .124), 0], [ball(.022, 12, 10), '#c0392b', at(.087, 0, .086, 0, 0, 0, .3, 1, 1), 0], [ball(.022, 12, 10), '#c0392b', at(-.087, 0, .086, 0, 0, 0, .3, 1, 1), 0]]);
+const newspaper = () => merge([0, 1, 2].map((i) => [box(.25, .33, .012), i % 2 ? '#dcd8cc' : '#c9c5b8', at(.004 * i, -.003 * i, .008 + i * .013, 0, 0, .04 * i), 0]));
+// elde tutulan şeyin altındaki insan eli (kamera eksenlerinde: x sağ, y yukarı, z bakana doğru)
+const hand = () => {
+  const skin = '#c58a62', p = [[ball(.05, 18, 14), skin, at(0, -.012, 0, 0, 0, 0, 1, .52, .95), 0]];
+  const seg = (a, b, r, col = skin) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); const m = new THREE.Matrix4().compose(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), q, new THREE.Vector3(1, 1, 1)); p.push([new THREE.CylinderGeometry(r * .92, r, d.length(), 12), col, m, 0]); p.push([ball(r * .92, 10, 8), col, at(...b), 0]); };
+  for (let i = 0; i < 4; i++) { const x = -.033 + i * .022, a = [x, -.012, -.03], b = [x * 1.05, -.004, -.07], c = [x * 1.08, .026, -.083]; seg(a, b, .0115); seg(b, c, .0105); }
+  seg([-.04, -.016, .012], [-.068, .002, -.012], .0135); seg([-.068, .002, -.012], [-.068, .034, -.028], .012);
+  seg([.004, -.022, .03], [.03, -.07, .13], .033); seg([.03, -.07, .13], [.075, -.17, .3], .046, '#3c6a54');
+  return merge(p);
+};
 const plasticBottle = () => merge(moved(bottle('#9fd8ee'), at(0, 0, .04)));
 const pot = () => merge([[cyl(.13, .09, .17, 20), '#a9552f', at(0, 0, .085), 6], [ring(.13, .016, 24), '#c46a3c', at(0, 0, .17), 6], [cyl(.115, .115, .012, 20), '#3a281a', at(0, 0, .168), 6], [cyl(.008, .010, .09, 6), '#4f7a2f', at(0, 0, .21), 7], [ball(.04, 10, 6), '#7cbf3c', at(.035, 0, .255, 0, -.4, 0, 1.3, .8, .25), 7], [ball(.04, 10, 6), '#7cbf3c', at(-.035, 0, .255, 0, .4, 0, 1.3, .8, .25), 7]]);
 const binOf = (color) => () => merge([[box(.34, .34, .50), color, at(0, 0, .25), 3], [box(.37, .37, .05), color, at(0, 0, .525), 0], [box(.22, .12, .006), '#1b2226', at(0, 0, .553), 0]]);
@@ -431,7 +442,7 @@ const lampOff = () => merge([[cyl(.07, .09, .035, 16), '#4a5258', at(0, 0, .018)
 const pole = () => merge([[cyl(.022, .030, .46, 10), '#a89278', at(0, 0, .23), 1]]);
 
 export const BUILD = { binoculars, compass, torch, rod, litterPiece, litterRest, fire: stonesAndLogs, fireOut, stumps, sapling, soil, tap, bag, bucket, youngTree, bin,
-  matchbox, snack, rope, flask, paper_map, tent, mushroom, rocks, bigLeaf, leafPile, saplings, stoneFloor, flowers, pond, jar, newspaper, plasticBottle, pot, paperbin: binOf('#3f6fa8'), plasticbin: binOf('#c9a032'), glassbin: binOf('#3f8f55'), radio, lamp, lampOff, balloons, book, wrench, can, metalbin: binOf('#9aa4ac'), litterBottle, litterCan, litterPaper, litterBag, pole, birdbox, knot, nest, note, ...people };
+  matchbox, snack, rope, flask, paper_map, tent, mushroom, rocks, bigLeaf, leafPile, saplings, stoneFloor, flowers, pond, jar, newspaper, hand, plasticBottle, pot, paperbin: binOf('#3f6fa8'), plasticbin: binOf('#c9a032'), glassbin: binOf('#3f8f55'), radio, lamp, lampOff, balloons, book, wrench, can, metalbin: binOf('#9aa4ac'), litterBottle, litterCan, litterPaper, litterBag, pole, birdbox, knot, nest, note, ...people };
 
 /** Levhanın ya da posterin yüzü: tahta/kâğıt üstüne yazı. */
 function boardTexture(lines, paper) {
@@ -443,6 +454,16 @@ function boardTexture(lines, paper) {
   let size = 84; const font = () => { x.font = `800 ${size}px Atkinson, system-ui, sans-serif`; };
   font(); while (size > 40 && (Math.max(...lines.map((l) => x.measureText(l).width)) > W - 76 || lines.length * size * 1.18 > H - 60)) { size -= 4; font(); }
   lines.forEach((l, i) => x.fillText(l, W / 2, H / 2 + (i - (lines.length - 1) / 2) * size * 1.18));
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t;
+}
+
+function newsTexture() {
+  const c = document.createElement('canvas'); c.width = 384; c.height = 512; const x = c.getContext('2d');
+  x.fillStyle = '#ece8da'; x.fillRect(0, 0, 384, 512); x.fillStyle = '#16150f'; x.textAlign = 'center';
+  x.font = 'bold 104px Georgia, serif'; x.fillText('NEWS', 192, 100); x.fillRect(20, 118, 344, 8); x.fillRect(20, 134, 344, 3);
+  x.fillStyle = '#7d8c70'; x.fillRect(28, 158, 190, 150); x.fillStyle = '#b9cbd6'; x.fillRect(28, 158, 190, 60); x.fillStyle = '#3f5b34'; for (const [a, b] of [[70, 250], [130, 235], [180, 262]]) { x.beginPath(); x.moveTo(a, b - 55); x.lineTo(a - 30, b + 30); x.lineTo(a + 30, b + 30); x.fill(); }
+  x.fillStyle = '#4b483d'; for (let y = 162; y < 306; y += 18) x.fillRect(234, y, 122 - (y % 36), 7);
+  for (let y = 330; y < 486; y += 18) { x.fillRect(28, y, 152 - (y % 27), 7); x.fillRect(204, y, 152 - (y % 45), 7); }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.NoColorSpace; t.anisotropy = 8; return t;
 }
 
@@ -493,6 +514,8 @@ export function propKit(B, U, { bark, images = {} } = {}) {
     prop(item, kind, null, opts.gloss ?? .35);
     const bb = geo(kind).boundingBox;
     item.top = bb.max.z;
+    // gazete: ön sayfasında adı, resmi ve sütunlarıyla tanınır
+    if (kind === 'newspaper') { const tex = newsTexture(); item.textures = [tex]; mesh(item, new THREE.PlaneGeometry(.24, .32), PIC_VS, PIC_FS, { uPic: tex, uRim: 0 }, [.008, -.006, .042]); }
     if (opts.blob !== false) blob(item, (bb.max.x - bb.min.x) * 1.35, (bb.max.y - bb.min.y) * 1.35);
     return item;
   }

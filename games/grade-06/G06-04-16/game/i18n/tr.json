@@ -10,6 +10,7 @@
   "ui.report": "Burayı bildir",
   "ui.use": "Bunu kullan",
   "ui.drop": "Bu kutuya at",
+  "ui.dropIn": "{bin} kutusuna at",
   "ui.pour": "Suyu dök",
   "ui.plant": "Fidan dik",
   "ui.pickUp": "Yerden al",

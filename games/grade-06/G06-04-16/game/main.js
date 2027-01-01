@@ -381,19 +381,30 @@ const LITTER_KIND = { bottle: 'litterBottle', can: 'litterCan', newspaper: 'news
 /** Ayırma adımı: istenen çöp insanın elindedir; kutuları örtmesin diye küçük ve aşağıda-sağda durur. */
 function holdLitter(E) {
   const S = K.S, on = S.li === 3 && R.variant(S) === 'litter' && (S.stage === 'bin' || (S.stage === 'wrong' && S.back === 'bin'));
-  if (!on) { if (E.kit.get('held')) E.kit.remove('held'); return; }
+  if (!on) { if (E.kit.get('held')) { E.kit.remove('held'); handUnder(E, false); } return; }
   const piece = R.litterNow(S), kind = LITTER_KIND[piece];
   if (E.kit.get('held')?.kind !== kind) E.kit.add('held', kind, [0, 0, -9], 0, { gloss: .6, blob: false });
   // kartın altında kalmaz: ekranda sağ alt üçte birde, kameraya göre sabit
   const wide = E.camera.aspect > 1.9;
   HAND.set(wide ? .36 : .27, wide ? -.17 : -.19, -.62).applyMatrix4(E.camera.matrixWorld);
   E.kit.pose('held', [HAND.x, HAND.y, HAND.z], Math.atan2(E.camera.position.y - HAND.y, E.camera.position.x - HAND.x) + .6, .17 / E.kit.size(kind));
+  handUnder(E, true, wide ? .36 : .27, wide ? -.17 : -.19, -.62);
+}
+/** Taşınan şey boşlukta durmaz: altında onu tutan el görünür. */
+function handUnder(E, on, x, y, z) {
+  let it = E.kit.get('hand');
+  if (!on) { if (it) E.kit.remove('hand'); return; }
+  if (!it) it = E.kit.add('hand', 'hand', [0, 0, -9], 0, { gloss: .18, blob: false });
+  HAND.set(x, y - .004, z).applyMatrix4(E.camera.matrixWorld);
+  E.kit.pose('hand', [HAND.x, HAND.y, HAND.z], 0, 1.05);
+  it.o.quaternion.copy(E.camera.quaternion); it.s.quaternion.copy(E.camera.quaternion);
 }
 function holdCarried(E) {
-  const it = scene.carried && E.kit.get(scene.carried); if (!it) return;
+  const it = scene.carried && E.kit.get(scene.carried); if (!it) return handUnder(E, false);
   const sign = it.kind === 'sign', s = sign ? .34 : .55;
   HAND.set(.24, sign ? -.34 : -.26, -.66).applyMatrix4(E.camera.matrixWorld);
   E.kit.pose(scene.carried, [HAND.x, HAND.y, HAND.z], Math.atan2(E.camera.position.y - HAND.y, E.camera.position.x - HAND.x), s);
+  handUnder(E, true, .24, sign ? -.34 : -.26, -.66);
 }
 
 /** Aynı turda ilerleyen iş: toplanan çöp, dökülen su, dikilen fidan, çözülen sorun. */
@@ -504,7 +515,8 @@ function reachTarget() {
   const within = [];
   for (const x of pickables()) {
     const flat = Math.hypot(c.x - x.at[0], c.y - x.at[1]), d = E.who === 'squirrel' ? c.distanceTo(V3.fromArray(x.at)) : flat;
-    if (d > FAR[E.who]) continue;
+    // kutuya atmak için o kutunun başına gidilir: başlangıçta hiçbiri işaretli değildir
+    if (d > (K.S.stage === 'bin' ? 1.25 : FAR[E.who])) continue;
     // kuş alçakta ve yüzü o yere dönükse bildirebilir: gördüğünü bildirir
     if (E.who === 'jay' && focus.on !== x.action && !(c.z - x.at[2] < (x.air ?? 3.4) && ((x.at[0] - c.x) * E.player.f.x + (x.at[1] - c.y) * E.player.f.y) / (flat || 1) > .35)) continue;
     if (x.action === focus.shun && E.who === 'jay' && performance.now() < focus.until) continue;
@@ -790,13 +802,16 @@ function windFrame(E, S, real) {
 }
 
 const labelEls = new Map();
-function label(E, id, pos, text, lift) {
+function label(E, id, pos, text, lift, pin) {
   let el = labelEls.get(id);
   if (!el) { el = document.createElement('span'); el.className = 'tag'; el.lang = 'en'; $('tags').append(el); labelEls.set(id, el); }
   if (el.textContent !== text) el.textContent = text;
   V3.set(pos[0], pos[1], pos[2] + lift).project(E.camera);
-  const w = innerWidth, h = innerHeight, x = (V3.x + 1) / 2 * w, y = (1 - V3.y) / 2 * h;
+  const w = innerWidth, h = innerHeight;
+  let x = (V3.x + 1) / 2 * w, y = (1 - V3.y) / 2 * h;
   const card = $('card').getBoundingClientRect();
+  // sabitlenen ad ekrandan taşmaz ve kartın altında kalmaz
+  if (pin) { x = Math.min(w - 90, Math.max(90, x)); y = Math.min(h - 120, Math.max(64, y)); if (x < card.right + 60 && y < card.bottom + 24) x = card.right + 70; }
   const under = $('do').firstElementChild?.getBoundingClientRect();
   const show = V3.z < 1 && x > 40 && x < w - 40 && y > 40 && y < h - 8 && !(x < card.right + 50 && y < card.bottom + 20) && !(under && x > under.left - 40 && x < under.right + 40 && y > under.top - 4);
   el.hidden = !show;
@@ -824,13 +839,13 @@ function frame(E, real) {
   if (id !== (near?.action || null)) { near = found; E.kit.rim(found?.item || null); renderActions(); }
   else if (found) near = found;
   const used = new Set();
-  const want = (key, pos, text, lift) => { used.add(key); label(E, key, pos, text, lift); };
+  const want = (key, pos, text, lift, pin) => { used.add(key); label(E, key, pos, text, lift, pin); };
   if (E.live && S.li === 3 && S.stage === 'bin') for (const b of R.BINS) {
     const pos = E.kit.get(`bin-${b}`).pos;
     if (Math.hypot(E.player.c.x - pos.x, E.player.c.y - pos.y) < 9) want(`bin-${b}`, pos.toArray(), t(`en.bin.${b}`), .72);
   }
   // meşeye nişan alırken yaşlı meşe belirtisi gövdesinden tanınır (hedef, arkasındaki ağaçtır)
-  if (R.level(S).n === 2 && S.stage === 'find' && scene.aim === 'oak' && !scene.glide) want('old-oak', [0, 0, 8.4], 'the old oak', 0);
+  if (R.level(S).n === 2 && S.stage === 'find' && scene.aim === 'oak' && !scene.glide) want('old-oak', [0, 0, 8.4], 'the old oak', 0, true);
   // bakıldıktan sonra yerin İngilizce adı görünür (önce değil)
   if (R.level(S).n === 2 && ['right', 'wrong'].includes(S.stage)) { const id = subjects(E, S)[0], it = id && E.kit.get(id); if (it) want('seen', it.pos.toArray(), t(`name.at_${id.split('-')[1]}`), .3); }
   for (const [key, el] of labelEls) if (!used.has(key)) el.hidden = true;
@@ -973,12 +988,14 @@ function renderActions() {
   } else if (near && ['find', 'tool', 'do', 'bin'].includes(S.stage)) {
     const a = near.action;
     const key = S.stage === 'find' ? (R.level(S).task ? R.step(S).verb || (engine.who === 'jay' ? 'ui.report' : engine.who === 'squirrel' ? 'ui.take' : 'ui.this') : S.li === 2 ? 'ui.report' : 'ui.take') : S.stage === 'tool' ? 'ui.use' : S.stage === 'bin' ? 'ui.drop' : a === 'pour' ? 'ui.pour' : a.startsWith('plant') ? 'ui.plant' : 'ui.pickUp';
-    btn(a, 'btn go ga-button', t(named(a) || key), box);
+    btn(a, 'btn go ga-button', S.stage === 'bin' ? t('ui.dropIn', { bin: t(`en.bin.${a.slice(4)}`) }) : t(named(a) || key), box);
   } else if (scene.aim && S.stage === 'find' && !scene.glide) { const b = btn(null, 'btn go', t('ui.glide'), box); b.id = 'b-glide'; b.addEventListener('click', beginGlide); }
+  // düğme ekrandayken İngilizce ipucu kapanmaz
+  if (box.childElementCount) $('card').classList.remove('folded');
 }
 // alçak ekranda ipucu kartı okunduktan sonra (çocuk yürümeye başlayınca) tek satıra iner; dokununca açılır
 let foldKey = '';
-const canFold = () => innerHeight <= 650 && engine?.live && !free;
+const canFold = () => innerHeight <= 650 && engine?.live && !free && !$('do').childElementCount;
 function foldCard(force) { const card = $('card'); if (canFold()) card.classList.toggle('folded', force ?? true); }
 $('card').addEventListener('click', () => { if (canFold()) foldCard(!$('card').classList.contains('folded')); });
 
@@ -1005,7 +1022,7 @@ function render() {
   $('clue-kind').hidden = !clueOn; $('clue-kind').textContent = clueOn ? t(secret ? 'hud.announcement' : 'hud.clue') : '';
   progress(S, lv, !free && ['find', 'tool', 'do', 'bin', 'tell'].includes(stage));
   const now = $('now'), step = lv.task && !free && stage === 'find' ? R.step(S) : null;
-  now.hidden = !step || lv.n === 20; now.textContent = now.hidden ? '' : lv.n === 2 ? t(landed() ? 'now.landed' : 'now.glide') : t(`now.${step.verb ? step.verb.slice(3) : eye === 'jay' ? 'report' : eye === 'squirrel' ? 'take' : 'this'}`);
+  now.hidden = !step || lv.n === 20; now.textContent = now.hidden ? '' : lv.n === 2 ? t(landed() && !looked(S) ? 'now.landed' : 'now.glide') : t(`now.${step.verb ? step.verb.slice(3) : eye === 'jay' ? 'report' : eye === 'squirrel' ? 'take' : 'this'}`);
   const plan = $('plan'); plan.replaceChildren(); plan.hidden = !(lv.n === 20 && clueOn);
   if (!plan.hidden) [0, 1, 2].forEach((i) => { const li = document.createElement('li'); li.textContent = t(`plan.L20.${i}`); li.className = i < S.step ? 'full' : i === S.step ? 'now' : ''; plan.append(li); });
   const help = $('help-text');
@@ -1067,6 +1084,8 @@ function render() {
 }
 
 /** Sincap süzülüp bir ağaca kondu mu (hangisi olduğu sorulmaz: yönerge cevabı söylemez). */
+/** Üstünde durulan ağaca bu turda zaten bakıldı mı? Bakıldıysa kart «buradaki eşya» demez. */
+const looked = (S) => { const c = engine?.player.c, k = c && Object.keys(TREES).find((x) => { const m = mouth(x).at; return Math.hypot(m[0] - c.x, m[1] - c.y, m[2] - c.z) < 1.6; }); return !!k && R.steps(S).slice(0, S.step).some((x) => x.ans[0] === `at_${k}`); };
 const landed = () => { const c = engine?.player.c; return !!c && Object.keys(TREES).some((k) => { const m = mouth(k).at; return Math.hypot(m[0] - c.x, m[1] - c.y, m[2] - c.z) < 1.6; }); };
 
 // ------------------------------------------------------------ yapılan / kalan
