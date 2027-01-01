@@ -126,7 +126,10 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
       while (i < wps.length && Date.now() < end) {
         const s = await sq();
         // kovuğun içindeyse önce ağzından dışarı çıkar (yoksa arka duvara yürür)
-        if (Math.hypot(s.c[0], s.c[1]) < .2 && wps[i].p[0] < .45 && !wps[i].exit) wps.splice(i, 0, { p: [.12, 0, 6.55], r: .07, exit: true }, { p: [.56, 0, 6.52], r: .12, exit: true });
+        if (Math.hypot(s.c[0], s.c[1]) < .2 && wps[i].p[0] < .45 && wps[i].p[0] > -.3 && !wps[i].exit) // meşenin arkasına gidiş kovuğun arkasından
+           wps.splice(i, 0, { p: [.12, 0, 6.55], r: .07, exit: true }, { p: [.56, 0, 6.52], r: .12, exit: true });
+        // kovuğun arkasından çıkınca geride kalan noktalar atlanır
+        if (s.c[0] < -.5 && wps[i].p[0] > -.45 && wps.slice(i).some((q) => q.p[0] < -.6)) { i++; continue; }
         const w = wps[i];
         if (Date.now() - told > 20000) { told = Date.now(); const q = await page.evaluate(() => [window.__WX__.near?.action || null, window.__WX__.focus.on]); console.error('dal', i, '/', wps.length, s.c.map((v) => v.toFixed(2)).join(), '→', w.p.map((v) => v.toFixed(2)).join(), s.grounded, q.join()); }
         if (s.fell) { await up(); return 'fell'; }
