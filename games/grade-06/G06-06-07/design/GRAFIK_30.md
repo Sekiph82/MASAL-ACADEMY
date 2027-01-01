@@ -36,3 +36,9 @@ Durum: **K** kullanıldı, **~** yerine hafif karşılığı kullanıldı, **N/A
 | 30 | İkincil hareket | K | `kid.js` update sırt çantası, nefes, başın çocuğa dönmesi |
 
 Hareketi azalt açıkken: rüzgâr 0, parçacık yok, ez-uzat ve vuruş duraklaması yok. Kamera sallanması zaten yok.
+
+## 4. tur ekleri (el hareketleri)
+- Örtü kesiti (`world.js` `tagHouse`, `ACT`): hareket sürerken çocuktan yakın duran evler bütün olarak çizilmez; sahne açık kalır.
+- Çiçek: sap, iki yaprak ve beş taçlı tek örneklenmiş ağ (köşe rengi), taş gibi görünen tomurcukların yerine.
+- Toprak yatağı: ahşap çerçeve, kesek ve filiz (`play.js`).
+- Sonuç kamerası: işin kendisine yaklaşır (`good.focus`).

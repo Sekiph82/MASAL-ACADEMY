@@ -15,7 +15,7 @@ export function makePlay(x) {
   let cast = null; // { at, bite, i }
   const flowers = FLOWERS.map(([px, pz]) => { const g = group(px, pz); for (let i = 0; i < 5; i++) { const a = i * 1.3, fx = Math.cos(a) * 0.35, fz = Math.sin(a) * 0.35; W.cyl(0.02, 0.02, 0.35, W.mat(0x66bb4e), fx, 0.18, fz, g, 5); W.ball(0.1, W.mat([0xf2708f, 0xffd25c, 0x9db4ff][i % 3]), fx, 0.4, fz, g, 7); } W.mergeStatic(g, new Set()); return { g, x: px, z: pz, back: 0 }; });
   // Dikim yerleri.
-  const beds = PLOTS.map(([px, pz]) => { const g = group(px, pz); W.cyl(0.75, 0.85, 0.12, W.mat(0x8a5a3a), 0, 0.06, 0, g, 16); const plant = new THREE.Group(); g.add(plant); return { g, plant, key: '', x: px, z: pz }; });
+  const beds = PLOTS.map(([px, pz]) => { const g = group(px, pz); W.box(1.5, 0.06, 1.1, W.mat(0x6e4a30), 0, 0.03, 0, g); for (const s of [-1, 1]) { W.box(1.66, 0.18, 0.1, W.mat(0xc08a5a), 0, 0.09, s * 0.58, g); W.box(0.1, 0.18, 1.1, W.mat(0xc08a5a), s * 0.78, 0.09, 0, g); } for (let i = 0; i < 14; i++) W.ball(0.07 + (i % 3) * 0.02, W.mat(i % 2 ? 0x5a3a26 : 0x8a5f3e), -0.6 + (i % 7) * 0.2, 0.08, -0.32 + Math.floor(i / 7) * 0.62 + (i % 2) * 0.08, g, 6); for (const [x, z] of [[-0.4, 0], [0.05, 0.12], [0.45, -0.06]]) for (const s of [-1, 1]) { const leaf = W.ball(0.09, W.mat(0x66bb4e), x + s * 0.07, 0.17, z, g, 6); leaf.scale.set(1, 0.35, 0.55); leaf.rotation.z = s * 0.5; } const plant = new THREE.Group(); g.add(plant); return { g, plant, key: '', x: px, z: pz }; });
   function drawBed(b, state, now) {
     const key = state ? `${state.kind}${state.water}` : '';
     if (key === b.key) return;

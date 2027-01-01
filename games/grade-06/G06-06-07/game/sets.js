@@ -101,6 +101,13 @@ Object.assign(MODEL, {
   'camur': (p) => pile(p, 7, 1.2, (x, z, i) => { cyl(0.6 - (i % 3) * 0.12, 0.65, 0.08 + (i % 2) * 0.05, mat(0x7a5a3a), x, 0.05, z, p, 14); }),
   'saksi-yatik': (p) => { const g = at(p, 0, 0.28, 0); MODEL['saksi-bos'](g); g.rotation.z = 1.5; pile(p, 5, 0.4, (x, z) => ball(0.08, mat(0x6e4a30), x + 0.45, 0.07, z, p, 6)); },
   'cit-yatik': (p) => { const g = at(p, 0, 0.1, 0); for (let i = 0; i < 7; i++) box(0.12, 0.09, 0.9, mat(PAPER), -1.5 + i * 0.5, 0, 0, g); for (const z of [-0.2, 0.2]) box(3.2, 0.07, 0.09, mat(WOOD), 0, 0.08, z, g); },
+  // İşi bitmiş hâller: sonuçta yapılanın kendisi görünür.
+  'duvar-temiz': (p) => { box(3, 1.7, 0.22, mat(0xfdf6e6), 0, 0.85, 0, p); for (const [i, c] of [0xe4573f, 0xf2a23c, 0xffd25c, 0x66bb4e, 0x5ac0e0].entries()) { const a = new THREE.Mesh(new THREE.TorusGeometry(1.15 - i * 0.16, 0.08, 6, 24, Math.PI), mat(c)); a.position.set(0, 0.2, 0.14); p.add(a); } },
+  'torba-sirasi': (p) => { for (let i = 0; i < 5; i++) { ball(0.27, mat(0x4a5560), -1 + i * 0.5, 0.26, 0, p, 10).scale.set(1, 1.1, 1); cyl(0.05, 0.09, 0.14, mat(0xf6d04d), -1 + i * 0.5, 0.58, 0, p, 8); } },
+  'odun-istif': (p) => { for (let r = 0; r < 4; r++) for (let i = 0; i < 6 - r; i++) { const l = cyl(0.14, 0.14, 0.8, mat(i % 2 ? 0x9a6a46 : 0xb58256), -0.7 + i * 0.29 + r * 0.14, 0.15 + r * 0.25, 0, p, 10); l.rotation.x = Math.PI / 2; } },
+  'dal-kenar': (p) => { const g = at(p, 0, 0, -0.9); const d = cyl(0.12, 0.18, 1.8, mat(0x9a6a46), 0, 0.18, 0, g, 8); d.rotation.z = Math.PI / 2; for (const x of [-0.7, -0.2, 0.4]) { const a = cyl(0.04, 0.06, 0.4, mat(0x9a6a46), x, 0.38, 0, g, 6); a.rotation.z = 0.5; } },
+  // Yer örtüsü: yemekler çimende değil, örtünün üstünde durur.
+  'ortu': (p) => { box(11, 0.04, 1.6, mat(0xfff4e0), 0, 0.02, 0, p); for (let i = 0; i < 11; i += 2) box(0.5, 0.045, 1.6, mat(0xd9574a), -5 + i, 0.022, 0, p); },
   'tamam': (p) => { cyl(0.5, 0.55, 0.06, mat(0x7fcf62), 0, 0.03, 0, p, 16); const a = box(0.16, 0.08, 0.42, mat(PAPER), -0.14, 0.09, 0.05, p); a.rotation.y = -0.75; const b = box(0.16, 0.08, 0.68, mat(PAPER), 0.14, 0.09, -0.04, p); b.rotation.y = 0.65; },
   'kaide-guzel': (p) => { plinth(p); sun(p); },
   'kaide-koru': (p) => { plinth(p); roof(p); },

@@ -32,6 +32,8 @@ const stripes = (base, line, rows, cols, stagger) => canvasTex(256, (c, S) => {
 
 // Kamera ile çocuk arasında kalan çatı, ağaç ve duvarlar o noktada seyrelir: çocuk her zaman görünür.
 const SEE = { value: new THREE.Vector3(0, -99, 0) };
+/** El hareketi sürerken 1: çocuktan yakın duran evler bütün olarak kalkar, sahne açık görünür. */
+const ACT = { value: 0 };
 // sway: 'leaf' yaprak (rüzgârda titrer, arkadan gelen ışığı geçirir), 'grass' ot, 'cloth' asılı kumaş.
 const SWAY = {
   leaf: `vec3 wp = (modelMatrix * vec4(transformed, 1.0)).xyz;
@@ -48,13 +50,13 @@ const SWAY = {
 };
 export function seeThrough(m, sway, fore = false, ray = true) {
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uKid = SEE; sh.uniforms.uTime = G.U.time; sh.uniforms.uWind = G.U.wind;
+    sh.uniforms.uKid = SEE; sh.uniforms.uAct = ACT; sh.uniforms.uTime = G.U.time; sh.uniforms.uWind = G.U.wind;
     if (sway) sh.vertexShader = `uniform float uTime, uWind;\n${sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n{ ${SWAY[sway]} }`)}`;
     if (sway === 'leaf' || sway === 'grass') sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
     totalEmissiveRadiance += diffuseColor.rgb * vec3(0.8, 1.0, 0.55) * (0.06 + 0.22 * pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 2.0));`);
-    sh.vertexShader = `uniform vec3 uKid;\nattribute vec2 aBase;\nvarying vec3 vSee;\n${sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
+    sh.vertexShader = `uniform vec3 uKid;\nuniform float uAct;\nattribute vec2 aBase;\nvarying vec3 vSee;\n${sh.vertexShader.replace('#include <project_vertex>', `#include <project_vertex>
     ${fore ? `// Kamera ile çocuk arasındaki direk ve servi bütün olarak kalkar.
-    { vec2 eye = cameraPosition.xz, run = uKid.xz - eye; float along = dot(aBase - eye, run) / max(dot(run, run), 0.01); if (along < 0.97 && length(aBase - eye - run * along) < 5.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }` : ''}
+    { vec2 eye = cameraPosition.xz, run = uKid.xz - eye; float along = dot(aBase - eye, run) / max(dot(run, run), 0.01); if (along < 0.97 && length(aBase - eye - run * along) < 5.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }` : `if (uAct > 0.5 && dot(aBase, aBase) > 0.0) { vec2 eye = cameraPosition.xz, run = uKid.xz - eye; float along = dot(aBase - eye, run) / max(dot(run, run), 0.01); if (along < 0.85 && length(aBase - eye - run * along) < 16.0) gl_Position = vec4(2.0, 2.0, 2.0, 1.0); }`}
     vec4 seeAt = vec4(transformed, 1.0);
     #ifdef USE_INSTANCING
     seeAt = instanceMatrix * seeAt;
@@ -113,6 +115,17 @@ export const ball = (r, m, x, y, z, parent, seg = 14) => mesh(new THREE.SphereGe
 const group = (x, z, parent, ry = 0) => { const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = ry; parent?.add(g); return g; };
 
 /** Ön plan nesnesinin her köşesine ayak noktası yazılır: gölgelendirici nesneyi bütün olarak gizleyebilsin. */
+function tagHouse(group) {
+  group.updateWorldMatrix(true, true);
+  const p = group.getWorldPosition(new THREE.Vector3());
+  group.traverse((o) => {
+    if (!o.isMesh || o.material.userData.fore) return;
+    o.geometry = o.geometry.clone();
+    const n = o.geometry.attributes.position.count, a = new Float32Array(n * 2);
+    for (let i = 0; i < n; i++) { a[i * 2] = p.x; a[i * 2 + 1] = p.z; }
+    o.geometry.setAttribute('aBase', new THREE.BufferAttribute(a, 2));
+  });
+}
 function tagFore(group) {
   group.updateWorldMatrix(true, true);
   const p = group.getWorldPosition(new THREE.Vector3());
@@ -189,6 +202,7 @@ export function house(parent, { x, z, ry = 0, w = 4.4, d = 3.6, h = 2.6, wall = 
   };
   for (const s of [-1, 1]) { if (!bare) pane(s * (w / 2 - 0.85), base + 1.45, d / 2 + 0.03, 0); pane(s * (w / 2 + 0.03), base + 1.45, -0.2, s * Math.PI / 2); }
   if (sign) { const t = canvasTex(256, (c, S) => { c.fillStyle = '#7a4d2c'; c.fillRect(0, 0, S, S); c.fillStyle = '#fff3d6'; c.font = 'bold 62px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; sign.split(' ').forEach((word, i, a) => c.fillText(word, S / 2, S / 2 + (i - (a.length - 1) / 2) * 70)); }); mesh(new THREE.PlaneGeometry(1.3, 0.7), mat(0xffffff, { map: t }), 0, base + 2.2, d / 2 + 0.1, g); }
+  tagHouse(g);
   return g;
 }
 export function stall(parent, x, z, ry = 0) {
@@ -322,14 +336,14 @@ export function mergeStatic(root, keep) {
       for (const v of g.attributes.position.array) pos.push(v);
       for (const v of g.attributes.normal.array) nor.push(v);
       if (g.attributes.uv) for (const v of g.attributes.uv.array) uv.push(v); else for (let i = 0; i < g.attributes.position.count; i++) uv.push(0, 0);
-      if (g.attributes.aBase) for (const v of g.attributes.aBase.array) at.push(v);
+      if (g.attributes.aBase) for (const v of g.attributes.aBase.array) at.push(v); else for (let i = 0; i < g.attributes.position.count; i++) at.push(0, 0);
       g.dispose(); o.removeFromParent();
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
     g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    if (at.length) g.setAttribute('aBase', new THREE.Float32BufferAttribute(at, 2));
+    if (at.some((v) => v !== 0)) g.setAttribute('aBase', new THREE.Float32BufferAttribute(at, 2));
     const m = new THREE.Mesh(g, list[0].material); m.castShadow = list[0].castShadow; m.receiveShadow = true; root.add(m);
   }
 }
@@ -446,16 +460,27 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
     im.count = k; im.receiveShadow = true; root.add(im);
   }
   // Yolda hiçbir şey yatmaz: çiçekler çayırda ve yol kenarında.
-  const bud = new THREE.IcosahedronGeometry(0.09, 0);
-  for (const c of [0xffd25c, 0xf59ac0]) scatter(bud, c, 170, 0.14, 0.7, 1.3, 9, roadside);
+  // Çiçek: sap, iki yaprak, beş taç ve göbek; yerde taş gibi görünmesin diye.
+  const flower = (petal) => {
+    const pos = [], nor = [], col = [], c = new THREE.Color();
+    const add = (geo, hex, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0) => { const g = geo.toNonIndexed(); g.scale(sx, sy, sz); g.rotateZ(rz); g.translate(x, y, z); c.setHex(hex); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); };
+    add(new THREE.CylinderGeometry(0.014, 0.018, 0.34, 4), 0x4f8a34, 0, 0.03, 0);
+    for (const s of [-1, 1]) add(new THREE.OctahedronGeometry(0.07), 0x5f9c40, s * 0.06, -0.04, 0, 1.3, 0.25, 0.7, s * 0.6);
+    for (let i = 0; i < 5; i++) add(new THREE.OctahedronGeometry(0.06), petal, Math.cos(i * 1.2566) * 0.062, 0.22, Math.sin(i * 1.2566) * 0.062, 1, 0.45, 1);
+    add(new THREE.OctahedronGeometry(0.04), petal === 0xffd25c ? 0xd9781e : 0xffd25c, 0, 0.24, 0);
+    const g = new THREE.BufferGeometry(); for (const [k, v] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)); return g;
+  };
+  const buds = [flower(0xffd25c), flower(0xf59ac0)], budMat = seeThrough(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), 'grass');
+  const sow = (geo, spots) => { const im = new THREE.InstancedMesh(geo, budMat, spots.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(); spots.forEach(([x, y, z, sc], i) => { q.setFromEuler(new THREE.Euler(0, rnd() * 6.3, 0)); im.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sc, sc, sc))); }); im.receiveShadow = true; root.add(im); };
+  for (const geo of buds) { const spots = []; for (let i = 0; i < 2000 && spots.length < 60; i++) { const x = (rnd() - 0.5) * 50, z = (rnd() - 0.5) * 50; if (clear(x, z) && roadside(x, z)) spots.push([x, 0.15, z, 0.8 + rnd() * 0.5]); } sow(geo, spots); }
   scatter(tuft, 0x6aa844, 260, 0.15, 0.85, 1.4, 6, roadside);
   {
     // Yol kıyısı pembe-sarı çiçek, ev çevreleri ot ve çiçek.
     const put = (geo, color, spots) => { const im = new THREE.InstancedMesh(geo, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.9 }), 'grass'), spots.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(); spots.forEach(([x, y, z, s], i) => { q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); im.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s))); }); im.receiveShadow = true; root.add(im); };
     const edge = (n) => { const out = []; for (let i = 0; i < n * 4 && out.length < n; i++) { const { c, width } = roads[i % roads.length], u = rnd(), p = c.getPointAt(u), d = c.getTangentAt(u), off = (width / 2 + 0.16 + rnd() * 0.3) * (rnd() < 0.5 ? -1 : 1); for (let k = 0; k < 3 && out.length < n; k++) { const x = p.x - d.z * off + (rnd() - 0.5) * 0.4, z = p.z + d.x * off + (rnd() - 0.5) * 0.4; if (clear(x, z) && roadside(x, z)) out.push([x, 0.11, z, 0.75 + rnd() * 0.45]); } } return out; };
     const around = (n, y, s0, s1) => { const out = []; for (const [hx, hz] of [[-8.6, -1.6], [-16, -0.5], [2, -15], [9, 15], [-9, 22], [23, -8]]) for (let i = 0, k = 0; i < n * 5 && k < n; i++) { const a = rnd() * Math.PI * 2, r = 2.9 + rnd() * 1.8, x = hx + Math.cos(a) * r * 1.15, z = hz + Math.sin(a) * r; if (!clear(x, z) || !roadside(x, z)) continue; out.push([x, y, z, s0 + rnd() * (s1 - s0)]); k++; } return out; };
-    put(bud, 0xf59ac0, edge(130)); put(bud, 0xffd25c, edge(130));
-    put(tuft, 0x5f9c40, around(46, 0.15, 0.9, 1.35)); put(bud, 0xf59ac0, around(9, 0.14, 0.8, 1.2)); put(bud, 0xffd25c, around(9, 0.14, 0.8, 1.2));
+    sow(buds[1], edge(70)); sow(buds[0], edge(70));
+    put(tuft, 0x5f9c40, around(46, 0.15, 0.9, 1.35)); sow(buds[1], around(6, 0.15, 0.8, 1.2)); sow(buds[0], around(6, 0.15, 0.8, 1.2));
   }
   // Çalılar: yoldan, iş yerlerinden, komşuların durduğu yerden uzakta; içinden geçilmez.
   const roomy = (x, z) => clear(x, z) && !taken(x, z) && !(x > -3 && x < 12 && z > 6 && z < 15) && keepClear.every(([cx, cz]) => Math.hypot(x - cx, z - cz) > 9) && people.every(([px, pz]) => Math.hypot(x - px, z - pz) > 4) && roads.every(({ c }) => c.getSpacedPoints(40).every((q) => Math.hypot(q.x - x, q.z - z) > 3)) && plazas.every(([px, pz, r]) => Math.hypot(x - px, z - pz) > r + 2);
@@ -477,7 +502,7 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
     }
     for (const c of clouds) { c.position.x += dt * 0.5; if (c.position.x > 70) c.position.x = -70; }
   }
-  const see = (cam, kid) => { SEE.value.set(kid.x, kid.y + 1, kid.z); };
+  const see = (cam, kid, act) => { SEE.value.set(kid.x, kid.y + 1, kid.z); ACT.value = act ? 1 : 0; };
   return { root, solid, fruitTrees, lamps, shop, update, sea, see, bow: [[9.6, -0.35, 39.9]], fountain: fount };
 }
 

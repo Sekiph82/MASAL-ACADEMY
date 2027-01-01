@@ -42,9 +42,9 @@ describe(`${ID} kurallar`, () => {
       for (const n of v.need) expect(v.looks.some((l: any) => l.id === n || l.asks.some((q: any) => q.id === n)), `${t.id} ${n}`).toBe(true);
     }));
   });
-  it('ilk on iki iş el hareketiyle yapılır; her eylemin hareketi var, hiçbir hareket üçten çok işte kullanılmaz', () => {
+  it('yirmi işin hepsi el hareketiyle yapılır; her eylemin hareketi var, hiçbir hareket üçten çok işte kullanılmaz', () => {
     const used: Record<string, Set<number>> = {};
-    for (let k = 0; k < 12; k++) {
+    for (let k = 0; k < 20; k++) {
       const S = at(k), task = (R as any).task(S);
       for (const v of task.variants) for (const d of v.deeds) {
         expect(d.hand, `iş ${k + 1}: ${d.id}`).toBeTruthy();

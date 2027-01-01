@@ -183,6 +183,7 @@
 
   // ================= 8 — Beş kapı: tek başına mı, mahalleyi çağırarak mı (bireysel / toplumsal)
   const birlikte = { word: 'Birlikte iyilik', ours: 'Bazı iyilikleri tek başına, bazılarını birlikte yaparsın; merhamet ikisinde de görünür.' };
+  const BITTI = { 'duvar-kirli': 'duvar-temiz', 'bisiklet-yatik': 'bisiklet', cop: 'torba-sirasi', fide: 'fide', kitap: 'kitap', top: 'top', dal: 'dal-kenar', odun: 'odun-istif', tente: 'tente' };
   const AT = [[-5.2, -1], [-2.7, -3], [0, -1.4], [2.7, -3], [5.2, -1]];
   /** iş: [kimlik, etiket, gördüğü, tek başına mı (true) / birlikte mi, kendin yapınca, birlikte yapınca, model, kişi] */
   const five = (list, extra) => ({
@@ -196,7 +197,7 @@
     }),
     ways: [W(list.map(([id, , , solo]) => `${id}-${solo ? 'el' : 'zil'}`), extra.done, 'Tek kişinin yapabildiği bireysel, herkesin gücünü isteyen toplumsal bir iyiliktir.')],
     need: [list[0][0], list[1][0]],
-    props: [P('zil-diregi', [0, 2.4]), ...list.flatMap(([id, , , solo, , , model, person], i) => (model && !person ? [P(model, AT[i], { until: `${id}-${solo ? 'el' : 'zil'}` }), P('tamam', AT[i], { once: true, from: `${id}-${solo ? 'el' : 'zil'}` })] : []))],
+    props: [P('zil-diregi', [0, 2.4]), ...list.flatMap(([id, , , solo, , , model, person], i) => (model && !person ? [P(model, AT[i], { until: `${id}-${solo ? 'el' : 'zil'}` }), P(BITTI[model] || 'tamam', AT[i], { once: true, from: `${id}-${solo ? 'el' : 'zil'}` })] : []))],
   });
   const dedeQ = (note, self, ring) => ['mektup', 'Rafet Dede', note, true, self, 'Kalabalık toplandı; Rafet Dede herkesin önünde yardım istemiyordu.', null, 'dede', ring];
   task('pano', {
@@ -527,7 +528,7 @@
     ways: [W([`yuva-${iyi}`, 'havlu', 'geri'], 'Yavru yuvaya girip kıvrıldı; rüzgâr ona ulaşmıyor.', 'Rüzgârı izinden okudun, kuytuyu seçtin.')],
     need: ['yaprak', iyi],
     props: [P('ruzgar', [-1.6, 0.6]), P('varil', [-4.4, -2.4]), P('cali', [4.4, -2.4]), P('yavru', [1.4, -0.2], { until: 'geri' }), P('yavru', [KUYTU.find((k) => k[0] === iyi)[1][0], -0.9], { from: 'geri' })],
-    good: G('Gece rahat geçecek.', 'Konuşamayanın ihtiyacını halinden anladın.'),
+    good: { ...G('Gece rahat geçecek.', 'Konuşamayanın ihtiyacını halinden anladın.'), focus: [KUYTU.find((k) => k[0] === iyi)[1][0], -0.9] },
     hints: ['Yaprakların nereye uçtuğuna ve üç yere bak.', 'Kuytuyu seç, havlu ser, uzaklaş.'],
   });
   task('ruzgar', {
@@ -578,7 +579,7 @@
     deeds: KONUK.flatMap(([k]) => TABAK.map(([t]) => D(`${k}-${t}`, `${NAME[k].split(' ')[0]}: önüne koy`, { hand: 'offer', word: 'Önüne koy', who: k, with: t, group: `k-${k}`, verb: 'ikram', hide: true, ...(soz[k][0] === t ? {} : { soft: soft(`${NAME[k]} ne demişti: “${soz[k][1]}”`, `${NAME[k]} tabağa baktı, elini sürmedi.`) }) }))),
     ways: [W(KONUK.map(([k]) => `${k}-${soz[k][0]}`), 'Dört tabak da yerini buldu; herkes yiyor.', 'Herkesin yiyebildiğini sorup öğrendin.')],
     need: KONUK.map(([k]) => k),
-    props: [P('masa', [0, -1.4]), ...KONUK.map(([k, x]) => P(soz[k][0], [x, -1.4], { from: `${k}-${soz[k][0]}`, y: 0.9 }))],
+    props: [P('masa', [0, -1.4]), P('ortu', [0, 2.2]), ...KONUK.map(([k, x]) => P(soz[k][0], [x, -1.4], { from: `${k}-${soz[k][0]}`, y: 0.9 }))],
     good: G('Sofra şenlendi.', 'Gözetmek, sormakla başlar.', { dede: 'cheer', sevim: 'cheer', deniz: 'cheer', leyla: 'cheer' }),
     hints: ['Dört konuğa da sor.', 'Sözlerini hatırla: kime ne dokunuyor, kim ne istiyor?'],
   });
@@ -621,7 +622,7 @@
   });
 
   // ================= 14 — Kuruyan çeşme: kapat, onar, aç
-  const vana = (id, label, o) => D(id, label, { at: [-4.4, -1], reps: 3, verb: 'cevir', ...o });
+  const vana = (id, label, o) => D(id, label, { at: [-4.4, -1], reps: 2, verb: 'cevir', ...o });
   const cesme = (intro, looks, things, deeds, onar, good, need) => ({
     intro, looks, things,
     deeds: [vana('kapat', 'Vanayı kapat', {}), ...deeds, vana('ac', 'Vanayı aç', { if: ['kapat'], after: onar, early: B('E_SIRA', 'Su onarılmamış yerden fışkırdı.', 'Açmadan önce onarım bitmeliydi.') })],
@@ -811,6 +812,23 @@
     kursu: ['Üç kaidenin her birine emeğinden bir örnek getir'],
   };
   for (const [id, lines] of Object.entries(TODO)) TASKS[id]?.variants.forEach((v, i) => { v.todo ??= lines[i] || lines[0]; });
+
+  // 13–20. işlerin el hareketleri: [eylem öneki, hareket, halkanın altındaki söz]. İlk uyan satır geçerlidir.
+  const EL = {
+    yol: [['', 'lead', 'Leyla’ya göster']],
+    cesme: [['kapat', 'lever', 'Vanayı kapat'], ['ac', 'lever', 'Vanayı aç', true], ['conta', 'steady', 'Contayı oturt', true], ['contasar', 'steady', 'Contayı sar'], ['bantla', 'spread', 'Bandı ger'], ['sokacik', 'strokes', 'Eki sök'], ['temizle', 'brush', 'Fırçayla ovala'], ['boru', 'push', 'Boruyu it'], ['vur', 'knock', 'Taşla vur'], ['sok', 'spread', 'Parçayı ayır'], ['tak', 'push', 'Yeniyi it'], ['suyken', 'steady', 'Elle tut']],
+    yamac: [['kaz', 'dig', 'Kaz'], ['dik', 'steady', 'Dik tut, dik'], ['sula', 'pour', 'Can suyu dök'], ['ustune', 'steady', 'Toprağa sapla']],
+    kitaplik: [['onar', 'lever', 'Desteği sık'], ['sil', 'brush', 'Tozu al'], ['bagla', 'weave', 'İpi dola'], ['cocuk', 'fill', 'Rafa diz'], ['kalin', 'fill', 'Rafa diz']],
+    tezgah: [['islat', 'fill', 'Suya bastır'], ['beklet', 'steady', 'Suda tut'], ['or', 'weave', 'Ör'], ['kenar', 'weave', 'Kenarı ör'], ['sok', 'spread', 'Sazı sök'], ['buk', 'lever', 'Dalı bük'], ['tak', 'weave', 'Sapı geçir']],
+    gazi: [['dinle', 'ear', 'Dinle'], ['onay', 'sweep', 'İzin iste'], ['yaz', 'weave', 'Satır satır yaz'], ['sar', 'row', 'Sar'], ['koy', 'frame', 'Sandığa koy'], ['ac', 'row', 'Yere aç'], ['cek', 'frame', 'Fotoğraf çek'], ['ver', 'arch', 'İki elle ver'], ['veda', 'ear', 'Veda et'], ['israr', 'haul', 'Israr et']],
+  };
+  // Hatıra köşesinde hareket yerin, öneride kaidenin hareketidir: seçim yeri seçmekte.
+  const KAIDE = { vatan: ['dig', 'Toprağa dik'], millet: ['frame', 'Sofrayı kur'], bayrak: ['haul', 'Göndere çek'], sehitlik: ['steps', 'Usulca bırak'], gazilik: ['arch', 'Özenle yerleştir'], guzel: ['row', 'Güzelleştiren'], koru: ['arch', 'Koruyan'], gozet: ['haul', 'Gözeten'] };
+  for (const id of [...Object.keys(EL), 'duvar', 'kursu']) for (const v of TASKS[id]?.variants || []) for (const d of v.deeds) {
+    const row = EL[id] ? EL[id].find(([head, , , exact]) => (exact ? d.id === head : d.id.startsWith(head))) : null, yer = EL[id] ? null : KAIDE[d.id.split('-')[1]];
+    if (row) [d.hand, d.word] = [row[1], row[2]]; else if (yer) [d.hand, d.word] = yer;
+    if (d.hand) delete d.stay;
+  }
 
   const ORDER = ['merdiven', 'teneffus', 'yagmur', 'fidan', 'fotograf', 'kare', 'saksi', 'pano', 'rampa', 'ruzgar', 'kapi', 'sofra', 'yol', 'cesme', 'yamac', 'kitaplik', 'tezgah', 'duvar', 'gazi', 'kursu'];
   window.IS_CONTENT = { TASKS: ORDER.filter((id) => TASKS[id]).map((id) => TASKS[id]), MENTOR: 'Nermin Abla' };

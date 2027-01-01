@@ -239,6 +239,46 @@ let dwell = null;
 const dwellRing = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.09, 8, 40), W.mat(0xffe28a, { emissive: 0xffa51e, emissiveIntensity: 0.9 }));
 dwellRing.rotation.x = Math.PI / 2; dwellRing.visible = false; scene.add(dwellRing);
 const keys = { up: false, down: false, left: false, right: false };
+// Dere geçişi: köprüden uzakta iki kıyıda birer sal.
+const RAFT = [[W.RIVER.x0 - 0.9, W.RIVER.z + 7], [W.RIVER.x1 + 0.9, W.RIVER.z + 7]];
+const raft = new THREE.Group(); scene.add(raft);
+for (let i = 0; i < 5; i++) W.box(1.5, 0.12, 0.24, W.mat(0xb9804f), 0, 0.08, -0.52 + i * 0.26, raft);
+raft.position.set((W.RIVER.x0 + W.RIVER.x1) / 2, 0.02, RAFT[0][1]);
+let crossing = null;
+function cross() {
+  const p = player.root.position, from = Math.abs(p.x - RAFT[0][0]) < Math.abs(p.x - RAFT[1][0]) ? 0 : 1;
+  crossing = { t: 0, a: RAFT[from], b: RAFT[1 - from] }; goal = null; play('drop'); toast('Kürek çektin: sal karşıya geçiyor.');
+  return true;
+}
+/** İşler arasında küçük bir sürpriz: bir işe giderken kelebekler havalanır ya da dereden balık sıçrar. */
+const wonders = [];
+function surprise(k) {
+  if (reduced || k % 2 === 0) return;
+  const fish = k % 4 === 3, c = CENTERS[k], list = [];
+  for (let i = 0; i < (fish ? 3 : 9); i++) {
+    const g = new THREE.Group(); scene.add(g);
+    if (fish) { W.ball(0.16, W.mat(0xf29a5a), 0, 0, 0, g, 10).scale.set(1.7, 0.8, 0.5); W.cyl(0, 0.13, 0.18, W.mat(0xe4573f), -0.34, 0, 0, g, 6).rotation.z = -Math.PI / 2; }
+    else for (const s of [-1, 1]) W.ball(0.11, W.mat([0xf59ac0, 0xffd25c, 0xf29a3a][i % 3]), s * 0.09, 0, 0, g, 8).scale.set(1, 0.18, 0.8);
+    list.push(g);
+  }
+  wonders.push({ t: 0, fish, list, x: fish ? (W.RIVER.x0 + W.RIVER.x1) / 2 : c[0], z: fish ? c[1] : c[1] });
+  setTimeout(() => toast(fish ? 'Bak! Dereden balıklar sıçradı.' : 'Bak! Çayırdan kelebekler havalandı.'), 3400);
+}
+function alive(dt) {
+  if (crossing) {
+    crossing.t += dt / 2; const k = Math.min(1, crossing.t), x = crossing.a[0] + (crossing.b[0] - crossing.a[0]) * k;
+    raft.position.set(x, 0.02 + Math.sin(k * 20) * 0.03, crossing.a[1]); player.root.position.set(x, 0.14, crossing.a[1]); goal = null;
+    if (k >= 1) { player.root.position.y = 0; crossing = null; }
+  }
+  for (const w of [...wonders]) {
+    w.t += dt;
+    w.list.forEach((g, i) => {
+      if (w.fish) { const k = (w.t - i * 0.5) % 2; g.visible = k > 0 && k < 1; g.position.set(w.x - 1 + k * 2, Math.sin(Math.PI * k) * 1.5, w.z - 2 + i * 2); g.rotation.z = (0.5 - k) * 2; }
+      else { g.position.set(w.x + Math.cos(i * 2.1 + w.t) * (2 + i * 0.3), 0.6 + w.t * 0.5 + Math.sin(w.t * 9 + i) * 0.2, w.z - 1 + Math.sin(i * 1.7 + w.t * 0.8) * 2); g.scale.x = 0.4 + Math.abs(Math.sin(w.t * 14 + i)) * 0.6; }
+    });
+    if (w.t > 4.5) { for (const g of w.list) { scene.remove(g); g.traverse((o) => o.geometry?.dispose()); } wonders.splice(wonders.indexOf(w), 1); }
+  }
+}
 const blocked = (x, z) => {
   if (inside) return Math.abs(x - inside.x0) > 4.4 || z < -3.1 || z > 3.6 || inside.room.solid.some((b) => Math.hypot(x - b.x, z - b.z) < b.r);
   if (Math.hypot(x, z) > W.RADIUS) return true;
@@ -293,7 +333,7 @@ const nbrPos = (id) => folk[id].root.position;
 const HAND = '<i class="mag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#c5852c"><circle cx="12" cy="12" r="6"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5" stroke="#c5852c" stroke-width="2"/></svg></i>';
 const NEAR = 3.4;
 /** Uzaktayken yalnız küçük bir iğne (nesneyi örtmez), yaklaşınca adı yazar. */
-const tag = (m, label, icon) => { const near = dist(m.x, m.z) < NEAR; return { ...m, cls: `${m.cls}${near ? '' : ' pin'}`, aria: label, html: near ? `<span>${esc(label)}</span>` : '' }; };
+const tag = (m, label) => ({ ...m, aria: label, html: `<span>${esc(label)}</span>` });
 function allMarkers(S) {
   const out = [], v = R.variant(S), task = C.TASKS[S.k], legal = new Set(R.actions(S).map((a) => a.id));
   if (inside) return inside.exit;
@@ -340,6 +380,8 @@ function allMarkers(S) {
   for (const id of R.PEOPLE) { const w = S.wish[id]; if (w && legal.has(`give-${id}`)) { const p = nbrPos(id); add({ id: `give-${id}`, x: p.x, z: p.z, y: 2.3, cls: 'give', html: `${gicon(w.t)}<span>${esc(t('ui.give', { who: NAME[id] }))}</span>`, stand: 1.3 }); } }
   island.fruitTrees.forEach((tr, i) => { if (stock[i].n > 0 && dist(tr.x, tr.z) < 7 && legal.has(`get-${tr.kind}`)) out.push({ id: `get-${tr.kind}`, key: `tree${i}`, x: tr.x, z: tr.z, y: 2.3, cls: 'tree', html: `${gicon(tr.kind)}<span>${esc(t('ui.shake'))}</span>`, stand: 1.4, tree: i }); });
   shells.forEach((s, i) => { if (!s.back && dist(s.x, s.z) < 7 && legal.has('get-shell')) out.push({ id: 'get-shell', key: `shell${i}`, x: s.x, z: s.z, y: 0.5, cls: 'tree', html: `${gicon('shell')}<span>${esc(gname('shell'))}</span>`, stand: 0.3, shell: true }); });
+  // Dere geçişi: istersen köprüye dolanmadan salla geç (kürek hareketi).
+  if (S.stage === 'explore' && !S.hold) for (const [i, q] of RAFT.entries()) if (dist(q[0], q[1]) < 5) out.push({ id: 'cross', key: `raft${i}`, x: q[0], z: q[1], y: 0.3, cls: 'hand', hand: 'row', aria: 'Salla karşıya geç', html: ringHtml('row', 'Salla geç'), ty: 0.3, stand: 0.4 });
   for (const d of DOORS) if (dist(d.at[0], d.at[1]) < 7) out.push({ id: `door-${d.id}`, x: d.at[0], z: d.at[1], y: 2.2, cls: 'door', html: esc(t(`door.${d.id}`)), run: () => travel(d), stand: 0.2 });
   out.push(...games.markers(S, legal));
   return out;
@@ -348,7 +390,7 @@ function allMarkers(S) {
 function markers(S) {
   const list = allMarkers(S).filter((m) => m.cls.startsWith('tree') ? dist(m.x, m.z) < 2.8 : m.cls.startsWith('door') && !inside ? dist(m.x, m.z) < 3.5 : true);
   const rank = (m) => (/^(look|item|put|hand)/.test(m.cls) ? 0 : 10) + dist(m.x, m.z);
-  const named = list.filter((m) => !/\bpin\b/.test(m.cls)).sort((a, b) => rank(a) - rank(b));
+  const named = list.slice().sort((a, b) => rank(a) - rank(b));
   const work = named.some((m) => /^(look|item|put)/.test(m.cls));
   const hands = list.filter((m) => m.cls === 'hand');
   let n = 0;
@@ -356,10 +398,9 @@ function markers(S) {
     // Uzaktaki eylem ve eşya hiç balon açmaz: yaklaşınca görünür.
     if (/^(put|item)/.test(m.cls) && dist(m.x, m.z) > 6) return null;
     if (m.cls === 'hand') return m;
-    if (!named.includes(m)) return { ...m, html: '' };
     const side = /^(tree|door|give)/.test(m.cls);
-    if (!(side && work) && named.indexOf(m) < 3 && n++ < 3) return m;
-    return side ? null : { ...m, cls: `${m.cls} pin`, html: '' };
+    // Boş iğne yok: balon ya adıyla görünür ya hiç görünmez.
+    return !(side && work) && n++ < 6 ? m : null;
   }).filter(Boolean);
 }
 const MAG = '<i class="mag" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2f635e" stroke-width="3" stroke-linecap="round"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></i>';
@@ -500,7 +541,7 @@ let upset = null;
 function wrong(S, id) {
   const v = R.variant(S), d = v.deeds.find((x) => x.id === id), cast = actorsOf(C.TASKS[S.k], v);
   const here = d.at ? local(S.k, d.at) : null, far = (a) => (here ? Math.hypot(folk[a.id].root.position.x - here.x, folk[a.id].root.position.z - here.z) : 0);
-  const who = d.who || [...cast].sort((a, b) => far(a) - far(b))[0]?.id;
+  const who = d.who || [...cast].sort((a, b) => far(a) - far(b))[0]?.id || v.things.find((x) => x.person)?.person;
   upset = { root: who ? folk[who].root : player.root, kid: who ? folk[who].kid : player.kid, pose: cast.find((a) => a.id === who)?.pose || 'idle', until: 0 };
 }
 // Üzgün yüz balonu: poz küçük görünse de kimin kırıldığı ilk bakışta anlaşılır.
@@ -527,6 +568,8 @@ function onStep(action) {
   if (S.stage === 'result' && action.type === 'do') play(S.result.ok ? 'correct' : 'try-again');
   if (action.type === 'map') { K.api.step('go'); return; }
   if (action.type === 'go' && S.stage === 'explore') toast(t('toast.next', { place: C.TASKS[S.k].place }));
+  if (action.type === 'do' && S.stage === 'result' && !S.result.ok) wrong(S, rest);
+  if (action.type === 'go' && S.stage === 'explore') surprise(S.k);
   syncScene(S); react(); hud(); save();
   if (S.stage === 'done' && rise < 0) { rise = 0; goal = null; if (inside) travel(null); play('level-complete'); toast(t('toast.raise')); for (const [i, id2] of Object.keys(folk).entries()) { folk[id2].root.position.set(PLOT.x - 6 + i * 2, 0, PLOT.z - 3.6 - (i % 2) * 0.5); folk[id2].root.rotation.y = 0; folk[id2].kid.play('cheer'); } player.root.position.set(PLOT.x, 0, PLOT.z - 5.6); player.root.rotation.y = 0; bridge.emit('game_completed', { levelsCompleted: R.LEVELS.length, levelsTotal: R.LEVELS.length }); setTimeout(() => finish(K.S), reduced ? 300 : 5200); }
 }
@@ -577,7 +620,7 @@ $('act').addEventListener('click', doNear);
 // ------------------------------------------------------------ el hareketleri
 const screenOf = (x, y, z) => { const s = new THREE.Vector3(x, y, z).project(camera); return { x: ((s.x + 1) / 2) * canvas.clientWidth, y: ((1 - s.y) / 2) * canvas.clientHeight }; };
 const hands = makeHands({
-  root: $('app'), step: (id) => K.api.step(id), toast: (x) => toast(x), play: (n) => play(n),
+  root: $('app'), step: (id) => (id === 'cross' ? cross() : K.api.step(id)), toast: (x) => toast(x), play: (n) => play(n),
   holding: () => { const S = K.S, th = S.hold && S.stage === 'explore' && R.variant(S).things.find((x) => x.id === S.hold); return th && !th.person ? th : null; },
   // Tutma halkası eldeki eşyanın üstünde durur.
   heldScreen: () => { const p = carried ? carried.getWorldPosition(new THREE.Vector3()) : player.root.position.clone().setY(player.root.position.y + 0.8); return screenOf(p.x, p.y + 0.15, p.z); },
@@ -698,7 +741,8 @@ function frame(now) {
   if (dwell) { dwellRing.position.set(p.x, 0.1, p.z); dwellRing.scale.setScalar(0.4 + Math.max(0, dwell.left) * 0.45); }
   games.update(clock, dt);
   ambience.update(moving > 0);
-  island.see(camera.position, p);
+  island.see(camera.position, p, hands.busy());
+  alive(dt);
   if (carried) carry();
   hands.update(dt);
   // Yanına varıp duran çocuk orada olanı görür: ayrıca bir simgeye dokunmaz.
@@ -762,6 +806,7 @@ function frame(now) {
   const show = rise >= 0 && rise < 2.4;
   if (inside) { const x0 = inside.x0; cam.set(x0 + (p.x - x0) * 0.4, 5.2, p.z * 0.4 + 7.4); aim.set(x0 + (p.x - x0) * 0.5, 1, p.z * 0.3 - 0.8); }
   else if (show) { cam.set(PLOT.x, 5.5, PLOT.z - 15); aim.set(PLOT.x, 3, PLOT.z); }
+  else if ((S.stage === 'result' || S.stage === 'card') && (S.stage === 'card' || S.result.ok) && R.variant(S).good.focus) { const f = local(S.k, R.variant(S).good.focus); cam.set(f.x, 2.6, f.z + 4.4); aim.set(f.x, -0.35, f.z); } // yapılan işin kendisi yakından
   else if (S.stage === 'result' || S.stage === 'card') { const c = CENTERS[S.k]; cam.set(c[0], 4.6, c[1] + 9.6); aim.set(c[0], -0.9, c[1]); } // sonuç, panelin üstünde görünsün
   else {
     // Araya ev girerse kamera yukarıdan bakar.
@@ -801,6 +846,26 @@ window.__GA__ = K.api;
 window.__IS__ = {
   /** Bir insanın ya da adı geçen şeyin beşte birinden çoğunu örten düğme. */
   covered: () => { const out = []; for (const el of [...marks.values(), ...($('bubble').hidden ? [] : [$('bubble')])]) { if (!el.getClientRects().length || el.style.visibility === 'hidden') continue; const m = el.getBoundingClientRect(); for (const r of mustSee) { const w = Math.min(m.right, r.right) - Math.max(m.left, r.left), h = Math.min(m.bottom, r.bottom) - Math.max(m.top, r.top), area = (r.right - r.left) * (r.bottom - r.top); if (w > 0 && h > 0 && area > 400 && (w * h) / area > 0.2) out.push(`${el.getAttribute('aria-label') || el.textContent.slice(0, 20) || el.id} %${Math.round((100 * w * h) / area)}`); } } return out; },
+  /** Görüşün, çocuktan belirgin yakın ve boyunu aşan şeylerle kaplı payı (gölgelendiricinin kaldırdıkları sayılmaz). */
+  cover: () => {
+    const p = player.root.position, eye = camera.position, kid = Math.hypot(p.x - eye.x, p.y + 1 - eye.y, p.z - eye.z), act = hands.busy(), rc = new THREE.Raycaster(), n = new THREE.Vector2();
+    const runX = p.x - eye.x, runZ = p.z - eye.z, run2 = runX * runX + runZ * runZ;
+    const gone = (hit) => {
+      const o = hit.object, base = o.geometry.attributes.aBase, m = o.material;
+      if (!base || !hit.face) return false;
+      const bx = base.getX(hit.face.a), bz = base.getY(hit.face.a);
+      if (!bx && !bz) return false;
+      const along = ((bx - eye.x) * runX + (bz - eye.z) * runZ) / run2, off = Math.hypot(bx - eye.x - runX * along, bz - eye.z - runZ * along);
+      return m.userData.fore ? along < 0.97 && off < 5 : act && along < 0.85 && off < 16;
+    };
+    const solid = []; scene.traverseVisible((o) => { if (o.isMesh && o !== island.sea && !o.material.transparent) solid.push(o); });
+    let bad = 0, all = 0;
+    for (let i = 0; i < 24; i++) for (let j = 0; j < 14; j++) {
+      rc.setFromCamera(n.set((i + 0.5) / 12 - 1, (j + 0.5) / 7 - 1), camera); rc.far = kid - 2; all += 1;
+      if (rc.intersectObjects(solid, false).some((h) => h.point.y > 1.2 && !gone(h))) bad += 1;
+    }
+    return bad / all;
+  },
   follow: () => { const th = K.S.hold && R.variant(K.S).things.find((x) => x.id === K.S.hold), r = (th?.person ? folk[th.person] : player).root.position; return screenOf(r.x, 0.9, r.z); },
   where: (id) => { const S = K.S, v = R.variant(S), rest = id.slice(id.indexOf('-') + 1); const o = id.startsWith('do-') ? v.deeds.find((x) => x.id === rest) : id.startsWith('take-') ? v.things.find((x) => x.id === rest) : v.looks.find((x) => x.id === rest); if (!o) return [CENTERS[S.k][0], CENTERS[S.k][1] + 2.2]; const q = o.person ? posOf(S.k, { who: o.person }) : posOf(S.k, o); return [q.x, q.z + 1]; },
   sound: () => ambience.running,
