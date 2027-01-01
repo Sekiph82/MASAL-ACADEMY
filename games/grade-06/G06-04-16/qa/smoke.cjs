@@ -122,9 +122,10 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
       const SL = { x: Math.round(W * .14), y: H - 110, id: 1 }, SR = { x: Math.round(W * .72), y: Math.round(H * .5), id: 2 };
       let down = false, sr = null, i = 0, stuck = 0, last = null; const end = Date.now() + 600000;
       const up = async () => { if (down) { await touch('touchEnd', []); down = false; } };
-      const trail = [];
+      const trail = []; let told = 0;
       while (i < wps.length && Date.now() < end) {
         const s = await sq(), w = wps[i];
+        if (Date.now() - told > 20000) { told = Date.now(); const q = await page.evaluate(() => [window.__WX__.near?.action || null, window.__WX__.focus.on]); console.error('dal', i, '/', wps.length, s.c.map((v) => v.toFixed(2)).join(), '→', w.p.map((v) => v.toFixed(2)).join(), s.grounded, q.join()); }
         if (s.fell) { await up(); return 'fell'; }
         const want = w.p.map((v, k) => v - s.c[k]), dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], flat = want.map((v, k) => v - s.up[k] * dot(want, s.up));
         const cr = [s.f[1] * flat[2] - s.f[2] * flat[1], s.f[2] * flat[0] - s.f[0] * flat[2], s.f[0] * flat[1] - s.f[1] * flat[0]];

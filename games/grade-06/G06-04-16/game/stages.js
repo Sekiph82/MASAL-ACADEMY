@@ -20,7 +20,8 @@ export function problem(E, fx, name, [x, y], scale = 1, dirty = true) {
   else if (name === 'tap') {
     E.kit.add('p-tap', 'tap', g(x, y), 0, { scale: 2.2 * s, gloss: .8 });
     E.water.puddle(x + .36 * s, y, .42 * s);
-    fx.push({ id: 'drip', e: E.fx.add('drip', [x + .215 * 2.2 * s, y, groundZ(x, y) + .50 * 2.2 * s]) });
+    const spout = x + .215 * 2.2 * s, high = .515 * 2.2 * s, low = groundZ(spout, y) + .03;
+    fx.push({ id: 'drip', e: E.fx.add('stream', [spout, y, low], groundZ(x, y) + high - low) }, { id: 'drip', e: E.fx.add('splash', [spout, y, low]) });
   } else if (name === 'river' && dirty) {
     // derede yüzen çöpler
     [[-.7, .05], [.05, -.18], [.75, .12]].forEach(([dx], i) => E.kit.add(`p-river-${i}`, 'litterRest', [x + dx, riverY(x + dx), groundZ(x + dx, riverY(x + dx)) + .03], i * 2.1, { scale: 1.5 * s, blob: false }));
@@ -50,8 +51,8 @@ function placeSpots(E, ids) {
     // kampçı: ağacın altında, yerde; sincap notu üstündeki daldan bırakır
     const key = id.slice(5), m = mouth(key), at = treeSpot(key, false), x = at[0] - m.dir[1] * 1.0, y = at[1] + m.dir[0] * 1.0;
     E.kit.person(id, key === 'tent' ? 'camper' : 'camper2', g(x, y), { yaw: Math.atan2(at[1] - y, at[0] - x) });
-    E.kit.add(`drop-${id}`, 'nest', [at[0], at[1], at[2] - .012], 0, { scale: .9, blob: false });
-    return { id, item: `drop-${id}`, at, reach: .6 };
+    // not daldan aşağıdaki kampçıya bırakılır: ayrı bir yuva konmaz (kamera içine giriyordu)
+    return { id, item: id, at, reach: .6, ground: g(x, y), look: [id] };
   });
 }
 const SQ_START = { at: [1.45, -.42], look: [2.9, -.22] };

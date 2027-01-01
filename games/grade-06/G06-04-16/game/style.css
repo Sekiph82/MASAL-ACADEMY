@@ -126,6 +126,14 @@ button.word { font-size: 21px; }
 button { font-size: 20px; min-height: 58px; min-width: 58px; }
 #tools button { padding: 10px 16px; }
 #card { font-size: 20px; }
+@media (max-height: 650px) {
+  #card { cursor: pointer; }
+  #card.folded { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; }
+  #card.folded > * { display: none; }
+  #card.folded > #clue:not([hidden]) { display: block; flex: 1; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #card.folded > #clue[hidden] ~ #goal, #card.folded:has(#clue[hidden]) > #goal { display: block; flex: 1; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #card.folded::after { content: attr(data-more); flex: none; font-size: 18px; color: #f0a94a; }
+}
 #meta, #goal, #clue-kind, #steps, #help-text, #panel .how { font-size: 20px; }
 #clue { font-size: 24px; }
 #now { margin-top: 8px; font-size: 20px; font-weight: 800; color: #bfe89a; }
