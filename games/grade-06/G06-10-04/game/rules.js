@@ -29,14 +29,18 @@
 
   const emit = (S, type, payload) => { S.events.push({ type, payload }); if (S.events.length > 40) S.events.shift(); };
   const level = (S) => LEVELS[S.li];
+  // Dokunarak seçilen görevler: rastgele dokunuşla geçilmesin diye yardımsız seri burada daha sıkı sayılır.
+  const CHOICE = [2, 6, 10];
+  const EXTRA = 3; // doğru oynayan 2 dokunuş yapar (arkadaş + düğme); 3'ten fazlası "bakmadan denemek"tir
+  const AGAIN = 3; // bu kadar yanlıştan sonra örnek yeniden gösterilir
   /** Bu denemedeki yardım: ilk tur gösterilerek oynanır; yanlıştan sonra ipucu artar. Son seviye hep yardımsız. */
-  const help = (S) => (level(S).no === 20 ? 0 : Math.min(2, (S.round === 0 ? 1 : 0) + S.fails));
+  const help = (S) => (level(S).no === 20 ? 0 : S.example ? 2 : Math.min(2, (S.round === 0 ? 1 : 0) + S.fails));
   /** Seviyenin bitmesi için yardımsız art arda gereken doğru sayısı: çok yanlış yapıldıkça en çok iki artar (deneme yanılma yetmez, zorlanan çocuk da takılıp kalmaz). */
   const need = (S) => (S.w?.drill?.need || S.base || 2) + Math.min(2, Math.floor((S.miss || 0) / 2));
 
   const VERSION = 4; // kayıt sürümü: görevlerin yapısı değişince artar
   function init(seed) {
-    return { v: VERSION, screen: 'menu', li: 0, round: 0, fails: 0, open: LEVELS.map((_, i) => i === 0), done: LEVELS.map(() => false), part: 0, streak: 0, stats: { tasks: 0, ok: 0, alone: 0 }, strength: 'orta', size: 4, free: 0, miss: 0, w: null, matches: 0, seedNo: seed, events: [], last: null, finished: false };
+    return { v: VERSION, screen: 'menu', li: 0, round: 0, fails: 0, open: LEVELS.map((_, i) => i === 0), done: LEVELS.map(() => false), part: 0, streak: 0, stats: { tasks: 0, ok: 0, alone: 0 }, strength: 'orta', size: 4, free: 0, miss: 0, wrong: 0, again: false, example: false, spread: [], w: null, matches: 0, seedNo: seed, events: [], last: null, finished: false };
   }
   function setup(S) {
     const lv = level(S);
@@ -45,7 +49,7 @@
     S.screen = 'drill'; S.last = null;
   }
   function startLevel(S, li) {
-    S.li = li; S.round = 0; S.fails = 0; S.miss = 0; S.streak = 0; S.stats = { tasks: 0, ok: 0, alone: 0 };
+    S.li = li; S.round = 0; S.fails = 0; S.miss = 0; S.wrong = 0; S.again = false; S.example = false; S.spread = []; S.streak = 0; S.stats = { tasks: 0, ok: 0, alone: 0 };
     emit(S, 'level_started', { levelId: level(S).id, phase: level(S).phase });
     setup(S);
   }
@@ -66,10 +70,22 @@
     const stepId = lv.drill === 1 ? 'sur-hizlan' : lv.drill === 4 ? 'sut' : `an-${D.no}`;
     const response = lv.drill === 1 ? D.stage : lv.drill === 4 ? `${D.timing || 'yok'}:${D.aimZ === undefined ? '' : D.aimZ < -0.8 ? 'uzak' : D.aimZ > 0.8 ? 'yakin' : 'orta'}` : ok ? 'dogru-karar' : D.code;
     emit(S, 'attempt', { levelId: lv.id, taskId, stepId, correct: ok, errorCode: ok ? null : D.code, hintLevel: hint, response });
-    if (!ok) { S.fails += 1; S.miss = (S.miss || 0) + 1; S.streak = 0; return; }
+    if (!ok) {
+      S.fails += 1; S.miss = (S.miss || 0) + 1; S.streak = 0; S.spread = [];
+      S.wrong = (S.wrong || 0) + 1;
+      if (S.wrong >= AGAIN) { S.wrong = 0; S.again = true; } // sıradaki yeni durum yine gösterilerek oynanır
+      return;
+    }
     S.stats.ok += 1; S.stats.tasks += 1;
-    // Seri: yardımsız ve ilk seferde doğru verilen kararlar.
-    if (hint === 0 && S.fails === 0) { S.stats.alone += 1; S.streak += 1; } else S.streak = 0;
+    // Seri: yardımsız, ilk seferde ve bakıp seçerek doğru verilen kararlar.
+    const careless = CHOICE.includes(D.no) && D.taps > EXTRA;
+    if (careless) S.last.careless = true;
+    if (hint === 0 && S.fails === 0 && !careless) {
+      S.stats.alone += 1; S.streak += 1;
+      // doğru cevabın yeri: top kimde kaldı, ekranın hangi yanında
+      const chosen = S.w.players[S.w.ball.owner ?? S.w.ctl ?? 0], side = D.no === 6 ? S.w.players.find((p) => p.team === 1).z : chosen.z - S.w.players[0].z;
+      S.spread = [...(S.spread || []), `${chosen.id}:${side > 0}`];
+    } else { S.streak = 0; S.spread = []; }
     if (S.round === 0) emit(S, 'tutorial_completed', { levelId: lv.id });
   }
 
@@ -77,14 +93,16 @@
     if (!S.last?.ok) return setup(S); // aynı tur, daha çok yardımla
     const lv = level(S);
     // Planlanan turlar bitti ve son kararlar yardımsız doğru: seviye tamam. Yoksa yeni bir durumla bir tur daha.
-    if (S.round + 1 >= lv.rounds && S.streak >= need(S)) {
+    // Dokunmalı görevlerde seri, doğru cevabın yeri hiç değişmeden tamamlanmaz.
+    const spread = !CHOICE.includes(lv.no) || new Set(S.spread || []).size > 1;
+    if (S.round + 1 >= lv.rounds && S.streak >= need(S) && spread) {
       S.free = FREE_SECONDS;
       S.done[S.li] = true; if (S.li + 1 < LEVELS.length) S.open[S.li + 1] = true;
       emit(S, 'level_completed', { levelId: lv.id, phase: lv.phase, tasksTotal: S.stats.tasks, tasksCorrect: S.stats.ok, tasksIndependentCorrect: S.stats.alone });
       S.screen = 'done'; S.w = null;
       return;
     }
-    S.round += 1; S.fails = 0;
+    S.round += 1; S.fails = 0; S.example = !!S.again; S.again = false;
     setup(S);
   }
 

@@ -414,7 +414,7 @@ import * as ERA from './era-graphics.js';
     const top = board || GOREV.levels[Dr.no].close ? ' side' : '';
     if (Dr.result) {
       if (FAST || performance.now() >= resultAt) {
-        if (Dr.result === 'ok') showCard(`ok${top}`, t(`lv.${lv.no}.ok`), lv.no === 20 ? '' : t(`lv.${lv.no}.tip${lv.no === 15 ? `.${Dr.V.kind}` : ''}`), lv.no);
+        if (Dr.result === 'ok') showCard(`ok${top}`, t(`lv.${lv.no}.ok`), S.last?.careless ? t('ui.careless') : lv.no === 20 ? '' : t(`lv.${lv.no}.tip${lv.no === 15 ? `.${Dr.V.kind}` : ''}`), lv.no);
         else showCard(`fail${top}`, t('drill.fail'), whyText(Dr), lv.no);
         if (Dr.result === 'ok' && S.last?.hint > 0) fbEl.textContent += ` ${t('ui.alone.next')}`;
         actionButton(cardActions, 'devam', t(Dr.result === 'ok' ? 'ui.next' : 'ui.retry'));
@@ -433,6 +433,7 @@ import * as ERA from './era-graphics.js';
       tip = `${t(Dr.V.last === 0 ? 'lv.16.last.us' : 'lv.16.last.them')} ${Dr.note ? t(Dr.note) : Dr.step === 2 ? t('lv.16.tip') : ''}`.trim();
       if (Dr.step === 3) tip = t(Dr.V.last === 0 ? 'lv.16.last.us' : 'lv.16.last.them');
     }
+    if (S.example && !Dr.note) tip = `${t('ui.example.again')} ${tip}`.trim();
     if (S.fails >= 2 && !slow && !board) tip = `${tip} ${t('ui.slowOffer')}`.trim();
     showCard(`task${top}`, title, tip, lv.no);
     goalEl.dataset.gaPrompt = 'move';
@@ -915,6 +916,12 @@ import * as ERA from './era-graphics.js';
       if (task.close) {
         const near = wantZ - Math.max(...zs), far = wantZ - Math.min(...zs);
         cam.camH = (VH - 180) / (cam.f * (1 / near - 1 / far));
+        // uzak köşeye koşan oyuncunun başı ve üçgeni de ekranda kalır
+        const tall = 1.9 * Math.max(1, Math.min(2.6, wantZ / 10.5));
+        for (const q of w.players) {
+          const d = wantZ - q.z, gap = cam.f * (1 / near - 1 / d);
+          if (!q.keeper && gap > 1) cam.camH = Math.max(2, Math.min(cam.camH, (VH - 106 - (tall * cam.f) / d) / gap));
+        }
         cam.yh = VH - 70 - (cam.camH * cam.f) / near;
       } else {
         // dikey sığdırma: hiçbir oyuncu, top, nesne üstteki kartın altında ya da alt kenarın dışında kalmaz
@@ -923,11 +930,13 @@ import * as ERA from './era-graphics.js';
         for (let i = 0; i < 12; i++) {
           const camH = task.board ? wantZ * 0.46 : taskH, yh = VH * (task.board ? 0.56 : 0.64) - (camH * cam.f) / wantZ, cx = mid - ((left / 2) * wantZ) / cam.f;
           const tall = task.board ? 0.8 : 1.9 * Math.max(1, Math.min(2.25, wantZ / 12));
-          let top = 0, low = 0; // taşma miktarları
+          let top = task.board ? 0 : -1e9, low = top; // en dar paylar (artı = taşma)
           for (const q of pts) {
             const k = cam.f / (wantZ - q.z), x = VW / 2 + (q.x - cx) * k;
-            low = Math.max(low, yh + camH * k - (VH - 10));
-            if (box && x > box.left - 30 && x < box.right + 30) top = Math.max(top, roof - (yh + (camH - (q.z === undefined ? 0 : tall)) * k));
+            // ayağın altında halka ve top için de yer kalır
+            low = Math.max(low, yh + (task.board ? camH * k : (camH * cam.f) / Math.max(1, wantZ - q.z - 0.7)) - (VH - 10));
+            const under = box && x > box.left - 30 && x < box.right + 30; // kartın altında kalıyorsa tavan kartın altı
+            if (under || !task.board) top = Math.max(top, (under ? roof : 8) - (yh + (camH - (q.z === undefined ? 0 : tall)) * k));
           }
           if (top <= 0 && low <= 0) { cam.yh = yh; break; }
           // yer varsa görüş kaydırılır, yoksa kamera geri çekilir
@@ -1120,7 +1129,7 @@ import * as ERA from './era-graphics.js';
       const word = t(gold ? 'ui.gold' : late ? 'ui.late' : 'ui.wait');
       Y.draw(g, word, { x: at.x - Y.measure(word, 18) / 2, y: y - 28, size: 18, seed: 5, color: '#fff', outline: '#17233f' });
     }
-    if (Dr?.no === 18 && Dr.step === 0 && !Dr.result) { const word = t('ui.replay'); Y.draw(g, word, { x: VW / 2 - Y.measure(word, 26) / 2, y: 96, size: 26, seed: 9, color: '#fff', outline: '#c8401c' }); }
+    if (Dr?.no === 18 && Dr.step === 0 && !Dr.result) { const word = t('ui.replay'); Y.draw(g, word, { x: VW / 2 - Y.measure(word, 26) / 2, y: Math.max(96, (card.hidden ? 0 : card.getBoundingClientRect().bottom) + 34), size: 26, seed: 9, color: '#fff', outline: '#c8401c' }); }
     lamps();
     leaves(now);
   }
@@ -1171,7 +1180,7 @@ import * as ERA from './era-graphics.js';
     // şut uçarken ve kurtarışta düğmeler solar: kaleci örtülmez (dokunmaya devam eder)
     document.body.classList.toggle('flying', !!S.w && flying(S.w));
     if (now < stopUntil) acc = 0; // vuruş anında saha bir an durur
-    else if (!FAST && !driven && S.w && !paused && !document.hidden && (S.screen === 'drill' || S.screen === 'match')) {
+    else if (!FAST && !driven && S.w && !paused && !document.hidden && !D.lost() && (S.screen === 'drill' || S.screen === 'match')) {
       acc += dt * (slow && S.screen === 'drill' ? 0.55 : 1);
       let n = 0;
       while (acc >= SAHA.DT && n < 6) { R.tik(S, readInput()); for (const id of BUTTONS) pulse[id] = false; acc -= SAHA.DT; n += 1; effects(); }
@@ -1228,7 +1237,9 @@ import * as ERA from './era-graphics.js';
   K.api.reset(Number(params.get('seed')) || (FAST ? 1 : 1 + (Date.now() % 100000)));
   render();
   bar.style.width = '100%';
+  requestAnimationFrame(loop);
+  // yükleme ekranı, saha ilk kez çizilip ekrana geldikten sonra kalkar
+  await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   loading.hidden = true;
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
-  requestAnimationFrame(loop);
 })();

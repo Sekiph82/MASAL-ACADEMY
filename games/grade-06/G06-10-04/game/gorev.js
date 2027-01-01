@@ -495,7 +495,7 @@
     codes: ['BES.6.5.4'], btn: { pas: 'pass', havadan: 'lob', sut: 'shoot', hiz: 'drive' },
     variants: [
       { me: [13, 1], mates: [[10, -6]], foes: [[11, 4]], keeper: -1.4, best: 'sut' },
-      { me: [-2, 0], mates: [[-5.3, 5], [-5, -5]], foes: [[-4, 3], [-5, -2]], keeper: 0, best: 'hiz' },
+      { me: [8.3, -2], mates: [[4.2, 5], [5.2, -5]], foes: [[6.2, 4], [3, -2]], keeper: 0, best: 'hiz' },
       { me: [6, 2], mates: [[11, -3]], foes: [[9, 2], [4, -2]], keeper: 0.6, best: 'pas' },
       { me: [8, 0], mates: [[15, -4]], foes: [[11.5, -2], [10.5, 1]], keeper: 1.2, best: 'havadan' },
     ],
@@ -890,6 +890,13 @@
       }
       // düğmeler yalnız basıldığı anda
       if (!d.result) {
+        // dokunuş sayısı: yön kolunu her itiş ve her yeni düğme basışı (çok kısa bırakıp yeniden basma sayılmaz)
+        const push = (i) => Math.hypot(i.x || 0, i.z || 0) > 0.3;
+        if (push(input) && !push(w.prev)) d.taps = (d.taps || 0) + 1;
+        for (const k of Object.keys(lv.btn)) {
+          if (input[k] && !w.prev[k] && d.t - (d.up?.[k] ?? -1) > 0.1) d.taps = (d.taps || 0) + 1;
+          if (!input[k] && w.prev[k]) d.up = { ...d.up, [k]: d.t };
+        }
         for (const k of Object.keys(lv.btn)) {
           if (!input[k] || w.prev[k] || d.result) continue;
           if (d.flight && !(d.no === 9 && d.step === 1) && !(d.no === 18 && d.step === 0)) continue;
@@ -921,7 +928,8 @@
     item(w, i) { const lv = G[w.drill.no]; if (!w.drill.result && !w.drill.data.done) lv.pick?.(w, i); },
     ready(w) { if (!w.drill.result && !w.drill.flight && !w.drill.data.done) G[w.drill.no].ready?.(w); },
     select(w, id) {
-      const p = w.players[id];
+      const p = w.players[id], before = w.drill.sel;
+      if (!w.drill.result && p && id !== before && p.team === 0 && !p.keeper && id !== w.ball.owner) w.drill.taps = (w.drill.taps || 0) + 1;
       if (G[w.drill.no].tap) { if (!w.drill.result) G[w.drill.no].tap(w, id); return; }
       if (w.drill.data.movable) { if (!w.drill.result && w.drill.data.movable.includes(id)) { w.drill.sel = id; w.drill.note = null; } return; }
       if (!w.drill.result && p && p.team === 0 && !p.keeper && id !== w.ball.owner) { w.drill.sel = id; w.drill.note = null; }

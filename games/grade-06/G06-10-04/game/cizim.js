@@ -56,15 +56,27 @@ void main(){
       for (const n of ['cam', 'scr', 'flat2', 'tex', 'tint', 'grass', 'lines', 'shade', 'time', 'half_', 'lit']) loc[n] = gl.getUniformLocation(p, n);
       return { p, loc };
     };
-    const sprite = program(VS, FS), ground = program(VS, GS);
-    const buffer = gl.createBuffer(), data = new Float32Array(6 * 6);
-    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-    for (const [i, n, o] of [[0, 3, 0], [1, 2, 12], [2, 1, 20]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 24, o); }
-    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    let sprite, ground, buffer;
+    const data = new Float32Array(6 * 6);
+    /** Çizicinin ekran kartındaki her şeyi; bağlam geri gelince yeniden kurulur. */
+    function setup() {
+      sprite = program(VS, FS); ground = program(VS, GS);
+      buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      for (const [i, n, o] of [[0, 3, 0], [1, 2, 12], [2, 1, 20]]) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 24, o); }
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    }
+    setup();
     const view = { lit: [1, 1, 1], W: 1, H: 1, cx: 0, camH: 6, camZ: 22, f: 1000, yh: 200 };
 
+    const made = []; // bağlam kaybolursa resimler aynı nesnelere yeniden yüklenir
     function texture(source, { repeat = false } = {}) {
+      const out = { t: upload(source, repeat), w: source.width, h: source.height };
+      made.push({ out, source, repeat });
+      return out;
+    }
+    function upload(source, repeat) {
       const t = gl.createTexture();
       gl.bindTexture(gl.TEXTURE_2D, t);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
@@ -75,8 +87,11 @@ void main(){
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
       if (mip) gl.generateMipmap(gl.TEXTURE_2D);
-      return { t, w: source.width, h: source.height };
+      return t;
     }
+    // Tarayıcı ekran kartı bağlamını alırsa saha boş kalmasın: geri istenir ve her şey yeniden kurulur.
+    canvas.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    canvas.addEventListener('webglcontextrestored', () => { setup(); current = null; for (const m of made) m.out.t = upload(m.source, m.repeat); });
     let current = null;
     const use = (pr) => {
       if (current === pr) return;
@@ -134,7 +149,7 @@ void main(){
       const d = view.camZ - z, s = view.f / d;
       return { x: view.W / 2 + (x - view.cx) * s, y: view.yh + (view.camH - y) * s, s };
     }
-    return { gl, view, texture, quad, stand, flat, ground: drawGround, begin, project };
+    return { gl, view, lost: () => gl.isContextLost(), texture, quad, stand, flat, ground: drawGround, begin, project };
   }
   window.CIZIM = { make };
 })();

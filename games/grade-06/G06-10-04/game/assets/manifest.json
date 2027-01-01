@@ -622,6 +622,17 @@
     "at": "2026-12-14",
     "sha256": "25a7998fc245a7537c437d85e6f8cb4389468042ffe2ffcf7a1cdaf94e94d50e"
    }
+  },
+  {
+   "path": "img/loading.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "authored",
+    "tool": "oyunun kendi sahnesi (başsız tarayıcı karesi)",
+    "license": "project-original",
+    "at": "2027-01-02",
+    "sha256": "7b00996b6435aef1f401f5cdccfb2320be2ec211b67c6479be74eb9b289ba52b"
+   }
   }
  ]
 }

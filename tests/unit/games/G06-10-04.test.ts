@@ -450,3 +450,58 @@ describe('G06-10-04 açılışta oyuncular birbirini gizlemez', () => {
     expect(bad).toEqual([]);
   });
 });
+
+describe('G06-10-04 rastgele dokunuş ve yeniden örnek', () => {
+  const R2 = R;
+  it('rastgele dokunan seviyeyi geçemez', () => {
+    const passed: string[] = [];
+    for (let li = 0; li < 20; li++)
+      for (let s = 0; s < 4; s++) {
+        const H = fresh(s + 1), S = H.S;
+        R2.jumpTo(S, li);
+        let n = 0, rng = s * 131 + li + 3;
+        const rnd = () => (rng = (rng * 16807) % 2147483647) / 2147483647;
+        while (S.screen === 'drill' && n++ < 3000) {
+          if (S.w.drill.result) { H.api.step('devam'); continue; }
+          const a = R2.actions(S).map((x: any) => x.id).filter((i: string) => i !== 'geri');
+          H.api.step(a[Math.floor(rnd() * a.length)]);
+          if (S.screen === 'drill') R2.tik(S, {});
+        }
+        if (S.screen !== 'drill') passed.push(`L${li + 1} tohum ${s + 1}`);
+      }
+    expect(passed).toEqual([]);
+  }, 60000);
+
+  it('üç yanlıştan sonra sıradaki yeni durum yine gösterilerek oynanır ve seri sayılmaz', () => {
+    const H = fresh(), S = H.S;
+    R.jumpTo(S, 1);
+    const wrong = () => {
+      const w = S.w, good = GOREV.goodPasses(w).filter((c: any) => c[1] === 'pas').map((c: any) => c[0].id);
+      const bad = GOREV.team(w, 0).find((p: any) => p.id !== w.ball.owner && !good.includes(p.id));
+      H.api.step(`sec-${bad.id}`); H.api.step('pas');
+      for (let i = 0; i < 40 && !S.w.drill.result; i++) H.api.step('bekle');
+      expect(S.w.drill.result).toBe('fail');
+      H.api.step('devam');
+    };
+    const right = () => { for (let i = 0; i < 400 && !S.w.drill.result; i++) H.api.step(R.bot(S)); expect(S.w.drill.result).toBe('ok'); };
+    wrong(); wrong(); wrong();
+    right(); H.api.step('devam');
+    expect(S.example).toBe(true);
+    expect(R.help(S)).toBe(2);
+    right();
+    expect(S.streak).toBe(0);
+  });
+
+  it('çok yere dokunup bulunan doğru cevap seriye sayılmaz', () => {
+    const H = fresh(), S = H.S;
+    R.jumpTo(S, 1);
+    for (let i = 0; i < 400 && !S.w.drill.result; i++) H.api.step(R.bot(S));
+    H.api.step('devam');
+    const ids = GOREV.team(S.w, 0).filter((p: any) => p.id !== S.w.ball.owner).map((p: any) => `sec-${p.id}`);
+    for (const id of [...ids, ...ids]) H.api.step(id);
+    for (let i = 0; i < 400 && !S.w.drill.result; i++) H.api.step(R.bot(S));
+    expect(S.w.drill.result).toBe('ok');
+    expect(S.last.careless).toBe(true);
+    expect(S.streak).toBe(0);
+  });
+});
