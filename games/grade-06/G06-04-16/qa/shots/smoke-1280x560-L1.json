@@ -1,9 +1,147 @@
 {
  "viewport": "1280x560",
- "steps": [],
- "errors": [
-  "Unexpected token '{'",
-  "page.waitForFunction: Timeout 90000ms exceeded."
+ "steps": [
+  "ready",
+  "take-compass",
+  "again",
+  "take-rod",
+  "again",
+  "take-compass",
+  "next",
+  "take-torch",
+  "next",
+  "take-rod",
+  "next",
+  "ready"
  ],
- "frames": {}
+ "errors": [
+  "konulacak yer işareti görünmüyor: river",
+  "locator.tap: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#b-glide')\u001b[22m\n"
+ ],
+ "frames": {
+  "L1": {
+   "count": 600,
+   "meanMs": 20.888000000000005,
+   "p95Ms": 50,
+   "worstMs": 283.3000000000029,
+   "over60Budget": 399,
+   "profile": "hafif",
+   "scale": 0.72,
+   "width": 756,
+   "height": 331,
+   "tris": 3505760,
+   "calls": 150
+  }
+ },
+ "loadMs": 16107,
+ "info": {
+  "profile": "hafif",
+  "scale": 1,
+  "width": 1050,
+  "height": 459,
+  "tris": 3698968,
+  "calls": 159
+ },
+ "map": [
+  {
+   "name": "L1-harita",
+   "glow": false,
+   "boxes": [
+    [
+     "mute",
+     1159,
+     14,
+     107,
+     50
+    ],
+    [
+     "map-btn",
+     1180,
+     78,
+     86,
+     50
+    ],
+    [
+     "old oak",
+     507,
+     303,
+     111,
+     56
+    ],
+    [
+     "fallen log",
+     641,
+     199,
+     131,
+     56
+    ],
+    [
+     "river",
+     568,
+     373,
+     84,
+     56
+    ],
+    [
+     "tent",
+     793,
+     60,
+     78,
+     56
+    ]
+   ]
+  },
+  {
+   "name": "L1-harita-isik",
+   "glow": true,
+   "boxes": [
+    [
+     "mute",
+     1159,
+     14,
+     107,
+     50
+    ],
+    [
+     "map-btn",
+     1180,
+     78,
+     86,
+     50
+    ],
+    [
+     "old oak",
+     507,
+     303,
+     111,
+     56
+    ],
+    [
+     "fallen log",
+     641,
+     199,
+     131,
+     56
+    ],
+    [
+     "river",
+     568,
+     373,
+     84,
+     56
+    ],
+    [
+     "tent",
+     793,
+     60,
+     78,
+     56
+    ]
+   ]
+  }
+ ],
+ "falls": 1,
+ "glides": [
+  "river"
+ ]
 }

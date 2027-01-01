@@ -707,12 +707,15 @@ const animate = (dur, run) => (scene.anims ||= []).push({ t: 0, dur, run });
  *  Yapraklar yalnız o bakış çizgilerinden açılır. İşaret her ağaçta aynıdır: doğrusunu söylemez. */
 /** Gözcü kameraları: ağacın ağzına göre yer; `mix` bakış noktasını belirtiye doğru kaydırır. */
 const SCOUT = { river: { from: [-2.2, 5.6, 9.3], mix: .34, oy: .05 }, tent: { from: [-2.7, -3.7, 8.7], mix: .34, oy: .05 }, oak: { at: [3.6, 3.4, 9.0], mix: .45, oy: 0 } };
+const NEAR_SIZE = [['feature-river', 1.35], ['feature-oak', 1.25], ['feature-tent', 1.6]];
 const LAND = new THREE.Vector3(), MARKS = { river: () => [8.0, riverY(8.0), .1], tent: () => [...LITTER_AT.tent, .7], oak: () => [0, 0, 6.2] };
 function glideView(E, S) {
   const on = R.level(S).n === 2 && S.stage === 'find' && E.live && E.who === 'squirrel';
   const from = E.player.c, seen = E.U.uSight.value, mark = $('landing');
   const key = on && !scene.glide ? scene.aim : null;
   focus.zoom = !!key;
+  // kuş evi, kovuk ve yuva yalnız uzaktan bakışta büyür; yanına konunca gerçek boyundadır (dev kutu olmaz)
+  if (R.level(S).n === 2) for (const [id, near1] of NEAR_SIZE) { const it = E.kit.get(id); if (!it) continue; it.big ??= it.o.scale.x; it.o.scale.setScalar(key ? it.big : near1); }
   if (!key) {
     // henüz bir ağaca dönmedi: üç ağaca giden çizgiler açık durur
     E.U.uSightFrom.value.set(from.x, from.y, from.z + 1.4, on ? 2.1 : 0);
