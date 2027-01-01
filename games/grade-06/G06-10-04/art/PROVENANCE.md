@@ -1,3 +1,4 @@
 
 - 2027-01-01 `art/drafts/hazards3.png` (Codex ImageGen, art/imagegen8.py, özgün istem): çamurlu su birikintisi ve yerde yatan kırık şişe; `puddle.webp`, `glass.webp`.
 - gk_a.webp, gk_c.webp (2027-01-01): Codex ImageGen (ChatGPT oturumu), taslaklar gkdive_a/c.png ve gkdown_a/c.png (istem art/imagegen9.py, referans kid_a/c.png). Özgün; proje malı.
+- gk_a/gk_c yerde ve doğrulurken kareleri (8–15): 2027-01-01 elde renk düzeltmesi (saç ve eldiven bileklikleri ilk sekiz kareyle eşitlendi); şekil değişmedi.

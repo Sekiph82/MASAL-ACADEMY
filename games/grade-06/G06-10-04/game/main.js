@@ -713,19 +713,27 @@ import * as ERA from './era-graphics.js';
   // 6 ayakta tutuş, 7 sıçrayıp tutuş, 8 yere indi (uzağa), 9 yere indi (yakına), 10 yerde top kucakta, 11 doğrulma, 12 çömelme, 13 diz üstünde (yedi), 14 oturur, 15 rahat duruş.
   // Dalışlar derinliğe doğru boyandı (kısaltımlı): resim döndürülmez. Uzak direk = z azalan yön.
   function keeperFrame(p, w, v, phase) {
-    const flip = p.x > 0, d = p.dv, age = d ? w.t - d.at : 99, beaten = p.act === 'beaten';
+    const flip = p.x > 0, d = p.sv || p.dv, age = d ? w.t - d.at : 99, beaten = p.act === 'beaten';
+    const land = landAt(d), rel = age - land;
     // golden sonra doğrulurken ve diz üstündeyken arkasına, filedeki topa bakar
     const back = beaten && Math.abs(w.ball.x) > L - 0.2;
-    const gk = (n, mode = 'stand') => ({ sheet: 'gk', n, flip: back && (n === 11 || n === 13) ? !flip : flip, mode });
+    const gk = (n, mode = 'stand') => {
+      let f = flip;
+      if (back && (n === 11 || n === 13)) { // resimler sağa bakar: top ekranda solundaysa çevrilir
+        const z = d ? clampZ(d.hz - d.side * 0.75) : p.z;
+        f = D.project(w.ball.x, w.ball.y, w.ball.z).x < D.project((p.x > 0 ? 1 : -1) * (L - PLANE), 0, z).x;
+      }
+      return { sheet: 'gk', n, flip: f, mode };
+    };
     // takımı gol atınca kalede eldivenleriyle zıplar
     if (p.act === 'joy') return { ...gk(7), hop: Math.abs(Math.sin(w.t * 9 + p.id)) * 0.3 };
-    if (d && (age < 1.6 || beaten)) {
-      const away = d.side < 0, land = away ? 8 : 9;
-      if (age < 0.08) return gk(1);
-      if (age < 0.5) return gk(d.high ? (away ? 4 : 5) : away ? 2 : 3, 'dive');
-      if (beaten) return age < 1.15 ? gk(land, 'ground') : age < 1.7 ? gk(11, 'ground') : gk(13);
-      if (d.met !== undefined) { if (age < 1.05) return gk(10, 'ground'); if (age < 1.3) return gk(11, 'ground'); if (age < 1.5) return gk(12); }
-      else { if (age < 0.9) return gk(land, 'ground'); if (age < 1.2) return gk(11, 'ground'); if (age < 1.4) return gk(12); }
+    if (d && (rel < 1.2 || beaten)) {
+      const away = d.side < 0, lie = away ? 8 : 9;
+      if (age < TAKEOFF) return gk(1);
+      if (rel < 0) return gk(d.high ? (away ? 4 : 5) : away ? 2 : 3, 'dive');
+      if (beaten) return rel < 0.65 ? gk(lie, 'ground') : rel < 1.2 ? gk(11, 'ground') : gk(13);
+      if (d.met !== undefined) { if (rel < 0.55) return gk(10, 'ground'); if (rel < 0.8) return gk(11, 'ground'); if (rel < 1) return gk(12); }
+      else { if (rel < 0.4) return gk(lie, 'ground'); if (rel < 0.7) return gk(11, 'ground'); if (rel < 0.9) return gk(12); }
     }
     if (beaten) return gk(13);
     if (p.act === 'kick' || p.act === 'pass') return gk(12); // topu eliyle yerden yuvarlar (eldiven hiç kaybolmaz)
@@ -737,6 +745,9 @@ import * as ERA from './era-graphics.js';
   const TUFTS = Array.from({ length: 190 }, (_, i) => ({ x: hill(i * 3 + 1) * 2 * (L + 4) - L - 4, z: hill(i * 7 + 2) * 2 * PW - PW + 0.5, s: 0.15 + hill(i + 11) * 0.18, k: i % 3, flip: i % 2 === 0 }));
   // Kaleci her duruşta ekran uzayında, döndürülmeden çizilir: eller ve gövde iki direğin arasında kalır.
   const PLANE = 0.3;
+  const TAKEOFF = 0.05; // şuttan sonra ayakların yerden kesilmesi (sn)
+  /** Uzanışın yere indiği yaş: top çizgiden geçtikten hemen sonra. */
+  const landAt = (d) => (d && d.T !== undefined ? Math.max(d.T + 0.18, 0.34) : 0.5);
   const poses = {};
   /** Atlas hücresindeki gövde noktaları ve kutu ortası (piksel). */
   function pose(kid, n) {
@@ -761,16 +772,18 @@ import * as ERA from './era-graphics.js';
   const lineSlope = (gs) => { const a = D.project(gs * L, 0, -SAHA.GOAL), b = D.project(gs * L, 0, SAHA.GOAL); return (b.y - a.y) / (b.x - a.x || 1); };
   /** Duruşun ekran yerleşimi: köşeler, eldiven noktası, gövde kutusu ve kalecinin yerdeki z'si. Boy her karede aynıdır. */
   function keeperPlace(p, f, w, size, met) {
-    const gs = p.x > 0 ? 1 : -1, d = p.dv, mouth = mouthOf(gs), sheet = f.sheet === 'gk';
+    const gs = p.x > 0 ? 1 : -1, d = p.sv || p.dv, mouth = mouthOf(gs), sheet = f.sheet === 'gk';
     const q = sheet ? pose(p.kid, f.n) : { pts: [[72, 40], [184, 246]], mid: [128, 143] }; // öbür sayfalarda dik gövde
     const glovePx = sheet ? GLOVE['abcd'[p.kid]][f.n] : [165, 150];
     const mx = (v) => (f.flip ? 256 - v : v);
     let px = p.x, z = clampZ(p.z), anchor = [128, 246], target;
     if (f.mode === 'dive') {
-      const age = w.t - d.at, k = d.met !== undefined || p.act === 'beaten' ? 1 : Math.max(0, Math.min(1, (age - 0.08) / 0.22));
+      // top çizgiye geldiğinde tam uzanmış olur
+      const age = w.t - d.at, T = d.T ?? 0.3, k = Math.max(0, Math.min(1, (age - TAKEOFF) / Math.max(0.1, T - TAKEOFF)));
       z = clampZ(p.z + d.side * 0.7 + (d.hz - p.z - d.side * 0.7) * k); px = gs * (L - PLANE);
       // yüksek topa yüksek, alçak topa alçak dalış; sonra yerçekimiyle iner
-      const fall = Math.max(0, age - 0.32), hy = Math.max(0.35, (d.high ? Math.max(1.25, Math.min(1.9, d.hy)) : 0.45) - 6 * fall * fall);
+      const fall = Math.max(0, age - T - 0.04), top = d.high ? Math.max(1.25, Math.min(1.9, d.hy)) : 0.45;
+      const hy = Math.max(0.35, 0.6 + (top - 0.6) * Math.sin(k * Math.PI / 2) - 6 * fall * fall);
       anchor = glovePx; target = D.project(px, hy, z);
     } else if (f.mode === 'ground') {
       z = clampZ(d.hz - d.side * 0.75); px = gs * (L - PLANE); anchor = q.mid; target = D.project(px, 0.25, z);
@@ -937,8 +950,8 @@ import * as ERA from './era-graphics.js';
     // yerdeki gölgeler ve halkalar
     for (const q of marksOnGrass) D.flat(tex.shadow, q.x, q.z, 0.9, 0.32, { alpha: 0.7 * (1 - (now - q.at) / 6000) });
     for (const p of w.players) {
-      const age = p.keeper && p.dv ? w.t - p.dv.at : 99, stretched = age < 1.3; // uzanırken ve yerde yatarken gölge gövdenin altında
-      if (stretched) D.flat(tex.shadow, (p.x > 0 ? 1 : -1) * (L - PLANE), clampZ(p.dv.hz - p.dv.side * (age < 0.5 ? 0.5 : 0.75)), 1.1, 1.9);
+      const v = p.keeper ? p.sv || p.dv : null, age = v ? w.t - v.at : 99, stretched = age < landAt(v) + 0.8; // uzanırken ve yerde yatarken gölge gövdenin altında
+      if (stretched) D.flat(tex.shadow, (p.x > 0 ? 1 : -1) * (L - PLANE), clampZ(v.hz - v.side * (age < landAt(v) ? 0.5 : 0.75)), 1.1, 1.9);
       else D.flat(tex.shadow, p.x + (p.act === 'slide' || p.act === 'down' ? 0 : 0.12), p.z, p.act === 'slide' || p.act === 'down' ? 1.9 : 1.15, 0.6);
     }
     if (w.drill?.id === 'g' && w.drill.no === 17) { // güvenli saha: kararın ölçüsü olan çizgi parlak görünür

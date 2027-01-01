@@ -65,7 +65,8 @@
   function kickoff(w, team) {
     for (const p of w.players) {
       const h = homeOf(w, p);
-      Object.assign(p, { x: h[0] * dir(p.team), z: h[1], vx: 0, vz: 0, fx: dir(p.team), fz: 0, act: 'idle', t: 0, cd: 0, think: 0.6, burst: 0, dv: null, met: undefined });
+      Object.assign(p, { x: h[0] * dir(p.team), z: h[1], vx: 0, vz: 0, fx: dir(p.team), fz: 0, act: 'idle', t: 0, cd: 0, think: 0.6, burst: 0, dv: null });
+      delete p.met; delete p.sv;
     }
     const taker = w.practice ? w.players[w.size - 1] : w.players[team * w.size + w.size - 1];
     taker.x = -0.7 * dir(team); taker.z = 0;
@@ -334,6 +335,16 @@
   const PLANE = 0.3;
   const corner = (z) => clamp(z, -GOAL + 0.15, GOAL - 0.15);
   const hold = (p) => { if (p.keeper) p.z = clamp(p.z, -KEEP, KEEP); };
+  /** YALNIZ GÖRÜNTÜ (p.sv): şut çıkar çıkmaz kaleci havalanır, top çizgiye vardığında tam uzanmış olur. Kurallar
+   *  (hareket, yetişme, kurtarma şansı) p.dv ve p.z ile eskisi gibi işler; bu alanı hiç okumaz.
+   *  left: topun kaleci çizgisine kalan süresi, z/y: oradaki yeri, reach: kalecinin yetiştiği uzaklık (0: yetişmiyor). */
+  function showDive(w, p, left, z, y, saved) {
+    const dz = z - p.z;
+    if (Math.abs(dz) <= 0.45 && y <= 1.2) { p.sv = null; return; } // ayakta tutuş: havalanmaz
+    const side = Math.sign(dz) || 1;
+    // yetişemeyeceği topta eller topun biraz gerisinde kalır
+    p.sv = { at: w.t, T: left, side, high: y > 0.9, hy: clamp(y, 0.3, BAR - 0.3), hz: corner(saved ? z : z - side * 0.7) };
+  }
   function keeperAI(w, p) {
     const b = w.ball, skill = lv(w, p.team), own = -L * dir(p.team), line = own + dir(p.team) * PLANE;
     if (b.owner === p.id) {
@@ -347,6 +358,10 @@
     }
     const coming = b.owner === null && b.vx * -dir(p.team) > 6 && Math.abs(b.x - own) < 17;
     const t = coming ? Math.max(0, (line - b.x) / b.vx) : 0, z = b.z + b.vz * t;
+    if (coming && b.shot && Math.abs(z) <= GOAL + 0.2 && (!p.sv || w.t - p.sv.at > b.shot.t + 0.05)) { // bu şut için ilk bakış
+      const travel = Math.min(Math.abs(clamp(z, -KEEP, KEEP) - p.z), 6.4 * skill.reach * Math.max(0, t - Math.max(0, skill.keeperDelay - b.shot.t)));
+      showDive(w, p, t, z, b.y + b.vy * t - (G / 2) * t * t, Math.abs(z - p.z) - travel < 0.95 * skill.reach);
+    }
     if (coming && b.shot && b.shot.t > skill.keeperDelay && Math.abs(z) <= GOAL + 0.2) { // dışarı giden topa atlamaz
       const dz = clamp(z, -KEEP, KEEP) - p.z;
       const v = 6.4 * skill.reach;
@@ -552,9 +567,11 @@
           const dz = b.z - got.z, dive = Math.abs(dz) > 0.45 || b.y > 1.2, old = got.dv && w.t - got.dv.at < 0.9 ? got.dv : null;
           got.dv = dive || old ? { at: old ? old.at : w.t - 0.1, side: old ? old.side : Math.sign(dz) || 1, high: b.y > 0.9, hy: b.y, hz: corner(b.z), met: w.t } : null;
           got.met = w.t;
+          if (got.sv && w.t - got.sv.at < 1.5) { got.sv.met = w.t; got.sv.hz = corner(b.z); } // havalandıysa o uzanışla tutar
         }
         if (got.keeper && b.shot && fast > 17 && rand(w) < 0.4) { // çeler
           b.vx = -b.vx * 0.3; b.vz = (b.z - got.z >= 0 ? 1 : -1) * 7; b.vy = 3; b.lock = got.id; b.lockT = 0.5; b.last = got.id;
+          if (got.sv) delete got.sv.met; // çelinen top kucakta çizilmez
           w.fx.push({ k: 'save', x: got.x, z: got.z }); b.shot.saved = true;
         } else if (!got.keeper && b.shot && fast > 14 && rand(w) < 0.5) { // bloklar
           b.vx = -b.vx * 0.25; b.vz = (rand(w) - 0.5) * 6; b.lock = got.id; b.lockT = 0.4; b.last = got.id; b.shot = null;
@@ -602,7 +619,7 @@
       w.pen = { id: taker.id, t: 0 }; taker.x = r.x - dir(r.team) * 0.7; taker.fx = dir(r.team); taker.fz = 0;
       for (const q of w.players) {
         if (q.id === taker.id) continue;
-        if (q.keeper) { if (q.team !== r.team) { q.x = dir(r.team) * (L - PLANE); q.z = 0; q.dv = null; } continue; }
+        if (q.keeper) { if (q.team !== r.team) { q.x = dir(r.team) * (L - PLANE); q.z = 0; q.dv = null; q.sv = null; } continue; }
         q.x = dir(r.team) * Math.min(q.x * dir(r.team), L - 7); q.vx = 0; q.vz = 0; q.act = 'idle';
       }
     }
@@ -625,6 +642,7 @@
           const v = k.dv;
           if (v && Math.abs(b.z - v.hz) < 1.1) { v.hz = corner(b.z - v.side * 1.3); v.hy = Math.min(v.hy, 0.5); } // eller topu belli biçimde kaçırır
           if (v) v.met = undefined;
+          if (k.sv) delete k.sv.met;
         }
         return;
       }
@@ -702,5 +720,5 @@
     w.prev = { ...input };
   }
 
-  window.SAHA = { SHAPES, aerialKind, L, W, GOAL, BAR, DT, GOLD_A, GOLD_B, MATCH_SECONDS, TARGET_GOALS, match, drill, tick, pickMate, lane, space };
+  window.SAHA = { showDive, SHAPES, aerialKind, L, W, GOAL, BAR, DT, GOLD_A, GOLD_B, MATCH_SECONDS, TARGET_GOALS, match, drill, tick, pickMate, lane, space };
 })();

@@ -77,7 +77,7 @@
       const k = w.players.find((p) => p.keeper);
       if (k) {
         const hz = w.ball.z;
-        give(w, k); k.act = 'dive'; k.t = 0.4; k.met = w.t; k.dv = { at: w.t - 0.1, side: hz >= k.z ? 1 : -1, high: false, hy: 0.8, hz, met: w.t }; fx(w, 'save', k);
+        give(w, k); k.act = 'dive'; k.t = 0.4; k.met = w.t; k.dv = { at: w.t - 0.1, side: hz >= k.z ? 1 : -1, high: false, hy: 0.8, hz, met: w.t }; if (k.sv) k.sv.met = w.t; fx(w, 'save', k);
       }
       finish(w, false, code);
     },
@@ -112,6 +112,10 @@
     const z = goal ? (k && k.z > 0 ? -2.3 : 2.3) : (k ? k.z + (k.z >= 0 ? 0.9 : -0.9) : 0); // kurtarışta top kalecinin uzandığı köşeye gider
     w.stats.shots[0]++;
     const x = goal ? L + 0.9 : L - 0.3;
+    if (k) { // yalnız görüntü: top yoldayken havalanır (alçak yaylı şutta çizgideki yükseklik)
+      const T = Math.max(0.35, Math.hypot(x - w.ball.x, z - w.ball.z) / 18), u = Math.max(0, Math.min(1, (L - 0.3 - w.ball.x) / (x - w.ball.x || 1)));
+      window.SAHA.showDive(w, k, T * u, w.ball.z + (z - w.ball.z) * u, w.ball.y * (1 - u) + 3.6 * u * (1 - u), !goal);
+    }
     fly(w, { x, z }, 0.9, 18, ['strike', goal, code, then]);
   }
   const goalOpen = (w, p) => dist(p, { x: L, z: 0 }) < 10 && lane(w, p, { x: L, z: 0 }) > 1.2;

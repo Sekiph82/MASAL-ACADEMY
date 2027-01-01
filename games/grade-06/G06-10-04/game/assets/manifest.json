@@ -243,7 +243,7 @@
     "tool": "Codex ImageGen (ChatGPT oturumu)",
     "license": "project-original",
     "at": "2026-12-31",
-    "sha256": "33618c4249ec2c0c46e914e70288ec651ae276233d07f03698c4f816410729fa",
+    "sha256": "5e4861ee202c333b0b721f6e312e2bf3872be09dc964595e9ab900a13df7baa1",
     "draft": "art/drafts/gkdive_a.png",
     "draftSha256": "2b4d6a3768552c92aaf404473e8b6ef5e53de0352c4ccba8dbe18cae178ab246"
    }
@@ -256,7 +256,7 @@
     "tool": "Codex ImageGen (ChatGPT oturumu)",
     "license": "project-original",
     "at": "2026-12-31",
-    "sha256": "572de1f5cf2bdb75daa922a3b1eb59d90a5e4e272aafaebc0baa77d771b2a007",
+    "sha256": "d18725b99efe19908e49e2129ac2485ec55f0429335bf6a8512b199fd1e7e216",
     "draft": "art/drafts/gkdive_c.png",
     "draftSha256": "2d5af7dae7a3167812419b844073484642d7d19626cfca25ac439e581a97f6e9"
    }
