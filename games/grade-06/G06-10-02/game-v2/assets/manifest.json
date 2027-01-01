@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "img/kid_a.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2027-01-02",
+    "sha256": "c8a40f25107393462e4618ba14f532fb1c5332a2fdb58fbea3c4e7d2a14fbd23",
+    "draft": "art/drafts/kid_a.png",
+    "draftSha256": "dc930809815d9dcc972591e0b060b79fd14eb48377052cc95b077de37499d50d"
+   }
+  },
+  {
+   "path": "img/kid_b.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2027-01-02",
+    "sha256": "9160c1828d8c49b27e5da4368e5d1a8292dc52b8b1da46a34f9b8fe70af10dac",
+    "draft": "art/drafts/kid_b2.png",
+    "draftSha256": "0b07c452827a0c31a1dd955f681f8a779b2fb5087345667e21fdc5baa7e545ca"
+   }
+  },
+  {
+   "path": "img/kid_c.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2027-01-02",
+    "sha256": "45b23b0e731c7f7ea3c3c512ce5f2337578d03004e5aa55078dff692a3c57c05",
+    "draft": "art/drafts/kid_c2.png",
+    "draftSha256": "3c4d70cdcb98ba479f6f7c9a25b8e4ec88461d42f45fccc9ee64fadc776113b5"
+   }
+  },
+  {
+   "path": "img/hall.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2027-01-02",
+    "sha256": "3c247454a53fd0032098c2b2a55d2ab92fd54781d9cf698a4e6ad8ce668bcda1",
+    "draft": "art/drafts/hall2.png",
+    "draftSha256": "c0a5c7e82748f98c2574f64f1808c604a721343f9058c4aa46ca9e40019a6e0d"
+   }
+  },
+  {
+   "path": "font/display.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "licenseFile": "font/OFL.txt",
+    "at": "2026-12-14",
+    "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e"
+   }
+  },
+  {
+   "path": "font/display-latin-ext.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "licenseFile": "font/OFL.txt",
+    "at": "2026-12-14",
+    "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf"
+   }
+  },
+  {
+   "path": "font/zero.woff2",
+   "kind": "font",
+   "source": {
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1",
+    "licenseFile": "font/OFL.txt",
+    "at": "2026-12-14",
+    "sha256": "25a7998fc245a7537c437d85e6f8cb4389468042ffe2ffcf7a1cdaf94e94d50e"
+   }
+  }
+ ]
+}
