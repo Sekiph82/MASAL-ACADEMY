@@ -126,6 +126,7 @@ function tagFore(group) {
 }
 /** Köşeleri yuvarlatılmış kutu: duvarlar yumuşak görünür. */
 export function soft(w, h, d, r, m, x, y, z, parent, seg = 4) {
+  if (seg <= 2) return mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z, parent); // ince pervaz ve dikmede yuvarlatma görünmez; üçgen harcanmaz
   const g = new THREE.BoxGeometry(w, h, d, seg, seg, seg), a = g.attributes.position, n = g.attributes.normal, v = new THREE.Vector3(), c = new THREE.Vector3(), hx = w / 2 - r, hy = h / 2 - r, hz = d / 2 - r;
   for (let i = 0; i < a.count; i++) {
     v.fromBufferAttribute(a, i);
