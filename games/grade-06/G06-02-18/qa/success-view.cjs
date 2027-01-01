@@ -9,6 +9,7 @@ const { chromium } = require('@playwright/test');
 const dir = resolve(__dirname, '..', 'game');
 const out = process.argv[2] ? resolve(process.argv[2]) : null;
 const levels = process.argv.slice(3).length ? process.argv.slice(3).map(Number) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
+const VW = Number(process.env.VW) || 1400, VH = Number(process.env.VH) || 876;
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png' };
 
 (async () => {
@@ -19,7 +20,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
   });
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
   const browser = await chromium.launch({ headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--ignore-gpu-blocklist', '--enable-gpu'] });
-  const page = await (await browser.newContext({ viewport: { width: 1400, height: 876 }, hasTouch: true })).newPage();
+  const page = await (await browser.newContext({ viewport: { width: VW, height: VH }, hasTouch: true })).newPage();
   const errors = [], rows = [];
   page.on('pageerror', (e) => errors.push(String(e.stack || e)));
   await page.goto(`http://127.0.0.1:${server.address().port}/index.html?seed=1`);
@@ -38,7 +39,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
   const targets = () => run(() => __TM.view.targets().map((p) => ({ ...p, free: p.x > 0 && p.y > 0 && p.x < innerWidth && p.y < innerHeight && document.elementFromPoint(p.x, p.y)?.tagName === 'CANVAS' })));
   const boxOf = (p) => {
     const e = p.edge || [p.x - 90, p.y - 60, p.x + 90, p.y + 60];
-    return [Math.max(0, Math.floor(e[0] - 12)), Math.max(0, Math.floor(e[1] - 12)), Math.min(1400, Math.ceil(e[2] + 12)), Math.min(876, Math.ceil(e[3] + 12))];
+    return [Math.max(0, Math.floor(e[0] - 12)), Math.max(0, Math.floor(e[1] - 12)), Math.min(VW, Math.ceil(e[2] + 12)), Math.min(VH, Math.ceil(e[3] + 12))];
   };
   const at = async (t, ms) => { await run((t) => __TM.view.set(t), t); await wait(ms); return page.screenshot(); };
 
@@ -81,8 +82,8 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
     }
     // Geçiş ekranında da nesne kartın yanında görünür kalır.
     await run(() => { __TM.view.freeze(false); __TM.view.set(99); });
-    await wait(600);
-    await save(`L${n}-inis`);
+    // İnişte araya bekleme girmez: sürücüsüz geçen gerçek zaman, sığınağa yakın bir tehlikede sahte düşüş üretir.
+    await wait(100);
     await run(() => { const S = __TM.K.S; for (let k = 0; k < 4000 && S.screen === 'ride'; k++) __GA__.step(GAME_RULES.bot(S)); });
     await wait(2000);
     await save(`L${n}-gecti`);

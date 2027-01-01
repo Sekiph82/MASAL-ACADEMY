@@ -68,8 +68,9 @@ function repairBench(K) {
   K.table(g, 0, -2.25, 8.4);
   post(K, g, -3.8, -2.25, 2.1); post(K, g, -0.05, -2.25, 2.1); post(K, g, 3.75, -2.25, 2.1);
   const fix = [0, 0, 0, 0, 0, 0];
+  const groups = [];
   const stations = AT.map((at, i) => {
-    const s = new THREE.Group(); s.position.copy(at); g.add(s);
+    const s = new THREE.Group(); s.position.copy(at); g.add(s); groups.push(s);
     if (i < 2) {
       // Yol derzi: iki kiriş ucu. Taş dolu ya da boş.
       for (const x of [-0.52, 0.52]) K.box(s, 0.72, 0.34, 0.7, K.M.steel, x, 0, 0);
@@ -94,7 +95,7 @@ function repairBench(K) {
   const marks = AT.map(() => ringMark(K, g));
   return {
     group: g,
-    parts: () => Object.fromEntries(AT.map((p, i) => [`spot${i}`, { position: p }])),
+    parts: () => Object.fromEntries(groups.map((o, i) => [`spot${i}`, o])),
     anchors: { spot: (i) => V(AT[i].x, AT[i].y + (i < 4 ? -0.05 : 0), 0.9), label: (i) => V(AT[i].x, AT[i].y - (i < 4 ? 0.85 : 1.15), 0.9), name: () => V(0, 2.3, 0.6), ask: () => V(0, -2.5, 0.9) },
     update({ step, v, cond, dt, time, opened }) {
       const result = step === 'kanit', d = dig(v, 2, 6);
@@ -226,7 +227,7 @@ function proofBench(K) {
         c.pin.visible = !!d[i];
         const ok = cond.right.includes(i);
         c.m.color.setHex(d[i] ? 0xffe08a : 0xf3e9cf);
-        marks[i](result && opened && d[i] ? ok : null, AT[i].x + 0.75, AT[i].y + 0.55, 0.4, time, 0.9);
+        marks[i](result && opened && d[i] ? ok : null, AT[i].x, AT[i].y + 0.62, 0.4, time, 0.65);
       });
     },
   };
@@ -267,7 +268,9 @@ function lastBench(K) {
         const h = 0.6 * (1 + c.k * 0.45); c.fuel.scale.y = h / 0.6; c.fuel.position.y = -0.52 + h / 2;
         c.air.scale.setScalar(1 + c.k * 0.35);
         const right = x.t > 0 ? 1 : x.t < 0 ? 2 : 3;
-        marks[i](result && opened ? d[i] === right : null, AT[i].x + 1.25, AT[i].y + 0.35, 1.0, time, 0.75);
+        // Halka yalnız değişen yerde durur: çubuk ve borunun serbest ucu, yakıtın yüzü, balonun çevresi.
+        const end = x.kind === 'beam' || x.kind === 'pipe';
+        marks[i](result && opened ? d[i] === right : null, AT[i].x + (end ? 1 + c.k * 0.3 : 0), AT[i].y + (x.kind === 'drum' ? -0.52 + c.fuel.scale.y * 0.6 : 0), 0.75, time, x.kind === 'balloon' ? 2.2 * (1 + c.k * 0.35) : x.kind === 'drum' ? 0.65 : 0.9);
       });
     },
   };

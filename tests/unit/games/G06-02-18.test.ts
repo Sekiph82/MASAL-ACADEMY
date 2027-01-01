@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+// Sürüş testleri binlerce adım oynar; yüklü makinede 5 sn yetmez.
+vi.setConfig({ testTimeout: 60_000 });
 import { gamesDir } from '../helpers/game-rules';
 
 const dir = join(gamesDir, 'G06-02-18', 'game');

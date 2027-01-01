@@ -490,7 +490,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     const lensOn = J.id === 'levha' && !!bench && bench.group.visible && !doll.on && (mode === 'shelter' || view || hold > 0);
     lensEl.hidden = !lensOn;
     if (lensOn) {
-      const h = Math.round(Math.min(216, H * 0.245)), w = Math.round(h * 1.5), left = Math.round(W / 2 - w / 2), low = 14;
+      const h = Math.round(Math.min(216, H * 0.245)), w = Math.round(h * 1.5), left = Math.round(H <= 640 ? W - w - 14 : W / 2 - w / 2), low = 14;
       Object.assign(lensEl.style, { left: `${left}px`, bottom: `${low}px`, width: `${w}px`, height: `${h}px` });
       if (draw) {
         lensCam.aspect = w / h; lensCam.updateProjectionMatrix();
@@ -732,6 +732,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   }
   const rigAt = (x, y, z = 0.4) => () => { const rig = world.group.userData.rig; return rig ? spot2.copy(rig.group.position).add({ x: typeof x === 'function' ? x(rig) : x, y, z }) : null; };
   const deckAt = (x, y, s) => () => { const C = D.COURSES.ders, at = typeof s === 'function' ? s() : s; return spot2.set(x, D.deckY(C, Math.min(C.bridge.b, at)) + y, -at); };
+  /** Kısa ekran (1280×560): sahne basık kalır, yazı ve düğmeler ayrıca yerleştirilir. */
+  const short = () => H <= 640;
   const tag = (text, at, dx, dy, cls = '') => pin(el('span', `tag ${cls}`, text), at, dx, dy);
 
   const PART = { kopru: 'kati', ray: 'kati', kavanoz: 'kati', halka: 'kati', bidon: 'sivi', balon: 'gaz', kablo: 'kati', levha: 'kati', kiris: 'kati', percin: 'kati', mandal: 'kati', boru: 'kati', termo: 'sivi', derz: 'kati', onar: 'kati', mesale: 'kati', tek: 'kati', kanit: 'kati', son: 'kati' };
@@ -771,7 +773,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (J.id === 'percin') tag(t(`job.percin.demo${S.sample / 10}`), local('name'), 0, 0, S.sample ? 'hot' : 'soft');
       if (J.id === 'mandal') [0, 1, 2].forEach((i) => { tag(t(`job.mandal.rod${i}`), local('demoName', i), 0, -12, 'soft'); if (S.sample) tag(t('job.mandal.moved', { n: [2, 1, 0][i] * (S.sample / 10) }), local('demoEnd', i), 90, -6, 'hot'); });
       if (J.id === 'boru') [0, 1].forEach((i) => tag(t(`job.boru.demo${i}${S.sample ? 'h' : ''}`), local('demoName', i), 0, -10, S.sample ? 'hot' : 'soft'));
-      if (J.id === 'termo') { tag(t(S.sample >= 20 ? 'job.termo.hot' : 'job.termo.ice'), local('cup'), 0, 0, 'soft'); for (let n = 0; n <= 16; n += 2) tag(String(n), local('tick', n), 0, 0, 'tick'); if (S.sample) tag(t('job.termo.line', { n: S.sample >= 20 ? 12 : 2 }), local('top'), 0, 0, 'gap'); }
+      if (J.id === 'termo') { tag(t(S.sample >= 20 ? 'job.termo.hot' : 'job.termo.ice'), local('cup'), short() ? -230 : 0, 0, 'soft'); for (let n = 0; n <= 16; n += 2) tag(String(n), local('tick', n), 0, 0, 'tick'); if (S.sample) tag(t('job.termo.line', { n: S.sample >= 20 ? 12 : 2 }), local('top'), 0, 0, 'gap'); }
     }
     if (S.step === 'tahmin') {
       el('p', 'q', t(`${k}.predict`), p).dataset.gaGoal = '';
@@ -781,7 +783,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       [['kisalir', -1], ['ayni', 0], ['uzar', 1]].forEach(([id, dx]) => {
         const b = button(screenEl, `tahmin-${id}`, t(`${k}.opt.${id}`), 'mark');
         if (line) pin(b, rigAt((r) => r.END + dx * r.UNIT * 0.5, -0.5), dx * 190, 92);
-        else if (J.id === 'ray') pin(b, local('ask'), dx * 190, 30);
+        else if (J.id === 'ray') pin(b, local('ask'), dx * 190, short() ? 62 : 30);
         else if (tall) pin(b, local('ask'), 0, -dx * 80);
         else pin(b, local('ask'), dx * 190, 26);
       });
@@ -982,7 +984,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       c.parts.forEach((name, i) => {
         const b = button(screenEl, `al-${i}`, t(`job.percin.part_${name}`), `mark small${S.hand === i ? ' on' : ''}`);
         b.setAttribute('aria-pressed', String(S.hand === i)); pin(b, local('item', i), 0, -70);
-        tag(t(`job.percin.goal_${name}`), local('home', i), 0, 0, 'soft');
+        tag(t(`job.percin.goal_${name}`), local(short() ? 'seat' : 'home', i), 0, short() ? 34 : 0, 'soft');
       });
       for (let k = 0; k < 3; k++) {
         const label = t(`job.percin.station${k}`);
@@ -1006,7 +1008,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     if (J.type === 'boru') {
       const d = digits(S.gap, 3, 8);
       d.forEach((piece, i) => { const b = button(screenEl, `parca-${i}`, t(`job.boru.piece${piece}`), `mark zone small${piece ? ' on' : ''}`); pin(b, local('slot', i), 0, 40); });
-      [0, 1].forEach((r) => tag(t(`job.boru.pipe${r}`, { n: c.dT[r] }), local('name', r), 120, 0, r ? 'soft' : 'hot'));
+      [0, 1].forEach((r) => tag(t(`job.boru.pipe${r}`, { n: c.dT[r] }), local(r && short() ? 'mid' : 'name', r), r && short() ? 0 : 120, r && short() ? 92 : 0, r ? 'soft' : 'hot'));
       return;
     }
     if (J.type === 'ciz') {
@@ -1090,10 +1092,10 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     if (J.type === 'son') {
       const d = digits(S.gap, 4, 4);
       c.parts.forEach((part, i) => {
-        tag(t(`${k}.part_${part.kind}${part.t > 0 ? 'h' : part.t < 0 ? 'c' : 's'}`), local('label', i), 0, 0, part.t > 0 ? 'hot' : 'soft');
+        tag(t(`${k}.part_${part.kind}${part.t > 0 ? 'h' : part.t < 0 ? 'c' : 's'}`), local('label', i), 0, short() && i > 1 ? 12 : 0, part.t > 0 ? 'hot' : 'soft');
         [1, 2, 3].forEach((n) => {
           const b = button(screenEl, `yon-${i}-${n}`, t(`${k}.dir_${part.kind}${n}`), `mark zone small${d[i] === n ? ' on' : ''}`);
-          b.setAttribute('aria-pressed', String(d[i] === n)); pin(b, local('pick', i, n), 0, 0);
+          b.setAttribute('aria-pressed', String(d[i] === n)); pin(b, local('pick', i, n), 0, short() && i < 2 ? -10 : 0);
         });
       });
       return;
@@ -1132,9 +1134,9 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       const b = button(screenEl, `yer-${n}`, String(n), `mark tick2${J.id === 'termo' ? ' rows' : ''}${S.gap === n ? ' on' : ''}`);
       b.dataset.tick = n; b.setAttribute('aria-label', t(`${k}.tick`, { n }));
       b.addEventListener('pointerdown', (e) => follow(e, (ev) => { const m = nearest(ev); if (m && m !== K.S.gap && m !== n) act(`yer-${m}`); }));
-      pin(b, local(J.id === 'levha' ? 'ruler' : 'tick', n), 0, 0);
+      pin(b, local(J.id === 'levha' ? 'ruler' : 'tick', n), 0, J.id === 'levha' && short() ? (n % 2 ? -30 : 30) : 0);
     }
-    tag(S.gap ? t(`${k}.val`, { n: S.gap }) : t(`${k}.drag`), local(J.id === 'levha' ? 'stock' : 'name'), 0, 0, 'gap').setAttribute('role', 'status');
+    tag(S.gap ? t(`${k}.val`, { n: S.gap }) : t(`${k}.drag`), local(J.id === 'levha' ? 'stock' : 'name'), 0, J.id === 'levha' && short() ? -46 : 0, 'gap').setAttribute('role', 'status');
     if (J.id === 'levha') { tag(t('ui.fixed'), local('fixed'), 20, -14, 'soft'); tag(t('job.levha.zone'), local('zone'), -30, -14, 'soft'); }
     else { tag(t('job.termo.mark0'), local('zero'), 0, 0, 'soft'); tag(t('job.termo.mark50'), local('fifty'), 0, 0, 'soft'); if (S.gap > 0) tag(t('job.termo.flag'), local('flag'), 0, 0, 'hot'); }
   }
@@ -1149,7 +1151,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     if (i === 0) {
       for (const n of [0, 4, 8, 12]) tag(`${n} cm`, local('ruler', n), 0, 16, 'tick');
       tag(t('job.liman.gapZone'), local('gapZone'), 60, -6, 'soft');
-      tag(t('job.liman.plate'), v ? local('plateEnd', v) : local('spare'), v ? -70 : 0, v ? -34 : -8, 'hot');
+      tag(t('job.liman.plate'), v ? local('plateEnd', v) : local('spare'), v ? -70 : 0, v ? -34 : short() ? 26 : -8, 'hot');
     }
     if (i === 1) tag(t('ui.nightLine'), local('line'), 120, 0, 'soft');
     if (i === 2) tag(t('ui.ring'), local('ring'), 0, -12, 'soft');
@@ -1382,7 +1384,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
         const push = (name, v) => { camera.updateMatrixWorld(); const q = onScreen(v); out.push({ name, x: q.x, y: q.y }); };
         if (J.id === 'kopru') { const C = D.COURSES.ders; push('serbest uç', new THREE.Vector3(C.bridge.hw, D.deckY(C, C.bridge.b - 0.8), -(C.bridge.b - 0.8))); return out; }
         const parts = b.parts ? b.parts() : {}, d = window.ISLER.digits;
-        const names = J.id === 'ray' ? [`piece${S.gap}`] : J.id === 'kavanoz' || J.id === 'halka' ? d(S.gap, 5, 2).map((o, i) => (J.id === 'halka' && o % 2 === 0 ? `ball${i}` : `part${i}${o % 2}`)) : J.id === 'balon' ? ['plug'] : J.id === 'kablo' ? ['wire0', 'wire1', 'wire2'] : J.id === 'liman' ? ['plate', 'balloon'] : J.id === 'levha' ? ['plate'] : J.id === 'kiris' ? ['beam0', 'beam1', 'beam2'] : J.id === 'percin' ? R.cond(S).parts : J.id === 'mandal' ? ['bolt0', 'bolt1'] : J.id === 'boru' ? ['slot1', 'slot5'] : J.id === 'termo' ? ['column'] : [];
+        const names = J.id === 'ray' ? [`piece${S.gap}`] : J.id === 'kavanoz' || J.id === 'halka' ? d(S.gap, 5, 2).map((o, i) => (J.id === 'halka' && o % 2 === 0 ? `ball${i}` : `part${i}${o % 2}`)) : J.id === 'balon' ? ['plug'] : J.id === 'kablo' ? ['wire0', 'wire1', 'wire2'] : J.id === 'liman' ? ['plate', 'balloon'] : J.id === 'levha' ? ['plate'] : J.id === 'kiris' ? ['beam0', 'beam1', 'beam2'] : J.id === 'percin' ? R.cond(S).parts : J.id === 'mandal' ? ['bolt0', 'bolt1'] : J.id === 'boru' ? ['slot1', 'slot5'] : J.id === 'termo' ? ['column'] : J.id === 'derz' || J.id === 'mesale' ? ['left', 'right'] : J.id === 'onar' ? R.cond(S).bad.map((i) => `spot${i}`) : J.id === 'tek' ? ['rock0', 'rock1'] : J.id === 'kanit' ? R.cond(S).right.map((i) => `card${i}`) : J.id === 'son' ? ['part0', 'part1', 'part2', 'part3'] : [];
         for (const n of names) { const o = parts[n], box = new THREE.Box3().setFromObject(o), c = box.getCenter(new THREE.Vector3()), e = box.getSize(new THREE.Vector3()); push(n, c); out[out.length - 1].edge = (() => { const a = onScreen(new THREE.Vector3(c.x - e.x / 2, c.y - e.y / 2, c.z)), z = onScreen(new THREE.Vector3(c.x + e.x / 2, c.y + e.y / 2, c.z)); return [a.x, z.y, z.x, a.y]; })(); }
         if (J.id === 'bidon') push('seviye', local('at', 10)());
         if (J.id === 'liman') { push('benzin', spot2.copy(b.group.position).add(b.anchors.line())); push('kiriş ucu', new THREE.Box3().setFromObject(parts.plate.visible ? parts.plate : parts.beam).getCenter(new THREE.Vector3()).add(new THREE.Vector3(0, -0.3, 0))); }
