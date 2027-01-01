@@ -99,6 +99,36 @@
     "note": "Bu oyun için Codex ImageGen ile üretildi (art/imagegen.json).",
     "sha256": "f1a1c696ccc6e280e9a654b7b02c376244f8c8a16d3faa23da4acd91831085d9"
    }
+  },
+  {
+   "path": "era/plank.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "project",
+    "license": "project-original",
+    "note": "Codex ImageGen, bu oyun için (art/imagegen-koy-orman.json)",
+    "sha256": "366d2107622075c79c3103e403563241e1b63d2727c300155d0ff88460ea1c96"
+   }
+  },
+  {
+   "path": "era/bark.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "project",
+    "license": "project-original",
+    "note": "Codex ImageGen, bu oyun için (art/imagegen-koy-orman.json)",
+    "sha256": "2b3992d0305ff4aafb0241f4da503777e2e3c01293b0143e7c87a3badff254af"
+   }
+  },
+  {
+   "path": "era/plaster.jpg",
+   "kind": "texture",
+   "source": {
+    "kind": "project",
+    "license": "project-original",
+    "note": "Codex ImageGen, bu oyun için (art/imagegen-koy-orman.json)",
+    "sha256": "1709f877901539166a1cb844c1f44bf97d5ec960b1c421ac8e2d10da0937741b"
+   }
   }
  ]
 }

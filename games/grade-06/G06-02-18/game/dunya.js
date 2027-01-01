@@ -77,6 +77,50 @@
       rocks: rocks([[46, 3, 1.4], [88, 1, 1.2], [148, -4, 1.5], [330, 2, 1.3]]),
       ramps: [], bombs: [{ s: 128, x: 2 }], holes: [[112, 117]], low: [78, 318], sides: [{ s0: 200, s1: 228, dir: -1 }],
     },
+    // 9: boş köy — çatı rayları, düşmüş kirişlerin altından.
+    koy: {
+      id: 'koy', len: 340, shelter: 150, theme: 'koy',
+      bridge: null, deck: null, lava: [[96, 128, 8, 4]], rails: [{ s0: 40, s1: 82, x: -3 }, { s0: 186, s1: 218, x: 3 }],
+      rocks: rocks([[52, 4, 1.3], [104, -3, 1.5], [134, 2, 1.2], [214, -6, 1.6], [292, -4, 1.4], [318, 5, 1.3]]),
+      ramps: [], bombs: [{ s: 172, x: -3 }], low: [108, 232, 296], holes: [[258, 263]],
+    },
+    // 10: köy boğazı — yol boşluğa açılır; üstünden yalnız ray geçer ya da zıplanır.
+    bogaz: {
+      id: 'bogaz', len: 340, shelter: 150, theme: 'koy', narrow: 9,
+      bridge: null, deck: null, lava: [], rails: [{ s0: 54, s1: 84, x: -2 }, { s0: 104, s1: 134, x: 3 }, { s0: 222, s1: 252, x: 2 }, { s0: 272, s1: 300, x: -3 }],
+      rocks: rocks([[42, 4, 1.2], [96, 4, 1.3], [208, -4, 1.4], [320, 3, 1.3]]),
+      ramps: [], bombs: [], holes: [[62, 78], [112, 127], [230, 246], [280, 294]],
+    },
+    // 11: atölye sırtı — kül soldan bastırır.
+    atolye: {
+      id: 'atolye', len: 330, shelter: 150, theme: 'koy',
+      bridge: null, deck: null, lava: [[200, 236, 8, 4]], rails: [{ s0: 60, s1: 92, x: 4 }],
+      rocks: rocks([[46, -5, 1.3], [102, 7, 1.5], [132, 0, 1.2], [220, -2, 1.4], [270, -2, 1.6], [298, 2, 1.3]]),
+      ramps: [{ s: 118, x: 5, len: 6, h: 1.3, hw: 3 }], bombs: [], low: [246], sides: [{ s0: 55, s1: 130, dir: -1 }, { s0: 225, s1: 300, dir: -1 }],
+    },
+    // 12: krater kenarı — lav gölü; yalnız yüzen kaya salları güvenli.
+    krater: {
+      id: 'krater', len: 350, shelter: 150, theme: 'krater',
+      bridge: null, deck: null, lava: [[52, 100, 0, 22], [196, 256, 0, 22]], rails: [{ s0: 206, s1: 234, x: -5 }],
+      rafts: [[58, 0, 4.5], [71, 5, 4.5], [84, -1, 4.5], [95, -5, 4], [201, -4, 4.5], [214, 4, 4], [228, 0, 4], [241, 5, 4.5], [252, 1, 4]].map(([s, x, r]) => ({ s, x, r })),
+      rocks: rocks([[42, -4, 1.3], [118, 3, 1.5], [136, -3, 1.2], [278, 4, 1.4], [306, -4, 1.5]]),
+      ramps: [{ s: 51, x: 0, len: 7, h: 1.6, hw: 4 }, { s: 195, x: -4, len: 7, h: 1.6, hw: 4 }], bombs: [{ s: 112, x: 1 }, { s: 290, x: -2 }],
+    },
+    // 13: buhar mağarası — karanlık, alçak borular ve yarıklar.
+    magara: {
+      id: 'magara', len: 340, shelter: 150, theme: 'tunel', narrow: 9,
+      bridge: null, deck: null, lava: [[96, 126, 4, 3.5]], rails: [{ s0: 204, s1: 232, x: -3 }],
+      rocks: rocks([[44, -4, 1.3], [84, 2, 1.4], [210, 4, 1.5], [290, -3, 1.3]]),
+      ramps: [], bombs: [], low: [62, 138, 244, 318], holes: [[72, 77], [262, 267]], tunnel: [34, 326],
+    },
+    // 14: ak orman — ağaçlar yola devrilir; üstünden zıpla.
+    orman: {
+      id: 'orman', len: 360, shelter: 150, theme: 'orman',
+      bridge: null, deck: null, lava: [[300, 330, -7, 4]], rails: [{ s0: 100, s1: 128, x: 3 }],
+      trees: [62, 108, 238, 284, 330],
+      rocks: rocks([[44, 3, 1.2], [78, -6, 1.4], [114, -5, 1.3], [210, -7, 1.5], [266, 5, 1.3], [340, -2, 1.2]]),
+      ramps: [], bombs: [],
+    },
     // İlk inişten önceki alıştırma yamacı: düz, engelsiz; hareket engellerini sürüş kendisi koyar.
     okul: { id: 'okul', straight: true, len: 3000, shelter: null, bridge: null, deck: null, lava: [], rails: [], rocks: [], ramps: [], bombs: [] },
     serbest: {
@@ -148,6 +192,8 @@
   const lavaX = (C, l, s) => centre(C, s) + l[2] + 2.2 * Math.sin(s / 17 + l[0]);
   /** 0: lav yok, 1: koyu kabuk (kenar), 2: parlak orta. */
   function lavaAt(C, x, s) {
+    // Kaya salı: lavın ortasında basılabilen yer.
+    if (C.rafts && C.rafts.some((r) => Math.hypot(x - centre(C, s) - r.x, s - r.s) < r.r)) return 0;
     for (const l of C.lava) {
       if (s < l[0] || s > l[1]) continue;
       const taper = clamp(Math.min(s - l[0], l[1] - s) / 6, 0.25, 1);

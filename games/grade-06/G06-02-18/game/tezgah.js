@@ -3,6 +3,7 @@
 import * as THREE from './assets/three/three.module.js';
 import { flames } from './efekt.js';
 import { rockGeometry } from './manzara.js';
+import { EXTRA } from './tezgah2.js';
 
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -533,13 +534,17 @@ function wireBench(K) {
     group: g,
     parts: () => ({ wire0: wires[0].parts[15], wire1: wires[1].parts[15], wire2: wires[2].parts[15], rod0: rods[0].o, rod1: rods[1].o, rod2: rods[2].o, alu: strips[0].o, bakir: strips[1].o, celik: strips[2].o, cam: strips[3].o }),
     anchors: { strip: (i) => V(-1.4, strips[i].y, 0.4), rod: (i) => V(rods[i].x, -1.25, 0.5), wire: (i) => V(-1.7, wires[i].y + 0.22, 0.4), ask: () => V(0.2, -2.0, 0.8) },
-    update({ step, sample, cond, dt, opened }) {
+    update({ step, sample, v, cond, digits, dt, time, opened, wrong }) {
       const observing = step === 'tahmin' || step === 'deney';
+      // Yanlış sıralanan tel kızarıp titrer.
+      const mine = digits(v || 0, 4, 3), want = [0, 1, 2].sort((a, b) => (cond.dir === 'artan' ? 1 : -1) * (GROWTH[cond.set[a]] - GROWTH[cond.set[b]]));
       test.visible = observing; work.visible = !observing && step !== 'kanit'; span.visible = step === 'kanit';
       tight = ease(tight, opened ? 1 : 0, dt, 2);
       wires.forEach((w, i) => {
         const name = cond.set[i], sag = 0.72 - tight * GROWTH[name] * 0.027;
         w.m.color.setHex(METAL[name]); w.m.transparent = name === 'cam'; w.m.opacity = name === 'cam' ? 0.75 : 1;
+        const bad = step === 'kanit' && wrong && mine.indexOf(i + 1) !== want.indexOf(i);
+        w.m.emissive.setRGB(bad ? 0.6 + 0.35 * Math.sin(time * 9) : 0, 0, 0);
         const pt = (k) => { const u = k / N; return [-2.95 + u * 5.9, w.y - sag * 4 * u * (1 - u)]; };
         w.parts.forEach((seg, k) => { const [x0, y0] = pt(k), [x1, y1] = pt(k + 1); seg.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0.1); seg.scale.x = Math.hypot(x1 - x0, y1 - y0) + 0.02; seg.rotation.z = Math.atan2(y1 - y0, x1 - x0); });
       });
@@ -560,7 +565,7 @@ function wireBench(K) {
 
 export function createBench(id, tex) {
   const K = kit(tex);
-  const make = { ray: rayBench, kavanoz: jarBench, halka: ringBench, bidon: fuelBench, balon: balloonBench, kablo: wireBench, liman: harbourBench }[id];
+  const make = { ray: rayBench, kavanoz: jarBench, halka: ringBench, bidon: fuelBench, balon: balloonBench, kablo: wireBench, liman: harbourBench, ...EXTRA }[id];
   if (!make) return null;
   const b = make(K);
   return b;

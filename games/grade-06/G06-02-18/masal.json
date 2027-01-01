@@ -6,7 +6,7 @@
  "entry": "games/G06-02-18/game/index.html",
  "status": "in_development",
  "curriculumStatus": "partially_verified",
- "curriculumNote": "FB.6.5.1 (genleşme ve büzülme; katı, sıvı, gaz) curriculum/grade-06/outcomes/FEN.json içinde doğrulanmış kayıttır; konu kapsamı reports/curriculum-conflicts.md §3 uyarınca yalnız genleşme–büzülmedir. Zenginleştirme (ayrı): tanecik açıklaması ve uzama miktarını boyla ilişkilendirme (7. seviye). Sekiz seviye oynanır; kalan plan design/LEVEL_PLAN.md içindedir. Ölçüler gerçek katsayılara göre yuvarlanmıştır (çelik 80 m ≈ 1 cm/10 °C, benzin 200 L ≈ 2 L/10 °C, 90 cm balon ≈ 1 cm/10 °C; kapak, halka ve santimetre farkları büyüteçle gösterilir); fen öğretmeni onayı bekler. Kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı.",
+ "curriculumNote": "FB.6.5.1 (genleşme ve büzülme; katı, sıvı, gaz) curriculum/grade-06/outcomes/FEN.json içinde doğrulanmış kayıttır; konu kapsamı reports/curriculum-conflicts.md §3 uyarınca yalnız genleşme–büzülmedir. Zenginleştirme (ayrı): tanecik açıklaması ve uzama miktarını boyla ilişkilendirme (7. seviye; 10, 12 ve 13. seviyeler: boy ve madde farkı, boruda yer payı — bu seviyeler kazanım ustalığına sayılmaz). On dört seviye oynanır; kalan plan design/LEVEL_PLAN.md içindedir. Ölçüler gerçek katsayılara göre yuvarlanmıştır (çelik 80 m ≈ 1 cm/10 °C, benzin 200 L ≈ 2 L/10 °C, 90 cm balon ≈ 1 cm/10 °C; kapak, halka ve santimetre farkları büyüteçle gösterilir); fen öğretmeni onayı bekler. Kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı.",
  "outcomeIds": [
   "G6-FEN-24"
  ],
@@ -114,6 +114,90 @@
     "E_LIMAN_SIVI",
     "E_LIMAN_BALON"
    ]
+  },
+  {
+   "levelId": "G06-02-18-L09",
+   "title": "Gece levhası",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_GECE_YON",
+    "E_KAPAK_KISA",
+    "E_KAPAK_UZUN"
+   ]
+  },
+  {
+   "levelId": "G06-02-18-L10",
+   "title": "Uzun ve kısa kiriş",
+   "phase": "partial",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_BOY_YON",
+    "E_BOY_ETKISI",
+    "E_BOY_ORAN"
+   ],
+   "enrichment": true,
+   "masteryCounted": false
+  },
+  {
+   "levelId": "G06-02-18-L11",
+   "title": "Perçin ustası",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_PERCIN_SOGUK",
+    "E_PARCA_YON",
+    "E_GEREKSIZ_ISI"
+   ]
+  },
+  {
+   "levelId": "G06-02-18-L12",
+   "title": "Krater mandalı",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_MADDE_AYNI",
+    "E_ISI_AZ",
+    "E_ISI_COK"
+   ],
+   "enrichment": true,
+   "masteryCounted": false
+  },
+  {
+   "levelId": "G06-02-18-L13",
+   "title": "Dirsekli boru",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_BORU_YON",
+    "E_DUZ_BORU",
+    "E_FAZLA_DIRSEK"
+   ],
+   "enrichment": true,
+   "masteryCounted": false
+  },
+  {
+   "levelId": "G06-02-18-L14",
+   "title": "Termometreni yap",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_SIVI_INER",
+    "E_OLCEK",
+    "E_OLCEK_KAYDI"
+   ]
   }
  ],
  "errorToLevel": {
@@ -140,7 +224,25 @@
   "E_TEL_SIRA": "G06-02-18-L07",
   "E_LIMAN_KAPAK": "G06-02-18-L08",
   "E_LIMAN_SIVI": "G06-02-18-L08",
-  "E_LIMAN_BALON": "G06-02-18-L08"
+  "E_LIMAN_BALON": "G06-02-18-L08",
+  "E_GECE_YON": "G06-02-18-L09",
+  "E_KAPAK_KISA": "G06-02-18-L09",
+  "E_KAPAK_UZUN": "G06-02-18-L09",
+  "E_BOY_YON": "G06-02-18-L10",
+  "E_BOY_ETKISI": "G06-02-18-L10",
+  "E_BOY_ORAN": "G06-02-18-L10",
+  "E_PERCIN_SOGUK": "G06-02-18-L11",
+  "E_PARCA_YON": "G06-02-18-L11",
+  "E_GEREKSIZ_ISI": "G06-02-18-L11",
+  "E_MADDE_AYNI": "G06-02-18-L12",
+  "E_ISI_AZ": "G06-02-18-L12",
+  "E_ISI_COK": "G06-02-18-L12",
+  "E_BORU_YON": "G06-02-18-L13",
+  "E_DUZ_BORU": "G06-02-18-L13",
+  "E_FAZLA_DIRSEK": "G06-02-18-L13",
+  "E_SIVI_INER": "G06-02-18-L14",
+  "E_OLCEK": "G06-02-18-L14",
+  "E_OLCEK_KAYDI": "G06-02-18-L14"
  },
  "rulesDeps": [
   "dunya.js",

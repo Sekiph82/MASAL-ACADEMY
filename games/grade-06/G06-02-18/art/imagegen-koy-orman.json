@@ -1,0 +1,20 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-18/art/drafts",
+ "jobs": [
+  {
+   "name": "plank.png",
+   "prompt": "Original artwork only: do not imitate any existing game, film or brand. Photorealistic material photograph for a 3D game texture, perfectly seamless and tileable on all four edges, seen straight on, completely even flat lighting with no directional shadows, no vignette, no objects standing out, no text, no watermark. Wall of old weathered wooden planks of an abandoned mountain village house: vertical boards, dry grain, knots, peeling faded paint traces, grey brown, light dusting of volcanic ash."
+  },
+  {
+   "name": "bark.png",
+   "prompt": "Original artwork only: do not imitate any existing game, film or brand. Photorealistic material photograph for a 3D game texture, perfectly seamless and tileable on all four edges, seen straight on, completely even flat lighting with no directional shadows, no vignette, no objects standing out, no text, no watermark. White birch bark: chalky white trunk surface with thin horizontal dark lenticels, a few dark scars and peeling papery strips."
+  },
+  {
+   "name": "plaster.png",
+   "prompt": "Original artwork only: do not imitate any existing game, film or brand. Photorealistic material photograph for a 3D game texture, perfectly seamless and tileable on all four edges, seen straight on, completely even flat lighting with no directional shadows, no vignette, no objects standing out, no text, no watermark. Cracked lime plaster and rough stone wall of an old abandoned village house, warm ochre beige plaster flaking off to show fieldstones, fine ash dust."
+  }
+ ],
+ "max_jobs": 3
+}

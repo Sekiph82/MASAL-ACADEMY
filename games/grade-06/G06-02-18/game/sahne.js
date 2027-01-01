@@ -310,6 +310,67 @@ function extras(C, rockMat, geo) {
   return g;
 }
 
+/** Boş köy: yolun iki yanında terk edilmiş evler (sıvalı ve ahşap), çökük çatılar, karanlık pencereler. */
+function village(C, tex) {
+  const g = new THREE.Group();
+  const wall = [new THREE.MeshStandardMaterial({ map: tex.plaster, roughness: 0.95 }), new THREE.MeshStandardMaterial({ map: tex.plank, roughness: 0.9 })];
+  const roof = new THREE.MeshStandardMaterial({ map: tex.plank, color: 0x7a5a52, roughness: 0.9 }), hole = new THREE.MeshBasicMaterial({ color: 0x0c0a10 }), lit = new THREE.MeshBasicMaterial({ color: 0xffb35a });
+  const unit = new THREE.BoxGeometry(1, 1, 1), lists = new Map();
+  const put = (mat, x, y, z, sx, sy, sz, ry = 0, rz = 0) => { const o = new THREE.Object3D(); o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.rotation.set(0, ry, rz); o.updateMatrix(); (lists.get(mat) || lists.set(mat, []).get(mat)).push(o.matrix.clone()); };
+  let n = 0;
+  for (let s = 16; s < C.len + 60; s += 17) for (const side of [-1, 1]) {
+    const r = (k) => D().hash(n * 5 + k, side + k * 3); n += 1;
+    if (C.shelter && Math.abs(s - C.shelter - 36) < 16 && side < 0) continue;
+    const w = 4 + r(1) * 2.4, h = 3.2 + r(2) * 2.2, d = 5 + r(3) * 3, x = D().centre(C, s) + side * (D().halfWidth(C, s) + 3 + w / 2 + r(4) * 2), y = D().ground(C, x, s), ry = (r(5) - 0.5) * 0.4;
+    put(wall[n % 2], x, y + h / 2 - 0.8, -s, w, h, d, ry);
+    for (const k of [-1, 1]) put(roof, x + k * w * 0.27, y + h - 0.8 + w * 0.17, -s, w * 0.66, 0.22, d + 0.7, ry, -k * 0.55);
+    const face = x - side * (w / 2 + 0.03);
+    for (const z of [-d * 0.24, d * 0.24]) put(r(6 + z) > 0.82 ? lit : hole, face, y + h * 0.45, -s + z, 0.08, 1.1, 0.9, ry);
+    put(roof, face, y + h * 0.18 - 0.4, -s, 0.09, 1.9, 1.1, ry);
+  }
+  for (const [mat, list] of lists) { const im = new THREE.InstancedMesh(unit.clone(), mat, list.length); list.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere(); g.add(im); }
+  return g;
+}
+
+/** Ak orman: beyaz gövdeli ağaçlar; yola devrilenler kendi grubunda döner. */
+function forest(C, tex) {
+  const g = new THREE.Group();
+  const map = tex.bark.clone(); map.repeat.set(1, 4); map.needsUpdate = true;
+  const bark = new THREE.MeshStandardMaterial({ map, roughness: 0.85, emissive: 0x1a1a1e });
+  const trunk = new THREE.CylinderGeometry(0.22, 0.36, 1, 10);
+  const list = [], o = new THREE.Object3D();
+  for (let i = 0; i < 520; i++) {
+    const r = (k) => D().hash(i * 11 + k, 4021 + k), s = (i / 520) * (C.len + 90) - 10, side = i % 2 ? 1 : -1;
+    const x = D().centre(C, s) + side * (D().halfWidth(C, s) + 1.8 + r(1) * r(1) * 16), h = 7 + r(2) * 7, thick = 0.6 + r(3) * 0.9;
+    if (C.shelter && Math.abs(s - C.shelter - 36) < 12 && side < 0) continue;
+    o.position.set(x, D().ground(C, x, s) + h / 2 - 0.4, -s); o.scale.set(thick, h, thick); o.rotation.set((r(4) - 0.5) * 0.14, r(5) * 6, (r(6) - 0.5) * 0.18); o.updateMatrix(); list.push(o.matrix.clone());
+  }
+  const im = new THREE.InstancedMesh(trunk, bark, list.length); list.forEach((m, i) => im.setMatrixAt(i, m)); im.computeBoundingSphere(); g.add(im);
+  const falling = (C.trees || []).map((s, i) => {
+    const side = i % 2 ? 1 : -1, hw = D().halfWidth(C, s), x = D().centre(C, s) + side * (hw + 1.4), len = hw * 2 + 3;
+    const pivot = new THREE.Group(); pivot.position.set(x, D().ground(C, D().centre(C, s), s) + 0.45, -s); g.add(pivot);
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.52, len, 12), bark); log.position.y = len / 2; log.castShadow = true; pivot.add(log);
+    for (let k = 1; k <= 4; k++) { const twig = new THREE.Mesh(trunk, bark); twig.scale.set(0.45, 2.2, 0.45); twig.position.set((k % 2 ? 0.7 : -0.7), len * (0.2 + k * 0.18), 0); twig.rotation.z = (k % 2 ? -1 : 1) * 0.9; pivot.add(twig); }
+    return { pivot, side };
+  });
+  g.userData.set = (trees) => falling.forEach((f, i) => { const k = trees?.[i]?.fall ?? 0; f.pivot.rotation.z = f.side * (0.1 + k * k * (Math.PI / 2 - 0.1)); });
+  g.userData.set();
+  return g;
+}
+
+/** Yanlış kurulan şeyin yoldaki hali: kırık, kırmızı uçlu parçalar yolu keser. */
+function trap(C) {
+  const g = new THREE.Group(), s = C.shelter + 56, x = D().centre(C, s), y = D().ground(C, x, s), hw = D().halfWidth(C, s);
+  const beam = new THREE.MeshStandardMaterial({ color: 0x8a8f9c, metalness: 0.7, roughness: 0.4 }), red = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
+  for (let i = 0; i < 7; i++) {
+    const px = x - hw + 1.5 + i * ((hw * 2 - 3) / 6), up = i % 2 ? 1 : -1;
+    const a = box(3, 0.4, 0.9, beam, px, y + 0.7 + (i % 3) * 0.25, -s - up * 0.5); a.rotation.set(0, up * 0.35, up * 0.5); g.add(a);
+    g.add(box(0.5, 0.5, 1, red, px + up * 1.2, y + 1.4, -s));
+  }
+  g.visible = false;
+  return g;
+}
+
 /** Ağırlık topu halkadan düşünce açılan kapı (4. seviyenin kanıtı). */
 function gate(C) {
   const g = new THREE.Group(), s = C.shelter + 58, x = D().centre(C, s), y = D().ground(C, x, s);
@@ -444,10 +505,21 @@ export function createWorld(ERA, settings, tex, renderer, small) {
     chunks.clear(); mounds = [];
     C = D().COURSES[id]; course = new THREE.Group(); scene.add(course);
     // Gece ve tünel: gök kararır, ışık soğur.
-    const night = C.theme === 'gece', cave = C.theme === 'tunel';
+    const night = C.theme === 'gece', cave = C.theme === 'tunel', crater = C.theme === 'krater', white = C.theme === 'orman', town = C.theme === 'koy';
     scene.backgroundIntensity = night ? 0.16 : cave ? 0.3 : 1;
     hemi.intensity = night ? 0.85 : cave ? 1.25 : 1.7; key.intensity = night ? 1.1 : cave ? 0.7 : 2.7; key.color.setHex(night ? 0x8fa8ff : 0xffba8a);
-    fogColor.setHex(night ? 0x0e1430 : cave ? 0x140e16 : 0x5d6586);
+    fogColor.setHex(night ? 0x0e1430 : cave ? 0x140e16 : crater ? 0x7a3c40 : white ? 0x9aa6bc : town ? 0x6a5a72 : 0x5d6586);
+    // Krater kızıl, ak orman soluk ve aydınlık, köy akşam ışığında.
+    if (crater) { scene.backgroundIntensity = 0.75; key.color.setHex(0xff8050); hemi.intensity = 1.5; }
+    if (white) { hemi.intensity = 2.5; key.color.setHex(0xe8eeff); key.intensity = 2.1; }
+    if (town) key.color.setHex(0xffc890);
+    if (town) course.add(village(C, tex));
+    if (white) { const wood = forest(C, tex); course.add(wood); course.userData.wood = wood; }
+    // Yüzen kaya salları lavın hemen üstünde durur.
+    for (const [i, r] of (C.rafts || []).entries()) {
+      const x = D().centre(C, r.s) + r.x, m = new THREE.Mesh(mid[i % mid.length], hazardMat);
+      m.position.set(x, D().ground(C, x, r.s) - 0.25, -r.s); m.scale.set(r.r * 1.1, 0.5, r.r * 1.1); m.rotation.y = i * 1.7; m.receiveShadow = true; course.add(m);
+    }
     const job = window.ISLER.JOBS.find((j) => j.course === id)?.id;
     for (const l of C.lava) course.add(lavaRibbon(C, l, lava));
     for (const r of C.rails) course.add(railMesh(C, r));
@@ -526,7 +598,8 @@ export function createWorld(ERA, settings, tex, renderer, small) {
       const bench = job && createBench(job, tex);
       if (bench) { bench.group.position.copy(rig.group.position); course.add(bench.group); course.userData.bench = bench; }
       if (id === 'ders') { const wall = abutment(C, hazardMat, mid); course.add(wall.group); course.userData.abutment = wall; }
-      if (id === 'yarik') { const door = gate(C); course.add(door); course.userData.gate = door; }
+      if (id === 'yarik' || id === 'krater') { const door = gate(C); course.add(door); course.userData.gate = door; }
+      const broken = trap(C); course.add(broken); course.userData.trap = broken;
       if (id === 'yan') { const stopper = plug(C); course.add(stopper); course.userData.plug = stopper; }
     }
     const props = extras(C, boulderMat, mid); course.add(props); course.userData.lamp = props.userData.lamp;

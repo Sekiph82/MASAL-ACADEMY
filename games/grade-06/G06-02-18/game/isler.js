@@ -30,6 +30,19 @@
   /** Üç şeyden birine dokunulan işler. v: 0..2, 3 henüz seçilmedi. */
   const pickJob = (right, code) => ({ type: 'pick', max: 3, start: () => 3, right, judge(c, v) { return v === right(c) ? null : code(c, v); }, ready: (v) => v < 3 });
   const SWELL = { hot: 1, cold: -1, same: 0 }; // balondaki hava: ısınır, soğur, değişmez
+  /** Nesnenin üstünde bir yer seçilir: testerenin keseceği çizgi, tüpteki bayrak. 0: henüz seçilmedi. */
+  const spotJob = (max, right, judge) => ({ type: 'nokta', min: 0, max, start: () => 0, right, judge(c, v) { return v === right(c) ? null : judge(c, v, right(c)); }, ready: (v) => v > 0 });
+
+  /** Üç kiriş, dört yuva: her basamak (tabanı 5) o kirişin konduğu yuva, 4: henüz rafta. */
+  const LEN = [40, 80, 160];
+  const grows = (dT, i) => (LEN[i] / 80) * (dT / 10); // santimetre: boy iki katsa uzama iki kat
+
+  /** Parçalar ve istasyonlar: 0 ocak, 1 buz kovası, 2 olduğu gibi. */
+  const NEED = { percin: 0, cember: 0, pim: 1, takoz: 2 };
+  /** Sürgü yuvaları: ocak başına milimetre (deneyde görülür). */
+  const PUSH = [2, 1, 0]; // alüminyum, çelik, tahta
+  /** Boru parçaları: düz, küçük dirsek, büyük dirsek; verdikleri yer (cm). */
+  const BEND = [0, 1, 3];
   const GROWTH = { alu: 23, bakir: 17, celik: 12, cam: 9 }; // 1 m'lik parça, 100 °C: milimetrenin onda biri
   const JOBS = [
     { // 1 — köprü: ısınan çelik kiriş
@@ -141,6 +154,99 @@
       ready: () => true,
       limits: [[0, 12], [0, 12], [10, 26]],
       fault: () => 'liman',
+    },
+    { // 9 — gece köprüsü levhası: gece boşluk açılacak; levhayı o boyda kes
+      id: 'levha', phase: 'partial', course: 'koy',
+      errors: ['E_GECE_YON', 'E_KAPAK_KISA', 'E_KAPAK_UZUN'],
+      predict: 'kisalir', observe: [10, 20],
+      conds: [20, 40, 10, 30, 60, 50].map((dT) => ({ dT })),
+      ...spotJob(12, (c) => c.dT / 10, (c, v, want) => (v < want ? 'E_KAPAK_KISA' : 'E_KAPAK_UZUN')),
+      fault: (c, v) => (v < c.dT / 10 ? 'delik' : 'cikinti'),
+      ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_GECE_YON' },
+    },
+    { // 10 — uzun kiriş, kısa kiriş: her kirişi uzayacağı kadar boşluğu olan yuvaya koy (zenginleştirme: boy etkisi)
+      id: 'kiris', phase: 'partial', course: 'bogaz', enrich: true,
+      errors: ['E_BOY_YON', 'E_BOY_ETKISI', 'E_BOY_ORAN'],
+      predict: 'uzar', observe: [10, 20],
+      lengths: LEN, grows,
+      // gaps: dört yuvanın boşluğu (cm); biri fazladır.
+      conds: [{ dT: 20, gaps: [4, 1, 3, 2] }, { dT: 40, gaps: [4, 8, 2, 6] }, { dT: 20, gaps: [2, 4, 8, 1] },
+        { dT: 40, gaps: [2, 6, 4, 8] }, { dT: 20, gaps: [3, 2, 4, 1] }, { dT: 40, gaps: [2, 8, 4, 1] }],
+      type: 'esle', max: 124, start: () => pack([4, 4, 4], 5),
+      right: (c) => pack([0, 1, 2].map((i) => c.gaps.indexOf(grows(c.dT, i))), 5),
+      judge(c, v) {
+        if (v === this.right(c)) return null;
+        const d = digits(v, 5, 3).map((b) => c.gaps[b]);
+        // Uzun kirişe daha geniş boşluk verildiyse sıra doğru, miktar yanlıştır.
+        return d[0] < d[1] && d[1] < d[2] ? 'E_BOY_ORAN' : 'E_BOY_ETKISI';
+      },
+      ready: (v) => { const d = digits(v, 5, 3); return d.every((x) => x < 4) && new Set(d).size === 3; },
+      fault: () => 'cikinti',
+    },
+    { // 11 — perçin ustası: her parçayı doğru yere götür (ocak, buz, olduğu gibi), sonra çekiçle
+      id: 'percin', phase: 'independent', course: 'atolye',
+      errors: ['E_PERCIN_SOGUK', 'E_PARCA_YON', 'E_GEREKSIZ_ISI'],
+      predict: 'uzar', observe: [10, 20],
+      conds: [['percin', 'pim'], ['cember', 'takoz'], ['pim', 'percin'], ['takoz', 'cember'], ['percin', 'takoz'], ['pim', 'cember']].map((parts) => ({ parts })),
+      type: 'istasyon', max: 15, start: () => 15, hits: 3,
+      right: (c) => pack(c.parts.map((p) => NEED[p]), 4),
+      judge(c, v) {
+        const d = digits(v, 4, 2), i = d.findIndex((x, k) => x !== NEED[c.parts[k]]);
+        if (i < 0) return null;
+        return c.parts[i] === 'takoz' ? 'E_GEREKSIZ_ISI' : c.parts[i] === 'percin' ? 'E_PERCIN_SOGUK' : 'E_PARCA_YON';
+      },
+      ready: (v) => digits(v, 4, 2).every((x) => x < 3),
+      fault: () => 'cokme',
+      ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_PARCA_YON' },
+    },
+    { // 12 — krater kenarı: iki yuvaya birer çubuk koy, ocakları yak; iki sürgü de tam çentiğe gelsin
+      id: 'mandal', phase: 'independent', course: 'krater', enrich: true,
+      errors: ['E_MADDE_AYNI', 'E_ISI_AZ', 'E_ISI_COK'],
+      predict: 'uzar', observe: [10, 20],
+      // need: sol ve sağ sürgünün gitmesi gereken milimetre.
+      conds: [[2, 1], [2, 4], [6, 3], [4, 0], [1, 2], [3, 6], [6, 0]].map((need) => ({ need })),
+      // v: [sol çubuk, sağ çubuk (0 alüminyum, 1 çelik, 2 tahta, 3 boş), yanan ocak 0..3], taban 4.
+      type: 'ocak', max: 63, start: () => pack([3, 3, 0], 4), push: PUSH,
+      right(c) {
+        for (let n = 1; n <= 3; n++) { const a = PUSH.findIndex((p) => p * n === c.need[0]), b = PUSH.findIndex((p) => p * n === c.need[1]); if (a >= 0 && b >= 0) return pack([a, b, n], 4); }
+        return -1;
+      },
+      judge(c, v) {
+        const [a, b, n] = digits(v, 4, 3), got = [PUSH[a] * n, PUSH[b] * n];
+        if (got[0] === c.need[0] && got[1] === c.need[1]) return null;
+        // Aynı çubuk iki yuvaya, gereken boylar farklıyken: maddeler aynı sanılmış.
+        if (a === b && c.need[0] !== c.need[1]) return 'E_MADDE_AYNI';
+        return got[0] + got[1] < c.need[0] + c.need[1] ? 'E_ISI_AZ' : 'E_ISI_COK';
+      },
+      ready: (v) => { const [a, b, n] = digits(v, 4, 3); return a < 3 && b < 3 && n > 0; },
+      fault: () => 'kapi',
+      ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_MADDE_AYNI' },
+    },
+    { // 13 — dirsekli boru: iki boruya, uzayacakları kadar yer veren dirsekler döşe (zenginleştirme: boy değişimine pay)
+      id: 'boru', phase: 'independent', course: 'magara', enrich: true,
+      errors: ['E_BORU_YON', 'E_DUZ_BORU', 'E_FAZLA_DIRSEK'],
+      predict: 'uzar', observe: [10, 20],
+      conds: [[40, 10], [20, 50], [30, 20], [50, 30], [10, 40]].map((dT) => ({ dT })),
+      // v: 8 yuva (üstte 4, altta 4), taban 3: 0 düz, 1 küçük dirsek (1 cm), 2 büyük dirsek (3 cm).
+      type: 'boru', max: 3 ** 8 - 1, start: () => 0, bend: BEND,
+      room: (v) => { const d = digits(v, 3, 8); return [0, 4].map((o) => d.slice(o, o + 4).reduce((a, p) => a + BEND[p], 0)); },
+      right: (c) => pack(c.dT.flatMap((dT) => { const n = dT / 10, big = Math.floor(n / 3), small = n - 3 * big; return [...Array(big).fill(2), ...Array(small).fill(1), ...Array(4 - big - small).fill(0)]; }), 3),
+      judge(c, v) {
+        const got = this.room(v), i = got.findIndex((g, k) => g !== c.dT[k] / 10);
+        return i < 0 ? null : got[i] < c.dT[i] / 10 ? 'E_DUZ_BORU' : 'E_FAZLA_DIRSEK';
+      },
+      ready: (v) => v > 0,
+      fault: () => 'buhar',
+    },
+    { // 14 — termometreni yap: iki gözlem çizgisine bakıp sıvının duracağı çizgiyi işaretle
+      id: 'termo', phase: 'independent', course: 'orman',
+      errors: ['E_SIVI_INER', 'E_OLCEK', 'E_OLCEK_KAYDI'],
+      predict: 'uzar', observe: [10, 20],
+      // 0 °C'de 2. çizgi, 50 °C'de 12. çizgi: her 10 °C iki çizgi.
+      conds: [30, 60, 20, 70, 40, 10].map((T) => ({ T })),
+      ...spotJob(16, (c) => 2 + c.T / 5, (c, v) => (v === c.T / 5 ? 'E_OLCEK_KAYDI' : 'E_OLCEK')),
+      fault: () => 'kazan',
+      ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_OLCEK' },
     },
   ];
   window.ISLER = { JOBS, digits, pack };

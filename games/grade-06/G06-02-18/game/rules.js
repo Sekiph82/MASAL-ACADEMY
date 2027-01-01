@@ -21,7 +21,7 @@
   // Üç tur: 2 = deneme kaydı ve ipucu görünür, 1 = yalnız kısa hatırlatma, 0 = tek başına. Yanlış cevap yardımı geri getirir.
   const help = (S) => (job(S).phase === 'exam' ? (S.fails >= 2 ? 1 : 0) : Math.min(2, Math.max(0, 2 - S.round) + S.fails));
   // Görev kimliği koşulu gösterir; yeniden açılan seviye kaldığı yerden sonraki koşulla başlar.
-  const SAVE_V = 4;
+  const SAVE_V = 5;
   const int = (x, lo, hi, other) => (Number.isInteger(x) && x >= lo && x <= hi ? x : other);
   const ROUNDS = 8;
   /** Kayıttaki tur bilgisi: yalnız tutarlı sayılar kabul edilir. */
@@ -56,6 +56,10 @@
     if (j.type === 'order') return I().digits(v, 4, 3).filter(Boolean).map((d) => cond(S).set[d - 1]).join('-');
     if (j.type === 'sec') return I().digits(v, 5, 2).join('-');
     if (j.type === 'uc') return I().digits(v, 32, 3).join('-');
+    if (j.type === 'esle') return I().digits(v, 5, 3).join('-');
+    if (j.type === 'istasyon') return I().digits(v, 4, 2).join('-');
+    if (j.type === 'ocak') return I().digits(v, 4, 3).join('-');
+    if (j.type === 'boru') return I().digits(v, 3, 8).join('');
     return String(v);
   };
 
@@ -81,7 +85,7 @@
   }
   const guideCase = (S) => job(S).guide.cases[S.g % job(S).guide.cases.length];
   /** Kurulanlar hazır mı: limanda üç işin üçü de ayarlanmış olmalı. */
-  const ready = (S) => job(S).ready(S.gap) && (job(S).type !== 'uc' || S.set === 7);
+  const ready = (S) => job(S).ready(S.gap) && (job(S).type !== 'uc' || S.set === 7) && (job(S).type !== 'istasyon' || S.set >= job(S).hits);
   function build(S) {
     const j = job(S), c = cond(S), code = j.judge(c, S.gap), ok = code === null;
     emit(S, 'attempt', { levelId: level(S).id, taskId: taskId(S), stepId: 'kur', correct: ok, errorCode: code, hintLevel: help(S), response: answer(S) });
@@ -202,6 +206,12 @@
     if (j.type === 'pick') return ['pick-0', 'pick-1', 'pick-2'];
     if (j.type === 'order') { const d = I().digits(v, 4, 3); return [...[0, 1, 2].filter((i) => !d.includes(i + 1)).map((i) => `sira-${i}`), ...(v ? ['sil'] : [])]; }
     // Önce ibrik ya da buz ele alınır, sonra bir parçaya bırakılır.
+    if (j.type === 'nokta') return Array.from({ length: j.max }, (_, i) => `yer-${i + 1}`);
+    if (j.type === 'esle') return ['al-0', 'al-1', 'al-2', ...(S.hand < 0 ? [] : [0, 1, 2, 3].map((k) => `koy-${k}`))];
+    // İstasyon: parçayı al, yerine götür; ikisi de yerindeyse çekiçle.
+    if (j.type === 'istasyon') return ['al-0', 'al-1', ...(S.hand < 0 ? [] : [0, 1, 2].map((k) => `koy-${k}`)), ...(j.ready(v) && S.set < j.hits ? ['cak'] : [])];
+    if (j.type === 'ocak') return ['al-0', 'al-1', 'al-2', ...(S.hand < 0 ? [] : ['koy-0', 'koy-1']), 'ocak-1', 'ocak-2', 'ocak-3'];
+    if (j.type === 'boru') return Array.from({ length: 8 }, (_, i) => `parca-${i}`);
     if (j.type === 'sec') return [...tools(S).map((k) => `al-${k}`), ...(S.hand < 0 ? [] : [0, 1].flatMap((i) => [0, 1].map((p) => `sec-${i}-${p + 2 * S.hand}`)))];
     // Liman: üç ayrı yer; yalnız yanında durulan nesne ayarlanır ve denenir.
     const d = I().digits(v, 32, 3), i = S.place, [lo, hi] = j.limits[i];
@@ -209,7 +219,17 @@
   }
   /** Bir kurma eyleminden sonraki cevap değeri. */
   function change(S, id) {
-    const j = job(S), [kind, a, b] = id.split('-');
+    const j = job(S), [kind, a, b] = id.split('-'), n = Number(a);
+    if (kind === 'yer') return n;
+    // Elde tutulan kiriş, parça ya da çubuk yerine konur.
+    if (kind === 'koy') {
+      if (j.type === 'esle') { const d = I().digits(S.gap, 5, 3); d.forEach((x, i) => { if (x === n) d[i] = 4; }); d[S.hand] = n; return I().pack(d, 5); }
+      if (j.type === 'istasyon') { const d = I().digits(S.gap, 4, 2); d[S.hand] = n; return I().pack(d, 4); }
+      const d = I().digits(S.gap, 4, 3); d[n] = S.hand; return I().pack(d, 4);
+    }
+    // Aynı sayıya yeniden dokunmak son ocağı söndürür.
+    if (kind === 'ocak') { const d = I().digits(S.gap, 4, 3); d[2] = d[2] === n ? n - 1 : n; return I().pack(d, 4); }
+    if (kind === 'parca') { const d = I().digits(S.gap, 3, 8); d[n] = (d[n] + 1) % 3; return I().pack(d, 3); }
     if (kind === 'aralik') return Math.max(j.min, Math.min(j.max, S.gap + (a === 'arti' ? 1 : -1)));
     if (kind === 'pick') return Number(a);
     if (kind === 'sil') return 0;
@@ -259,9 +279,12 @@
     if (id.startsWith('al-')) { S.hand = Number(id.slice(3)); return; }
     if (id.startsWith('git-')) { S.place = Number(id.slice(4)); return; }
     if (id === 'dene') { S.tried |= 1 << S.place; return; }
+    if (id === 'cak') { S.set += 1; return; }
     if (id.startsWith('sor-')) return answerWhy(S, Number(id.slice(4)));
     if (id.startsWith('uc-')) S.set |= 1 << Number(id.split('-')[1]);
     S.gap = change(S, id);
+    // Konan parça elden çıkar; yeri değişen parçanın çekiçlemesi yeniden yapılır.
+    if (id.startsWith('koy-')) { S.hand = -1; if (job(S).type === 'istasyon') S.set = 0; }
   }
 
   /** Doğru cevaba götüren sıradaki kurma eylemi. */
@@ -273,6 +296,16 @@
     // Limanda doğru değerde olsa bile her iş bir kez ayarlanmış sayılmalı.
     if (j.type === 'mark') return S.gap < want ? 'aralik-arti' : 'aralik-eksi';
     if (j.type === 'pick') return `pick-${want}`;
+    if (j.type === 'nokta') return `yer-${want}`;
+    if (j.type === 'esle' || j.type === 'istasyon') {
+      const base = j.type === 'esle' ? 5 : 4, n = j.type === 'esle' ? 3 : 2, d = D(S.gap, base, n), w = D(want, base, n), i = d.findIndex((x, k) => x !== w[k]);
+      return i < 0 ? 'cak' : S.hand === i ? `koy-${w[i]}` : `al-${i}`;
+    }
+    if (j.type === 'ocak') {
+      const d = D(S.gap, 4, 3), w = D(want, 4, 3), i = [0, 1].find((k) => d[k] !== w[k]);
+      return i === undefined ? `ocak-${w[2]}` : S.hand === w[i] ? `koy-${i}` : `al-${w[i]}`;
+    }
+    if (j.type === 'boru') { const d = D(S.gap, 3, 8), w = D(want, 3, 8); return `parca-${d.findIndex((x, k) => x !== w[k])}`; }
     if (j.type === 'order') { const d = D(S.gap, 4, 3), w = D(want, 4, 3); return d.some((x, k) => x && x !== w[k]) ? 'sil' : `sira-${w[d.indexOf(0)] - 1}`; }
     if (j.type === 'sec') { const i = D(S.gap, 5, 2).findIndex((d, k) => d !== D(want, 5, 2)[k]); const o = D(want, 5, 2)[i]; return S.hand === o >> 1 ? `sec-${i}-${o}` : `al-${o >> 1}`; }
     const d = D(S.gap, 32, 3), w = D(want, 32, 3), off = (k) => d[k] !== w[k] || !(S.set >> k & 1), i = off(S.place) ? S.place : [0, 1, 2].find(off);
