@@ -42,7 +42,10 @@
       w = new Worker(u); w.onmessage = w.onerror = fin; setTimeout(fin, 3000);
     } catch { fin(); }
   }
-  const ready = () => { $('loading').classList.add('gone'); setTimeout(() => $('loading').remove(), 700); };
+  // Bahçe görünmeden görev başlamaz: çocuk çiçeği görmeden cevap veremesin. Bahçe çok gecikirse oyun yine de açılır.
+  let waiting = true;
+  const open = () => { if (!waiting) return; waiting = false; document.body.classList.remove('bekle'); render(); };
+  const ready = () => { const l = $('loading'); if (l) { l.classList.add('gone'); setTimeout(() => l.remove(), 700); } open(); };
   const flat = () => { W = null; root.dataset.view = 'sade'; ready(); place(); };
   function connect() {
     if (W || root.dataset.view) return;
@@ -109,7 +112,7 @@
 
   // ------------------------------------------------------------ ekranlar
   function introView(S) {
-    const go = act('start', 'go', t('ui.start')); if (S.li === 0 && !S.turn) go.dataset.gaPrompt = 'start';
+    const go = act('start', 'go', t(waiting ? 'ui.loading' : 'ui.start')); go.disabled = waiting; if (S.li === 0 && !S.turn) go.dataset.gaPrompt = 'start';
     return h('section', { class: `card ${S.li ? '' : 'poster'}` }, h('p', { class: 'over' }, `${t('ui.chapter', { n: S.li + 1 })} · ${t(`phase.${R.LEVELS[S.li].phase}`)}`),
       h('h2', {}, S.li ? t(`story.${S.li}.t`) : t('title')), h('p', { class: 'body' }, t(`story.${S.li}.b`)), S.li ? null : h('p', { class: 'body aim', 'data-ga-goal': true }, t('story.goal')), h('div', { class: 'row' }, go));
   }
@@ -328,6 +331,7 @@
   window.__GA__ = K.api;
   K.api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 900));
   const old = keep && read(SAVE); if (usable(old) && old.turn) K.api.restore(old);
+  document.body.classList.add('bekle'); setTimeout(open, 40000);
   syncMute(); render(); document.fonts.ready.then(place);
   if (window.YasamDunya) connect(); else addEventListener('yasam-hazir', connect, { once: true });
   setTimeout(() => { if (!window.YasamDunya) flat(); }, 25000);
