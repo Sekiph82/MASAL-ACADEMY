@@ -177,9 +177,10 @@ function node(id, className, label) {
     nodes.set(id, b);
     $('hits').append(b);
   }
-  b.className = `hit ${className}`; b.setAttribute('aria-label', label); b.setAttribute('data-ga-world-object', id);
+  b.className = `hit ${className}`; b.dataset.mark = ''; b.setAttribute('aria-label', label); b.setAttribute('data-ga-world-object', id);
   return b;
 }
+const signs = []; // word cards of the demonstration
 const handles = new Map(); // player id -> the place a drag starts from
 function handle(actor) {
   let el = handles.get(actor);
@@ -284,9 +285,10 @@ function follow() {
     const size = Math.max(64, Math.min(150, Math.abs(side.x - c.x) * 2));
     const el = node(id, s.label ? 'spot named' : s.slot !== undefined ? 'spot slot' : 'spot', s.label || `Sahadaki yer ${i + 1}`);
     el.textContent = s.label || '';
-    el.dataset.mark = s.ring === undefined ? '' : 'ABC'[s.ring];
-    if (s.ring !== undefined) el.setAttribute('aria-label', `${'ABC'[s.ring]} halkası`);
-    areas.push({ el, x: c.x, y: c.y, w: s.label ? Math.max(96, s.label.length * 12 + 28) : size, h: s.label ? 60 : Math.max(56, size * 0.7) });
+    el.dataset.mark = s.ring === undefined ? '' : 'ABCD'[s.ring];
+    if (s.ring !== undefined) el.setAttribute('aria-label', `${'ABCD'[s.ring]} halkası`);
+    // A word card lies at the near edge of its ring, so that it does not cover the children standing there.
+    areas.push({ el, x: c.x, y: s.label ? c.y + 26 : c.y, w: s.label ? Math.max(96, s.label.length * 12 + 28) : size, h: s.label ? 60 : Math.max(56, size * 0.7) });
   });
   for (const t of view.things) {
     const id = `h-${t.id}`;
@@ -295,13 +297,19 @@ function follow() {
     areas.push({ el: node(id, 'thing', { bag: 'Top çantası', water: 'Yerdeki su', bottle: 'Kenardaki matara', line: 'Takım çizgisi bandı', table: 'Skor masası', teacher: 'Koç' }[t.id]), x: c.x, y: t.id === 'teacher' ? Math.max(62, c.y - 50) : c.y - 14, w: 96, h: t.id === 'teacher' ? 112 : 76 });
   }
   if (live.has('h-hoop')) { const c = hall.project(12.4 * hall.attack(), 3.05, 0); areas.push({ el: node('h-hoop', 'thing hoop', 'Pota'), x: c.x, y: Math.max(c.y, 118), w: 110, h: 100 }); }
-  // A badge stays on screen, off the other badges, off the word cards and out from under the two help buttons.
-  const width = $('world').clientWidth, height = $('world').clientHeight;
-  // Cards with words (and the word in a lane) are kept clear.
-  const cards = areas.filter((a) => a.el.textContent).map((a) => (a.el.className.includes('lane') ? { x: a.x, y: a.y, w: 120, h: 34 } : a));
-  const sign = hoopSign();
-  layoutBadges(tags, sign ? [...cards, sign] : cards, width, height);
-  for (const t of tags) t.chip.style.transform = `translate(${Math.round(t.x - 19)}px, ${Math.round(t.y)}px)`;
+  // While the coach shows the method, the words on the floor are there too (to be read, not tapped).
+  const words = K.S.demo !== null && K.S.started && !K.S.over ? view.spots.filter((s) => s.label && !s.lane && !s.foot) : [];
+  while (signs.length < words.length) { const d = document.createElement('div'); d.className = 'hit spot named word'; signs.push(d); $('hits').append(d); }
+  signs.forEach((d, i) => {
+    d.hidden = i >= words.length;
+    if (d.hidden) return;
+    const c = ground(words[i]), w = Math.max(96, words[i].label.length * 12 + 28);
+    d.textContent = words[i].label;
+    // A card that would lie on an earlier one is read under it.
+    const card = { el: d, x: c.x, y: c.y + 26, w, h: 60 };
+    for (const o of areas.filter((o) => o.el.className.includes('word'))) if (Math.abs(o.x - card.x) * 2 < o.w + card.w && Math.abs(o.y - card.y) < 60) card.y = o.y + 62;
+    areas.push(card);
+  });
   // The one who acts: drag from here (the child, or the ball in the child's hands) to the answer.
   const grips = K.S.started && !K.S.over && !K.S.finished ? view.actors : [];
   for (const actor of grips) {
@@ -310,6 +318,13 @@ function follow() {
     const head = hall.project(at.x, 2.45 * hall.boost(), at.z), feet = hall.project(at.x, 0, at.z), h = Math.max(92, feet.y - head.y + 20);
     areas.push({ el: handle(actor), x: feet.x, y: (head.y + feet.y) / 2, w: Math.max(70, h * 0.62), h });
   }
+  // A badge stays on screen, off the other badges, off the word cards and out from under the two help buttons.
+  const width = $('world').clientWidth, height = $('world').clientHeight;
+  // Cards with words (and the word in a lane) are kept clear.
+  const cards = areas.filter((a) => a.el.textContent && !a.el.className.startsWith('grip')).map((a) => (a.el.className.includes('lane') ? { x: a.x, y: a.y, w: 120, h: 34 } : a));
+  const sign = hoopSign(areas);
+  layoutBadges(tags, sign ? [...cards, sign] : cards, width, height);
+  for (const t of tags) t.chip.style.transform = `translate(${Math.round(t.x - 19)}px, ${Math.round(t.y)}px)`;
   const world = $('world').getBoundingClientRect(), help = $('tools').getBoundingClientRect();
   const tools = { left: help.left - world.left - 4, bottom: help.bottom - world.top + 4 };
   // An answer near the edge of a close view stays on the court, clear of the bubble below.
@@ -340,15 +355,23 @@ function follow() {
 }
 
 // Which basket matters now: the one we attack as an attack opens, the one we defend whenever we defend.
-function hoopSign() {
+function hoopSign(areas) {
   const el = $('ourhoop');
-  const c = hall.project(12.4 * hall.attack(), 3.9, 0), w = $('world').clientWidth;
+  // High above the rim, where nobody's head is.
+  const c = hall.project(12.4 * hall.attack(), 4.9, 0), w = $('world').clientWidth;
   const defending = view.hoop < 0;
   const wanted = defending || view.ft || (view.ball?.startsWith('p') && !K.S.picks.length);
   el.hidden = !(K.S.started && !K.S.over && !K.S.finished && view.sport !== 'hand' && wanted && c.x > 20 && c.x < w - 20 && c.y > -20);
   if (el.hidden) return null;
   el.textContent = defending ? 'Savunduğumuz pota ▼' : 'Hücum ettiğimiz pota ▼';
-  const width = el.offsetWidth || 230, x = Math.round(Math.min(w - width - 8, Math.max(8, c.x - width / 2))), y = Math.round(Math.max(72, c.y - 34));
+  const width = el.offsetWidth || 230;
+  let y = Math.round(Math.max(8, c.y - 34));
+  // Beside the two help buttons, not under them.
+  const beside = () => (y < 76 ? $('tools').getBoundingClientRect().left - $('world').getBoundingClientRect().left : w);
+  const at = () => Math.round(Math.max(8, Math.min(beside() - width - 8, c.x - width / 2)));
+  let x = at();
+  // Above whatever can be tapped there, so that the words are read in full.
+  for (const a of areas) if (Math.abs(a.x - x - width / 2) < (a.w + width) / 2 && a.y - a.h / 2 < y + 30 && a.y + a.h / 2 > y) { y = Math.round(Math.max(8, a.y - a.h / 2 - 32)); x = at(); }
   el.style.transform = `translate(${x}px, ${y}px)`;
   return { x: x + width / 2, y: y + 14, w: width, h: 30 };
 }

@@ -713,4 +713,18 @@ describe('Basketbol Koçu', () => {
     // the answer is not "the foot named second" every time
     expect(new Set([...seen].map((x) => { const [, id, first] = x.split(' '); return (id === 's-a') === (first === 'first-left'); }))).toEqual(new Set([true, false]));
   });
+
+  it('keeps the shown scene while the coach speaks about it, and speaks of a past scene as past', () => {
+    const step = (li: number) => R.STEPS.findIndex((x: any) => x.li === li);
+    for (const li of [6, 14]) for (let v = 0; v < 4; v += 1) {
+      const s = at(step(li), v); s.demo = 0; s.queue = [0];
+      while (s.demo !== null) {
+        tap(s, 'b-demo');
+        if (s.demo === null) break;
+        const view = R.view(s);
+        // a pass or a whistle never swaps the scene under the sentence
+        if (['b-chest', 'b-bounce', 'b-over', 'b-foul', 'b-play'].includes(view.chosen)) expect(view.after).toBeNull();
+      }
+    }
+  });
 });

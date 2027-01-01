@@ -75,7 +75,7 @@
     good,
     wrong: (a) => opts.wrong(a),
     apply(a, cc) { opts.apply?.(a, cc); },
-    ok: opts.ok, fx: opts.fx,
+    ok: opts.ok, fx: opts.fx, keep: opts.keep,
   });
 
   // ---- L01..L11 -----------------------------------------------------------------------------
@@ -610,7 +610,7 @@
             say: `Önce ${names[first]}, sonra ${names[1 - first]} ayağın yere indi. ${pivot ? 'Sabit ayağa dokun.' : 'Adım atabileceğin ayağa dokun.'}`, ask: `Önce ${names[first]} indi. ${pivot ? 'Sabit' : 'Adım'} ayağı?`, land: { id: 'p1', first: first ? 'r' : 'l' },
             spots, buttons: [btn('both', 'İkisiyle de')], kind: 'foot', cam: { type: 'near', x: h.x, y: h.y, d: 5 }, options: ['s-a', 's-b', 'b-both'], good: [`s-${answer}`],
             wrong: (a) => ({ code: 'E_PIVOT_FOOT', text: a === 'b-both' ? 'İki ayağı da kaldırıp basmak hatalı yürümedir.'
-              : pivot ? `Sabit olan, önce inen ${names[first]} ayaktır.` : `${names[first]} ayak önce indi: sabittir, adım atamaz.`, fx: { type: 'whistle' } }),
+              : pivot ? `Sabit olan, önce inen ${names[first]} ayaktır.` : `${names[first] === 'sol' ? 'Sol' : 'Sağ'} ayak önce indi: sabittir, adım atamaz.`, fx: { type: 'whistle' } }),
             apply(a, cc) { P(cc, 'p1').back = false; }, ok: 'Doğru: ilk inen ayak sabittir.',
           };
         },
@@ -664,9 +664,9 @@
         say: `Hakem sensin. ${N(c, 'r3')} ile ${N(c, 'p2')} numaraya bak: düdük mü?`, ask: 'Faul mü, temiz mi?',
         wrong: () => ({ code: 'E_REF_CALL', text: k.why, fx: { type: 'whistle' } }),
         apply(a, cc) { if (!k.foul && order[i + 1]) scene(cc, i + 1); },
-        ok: k.why,
-        keep: true,
-      }), kind: 'ref' }));
+        // after a clean call the next scene is on the court at once: what is said about the old one is said as past
+        ok: !k.foul && order[i + 1] ? 'Doğru, o an temas yoktu. Yeni durum.' : k.why,
+      }), kind: 'ref', keep: true, why: k.why }));
       if (!k.foul) return;
       moves.push((c) => ({
         say: 'Faul kimin? O oyuncuya dokun.', ask: 'Faul kimin?', kind: 'who', options: ['r-r3', 'r-r4', 'p-p1'], good: ['r-r3'],
@@ -1140,9 +1140,12 @@
     else if (type === 'h') what = rest === 'teacher' ? 'Koça haber veriyorum.' : rest === 'table' ? 'Skor masasına gidiyorum.' : rest === 'hoop' ? 'Potaya atıyorum.' : 'Bunu seçiyorum.';
     else {
       const spot = move.spots.find((x) => x.id === rest);
-      what = spot.label ? `“${spot.label}” diyorum.` : spot.board ? 'Buraya nişan alıyorum.' : 'Halkalı yeri seçiyorum.';
+      const doing = { dribble: 'Topu oraya sürüyorum.', space: 'Oraya koşuyorum.', cut: 'Oraya koşuyorum.', turn: 'O yana dönüyorum.' }[move.kind] || 'Oraya geçiyorum.';
+      what = spot.label ? `“${spot.label}” diyorum.` : spot.board ? 'Buraya nişan alıyorum.' : doing;
     }
-    return `Koç: ${what} ${ok || ''}`.trim();
+    // Why: only what can be seen now; praise is for the child.
+    const why = { pass: 'Arada rakip yok.', space: 'Orada rakip yok.', dribble: 'Orada rakip yok.', cut: 'Orada rakip yok.', screen: 'Rakiple arkadaşımın arasındayım.', aim: 'Geldiğim taraftaki üst köşe.', help: id === 's-cut' ? 'Arkadaki boşluk kullanılıyor.' : 'Bu arada savunmayı izliyorum.', hazard: 'Burada biri düşebilir.', tell: 'Bir yetişkin bilmeli.', foot: 'İlk inen ayak sabittir.', turn: 'Sabit ayak yerde, adım rakipten uzağa.', tired: 'Elleri dizinde: yorulmuş.' }[move.kind];
+    return `Koç: ${what} ${move.why ?? why ?? ok ?? ''}`.trim();
   }
   // The coach shows the method first, on another layout than the one the child gets. Step k of the demonstration
   // shows the court as it was before move k, marks what is chosen and then performs it there.
@@ -1326,7 +1329,7 @@
       const t = st.queue[0];
       st.v = freshV(st, st.si, st.v, t);
       openTask(st, t);
-      st.msg = { text: `${ok} Yeni durum.`, tone: 'success' };
+      st.msg = { text: 'Doğru! Yeni durum.', tone: 'success' };
       return;
     }
     if (st.failed.length) {
@@ -1337,7 +1340,7 @@
       st.failed = [];
       st.v = freshV(st, st.si, st.v + 1, st.queue[0]);
       openTask(st, st.queue[0]);
-      st.msg = { text: `${ok} Şimdi kendin yap.`, tone: 'success' };
+      st.msg = { text: 'Doğru! Şimdi kendin yap.', tone: 'success' };
       return;
     }
     finishStep(st, tasks);

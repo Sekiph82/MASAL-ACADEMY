@@ -270,7 +270,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       solid(new THREE.BoxGeometry(2.4, 0.12, 0.9), 0x8a5a2e, 0, 0.95, 0); solid(new THREE.BoxGeometry(2.3, 0.85, 0.08), 0x2f6fbf, 0, 0.47, 0.38); solid(new THREE.BoxGeometry(0.9, 0.5, 0.2), 0x14213d, 0, 1.27, 0); solid(new THREE.BoxGeometry(0.3, 0.22, 0.04), 0xffd447, -0.2, 1.28, 0.12); solid(new THREE.BoxGeometry(0.3, 0.22, 0.04), 0xffd447, 0.2, 1.28, 0.12); }
     else solid(new THREE.BoxGeometry(2.2, 0.02, 0.34), 0x1f6fe0, 0, 0.02, 0); // a taped team line: harmless
   }
-  const RINGS = [0xfff27a, 0x8fe3ff, 0xffb3d1]; // floor rings of one question differ by colour and letter
+  const RINGS = [0xfff27a, 0x8fe3ff, 0xffb3d1, 0xc9f79b]; // floor rings of one question differ by colour and letter
   function setMarks({ spots = [], mark = [], things = [], pick = null }) {
     marks.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.transparent) o.material.dispose(); } });
     marks.clear();
