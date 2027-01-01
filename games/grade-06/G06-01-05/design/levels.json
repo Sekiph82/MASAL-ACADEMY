@@ -1,0 +1,24 @@
+{
+ "version": 2,
+ "beats": [
+  {
+   "id": "L01",
+   "levelId": "G06-01-05-L01",
+   "kind": "teach",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [
+    "ortak bölen"
+   ],
+   "goal": "24 elma ve 36 eriği kayıklara artıksız, eşit paylaştır.",
+   "minutes": 5,
+   "errorCodes": [
+    "E_ARTAN_KALDI",
+    "E_AZ_KAYIK"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-01-05" data-ga-flow="off">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Hazine Paylaşımı</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="world" data-ga-world data-ga-art-stage><canvas id="gl" aria-hidden="true"></canvas></main>
+<div id="labels" aria-hidden="true"></div>
+<header id="hud" data-ga-hud>
+  <div id="load" class="chip" hidden><i class="apple"></i><b id="na">0/24</b><i class="plum"></i><b id="np">0/36</b></div>
+  <button id="mute" type="button" class="round"></button>
+</header>
+<p id="cue" role="status" aria-live="polite" hidden></p>
+<section id="card" hidden></section>
+<div id="pad" hidden>
+  <button type="button" data-ga-action="sol" data-i18n-label="ui.left">◀</button>
+  <button type="button" data-ga-action="sag" data-i18n-label="ui.right">▶</button>
+</div>
+<div id="acts" hidden>
+  <button type="button" data-ga-action="kay"><b>▼</b><span data-i18n="ui.slide"></span></button>
+  <button type="button" data-ga-action="zipla"><b>▲</b><span data-i18n="ui.jump"></span></button>
+</div>
+<div id="bar" hidden></div>
+<section id="panel" hidden></section>
+<p id="say" role="status" aria-live="polite" data-ga-feedback></p>
+<div id="loading">
+  <img class="shot" src="assets/era/dunya.jpg" alt="">
+  <img class="logo" src="assets/era/logo-era.webp" alt="ERA Academy">
+  <h1>Hazine Paylaşımı</h1>
+  <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-i18n-label="ui.loading"><div id="loadbar"></div></div>
+  <button id="lmute" type="button" class="round"></button>
+</div>
+<p id="rotate" data-i18n="ui.rotate"></p>
+<script src="ga-kernel.js"></script><script src="masal-bridge.js"></script>
+<script src="kos.js"></script><script src="rules.js"></script><script src="i18n.js"></script><script src="ses.js"></script>
+<script type="importmap">{"imports":{"three":"./assets/three/three.module.js"}}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+ "id": "g06-01-05",
+ "title": "Hazine Paylaşımı",
+ "tagline": "Koş, topla, limanda eşit paylaştır",
+ "knowledgeGoal": "İki sayıyı da kalansız bölen sayıları bularak meyveleri kayıklara artıksız ve eşit paylaştırmak",
+ "genre": "üçüncü şahıs liman koşusu",
+ "minutes": 8,
+ "entry": "game/index.html",
+ "viewport": {
+  "width": 1400,
+  "height": 876
+ },
+ "playtest": {
+  "episodes": 2,
+  "randomEpisodes": 2,
+  "idleEpisodes": 1,
+  "maxSteps": 4000,
+  "minWinSteps": 10,
+  "rollouts": 1,
+  "rolloutDepth": 4
+ },
+ "version": "0.1.0",
+ "i18n": {
+  "locales": [
+   "tr"
+  ],
+  "default": "tr",
+  "dir": "game/i18n"
+ },
+ "onboarding": {
+  "firstAction": "basla"
+ },
+ "engine": "plain",
+ "platforms": [
+  "tablet"
+ ],
+ "orientation": "landscape",
+ "claims": {
+  "knowledge": true,
+  "agents": false
+ },
+ "ux": {
+  "loss": "none",
+  "numericMeters": false,
+  "turnLimits": false,
+  "consequences": "reaction"
+ },
+ "look": {
+  "dimension": "3d",
+  "style": "sunny evening harbour",
+  "stylisation": "otter runner with a swaying tower of fruit, boats and a goose",
+  "palette": [
+   "#d8432f",
+   "#1f7f86",
+   "#f3c14a",
+   "#fff6e4",
+   "#123c47"
+  ],
+  "camera": "low third person chase, then high view of the boats",
+  "conceit": "harbour run, then share the fruit"
+ },
+ "inputWitness": {
+  "version": 2,
+  "cases": [
+   {
+    "id": "start-run",
+    "events": [
+     {
+      "kind": "click",
+      "target": "[data-ga-action=\"basla\"]"
+     }
+    ],
+    "expect": {
+     "source": "state",
+     "path": [
+      "screen"
+     ],
+     "equals": "run"
+    }
+   }
+  ]
+ }
+}

@@ -1,0 +1,413 @@
+{
+ "version": 1,
+ "assets": [
+  {
+   "path": "assets/era/dunya.jpg",
+   "kind": "image",
+   "source": {
+    "sha256": "9e8dcf384e3cd5e40da2cb53d84e4da4146b957886fa897d62435e4c5507fc9f",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "original",
+    "url": "oyunun kendi karesi",
+    "author": "MASAL Academy",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/era/logo-era.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "14716c8614f49183d5f7027e78dd3e7cf469f59f456b34b8ac7c4f8881de3e3c",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "brand",
+    "author": "ERA Academy",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/img/cobble.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "627d1370cbc42cec18da0471184d6fe0147f2f19d8c6214f97150f3296df3d84",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/imagegen.json",
+    "author": "Codex ImageGen (proje üretimi)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/img/kaz.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "329c67765dccabd531ef79eb7425a41e8b9da10eeee36cbbef4edd0db45f8325",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "original",
+    "url": "art/hayvanlar.py",
+    "author": "MASAL Academy (Blender betiği)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/img/plank.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "fe90e593b5db5e96a36f77da23c0d963011ad9cf18cd789056b99625a8f3cc9d",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/imagegen.json",
+    "author": "Codex ImageGen (proje üretimi)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/img/samur.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "48e764d959602d32bd41a1c0b4a475ee9793504c61ad186912d4b49403031b49",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "original",
+    "url": "art/hayvanlar.py",
+    "author": "MASAL Academy (Blender betiği)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/img/sky.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "480b3f068ba0ce178c4736972d42b895ceadbd0074b2f999eedca09c4afda64a",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/imagegen.json",
+    "author": "Codex ImageGen (proje üretimi)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/polyfork/amsterdam-canal-house-13522b.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "e7f80b20bcdf32c15e77124306b8f6952ac64046996a260c6cc92ee82497a27f",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/amsterdam-canal-house-13522b",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/barcelona-old-town-narrow-176f84.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "4bef5d1c303d02a3b002d706f082fd58db57a56759fc4ae90f2b218420e5b275",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/barcelona-old-town-narrow-176f84",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/barrel-8d63c4.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "e0919122eef08662665ad32e1021c06ae936d9cdc42e0438a0860e5433849ae2",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/barrel-8d63c4",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/barrio-lastarria-neoclassical-townhouse-cb0e8b.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "4547b4c3035260b912e24c76ca463780e5a34c54c08a7e69d83a1f3aa2a901eb",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/barrio-lastarria-neoclassical-townhouse-cb0e8b",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/caique-fishing-boat-262c24.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "785896a4689caa53ec24355362d600953239fb564365e23af4f437998f0c815b",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/caique-fishing-boat-262c24",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/dock-cargo-crane-ccd97f.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "edd4aa02764161ae6205f41a0ae179329e992c13d42b009015a250ce1cae1b83",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/dock-cargo-crane-ccd97f",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/dock-lantern-post-5e58a4.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "ad7ef911c6796b95ca857172c8cc5f9517b748618466f083171628bbd1ae05ca",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/dock-lantern-post-5e58a4",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/fish-crate-3c3f7b.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "5b7351f0e2df3855ec2fbc0d5973710dd8870b3f8f9e5f74bbd295354ba096cd",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/fish-crate-3c3f7b",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/flower-planter-500ed2.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "e8c61c40facdc39d6fb804cc469289aa1a9b9f1dffdba4fc4612b4354ce4f2bd",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/flower-planter-500ed2",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/harbour-lighthouse-b80263.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "38b43c34cc3d0b5de9b41503b609c0507c62be49c7c5671837f4777165d7f585",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/harbour-lighthouse-b80263",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/herring-gull-base.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "7127b254f83d8b74b1d794408f8081c9a99d52949343cbb49772045146c204bd",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/herring-gull-base",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/london-fruit-and-veg-77cf78.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "19210faa3da24be3c0c99e994f24428206a4554b730ed4c8d2304f98f9f822e3",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/london-fruit-and-veg-77cf78",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/market-stall-94937d.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "2a9b8a125a77e430e28b6e292c589eeaca9519370d62b3861e94cda1472c28db",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/market-stall-94937d",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/mooring-bollard-2d4bc9.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "304bb9b4aa4969b069c42d2e1b252c2bceabe92770fb8b6386ed9e981cde90a8",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/mooring-bollard-2d4bc9",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/produce-crate-960973.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "751ca21b7125f65140028f5e7485a31d4397f451d98565886471b6faddb1f387",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/produce-crate-960973",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/rope-coil-776dcc.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "eacb115607e52087d042d23aca6632c790c2576473c0ebd43c89d794c6411da4",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/rope-coil-776dcc",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/sailboat-3ee283.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "b6626a0f5c7e29c9314b971be9ef446176545a95696bbb0bd8565c76755db9c5",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/sailboat-3ee283",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/ship-s-longboat-f159fd.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "68a382885dd3b5ea9e11537351104a24cd9c0094beb20a225b02c825906c8e46",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://polyfork.dev/asset/ship-s-longboat-f159fd",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/three/LICENSE",
+   "kind": "code",
+   "source": {
+    "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/three/addons/loaders/GLTFLoader.js",
+   "kind": "code",
+   "source": {
+    "sha256": "532ac726e120039acbcd6cf54328c57acbf7b438176afaa6951257126d11bff1",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/three/addons/utils/BufferGeometryUtils.js",
+   "kind": "code",
+   "source": {
+    "sha256": "7bda2a8ba836b2bcf67cb938d4b9e1bb5d1b1bc616817103ed858c0b58296ce7",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/three/addons/utils/SkeletonUtils.js",
+   "kind": "code",
+   "source": {
+    "sha256": "b1632a703206c3d830de9fcbe515696770d04b71a15ee6b50afa6d2c3298c86f",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/three/three.core.js",
+   "kind": "code",
+   "source": {
+    "sha256": "32a98c0b69d565ce8c37ee6cebfd98854b9ced0a3ea2122fa25b049c3378b23b",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/three/three.module.js",
+   "kind": "code",
+   "source": {
+    "sha256": "64c4e7cad770ce7fb774b8075b86d266f0afac80b629b086f8d520da76a2483b",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://github.com/mrdoob/three.js",
+    "author": "three.js authors",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "fonts/display-latin-ext.woff2",
+   "kind": "font",
+   "source": {
+    "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1"
+   }
+  },
+  {
+   "path": "fonts/display.woff2",
+   "kind": "font",
+   "source": {
+    "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1"
+   }
+  },
+  {
+   "path": "licenses/AtkinsonHyperlegibleNext-OFL.txt",
+   "kind": "reference",
+   "source": {
+    "sha256": "474a034e99845062f661855caaa505880d0e9009deddc2727a92795eab374955",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "reuse",
+    "url": "https://fontsource.org/fonts/atkinson-hyperlegible-next/about",
+    "author": "Braille Institute of America",
+    "license": "OFL-1.1"
+   }
+  }
+ ]
+}

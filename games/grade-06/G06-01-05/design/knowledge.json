@@ -1,0 +1,25 @@
+{
+ "version": 1,
+ "goal": "İki sayıyı da kalansız bölen sayıları bulup günlük paylaşım problemini çözmek",
+ "learner": "Bölen kavramını yeni pekiştiren 6. sınıf öğrencisi.",
+ "rules": [
+  {
+   "id": "K1",
+   "kind": "decision",
+   "statement": "Eşit ve artıksız paylaşımda grup sayısı her iki miktarı da kalansız bölmelidir.",
+   "source": "curriculum/grade-06/outcomes/MAT.json G6-MAT-4 (MAT.6.1.4)",
+   "misconception": "Sayının tek bir miktarı bölmesi yeter.",
+   "mechanic": "Kayık sayısını seçip dağıtır; artan görünür.",
+   "verification": "game/rules.js; tests/unit/games/G06-01-05.test.ts"
+  },
+  {
+   "id": "K2",
+   "kind": "fact",
+   "statement": "Birden çok ortak bölen olabilir; koşul (en az kayık) hangisinin uygun olduğunu belirler.",
+   "source": "G6-MAT-4; design/GDD.md",
+   "misconception": "Yalnız bir doğru cevap vardır.",
+   "mechanic": "Filo sınırı; doğru ama küçük filoda ayrı açıklama.",
+   "verification": "game/rules.js"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-01-05/art/drafts",
+ "jobs": [
+  {
+   "name": "sky.png",
+   "prompt": "Original artwork only: do not imitate any existing game, film or brand. Wide panoramic sky painting in 2:1 landscape format for a 3D game sky dome: golden early morning over a calm sea harbour, warm low sun glow slightly left of centre, soft painterly cumulus clouds with lit pink-gold edges, clear turquoise-blue upper sky, a pale golden sea haze band along the horizon in the lower third with very faint distant hills. No ships, no buildings, no people, no birds, no text, no watermark. The left and right edges should match."
+  },
+  {
+   "name": "cobble.png",
+   "prompt": "Original artwork only: do not imitate any existing game, film or brand. Stylised hand painted material texture for a 3D game, perfectly seamless and tileable on all four edges, seen straight from above, even flat lighting with no directional shadow and no vignette: old harbour quay cobblestones, rounded rectangular stones in running rows, warm grey, ochre and slate blue variation, narrow dark mortar joints, worn smooth tops. No text, no objects, no watermark."
+  },
+  {
+   "name": "plank.png",
+   "prompt": "Original artwork only: do not imitate any existing game, film or brand. Stylised hand painted material texture for a 3D game, perfectly seamless and tileable on all four edges, seen straight from above, even flat lighting with no directional shadow and no vignette: wooden jetty deck, horizontal boards in warm honey and brown tones, visible grain, a few knots and iron nails, small gaps between boards. No text, no watermark."
+  }
+ ],
+ "max_jobs": 3
+}

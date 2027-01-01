@@ -1,0 +1,146 @@
+// Hazine Paylaşımı (G06-01-05) — öğrenme akışı. DOM yok. Koşu kos.js'te.
+// Kazanım: MAT.6.1.4 (günlük problemlerde iki sayının ortak bölenlerini yorumlar).
+(() => {
+  'use strict';
+  const ID = 'G06-01-05';
+  const K = () => window.KOS;
+  const SAVE_V = 1;
+  const TICKS = 6; // doğrulayıcı/klavye için bir eylem adımı (0,1 sn)
+  const BOATS = { min: 2, max: 12 };
+  const LEVELS = [{ id: `${ID}-L01`, no: 1, phase: 'guided', errors: ['E_ARTAN_KALDI', 'E_AZ_KAYIK'] }];
+  const ERROR_TO_LEVEL = { E_ARTAN_KALDI: LEVELS[0].id, E_AZ_KAYIK: LEVELS[0].id };
+  // Her yanlış ya da doğru paylaşımdan sonra yeni sayılar gelir; ilki koşuda toplanan meyvedir.
+  const FLEETS = [
+    { a: 24, p: 36, min: 5 }, { a: 30, p: 45, min: 4 }, { a: 32, p: 40, min: 3 }, { a: 18, p: 42, min: 4 },
+    { a: 28, p: 42, min: 3 }, { a: 20, p: 50, min: 4 }, { a: 27, p: 45, min: 4 }, { a: 33, p: 44, min: 2 },
+  ];
+  const NEEDED = 2; // art arda ilk denemede yardımsız doğru paylaşım: şansla geçilemez.
+
+  const emit = (S, type, payload) => { S.events.push({ type, payload }); if (S.events.length > 40) S.events.shift(); };
+  const fleet = (S) => FLEETS[S.q % FLEETS.length];
+  const taskId = (S) => `${LEVELS[0].id}-T${(S.q % FLEETS.length) + 1}`;
+
+  /** Paylaşımın gerçek sonucu: her kayığa eşit sayıda dağıtılır, dağıtılamayan artar. */
+  function share(f, n) {
+    const out = { n, eachA: Math.floor(f.a / n), eachP: Math.floor(f.p / n), leftA: f.a % n, leftP: f.p % n };
+    out.code = out.leftA || out.leftP ? 'E_ARTAN_KALDI' : n < f.min ? 'E_AZ_KAYIK' : null;
+    out.ok = out.code === null;
+    return out;
+  }
+
+  function init(seed) {
+    return { v: SAVE_V, screen: 'title', w: null, crashes: 0, q: 0, n: BOATS.min, hint: false, streak: 0, tries: 0, right: 0, alone: 0, result: null, reached: false, done: false, finished: false, events: [], seedNo: seed >>> 0 || 1 };
+  }
+  const int = (x, lo, hi, other) => (Number.isInteger(x) && x >= lo && x <= hi ? x : other);
+  /** Cihaz kaydı alan alan doğrulanır. Yarım koşu baştan başlar; rıhtıma varılmışsa paylaşımdan sürer. */
+  function migrate(snap) {
+    if (!snap || typeof snap !== 'object' || snap.v !== SAVE_V) return null;
+    const seed = int(snap.seedNo, 1, 4294967295, 1), S = init(seed);
+    S.crashes = int(snap.crashes, 0, 1e6, 0); S.q = int(snap.q, 0, 1e6, 0); S.n = int(snap.n, BOATS.min, BOATS.max, BOATS.min);
+    S.streak = int(snap.streak, 0, NEEDED, 0); S.tries = int(snap.tries, 0, 1e6, 0); S.right = int(snap.right, 0, S.tries, 0); S.alone = int(snap.alone, 0, S.right, 0);
+    S.reached = snap.reached === true; S.done = snap.done === true && S.streak >= NEEDED; S.finished = S.done && snap.finished === true;
+    S.hint = snap.hint === true;
+    // Sonuç ekranında kapatıldıysa o filo bitmiştir: sıradaki filo gelir, aynı soru yinelenmez.
+    if (snap.screen === 'result' && !S.done) { S.q += 1; S.hint = false; S.n = BOATS.min; }
+    return { _rng: int(snap._rng, 0, 4294967295, seed), seed: int(snap.seed, 1, 4294967295, seed), turn: int(snap.turn, 0, 1e9, 0), log: [], ...S };
+  }
+
+  function run(S) { S.screen = 'run'; S.w = K().make(); emit(S, 'level_started', { levelId: LEVELS[0].id, phase: LEVELS[0].phase }); }
+  function arrive(S) { S.reached = true; S.screen = 'share'; S.w = null; S.n = BOATS.min; S.result = null; S.hint = false; }
+
+  function tik(S, input) {
+    if (S.screen !== 'run' || !S.w) return;
+    K().tick(S.w, input);
+    if (S.w.dead) { S.screen = 'crash'; S.crashes += 1; S.dead = S.w.dead; }
+    else if (S.w.banked) { S.screen = 'bank'; }
+  }
+
+  function ids(S) {
+    switch (S.screen) {
+      case 'title': return ['basla', 'bekle'];
+      case 'run': return ['sol', 'sag', 'zipla', 'kay', 'bekle'];
+      case 'crash': return ['yeniden', 'bekle'];
+      case 'bank': return ['paylas', 'bekle'];
+      case 'share': return [...(S.n > BOATS.min ? ['az'] : []), ...(S.n < BOATS.max ? ['cok'] : []), ...(S.hint ? [] : ['ipucu']), 'bolustur', 'bekle'];
+      case 'result': return ['devam', 'bekle'];
+      case 'done': return ['bitir', 'yine', 'bekle'];
+      default: return [];
+    }
+  }
+  const actions = (S) => ids(S).map((id) => (id === 'bekle' ? { id, idle: true } : { id }));
+
+  function apply(S, act) {
+    const id = act.id;
+    if (S.screen === 'run') {
+      const input = { left: id === 'sol', right: id === 'sag', jump: id === 'zipla', slide: id === 'kay' };
+      for (let i = 0; i < TICKS && S.screen === 'run'; i++) tik(S, i ? {} : input);
+      return;
+    }
+    if (id === 'bekle') return;
+    if (id === 'basla') return S.done ? void (S.screen = 'done') : S.reached ? arrive(S) : run(S);
+    if (id === 'yeniden') return run(S);
+    if (id === 'paylas') return arrive(S);
+    if (id === 'az') { S.n = Math.max(BOATS.min, S.n - 1); return; }
+    if (id === 'cok') { S.n = Math.min(BOATS.max, S.n + 1); return; }
+    if (id === 'ipucu') { S.hint = true; emit(S, 'hint_used', { levelId: LEVELS[0].id, taskId: taskId(S), hintLevel: 1 }); return; }
+    if (id === 'bolustur') {
+      const r = share(fleet(S), S.n), hint = S.hint ? 1 : 0;
+      S.result = r; S.screen = 'result'; S.tries += 1;
+      emit(S, 'attempt', { levelId: LEVELS[0].id, taskId: taskId(S), stepId: 'filo', correct: r.ok, errorCode: r.code, hintLevel: hint, response: String(S.n) });
+      if (r.ok) { S.right += 1; if (!hint) S.alone += 1; }
+      S.streak = r.ok && !hint ? S.streak + 1 : 0;
+      if (r.ok && S.tries === 1) emit(S, 'tutorial_completed', { levelId: LEVELS[0].id });
+      if (S.streak >= NEEDED && !S.done) {
+        S.done = true;
+        emit(S, 'level_completed', { levelId: LEVELS[0].id, phase: LEVELS[0].phase, tasksTotal: S.tries, tasksCorrect: S.right, tasksIndependentCorrect: S.alone });
+      }
+      return;
+    }
+    if (id === 'devam') {
+      if (S.done) { S.screen = 'done'; return; }
+      S.q += 1; S.screen = 'share'; S.n = BOATS.min; S.result = null; S.hint = false; return;
+    }
+    if (id === 'bitir') { S.finished = true; return; }
+    if (id === 'yine') { S.done = false; S.finished = false; S.streak = 0; S.reached = false; S.q += 1; return run(S); }
+  }
+
+  const answers = (f) => { const out = []; for (let n = BOATS.min; n <= BOATS.max; n++) if (share(f, n).ok) out.push(n); return out; };
+  /** Doğrulayıcının doğru oyuncusu. */
+  function bot(S) {
+    switch (S.screen) {
+      case 'title': return 'basla';
+      case 'run': {
+        // Eylem adımı 6 karedir: pilot her adımda bir kez karar verir.
+        const a = K().pilot(S.w);
+        return a.jump ? 'zipla' : a.slide ? 'kay' : a.left ? 'sol' : a.right ? 'sag' : 'bekle';
+      }
+      case 'crash': return 'yeniden';
+      case 'bank': return 'paylas';
+      case 'share': { const want = answers(fleet(S))[0]; return S.n < want ? 'cok' : S.n > want ? 'az' : 'bolustur'; }
+      case 'result': return 'devam';
+      default: return 'bitir';
+    }
+  }
+
+  const RULES = {
+    id: ID, LEVELS, ERROR_TO_LEVEL, FLEETS, BOATS, NEEDED,
+    init, actions, apply, migrate, tik, fleet, share, answers, bot, taskId,
+    status: (S) => (S.finished ? 'won' : 'playing'),
+    progress: (S) => (S.done ? 1 : S.screen === 'run' && S.w ? 0.4 * (S.w.s / K().FLAG) : S.reached ? 0.5 + 0.2 * S.streak : 0),
+    phase: () => LEVELS[0].id,
+    level: () => LEVELS[0],
+    step: (S) => ({ kind: S.screen === 'run' ? 'move' : S.screen === 'share' ? 'choice' : 'menu' }),
+    jumpTo: (S) => { arrive(S); return true; },
+    goodActions: (S) => new Set([bot(S)]),
+    tags: (S, a) => (S.screen === 'share' && a.id === 'bolustur' ? [share(fleet(S), S.n).ok ? 'K1:follow' : 'K1:violate'] : []),
+    structureWitness() {
+      const seed = 1;
+      const H = window.GAKernel(RULES);
+      H.api.reset(seed);
+      const route = [];
+      for (let i = 0; i < 4000 && H.api.status() === 'playing'; i++) { const a = bot(H.S); route.push(a); H.api.step(a); }
+      return { version: 1, fill: ID, routes: [{ seed, actions: route }] };
+    },
+  };
+  window.GAME_RULES = RULES;
+})();
