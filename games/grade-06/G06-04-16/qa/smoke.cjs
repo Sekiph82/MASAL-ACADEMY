@@ -199,7 +199,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
           }
           await touch('touchEnd', []);
         }
-        await page.waitForFunction(() => document.getElementById('balance').hidden, null, { timeout: 60000 }); await page.waitForTimeout(1200);
+        await page.waitForFunction(() => !window.__WX__.scene.glide, null, { timeout: 90000 }); // kaçan süzülüşte takla bitene dek await page.waitForTimeout(1200);
         if ((await sq()).fell) { await shot(`L2-dusus-${key}`); log.falls = (log.falls || 0) + 1; await page.locator('#fell button').tap(); await page.waitForTimeout(1500); }
         else { (log.glides ||= []).push(key); await shot(`L2-kondu-${key}`); }
       }
