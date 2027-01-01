@@ -913,7 +913,7 @@ function stateRow(q, sp) {
 /** Küçük adım: asıl soru bekler, çocuk tek parçayı çözer. */
 function miniCard(m) {
   const say_ = K.S.say, conf = lastAct && lastAct !== 'listen' ? ` data-ga-confirmed="${lastAct}"` : '';
-  return `<div class="head"><button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><div class="mid"><b><i>Küçük adım</i> ${esc(m.ask)}</b><p class="${say_?.tone || 'info'}" data-ga-goal${conf}>${esc(say_?.tone === 'warn' ? say_.text : 'Önce bunu çöz, sonra asıl soruya döneceğiz.')}</p></div></div><div class="blocks">${m.options.map((o, i) => `<button class="num b${i}" data-ga-action="mini-${i}">${esc(o)}</button>`).join('')}</div>`;
+  return `<div class="head"><button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><div class="mid"><b><i>Küçük adım</i> ${esc(m.ask)}</b><p class="${say_?.tone || 'info'}" data-ga-goal${conf}>${esc(say_?.tone === 'warn' ? say_.text : 'Önce bunu çöz, sonra asıl soruya döneceğiz.')}</p></div></div><p class="grab">Başının üstündeki sayılardan doğru olana dokun.</p>`;
 }
 function bigCard(q, sp) {
   const s = K.S, say_ = s.say, hint = R.actions(s).some((a) => a.id === 'hint'), flash = st.flash && G.t < st.flash.until;
@@ -1025,9 +1025,11 @@ function spotList(q) {
   return out;
 }
 let spotKey = '';
+/** Küçük adımın cevapları da dünyada durur: çocuğun başının üstünde üç sayı bloğu. */
+function miniSpots() { const at = new V3(H.pos.x, H.pos.y + 2.4, H.pos.z); return K.S.mini.options.map((text, i) => ({ id: `mini-${i}`, at, on: true, w: 104, h: 66, dx: (i - 1) * 122, dy: 0, cls: `num b${i}`, text, aria: `Küçük adımın cevabı: ${text}` })); }
 function spotsUpdate() {
   const box_ = document.getElementById('spots'), q = cur_();
-  const list = q && st.open === q.t && q.built && (!st.cine || q.wave) && !G.paused && !K.S.done && !K.S.mini && !q.praise ? spotList(q) : [];
+  const list = q && st.open === q.t && q.built && (!st.cine || q.wave) && !G.paused && !K.S.done && !q.praise ? (K.S.mini ? miniSpots() : spotList(q)) : [];
   const key = list.map((o) => `${o.id}|${o.cls}|${o.text}|${o.on}|${o.ring}|${Math.round(o.w)}`).join(';');
   if (key !== spotKey) {
     spotKey = key;
