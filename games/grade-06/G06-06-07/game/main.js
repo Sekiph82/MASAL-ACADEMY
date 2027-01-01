@@ -501,8 +501,12 @@ function wrong(S, id) {
   const v = R.variant(S), d = v.deeds.find((x) => x.id === id), cast = actorsOf(C.TASKS[S.k], v);
   const here = d.at ? local(S.k, d.at) : null, far = (a) => (here ? Math.hypot(folk[a.id].root.position.x - here.x, folk[a.id].root.position.z - here.z) : 0);
   const who = d.who || [...cast].sort((a, b) => far(a) - far(b))[0]?.id;
-  upset = { kid: who ? folk[who].kid : player.kid, pose: cast.find((a) => a.id === who)?.pose || 'idle', until: 0 };
+  upset = { root: who ? folk[who].root : player.root, kid: who ? folk[who].kid : player.kid, pose: cast.find((a) => a.id === who)?.pose || 'idle', until: 0 };
 }
+// Üzgün yüz balonu: poz küçük görünse de kimin kırıldığı ilk bakışta anlaşılır.
+const frown = document.createElement('div'); frown.id = 'frown'; frown.hidden = true; frown.setAttribute('aria-hidden', 'true');
+frown.innerHTML = '<svg viewBox="0 0 24 24" fill="#fffdf6" stroke="#c8566a" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M8 17c2-3 6-3 8 0M8.5 9.5h.1M15.5 9.5h.1"/></svg>';
+document.getElementById('app').append(frown);
 function react() { if (upset && !upset.until) { upset.kid.play('sad'); upset.until = clock + 3; } }
 function onStep(action) {
   const S = K.S, id = action.id, rest = id.slice(id.indexOf('-') + 1);
@@ -577,7 +581,7 @@ const hands = makeHands({
   holding: () => { const S = K.S, th = S.hold && S.stage === 'explore' && R.variant(S).things.find((x) => x.id === S.hold); return th && !th.person ? th : null; },
   // Tutma halkası eldeki eşyanın üstünde durur.
   heldScreen: () => { const p = carried ? carried.getWorldPosition(new THREE.Vector3()) : player.root.position.clone().setY(player.root.position.y + 0.8); return screenOf(p.x, p.y + 0.15, p.z); },
-  footScreen: () => { const p = player.root.position; return screenOf(p.x, 0.05, p.z + 0.35); },
+  footScreen: () => { const p = player.root.position; return screenOf(p.x, 0.05, p.z + 0.05); },
   // “Yol çiz” hareketinin ucu: yanında yürüyen kişi; yoksa çocuk.
   followScreen: () => { const th = K.S.hold && R.variant(K.S).things.find((x) => x.id === K.S.hold), r = (th?.person ? folk[th.person] : player).root.position; return screenOf(r.x, 0.9, r.z); },
 });
@@ -661,6 +665,8 @@ function thump() {
 function frame(now) {
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); frames.push(now - last); if (frames.length > 600) frames.shift(); last = now; clock += dt;
   if (upset?.until && clock > upset.until) { upset.kid.play(upset.pose); upset = null; }
+  frown.hidden = !upset;
+  if (upset) { const r = upset.root.position, at = screenOf(r.x, 2.55, r.z); frown.style.translate = `${Math.round(at.x - 26)}px ${Math.round(at.y - 52)}px`; }
   const S = K.S;
   step(dt, clock);
   const p = player.root.position;
