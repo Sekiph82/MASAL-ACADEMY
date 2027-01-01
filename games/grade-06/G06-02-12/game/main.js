@@ -945,7 +945,7 @@ function renderPanel() {
   $('face').src = `assets/art/${face}.png`;
   $('who').textContent = t(`who.${who}`);
   const name = nickname ? `${nickname}, ` : '';
-  const first = key === 'say.ex.dark' || key === 'say.done' || key === 'say.levelDone';
+  const first = key === 'say.intro.0' || key === 'say.ex.dark' || key === 'say.done' || key === 'say.levelDone';
   let text = t(key, { s: R.variant(S)?.s ?? '', who: S.sus ? t(`sus.${S.sus.who}`) : '' });
   if (first && name) text = `${name}${text.charAt(0).toLocaleLowerCase('tr')}${text.slice(1)}`;
   $('say').textContent = text;
