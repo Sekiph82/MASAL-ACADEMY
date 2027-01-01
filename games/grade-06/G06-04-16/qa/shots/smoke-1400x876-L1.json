@@ -62,78 +62,78 @@
  "frames": {
   "L1": {
    "count": 600,
-   "meanMs": 17.332666666666675,
+   "meanMs": 16.91583333333333,
    "p95Ms": 16.80000000000291,
-   "worstMs": 100,
-   "over60Budget": 378,
-   "profile": "hafif",
-   "scale": 1,
-   "width": 900,
-   "height": 563,
-   "tris": 3558564,
-   "calls": 151
-  },
-  "L2": {
-   "count": 600,
-   "meanMs": 26.276500000000038,
-   "p95Ms": 50.09999999997672,
-   "worstMs": 100.10000000003492,
-   "over60Budget": 460,
+   "worstMs": 49.89999999999418,
+   "over60Budget": 371,
    "profile": "hafif",
    "scale": 0.72,
    "width": 648,
    "height": 405,
-   "tris": 3156040,
+   "tris": 3376928,
+   "calls": 147
+  },
+  "L2": {
+   "count": 600,
+   "meanMs": 22.44349999999996,
+   "p95Ms": 50,
+   "worstMs": 150,
+   "over60Budget": 415,
+   "profile": "hafif",
+   "scale": 0.72,
+   "width": 648,
+   "height": 405,
+   "tris": 3156020,
    "calls": 168
   },
   "L3": {
    "count": 600,
-   "meanMs": 17.138166666666706,
-   "p95Ms": 16.79999999998836,
-   "worstMs": 250,
-   "over60Budget": 369,
+   "meanMs": 17.138333333333332,
+   "p95Ms": 16.70000000001164,
+   "worstMs": 216.70000000001164,
+   "over60Budget": 376,
    "profile": "hafif",
    "scale": 0.7776000000000001,
    "width": 700,
    "height": 438,
-   "tris": 2782952,
-   "calls": 200
+   "tris": 2780768,
+   "calls": 208
   },
   "L4": {
    "count": 600,
-   "meanMs": 16.749500000000115,
-   "p95Ms": 16.79999999993015,
-   "worstMs": 33.40000000002328,
-   "over60Budget": 371,
+   "meanMs": 18.0825,
+   "p95Ms": 33.29999999998836,
+   "worstMs": 83.29999999998836,
+   "over60Budget": 384,
    "profile": "hafif",
-   "scale": 1,
-   "width": 900,
-   "height": 563,
-   "tris": 3559388,
-   "calls": 153
+   "scale": 0.8398080000000001,
+   "width": 756,
+   "height": 473,
+   "tris": 3562166,
+   "calls": 154
   },
   "L5": {
    "count": 600,
-   "meanMs": 16.83266666666663,
-   "p95Ms": 16.70000000006985,
-   "worstMs": 33.40000000002328,
-   "over60Budget": 377,
+   "meanMs": 17.471499999999846,
+   "p95Ms": 16.800000000046566,
+   "worstMs": 50.09999999997672,
+   "over60Budget": 371,
    "profile": "hafif",
-   "scale": 1,
-   "width": 900,
-   "height": 563,
-   "tris": 3559076,
+   "scale": 0.8398080000000001,
+   "width": 756,
+   "height": 473,
+   "tris": 3560060,
    "calls": 153
   }
  },
- "loadMs": 4119,
+ "loadMs": 3736,
  "info": {
   "profile": "hafif",
   "scale": 1,
   "width": 900,
   "height": 563,
-  "tris": 3565430,
-  "calls": 155
+  "tris": 3569228,
+  "calls": 156
  },
  "map": [
   {
@@ -156,29 +156,29 @@
     ],
     [
      "old oak",
-     496,
-     583,
+     510,
+     524,
      111,
      56
     ],
     [
      "fallen log",
-     760,
-     385,
+     749,
+     343,
      131,
      56
     ],
     [
      "river",
-     600,
-     717,
+     605,
+     645,
      84,
      56
     ],
     [
      "tent",
-     641,
-     50,
+     994,
+     103,
      78,
      56
     ]
@@ -204,29 +204,29 @@
     ],
     [
      "old oak",
-     496,
-     583,
+     510,
+     524,
      111,
      56
     ],
     [
      "fallen log",
-     760,
-     385,
+     749,
+     343,
      131,
      56
     ],
     [
      "river",
-     600,
-     717,
+     605,
+     645,
      84,
      56
     ],
     [
      "tent",
-     641,
-     50,
+     994,
+     103,
      78,
      56
     ]
@@ -254,17 +254,18 @@
   "torch",
   "Someone wants to go fishing in the river. Find what they need in the tree by the river.",
   "fishing rod",
-  "First go to the tree by the river and look in the bird box. Then go to the tree in front of the tent and look in the nest. Finally go to the tree behind the old oak and look in the hole.",
+  "First go to the tree by the river and look in the bird box.",
   "Someone did not turn off the tap. We are wasting water. Find this problem.",
   "People left plastic bottles and bags on the ground. Animals may eat them and get hurt. Find this problem.",
   "Someone left a campfire burning. It may start a forest fire. Find this problem.",
   "People cut down the trees. Birds have lost their homes. Find this problem.",
-  "The campfire is still burning. Make the forest safe.",
+  "Something here could burn the whole forest. Make the forest safe.",
   "bucket of water",
   "Well done. The forest is safe.",
   "There is a bottle by the river. There is a tin behind the old oak. There is a newspaper in front of the tent. There is a jar on the fallen log.",
   "rubbish bag",
   "Well done. The forest is clean.",
-  "My note is in the bird box by the river. Take it to the camper behind the old oak. The camper must not feed the animals."
+  "My note is in the bird box by the river.",
+  "OK! I won’t feed the animals."
  ]
 }
