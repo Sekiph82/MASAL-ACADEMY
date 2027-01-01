@@ -419,6 +419,8 @@
     }
   }
 
+  /** Açılışın üç resmi, her birinin kendi düğmesi vardır. */
+  const INTRO = ['intro-next', 'intro-who', 'intro-start'];
   const DECISIVE = /^(light|check)$/;
 
   const RULES = {
@@ -450,7 +452,7 @@
       const check = () => {
         if (S.sus.step === 'say') { add('stmt-yes'); add('stmt-no'); } else { add('sray-l'); add('sray-r'); if (S.sus.ray !== null) add('send'); }
       };
-      if (S.stage === 'intro') add('intro-next');
+      if (S.stage === 'intro') add(INTRO[S.intro]);
       else if (S.stage === 'ex-dark') add('light');
       else if (S.stage === 'ex-lit') {
         add('turn1-l'); add('turn1-r');
@@ -506,7 +508,7 @@
         return;
       }
       if (S.stage === 'intro') {
-        if (id === 'intro-next') { if (S.intro < 2) S.intro += 1; else { S.stage = 'ex-dark'; S.feedback = { key: 'fb.start.ornek', tone: 'info' }; } }
+        if (id === INTRO[S.intro]) { if (S.intro < 2) { S.intro += 1; S.feedback = { key: `fb.intro.${S.intro}`, tone: 'info' }; } else { S.stage = 'ex-dark'; S.feedback = { key: 'fb.start.ornek', tone: 'info' }; } }
         return;
       }
       if (S.replay && id === 'next') { S.replay = false; S.stage = 'level-done'; S.feedback = { key: 'ending.level', tone: 'ok' }; return; }
@@ -589,7 +591,7 @@
         if (cur !== null && O.diff(cur, q.out) < 1) return 'send';
         return O.norm(q.out - (cur ?? q.normal)) <= 180 ? 'sray-l' : 'sray-r';
       };
-      if (S.stage === 'intro') return 'intro-next';
+      if (S.stage === 'intro') return INTRO[S.intro];
       if (S.stage === 'level-done') return S.sus?.open ? check() : 'next-level';
       if (S.stage === 'free') return 'go-0';
       if (S.stage === 'verdict') {

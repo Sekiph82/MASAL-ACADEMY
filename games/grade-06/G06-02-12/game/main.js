@@ -990,7 +990,7 @@ function renderPanel() {
     b.disabled = !ids.has('light'); b.dataset.gaPrompt = 'light';
   }
   if (S.stage === 'exam' && S.ev === 'reason') for (const n of S.exam.order) button(`reason-${n}`, 'btn reason', t(R.proof(S).rough ? `exam.rough${n}` : `exam.reason${n}`), acts);
-  if (S.stage === 'intro') primary('intro-next', S.intro < 2 ? 'ui.continue' : 'ui.startCase');
+  if (S.stage === 'intro') primary(legal[0].id, S.intro < 2 ? 'ui.continue' : 'ui.startCase');
   // Söz sınaması: ışını çevir ve gönder, sonra sözün ışığa uyup uymadığını söyle.
   if (S.sus?.open && (S.stage === 'level-done' || S.stage === 'verdict')) {
     if (S.sus.step === 'say') for (const id of ['stmt-yes', 'stmt-no']) button(id, 'btn reason', t(`ui.${id}`), acts);
@@ -1017,7 +1017,7 @@ function renderPanel() {
   window.ISIK_STORY.render(S, story());
 
   $('level').textContent = t('hud.level', { n: S.level + 1, name: t(`level.${S.level + 1}`) });
-  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'intro' ? 'intro' : S.stage === 'level-done' ? (S.sus?.open ? 'see' : 'level') : S.stage === 'free' ? 'free' : S.stage === 'verdict' ? (S.vstep === 'check' && S.sus.open ? 'see' : 'verdict') : S.stage === 'exam' ? `exam.${S.ev}` : S.stage === 'evidence' ? `ev.${S.ev}` : S.stage === 'explained' ? 'ev.done' : k === 'foil' && R.variant(S).mode === 'flat' ? 'foilFlat' : k}`);
+  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'intro' ? `intro${S.intro}` : S.stage === 'level-done' ? (S.sus?.open ? 'see' : 'level') : S.stage === 'free' ? 'free' : S.stage === 'verdict' ? (S.vstep === 'check' && S.sus.open ? 'see' : 'verdict') : S.stage === 'exam' ? `exam.${S.ev}` : S.stage === 'evidence' ? `ev.${S.ev}` : S.stage === 'explained' ? 'ev.done' : k === 'foil' && R.variant(S).mode === 'flat' ? 'foilFlat' : k}`);
   $('progress').textContent = t('hud.task', { i: S.level + 1, n: R.LEVELS.length });
   const places = $('places'); places.replaceChildren();
   for (const p of S.level === 0 ? ['firin', 'tekne', 'saat', 'kediler'] : []) {

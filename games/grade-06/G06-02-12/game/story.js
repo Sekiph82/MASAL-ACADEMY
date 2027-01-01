@@ -157,20 +157,16 @@
     stage.addEventListener('pointercancel', () => { down = false; draw(S.sus.ray); });
   }
 
-  /** Açılış: üç kısa resim. */
+  /** Açılış: üç kısa resim. Her biri ağır ağır yakınlaşan liman üstünde; yazı altta durur. */
   function intro(S, c, box) {
-    const cork = el('div', box); cork.id = 'cork';
-    const card = el('div', cork, undefined, `paper intro i${S.intro}`);
-    el('h3', card, c.t(`intro.${S.intro}.title`));
-    el('p', card, c.t(`intro.${S.intro}.text`));
-    if (S.intro < 2) {
-      const f = el('div', card, undefined, 'scene');
-      if (S.intro === 0) { pic('harbourmap', f, 'crop', 'jpg'); pic('ic_7', f, 'thing'); }
-      else { pic('ic_10', f, 'big'); }
-      return;
-    }
-    const row = el('div', card, undefined, 'suspects four');
-    for (const s of window.GAME_RULES.SUSPECTS) person(S, c, row, s);
+    const scene = el('div', box, undefined, `intro i${S.intro}`);
+    pic('harbourmap', scene, 'sea', 'jpg');
+    if (S.intro === 0) pic('ic_7', scene, 'thing');
+    if (S.intro === 1) pic('ic_10', scene, 'thing');
+    if (S.intro === 2) { const row = el('div', scene, undefined, 'suspects four'); for (const s of window.GAME_RULES.SUSPECTS) person(S, c, row, s); }
+    const cap = el('div', scene, undefined, 'paper cap');
+    el('h3', cap, c.t(`intro.${S.intro}.title`));
+    el('p', cap, c.t(`intro.${S.intro}.text`));
   }
 
   function board(S, c, box) {

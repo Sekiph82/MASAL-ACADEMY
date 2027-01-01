@@ -28,7 +28,7 @@
     "dir": "game/i18n"
   },
   "onboarding": {
-    "firstAction": "light"
+    "firstAction": "intro-next"
   },
   "firstlook": {
     "tr": {
@@ -36,16 +36,16 @@
         "Işık"
       ],
       "goal": [
-        "Lambayı"
+        "Olayı"
       ],
       "firstAction": [
-        "Feneri yak"
+        "Devam"
       ],
       "confirmed": [
-        "Gelme"
+        "Yerinde"
       ],
       "nextAction": [
-        "Deftere"
+        "Devam"
       ]
     }
   },
@@ -94,6 +94,18 @@
         "id": "first-input",
         "seed": 1,
         "events": [
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"intro-next\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"intro-who\"]"
+          },
+          {
+            "kind": "click",
+            "target": "[data-ga-action=\"intro-start\"]"
+          },
           {
             "kind": "click",
             "target": "[data-ga-action=\"light\"]"

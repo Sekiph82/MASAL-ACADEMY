@@ -194,9 +194,9 @@ describe(`${ID} öğrenme akışı`, () => {
   it('açılışta olay üç resimle anlatılır', () => {
     const S = fresh(2);
     expect([S.stage, S.intro, R.goodAction(S)]).toEqual(['intro', 0, 'intro-next']);
-    act(S, 'intro-next'); act(S, 'intro-next');
+    act(S, 'intro-next'); act(S, 'intro-who');
     expect([S.stage, S.intro]).toEqual(['intro', 2]);
-    act(S, 'intro-next');
+    act(S, 'intro-start');
     expect(S.stage).toBe('ex-dark');
   });
 
