@@ -100,9 +100,9 @@ body.bekle:not([data-step="intro"]):not([data-step="end"]) :is(#marks,#lines,#ta
 #loading { position:fixed; left:50%; top:26%; transform:translateX(-50%); display:grid; justify-items:center; gap:18px; font-size:24px; transition:opacity .6s; z-index:5; pointer-events:none; }
 #loading.gone { opacity:0; }
 #loading img { width:clamp(110px,13vw,170px); height:auto; filter:drop-shadow(0 6px 18px #0a051a99); }
-body[data-step="intro"] #loading { left:auto; right:clamp(18px,4vw,64px); top:auto; bottom:clamp(18px,6vh,60px); transform:none; }
-body[data-step="intro"] #loading img { width:clamp(90px,10vw,140px); }
-body[data-step="intro"] #loading span { display:none; }
+body:is([data-step="intro"],[data-step="end"]) #loading { left:auto; right:clamp(18px,4vw,64px); top:auto; bottom:clamp(18px,6vh,60px); transform:none; }
+body:is([data-step="intro"],[data-step="end"]) #loading img { width:clamp(90px,10vw,140px); }
+body:is([data-step="intro"],[data-step="end"]) #loading span { display:none; }
 #loading span { padding:10px 24px; border-radius:24px; background:#1d1440d9; animation:soluk 1.8s ease-in-out infinite; }
 @keyframes soluk { 50% { opacity:.6; } }
 [data-ga-run-history],[data-ga-history-container] { display:none !important; }
