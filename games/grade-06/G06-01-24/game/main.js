@@ -155,7 +155,7 @@ bridge.on('start', () => setPaused(false));
 bridge.on('pause', () => setPaused(true));
 bridge.on('resume', () => setPaused(false));
 // Ana uygulama hazır olunca aynı değeri yeniden yollar: değişmediyse çocuğun oyundaki seçimi bozulmaz.
-bridge.on('set_muted', (p) => { if (!!p.muted === hostMuted) return; hostMuted = muted = cur().mute = !!p.muted; syncMute(); });
+bridge.on('set_muted', (p) => { if (!!p.muted === hostMuted) return; hostMuted = muted = !!p.muted; if (!muted) cur().mute = false; syncMute(); }); // uygulamanın susturması çocuğun seçimi olarak kaydedilmez
 
 async function boot() {
   const c = $('#game');
