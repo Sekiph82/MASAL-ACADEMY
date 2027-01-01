@@ -2,7 +2,7 @@
 import * as THREE from '../assets/three/three.module.js';
 import * as ERA from '../era-graphics.js';
 import { makeKid } from './kid.js';
-import { PROPS, buildPlace, disposePlace, preload, shared, WALL, card, paintedRect, PAINTED, pile, contact } from './places.js';
+import { PROPS, buildPlace, disposePlace, preload, shared, WALL, card, paintedRect, PAINTED, pile, contact, paintedTop } from './places.js';
 
 const R = window.GAME_RULES, K = window.GAKernel(R), bridge = window.MasalBridge;
 const $ = (tag, cls, parent) => { const el = document.createElement(tag); if (cls) el.className = cls; parent?.append(el); return el; };
@@ -49,6 +49,7 @@ css.textContent = `
 #day .story{position:absolute;z-index:4;right:12px;top:70px;padding:8px 18px;border-radius:30px;background:#fffdf5f2;color:#14233f;font-size:19px;font-weight:700;box-shadow:0 6px 24px #0005;pointer-events:none;text-align:center;width:max-content;max-width:34%}
 #day .job{position:absolute;z-index:4;transform:translate(-50%,-50%);border:4px dashed #fff;border-radius:22px;background:#ffd21f33;box-shadow:0 0 0 4px #ffd21f,0 0 24px 6px #ffd21f;touch-action:none;cursor:grab;padding:0;font-size:40px}
 #day .say button{pointer-events:auto;display:block;margin-top:6px;min-height:48px;padding:4px 14px;border:2px solid #2f6fc4;border-radius:12px;background:#e6f1ff;color:#10305c;font:700 18px Quicksand,sans-serif}
+@media (max-height:620px){#day .say:has(button){max-width:420px}#day .say button{display:inline-block;margin:0 0 0 10px}}
 #day .spot{position:absolute;transform:translate(-50%,-50%);border:0;background:transparent;cursor:pointer;border-radius:18px;padding:0}
 #day .spot.painted{box-shadow:inset 0 0 0 3px #ffffffb0}
 #day .spot:active{box-shadow:0 0 0 4px #ffffffd0}
@@ -193,7 +194,7 @@ function lineUp(list, z, shift = 0, gap = 0.16) {
 const IN_WALL = { window: 0.42, door: 0 };
 // Each of these tasks has its own place for things. 'move': what is carried waits on a shelf on the wall and
 // the child takes it down. 'back': what is aimed at hangs on the wall and the child hangs things there.
-const ARRANGE = { card: ['move', 2.2], seat: ['move', 1.5], give: ['move', 2.2], tools: ['move', 2.2], deliver: ['move', 1.5], pack: ['move', 1.35], pin: ['back', 1.9], clash: ['back', 0.42], free: ['back', 0.42], week: ['back', 0.34], often: ['back', 0.34] };
+const ARRANGE = { card: ['move', 2.2], seat: ['move', 1.5], give: ['move', 2.2], tools: ['move', 2.2], deliver: ['move', 1.5], pack: ['move', 1.35], pin: ['back', 0], clash: ['back', 0.42], free: ['back', 0.42], week: ['back', 0.34], often: ['back', 0.34] };
 function toWall(list, lift, size = 1.5) {
   for (const thing of list) {
     const far = (REACH - 1 + 3.02) / (REACH - 1 - thing.z);
@@ -232,15 +233,31 @@ function arrange(t, front, back) {
     toWall(list, height); wallShelf(list, height);
   } else {
     const list = made(back);
+    if (t.id === 'week' || t.id === 'often') {
+      // Five large cards in two rows, three days above two, so that the day names are read at once.
+      for (const thing of list) thing.root.children.slice(0, 2).forEach((part) => { part.visible = false; });
+      list.forEach((thing, i) => { thing.min.y = 0.8; thing.x = i < 3 ? (i - 1) * 2.25 : (i - 3.5) * 2.25; thing.z = -3.02; thing.wall = true; thing.lift = (i < 3 ? 2.95 : 1.2) - 1.17 * 2.05; thing.root.scale.setScalar(2.05); thing.root.children.at(-1).visible = false; thing.root.position.set(thing.x, thing.lift, thing.z); thing.homeAt = [thing.x, thing.z]; });
+      return;
+    }
+    if (t.id === 'pin') {
+      const sheet = new THREE.Group();
+      const plate = (w, h, color, y, z) => { const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.04), new THREE.MeshStandardMaterial({ color, roughness: 0.8 })); mesh.position.set(0, y, z); mesh.receiveShadow = true; sheet.add(mesh); };
+      plate(4.3, 1.95, 0x8a5228, 2.2, -3.18); plate(4.14, 1.8, 0xfff3d6, 2.2, -3.14);
+      sheet.userData.furniture = true; place.add(sheet);
+      [...list].sort((p, q) => p.x - q.x).forEach((thing, i) => {
+        thing.root.children.slice(0, 2).forEach((part) => { part.visible = false; });
+        thing.min.y = 0.77; thing.x = (i - 0.5) * 2.02; thing.z = -3.02; thing.wall = true; thing.hang = 1.12; thing.lift = 2.3 - 1.17 * 1.9; thing.root.scale.setScalar(1.9); thing.root.children.at(-1).visible = false; thing.root.position.set(thing.x, thing.lift, thing.z); thing.homeAt = [thing.x, thing.z];
+      });
+      const cards = front.map((id) => things[id]).filter(Boolean);
+      for (const card of cards) { card.width *= 1.5; }
+      lineUp(cards, -0.7, 0, 0.22);
+      for (const thing of cards) { thing.root.scale.setScalar(1.5); thing.lift = -0.36; thing.root.position.y = thing.lift; if (thing.root.userData.stool) thing.root.userData.stool.visible = false; }
+      return;
+    }
     // Posts are not needed on a wall.
     for (const thing of list) thing.root.children.slice(0, thing.id.startsWith('h') ? 1 : 2).forEach((part) => { part.visible = false; });
     toWall(list, height, t.id === 'clash' ? 1.75 : 1.3);
     for (const thing of list) thing.lift = thing.id.startsWith('h') ? 0.42 : height, thing.root.position.y = thing.lift;
-    // The two boxes of the poster hang on the bare wall left and right of the doors, so no door picture is covered.
-    if (t.id === 'pin' && list.length === 2) {
-      const [left, right] = [...list].sort((p, q) => p.x - q.x), unit = (right.x - left.x) / 0.127;
-      for (const [thing, at] of [[left, -0.3], [right, 0.3]]) { thing.x = at * unit; thing.root.position.x = thing.x; thing.homeAt = [thing.x, thing.z]; }
-    }
     const carried = front.map((id) => things[id]).filter(Boolean);
     if (carried.length) lineUp(carried, -0.7, 0, 0.6);
     // The clocks hang far enough apart that a large card fits under each; the cards stand clear of the table edge.
@@ -273,7 +290,10 @@ function columns(q, front, back) {
   const waiting = front.map(makePerson);
   const targets = [...back, ...(q.extra ?? [])].map((id) => {
     const t = makeThing(id), slots = Math.max(1, Object.values(q.map).filter((v) => v === id).length);
-    t.corner = ['easel', 'drum', 'goal'].includes(id);
+    t.corner = id === 'easel';
+    // A friend stands behind the drum and the goal, so those grow less than the easel and stay below their faces.
+    const enlarge = { easel: 1.35, drum: 1, goal: 1.15 }[id];
+    if (enlarge) { t.root.scale.setScalar(enlarge); t.width *= enlarge; }
     t.block = t.corner ? t.width + 0.08 + slots * COLUMN : Math.max(t.width, slots * COLUMN);
     t.count = slots;
     return t;
@@ -362,7 +382,7 @@ function populate(t, q) {
   for (const thing of Object.values(things)) if (!thing.painted) thing.rest = { x: thing.root.position.x, y: thing.lift || 0, z: thing.root.position.z, size: thing.root.scale.x, stool: thing.root.userData.stool?.visible };
   friend = makePerson(q.who); place.add(friend.root);
   // The standing path of the stepping game is wider than its button.
-  const wide = Math.max(1.1, q.unit === 'step' ? 1.95 : 0, ...Object.values(things).filter((x) => !x.painted).map((x) => Math.abs(x.x) + x.width / 2));
+  const wide = Math.max(1.1, q.unit === 'step' ? 1.95 : 0, reach(-1.0));
   friendHome.set(-clearOf(-1.0, wide), 0, -1.0);
   friend.root.position.copy(friendHome);
 }
@@ -374,6 +394,18 @@ function corners(thing) {
   if (thing.kid) return [new THREE.Vector3(p.x - 0.4, thing.height, p.z), new THREE.Vector3(p.x + 0.4, 0, p.z + 0.25)];
   const k = thing.root.scale.x;
   return [new THREE.Vector3(p.x + thing.min.x * k, p.y + thing.max.y * k, p.z), new THREE.Vector3(p.x + thing.max.x * k, p.y + Math.max(0, thing.min.y) * k, p.z + 0.35 * k)];
+}
+// How far to the side things and the places kept for friends reach, as seen from the camera, measured at the
+// depth a figure stands. What hangs above the heads does not push anybody out.
+function reach(z) {
+  const depth = REACH - 1 - z, out = [0];
+  for (const thing of Object.values(things)) {
+    if (thing.painted) continue;
+    const [a, b] = corners(thing);
+    if (Math.min(a.y, b.y) < 1.7) out.push(Math.abs(seen(a)[0]) * depth, Math.abs(seen(b)[0]) * depth);
+    for (const x of thing.slots ?? []) out.push(Math.abs(seen(new THREE.Vector3(x + Math.sign(x || 1) * 0.42, 0, thing.slotZ))[0]) * depth);
+  }
+  return Math.max(...out);
 }
 // Where a figure stands just outside the things, whatever the painting behind shows.
 function clearOf(z, wide) {
@@ -426,6 +458,7 @@ function settle(s, q) {
       stoolOf(thing, false); size = 0.72;
       const base = thing.root.userData.base ?? 0;
       if (to.kid) { size = 0.66; spot = [to.x + (things.plants && things.plants.x > to.x && things.plants.x - to.x < 1.3 ? -0.4 : 0.4), 0.5 - base * size, to.z + 0.3]; }
+      else if (to.hang) { size = 1.05; spot = [to.x, to.hang - 0.6 * size, to.z + 0.25]; }
       else if (to.wall) { size = /^(e_|meet)/.test(id) ? 1.75 : 0.9; spot = [to.x + side * 0.1, Math.max(0, to.lift - 0.05) - base * size, to.z + 0.25]; }
       else if (SURFACE[to.id] !== undefined) {
         if (to.id === 'bag') size = 0.45;
@@ -767,7 +800,7 @@ function render() {
     if (friend) { for (const held of friend.held ?? []) held.removeFromParent(); friend.held = []; friend.doing = null; }
     night.style.opacity = '0'; night.style.display = 'none'; sun.intensity = 1.5; hemi.intensity = 1.7;
     if (t?.id === 'table') { const table = card('9:00  Maths\n10:00  English\n11:00  Music', 1.7, 0.86, '#ffffff', 0.74); table.position.set(0, 2.15, -2.6); place.add(table); extra.push([new THREE.Vector3(-0.85, 2.58, -2.6), new THREE.Vector3(0.85, 1.72, -2.6)]); }
-    const wide = Math.max(1.1, counter?.unit === 'step' ? 1.95 : 0, ...Object.values(things).filter((x) => !x.painted).map((x) => Math.abs(x.x) + x.width / 2));
+    const wide = Math.max(1.1, counter?.unit === 'step' ? 1.95 : 0, reach(-0.8));
     home.set(done ? 0 : Object.keys(things).length ? clearOf(-0.8, wide) : 2.2, 0, done ? -0.4 : -0.8);
     you?.root.position.copy(home); you?.root.rotation.set(0, 0, 0); framed = '';
     if (s.step === 'demo') { demoScene(q); stage = { list: steps(q), at: 0, on: false, t: 0 }; }
@@ -1011,18 +1044,30 @@ function frame(width, height) {
   root.style.setProperty('--say', `${width > 1100 && height < 620 ? 290 : 430}px`);
   const [widest, highest] = longest();
   const bw = bubble.hidden ? 0 : widest + 10, bh = bubble.hidden ? 0 : Math.max(92, highest) + 4;
+  // Indoors the picture never goes above the painted wall.
+  const cap = ['street', 'field', 'square'].includes(placeName) ? Infinity : (paintedTop(placeName) - 2.15) / (REACH - 1 + 3.2);
+  const fit = (wing) => {
+    const most = Math.min((width / 2 - wing) / side, height * 1.7);
+    const place2 = (f, room) => Math.max(room + f * topY, Math.min(f * cap, room + f * topY + Math.max(0, height - under - room - f * tall) * 0.6));
+    // Bubble above everything, or in the top left corner if nothing that can be tapped reaches into it.
+    const above = Math.max(most * 0.3, Math.min(most, (height - banner - bh - under) / tall));
+    let f = above, cy = place2(above, banner + bh);
+    say = { side: false, top: banner };
+    for (let g = Math.min(most, (height - banner - under) / tall); g > Math.max(above * 1.02, most * 0.3); g *= 0.98) {
+      const c = place2(g, banner);
+      if (at.some(([x1, y1]) => width / 2 + g * x1 < 8 + bw && c - g * y1 < banner + bh)) continue;
+      f = g; cy = c; say = { side: true, top: banner };
+      break;
+    }
+    return { f, cy };
+  };
+  // The buttons in the corner take room at the side only where something would otherwise stand behind them.
+  // While an example is played the figures walk about, so the room at the sides is kept for them.
   const wing = tools.children.length && width > 700 ? Math.min(176, width * 0.15) : 24;
-  const most = Math.min((width / 2 - wing) / side, height * 1.7);
-  const place2 = (f, room) => room + f * topY + Math.max(0, height - under - room - f * tall) * 0.6;
-  // Bubble above everything, or in the top left corner if nothing that can be tapped reaches into it.
-  const above = Math.max(most * 0.3, Math.min(most, (height - banner - bh - under) / tall));
-  let f = above, cy = place2(above, banner + bh);
-  say = { side: false, top: banner };
-  for (let g = Math.min(most, (height - banner - under) / tall); g > Math.max(above * 1.02, most * 0.3); g *= 0.98) {
-    const c = place2(g, banner);
-    if (at.some(([x1, y1]) => width / 2 + g * x1 < 8 + bw && c - g * y1 < banner + bh)) continue;
-    f = g; cy = c; say = { side: true, top: banner };
-    break;
+  let { f, cy } = fit(K.S.step === 'demo' ? wing : 40);
+  if (wing > 40 && K.S.step !== 'demo') {
+    const edge = tools.offsetLeft + tools.offsetWidth + 8, head = tools.offsetTop - 8;
+    if (at.some(([x1, y1, x2, y2]) => width / 2 + f * Math.min(x1, x2) < edge && cy - f * Math.min(y1, y2) > head)) ({ f, cy } = fit(wing));
   }
   camera.fov = 2 * THREE.MathUtils.radToDeg(Math.atan(height / 2 / f)); camera.aspect = width / height;
   camera.setViewOffset(width, height, 0, height / 2 - cy, width, height);

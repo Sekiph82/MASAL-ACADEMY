@@ -420,6 +420,7 @@ const FLOOR_AT = { street: 0.79, corridor: 0.865, club: 0.965, bedroom: 0.965, c
 const LARGE = { field: 1.5, square: 1.25 };
 const wallHeight = (name) => WALL.h * (LARGE[name] ?? 1);
 const wallBottom = (name) => -(1 - FLOOR_AT[name]) * wallHeight(name);
+export const paintedTop = (name) => wallBottom(name) + wallHeight(name);
 export const PAINTED = {
   street: { bakery: [0.01, 0.42, 0.20, 0.79], busstop: [0.21, 0.45, 0.39, 0.79], park: [0.41, 0.45, 0.58, 0.79], shop: [0.60, 0.40, 0.775, 0.79], gate: [0.79, 0.48, 0.99, 0.79] },
   corridor: { art: [0.035, 0.22, 0.24, 0.865], library: [0.285, 0.22, 0.48, 0.865], gym: [0.52, 0.22, 0.72, 0.865], lab: [0.76, 0.22, 0.96, 0.865] },
@@ -512,8 +513,9 @@ const overhead = (wall) => once(wall ?? 'sky', 1024, 192, (g) => {
     return;
   }
   g.fillStyle = wall; g.fillRect(0, 0, 1024, 192);
-  g.fillStyle = '#fff6e2'; g.fillRect(0, 108, 1024, 30); g.fillStyle = '#d9b98a'; g.fillRect(0, 138, 1024, 7); g.fillRect(0, 104, 1024, 4);
-  g.fillStyle = '#efe4cc'; g.fillRect(0, 0, 1024, 104); g.fillStyle = '#d9b98a'; for (let x = 0; x < 1024; x += 128) g.fillRect(x, 0, 6, 104);
+  // The moulding and the ceiling sit far above the painting: the room's upper edge stays out of the picture.
+  g.fillStyle = '#fff6e2'; g.fillRect(0, 24, 1024, 14); g.fillStyle = '#d9b98a'; g.fillRect(0, 38, 1024, 4); g.fillRect(0, 21, 1024, 3);
+  g.fillStyle = '#efe4cc'; g.fillRect(0, 0, 1024, 21); g.fillStyle = '#d9b98a'; for (let x = 0; x < 1024; x += 128) g.fillRect(x, 0, 6, 21);
 });
 
 export function buildPlace(name) {
