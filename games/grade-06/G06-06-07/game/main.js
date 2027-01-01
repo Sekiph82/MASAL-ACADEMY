@@ -381,7 +381,7 @@ function allMarkers(S) {
   island.fruitTrees.forEach((tr, i) => { if (stock[i].n > 0 && dist(tr.x, tr.z) < 7 && legal.has(`get-${tr.kind}`)) out.push({ id: `get-${tr.kind}`, key: `tree${i}`, x: tr.x, z: tr.z, y: 2.3, cls: 'tree', html: `${gicon(tr.kind)}<span>${esc(t('ui.shake'))}</span>`, stand: 1.4, tree: i }); });
   shells.forEach((s, i) => { if (!s.back && dist(s.x, s.z) < 7 && legal.has('get-shell')) out.push({ id: 'get-shell', key: `shell${i}`, x: s.x, z: s.z, y: 0.5, cls: 'tree', html: `${gicon('shell')}<span>${esc(gname('shell'))}</span>`, stand: 0.3, shell: true }); });
   // Dere geçişi: istersen köprüye dolanmadan salla geç (kürek hareketi).
-  if (S.stage === 'explore' && !S.hold) for (const [i, q] of RAFT.entries()) if (dist(q[0], q[1]) < 5) out.push({ id: 'cross', key: `raft${i}`, x: q[0], z: q[1], y: 0.3, cls: 'hand', hand: 'row', aria: 'Salla karşıya geç', html: ringHtml('row', 'Salla geç'), ty: 0.3, stand: 0.4 });
+  if ((S.stage === 'explore' || S.stage === 'free') && !S.hold) for (const [i, q] of RAFT.entries()) if (dist(q[0], q[1]) < 5) out.push({ id: 'cross', key: `raft${i}`, x: q[0], z: q[1], y: 0.3, cls: 'hand', hand: 'row', aria: 'Salla karşıya geç', html: ringHtml('row', 'Salla geç'), ty: 0.3, stand: 0.4 });
   for (const d of DOORS) if (dist(d.at[0], d.at[1]) < 7) out.push({ id: `door-${d.id}`, x: d.at[0], z: d.at[1], y: 2.2, cls: 'door', html: esc(t(`door.${d.id}`)), run: () => travel(d), stand: 0.2 });
   out.push(...games.markers(S, legal));
   return out;
@@ -400,6 +400,7 @@ function markers(S) {
     if (m.cls === 'hand') return m;
     const side = /^(tree|door|give)/.test(m.cls);
     // Boş iğne yok: balon ya adıyla görünür ya hiç görünmez.
+    if (/^item/.test(m.cls)) return m; // alınacak eşya her zaman adıyla durur
     return !(side && work) && n++ < 6 ? m : null;
   }).filter(Boolean);
 }
@@ -513,7 +514,7 @@ function bubble(S) {
   $('say').hidden = true;
   const key = `${S.k}|${S.vi}|${S.look}|${S.say.id}|${S.notes.length}`;
   if (el.dataset.key === key) return; el.dataset.key = key;
-    const line = S.say.from === 'ask' ? `“${l.asks.find((q) => q.id === S.say.id).a}”` : l.note;
+    const heard = S.say.from === 'ask' && l.asks.find((q) => q.id === S.say.id).a, line = !heard ? l.note : heard.startsWith('“') ? heard : `“${heard}”`;
   el.innerHTML = `<header>${FACE[l.who] ? portrait(FACE[l.who]) : ''}<b>${esc(l.label)}</b><button type="button" id="shut" aria-label="${esc(t('ui.close'))}">✕</button></header><p data-ga-feedback data-ga-confirmed="${esc(lastAction)}">${esc(line)}</p>`;
   for (const q of l.asks) { const b = document.createElement('button'); b.type = 'button'; b.className = `ask${S.notes.includes(`a-${q.id}`) ? ' asked' : ''}`; b.dataset.gaAction = `ask-${q.id}`; b.textContent = q.q; el.append(b); }
   el.hidden = false;

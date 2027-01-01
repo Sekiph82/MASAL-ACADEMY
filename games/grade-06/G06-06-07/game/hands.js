@@ -70,7 +70,9 @@ export function makeHands(ctx) {
     el.classList.add('busy');
     if (SHAPES[hand]) {
       // Biçim ekrana sığacak yana açılır.
-      const xs = SHAPES[hand].map((q) => q[0]), W0 = layer.clientWidth, flip = p.x + Math.max(0, ...xs) > W0 - 30 || p.x + Math.min(0, ...xs) < 30 ? -1 : 1;
+      const xs = SHAPES[hand].map((q) => q[0]), W0 = layer.clientWidth, fits = (f) => p.x + Math.max(0, ...xs.map((x) => x * f)) < W0 - 30 && p.x + Math.min(0, ...xs.map((x) => x * f)) > 30;
+      // Yol çocuktan uzağa açılır; ekrana sığmıyorsa öbür yana.
+      const lean = Math.sign(xs.reduce((a, x) => a + x, 0)), away = lean && Math.abs(ctx.footScreen().x - p.x) < 220 && Math.sign(ctx.footScreen().x - p.x) === lean ? -1 : 1, flip = fits(away) ? away : -away;
       g.pts = SHAPES[hand].map(([x, y]) => [p.x + x * flip, p.y + y]); g.next = 0;
       guide.dataset.pts = JSON.stringify(g.pts.map(([x, y]) => [Math.round(x), Math.round(y)]));
       guide.innerHTML = `<polyline points="${[[p.x, p.y], ...g.pts].map((q) => q.join(',')).join(' ')}"/>${g.pts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="13"${i ? '' : ' class="next"'}/>`).join('')}`;
