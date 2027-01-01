@@ -786,11 +786,14 @@ import * as ERA from './era-graphics.js';
     };
     let r = place(clampZ(p.z));
     while (inside(r.x0, r.x1, mouth) && Math.abs(r.z) > 0.01) r = place(r.z - Math.sign(r.z) * Math.min(0.1, Math.abs(r.z)));
-    const shift = inside(r.x0, r.x1, mouth); // ortada bile sığmazsa yana
-    r.x = p.x + shift / r.at.s; r.glove.x += shift; r.x0 += shift; r.x1 += shift; r.mouth = mouth;
+    // ağız çok dar görünüyorsa aynı boyda daha dar duruş (eller belde)
+    if (sheet && f.n !== 7 && r.x1 - r.x0 > mouth[1] - mouth[0]) return upright(p, { ...f, n: 7 }, size, squash, met);
+    const shift = inside(r.x0, r.x1, mouth); // ortada sığmazsa yana
+    r.x = p.x + shift / r.at.s; r.glove.x += shift; r.x0 += shift; r.x1 += shift; r.mouth = mouth; r.n = f.n;
     return r;
   }
   let gloveBall = null;
+  const cellUv = (n) => { const col = n % 4, row = Math.floor(n / 4), e = 0.5 / 1024; return [[col / 4 + e, row / 4 + e], [(col + 1) / 4 - e, row / 4 + e], [(col + 1) / 4 - e, (row + 1) / 4 - e], [col / 4 + e, (row + 1) / 4 - e]]; };
   function actors(w, dt, items, time) {
     gloveBall = null;
     if (window.__KB) window.__KB = {};
@@ -799,8 +802,7 @@ import * as ERA from './era-graphics.js';
     const big = task ? Math.max(1, Math.min(task.board || task.close ? 1.9 : 2.25, cam.camZ / (task.board || task.close ? 14 : 12))) : 1;
     for (const p of w.players) {
       const f = frameOf(p, w, dt), tx = atlas(p.kid, kitOf(p), f.sheet);
-      const col = f.n % 4, row = Math.floor(f.n / 4), e = 0.5 / 1024;
-      const uv = [[col / 4 + e, row / 4 + e], [(col + 1) / 4 - e, row / 4 + e], [(col + 1) / 4 - e, (row + 1) / 4 - e], [col / 4 + e, (row + 1) / 4 - e]];
+      const uv = cellUv(f.n);
       // ağaç gölgesi oyuncunun da üstüne düşer
       const dark = shadeAt(p.x, p.z, time);
       // kameraya çok yaklaşan oyuncu ekranı kapatmasın diye solar
@@ -825,8 +827,9 @@ import * as ERA from './era-graphics.js';
       if (p.keeper && Math.abs(Math.abs(p.x) - (L - PLANE)) < 1.6) {
         const u = upright(p, f, size, squash, met);
         x = u.x; z = u.z;
+        if (u.n !== undefined && u.n !== f.n && f.sheet === 'gk') look.uv = cellUv(u.n);
         if (met) gloveBall = { ...u.glove, z };
-        if (window.__KB) window.__KB[p.id] = { x0: u.x0, x1: u.x1, y0: u.y0, y1: u.y1, lo: u.mouth[0], hi: u.mouth[1], n: f.sheet === 'gk' ? f.n : 'kid', ratio: 1, touch: true, held: met };
+        if (window.__KB) window.__KB[p.id] = { x0: u.x0, x1: u.x1, y0: u.y0, y1: u.y1, lo: u.mouth[0], hi: u.mouth[1], n: f.sheet === 'gk' ? u.n : 'kid', ratio: 1, touch: true, held: met };
       } else if (met) gloveBall = { x: D.project(p.x, 0, p.z).x + (f.flip ? -0.35 : 0.35) * D.project(p.x, 0, p.z).s, y: D.project(p.x, 0.85, p.z).y, s: D.project(p.x, 0, p.z).s, z: p.z };
       items.push({ z, draw: () => D.stand(tx, x, z, wide, tall, look) });
     }
