@@ -133,7 +133,7 @@ button.mark.sign{background:#17706a;border-color:#fff;font-size:20px}
 .mark.on{background:#ff6a2a;border-color:#fff;color:#180a08}
 /* Çok işli ekran: her iş bir satır; yapılan yeşil. */
 .parts{display:flex;flex-direction:column;gap:6px}
-.parts .part{min-height:48px;border-radius:12px;border:2px solid #8a6aa8;background:#3a2a48;color:#fff;font-size:17px;font-weight:800;padding:6px 10px;display:flex;align-items:center;justify-content:center;text-align:center}
+.parts .part{min-height:56px;border-radius:12px;border:2px solid #8a6aa8;background:#3a2a48;color:#fff;font-size:17px;font-weight:800;padding:6px 10px;display:flex;align-items:center;justify-content:center;text-align:center}
 .parts .part.ok{background:#17706a;border-color:#7fe0d4}
 .parts .part.now{border-color:#ffd34a;border-width:4px}
 .panel button.big.dim{opacity:.55}
