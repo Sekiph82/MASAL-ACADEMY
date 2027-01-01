@@ -96,7 +96,7 @@
 | [Baş Editör](https://era-academy.eraacademy.workers.dev/games/G06-03-17/game/) | Yazım kuralları, metin düzenleme | 🟢 Oynanıyor, geliştiriliyor | 2026-12-31 yayınlandı; 77/100. 25 bölüm, 23 farklı görev; beşi Fruit Ninja tarzı. 20 leveli geçti: kalan levellerin planı yazıldı. |
 | Noktalama Polisi | Noktalama işaretleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Radyo Dedektifi | Dinlediğini anlama, çıkarım ve sözlü anlatım | 📝 Görevleri yazıldı | 158 görevi ve seviye planı yazıldı. Oyunun yapımına başlanmadı. |
-| Hikâye Stüdyosu | "Bağımsızlık Yolu" teması: dinleme, okuma, konuşma, yazma | 💡 Fikri seçildi | Anıtkabir'de geçer (sahip kararı, 1 Ocak 2027). Temanın 30 öğrenme çıktısını kapsayan 20 bölümlük plan yazıldı; yapımı başlamadı. |
+| Hikâye Stüdyosu | "Bağımsızlık Yolu" teması: dinleme, okuma, konuşma, yazma | 💡 Fikri seçildi | "Bağımsızlık Yolu": konusu Atatürk; Kurtuluş Savaşı haritası, savaş masası, resmî günler, 10 Kasım ve Anıtkabir (sahip kararı, 1 Ocak 2027). Temanın 30 çıktısını kapsayan 20 bölümlük plan yazıldı; yapımı başlamadı. |
 
 ## İngilizce (20)
 
