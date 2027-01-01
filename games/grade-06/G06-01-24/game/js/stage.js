@@ -584,9 +584,9 @@ function roomStep(q, a, before, res) {
   else if (q.kind === 'V') { sfx('chest'); const d = q.door; if (d) tw(0.9, (k) => { d.rotation.y = -k * 1.9; }, E.out); parts.burst(q.x, q.y + 2, q.r.cz - 3.5, ['#ffc628', '#fff2b0', '#7ef0ff'], 40, { glow: 1, up: 8 }); dropGems(q.x, q.y + 1, q.r.cz - 3, 6); }
   else if (q.kind === 'N') { sfx('chest'); parts.burst(q.x, q.y + 5, q.target.z, BC, 34, { up: 7, speed: 5 }); dropGems(q.x, q.y, q.target.z + 2, 6); }
   else if (q.kind === 'P' && o) { drop(o.g); q.open_ = 1.2; sfx('gulp'); wait(0.5).then(() => { q.open_ = 0; burpFx(q.x, q.y, q.r.cz - 4, 2.2, { word: 'BÜÜÜRP!' }); shake(0.7); }); }
-  card(); prog();
+  q.praise = true; card(); prog(); // kutlama sürerken kart yeni soruyu yazmaz: dünyada hâlâ eski sorunun eşyaları durur
   wait(1.8).then(() => {
-    if (!st) return; q.wait = false;
+    if (!st) return; q.wait = false; q.praise = false;
     if (K.S.done || skey() !== q.t) { q.done = true; clearRoom(q); finishStop(q); if (K.S.done) { splat(q.r.cx, q.r.cz, 60, 3); ui.banner('BİRİNCİ DÜNYA TAMAM!', '', 3000, 'gold'); } return; }
     q.key = null; if (q.kind === 'P') burpoAttack(q); else { sync(q); card(); } say(R.stepOf(K.S).title);
   });
@@ -940,7 +940,7 @@ export function card() {
   if (!K) return; const e = document.getElementById('ask');
   const s = K.S; if (s.done || !st || st.free || (st.cine && st.open !== 'W')) { ui.ask(null); return; }
   const far = st.open !== skey();
-  if (!far) { const sp = R.stepOf(s), q = st.stations[skey()]; st.last = sp; if (s.mini) { ui.ask(miniCard(s.mini)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } if (q.wave || q.g || q.soccer || q.room) { ui.ask(bigCard(q, sp)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } }
+  if (!far) { const sp = R.stepOf(s), q = st.stations[skey()]; st.last = sp; if (q.praise) { ui.ask(`<div class="head"><div class="mid"><b class="done">Harika!</b><p class="ok" data-ga-goal${lastAct ? ` data-ga-confirmed="${lastAct}"` : ''}>Sıradaki soru geliyor.</p></div></div>`); e.dataset.tone = 'ok'; e.classList.add('big'); return; } if (s.mini) { ui.ask(miniCard(s.mini)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } if (q.wave || q.g || q.soccer || q.room) { ui.ask(bigCard(q, sp)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } }
   e.classList.remove('big');
   const m = far ? { text: 'Sıradaki durağa yürü.', tone: 'info' } : sentence();
   const hint = R.actions(s).some((a) => a.id === 'hint');
@@ -950,6 +950,7 @@ export function card() {
 export function press(id) {
   if (!st || G.paused || G.t < (st.tap || 0)) return; st.tap = G.t + 0.15;
   if (id === 'listen') { G.forceSay?.(); speak([...document.querySelectorAll('#ask .mid b, #ask .mid p, #ask .grab, #method li')].map((e) => e.textContent).join('. ') || sentence().text); return; }
+  if (cur_()?.praise) return;
   if (reachFor(id)) return;
   if (id.startsWith('take-') && (st.stations[skey()]?.g || st.stations[skey()]?.kind === 'N')) { act(id); act('put'); return; }
   act(id);
@@ -1026,7 +1027,7 @@ function spotList(q) {
 let spotKey = '';
 function spotsUpdate() {
   const box_ = document.getElementById('spots'), q = cur_();
-  const list = q && st.open === q.t && q.built && (!st.cine || q.wave) && !G.paused && !K.S.done && !K.S.mini ? spotList(q) : [];
+  const list = q && st.open === q.t && q.built && (!st.cine || q.wave) && !G.paused && !K.S.done && !K.S.mini && !q.praise ? spotList(q) : [];
   const key = list.map((o) => `${o.id}|${o.cls}|${o.text}|${o.on}|${o.ring}|${Math.round(o.w)}`).join(';');
   if (key !== spotKey) {
     spotKey = key;
