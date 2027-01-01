@@ -3,7 +3,7 @@
 - Kalan kusurlar: 20. levelin sorusu zenginleştirme sayılan "boya göre miktar" bilgisini de istiyor; 14. levelde düğmeler 1280x560 boyunda 11–18 piksel birbirine biniyor; 2, 3, 4, 6 ve 19. levellerde rastgele dokunmayla geçme 40 denemede 2–6. MEB sorusu yok.
 - G06-02-09 57a2721d yayınlandı: görevler bahçe görünmeden başlamıyor; yükleme ekranında ERA logosu ve bahçenin resmi var. Birim 21/21, canlıda sayfa hatası yok.
 - My Daily Adventure 703ac304: 60/100, canlıya dönmedi, düzeltmede. Futbol e5da98b6 ve Orman Kâşifi eecdbf27 yeniden incelemede.
-- Rafet Dede üç hâliyle (kendi çizimimiz, Humanoit, Crayon Humans) aynı odada sahibe gösterildi; karar sahibin. Modeller depoya konmadı.
+- Rafet Dede üç hâliyle (kendi çizimimiz, Humanoit, Crayon Humans) aynı odada sahibe gösterildi; sahip ikisini de istemedi (2027-01-02); programlar ve modeller bilgisayardan kaldırıldı, oyundaki dede kaldı. Yeni tarama: docs/UC_BOYUTLU_KAYNAKLAR.md.
 - Yapılmadı: gerçek tablet, duyulan ses, öğrenci ve öğretmen denemesi.
 
 # 2027-01-01 — Matematik Adası yayında, Yaşam Bahçesi hızlandı
