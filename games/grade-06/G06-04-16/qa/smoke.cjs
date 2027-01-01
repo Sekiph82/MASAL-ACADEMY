@@ -178,6 +178,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
       for (let attempt = 0; attempt < 4; attempt++) {
         let s = await sq();
         if (Math.hypot(s.c[0] - m[0], s.c[1] - m[1]) < 2.4) break; // bu ağacın dalında
+        await page.waitForFunction(() => !window.__WX__.engine.pick.busy, null, { timeout: 120000 }); // alma hareketi bitsin
         const aimEnd = Date.now() + 300000;
         while (Date.now() < aimEnd) {
           s = await sq();

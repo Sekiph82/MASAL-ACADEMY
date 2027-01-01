@@ -811,7 +811,7 @@ function frame(E, real) {
   // sincap kovuğun dibinde ya da ormanın çok uzağında kaybolursa göreve döner
   if (scene.glide) { glideFrame(E, real); for (const el of labelEls.values()) el.hidden = true; $('pick').hidden = true; $('landing').hidden = true; return; }
   chooseFocus(E, real); delivery(E, S, real); resultView(E, S, real); windFrame(E, S, real);
-  const aimed = R.level(S).n === 2 && S.stage === 'find' && E.live && E.who === 'squirrel' && !E.player.den && E.player.grounded ? show.aimedTree(E) : null;
+  const aimed = R.level(S).n === 2 && S.stage === 'find' && E.live && E.who === 'squirrel' && !E.player.den && E.player.grounded && !E.pick.busy ? show.aimedTree(E) : null; // alma hareketi sürerken nişan açılmaz
   if (aimed !== (scene.aim || null)) { scene.aim = aimed; renderActions(); }
   glideView(E, S);
   let found = E.hover ? near : reachTarget();
