@@ -204,7 +204,7 @@
       errors: ['E_MADDE_AYNI', 'E_ISI_AZ', 'E_ISI_COK'],
       predict: 'uzar', observe: [10, 20],
       // need: sol ve sağ sürgünün gitmesi gereken milimetre.
-      conds: [[2, 1], [2, 4], [6, 3], [4, 0], [1, 2], [3, 6], [6, 0]].map((need) => ({ need })),
+      conds: [[2, 1], [2, 4], [6, 3], [4, 0], [1, 2], [3, 6]].map((need) => ({ need })),
       // v: [sol çubuk, sağ çubuk (0 alüminyum, 1 çelik, 2 tahta, 3 boş), yanan ocak 0..3], taban 4.
       type: 'ocak', max: 63, start: () => pack([3, 3, 0], 4), push: PUSH,
       right(c) {
