@@ -107,7 +107,7 @@ describe(`${ID} öğrenme akışı`, () => {
       const attempts = events.filter((e) => e.type === 'attempt');
       expect(attempts.every((e) => e.payload.correct && e.payload.errorCode === null)).toBe(true);
       // 1. izde üç, sonraki on dokuz izde yardımlı durum ile değişen durum.
-      expect(new Set(attempts.map((e) => e.payload.taskId)).size).toBe(3 + 19 * 2 + 3 + 4); // + dosya sonunda üç çizim + dört söz sınaması
+      expect(new Set(attempts.map((e) => e.payload.taskId)).size).toBe(3 + 19 * 2 + 3 + 4 + 1); // + dosya sonunda üç çizim + dört söz sınaması + kişi seçimi
     }
   });
 
@@ -200,12 +200,17 @@ describe(`${ID} öğrenme akışı`, () => {
     expect(S.stage).toBe('ex-dark');
   });
 
-  it('dosya sonu: çırağın sözü ışıkla sınanır, yanlış iğne açıklanır ve çocuk değiştirir; pürüzlü çizim üç ışındır', () => {
+  it('dosya sonu: son söz sınanır, önce kişi sonra kanıt seçilir; yanlışın nedeni söylenir; pürüzlü çizim üç ışındır', () => {
     const S = fresh(9);
     play(S, (x) => x.stage === 'verdict');
-    expect([S.vstep, S.sus.who, S.sus.open]).toEqual(['check', 'cirak', true]);
-    play(S, (x) => x.vstep === 'pins');
-    expect(S.cleared).toEqual(['saatci', 'balikci', 'camci']);
+    expect([S.vstep, S.sus.who, S.sus.open]).toEqual(['check', S.order.seq[3], S.order.seq[3] !== undefined]);
+    play(S, (x) => x.vstep === 'who');
+    // Uyan üç söz doğrulanmış, fenerdekinin sözü doğrulanmamış.
+    expect([...S.cleared].sort()).toEqual(['balikci', 'camci', 'saatci']);
+    expect(R.actions(S).map((a: any) => a.id).filter((x: string) => x !== 'listen')).toEqual(['who-0', 'who-1', 'who-2', 'who-3']);
+    for (let n = 1; n < 4; n++) { act(S, `who-${n}`); expect([S.vstep, S.feedback.key]).toEqual(['who', `fb.who.${R.SUSPECTS[n]}`]); }
+    act(S, 'who-0');
+    expect(S.vstep).toBe('pins');
     act(S, 'pin-3'); act(S, 'pin-0'); act(S, 'pin-1');
     act(S, 'accuse');
     expect([S.stage, S.vstep, S.feedback.key, S.pins]).toEqual(['verdict', 'pins', 'fb.pin.3', [3, 0, 1]]);
@@ -220,10 +225,11 @@ describe(`${ID} öğrenme akışı`, () => {
     expect(S.events[0].payload).toMatchObject({ stepId: 'sinav-normal', correct: false, errorCode: 'E_NORMAL', hintLevel: 0 });
     expect(JSON.stringify(R.proof(S))).not.toBe(first);
     play(S, (x) => x.stage === 'exam' && x.ev === 'reason');
-    const held = [S.exam.n, S.exam.v];
+    const held = [S.exam.n, S.exam.v, JSON.stringify(R.proof(S))];
     act(S, 'reason-1');
-    // Yalnız neden sorusu yinelenir; çizim durur.
-    expect([S.ev, S.exam.n, S.exam.v]).toEqual(['reason', ...held]);
+    // Yanlış nedende yeni bir durum gelir: başka açı, baştan çizim.
+    expect([S.ev, S.exam.n, S.exam.v]).toEqual(['normal', held[0], (held[1] as number) + 1]);
+    expect(JSON.stringify(R.proof(S))).not.toBe(held[2]);
     play(S, (x) => x.stage === 'exam' && x.exam.n === 2);
     expect(S.ev).toBe('ray');
     expect(R.proof(S).rough).toHaveLength(3);
@@ -251,29 +257,70 @@ describe(`${ID} öğrenme akışı`, () => {
     expect(S.replay).toBe(false);
   });
 
+  const everyTry = (f: (q: any, who: string, v: number) => void) => {
+    for (const who of R.SUSPECTS) for (let lay = 0; lay < 60; lay++) for (let v = 0; v < 6; v++) f(R.susOf({ sus: { who, v }, order: { lay } }), who, v);
+  };
+
   it('dört söz ışıkla sınanır: yön ve uyum bağımsız hesapla aynıdır', () => {
     const rad = Math.PI / 180;
-    for (const who of R.SUSPECTS) for (let v = 0; v < 4; v++) {
-      const q = R.susOf({ sus: { who, v }, order: { lay: 0 } });
-      // Fenerden aynaya gelen ışını aynanın kendi çizgisinde yansıt.
+    everyTry((q, who, v) => {
+      // Lambadan aynaya gelen ışını aynanın kendi çizgisinde yansıt.
       const dx = q.m[0] - q.lamp[0], dy = q.lamp[1] - q.m[1], len = Math.hypot(dx, dy);
       const t = [Math.cos(q.theta * rad), Math.sin(q.theta * rad)], d = [dx / len, dy / len];
       const dot = d[0] * t[0] + d[1] * t[1], r = [2 * dot * t[0] - d[0], 2 * dot * t[1] - d[1]];
-      const w = [q.spot[0] - q.m[0], q.m[1] - q.spot[1]], along = w[0] * r[0] + w[1] * r[1], off = Math.abs(w[0] * r[1] - w[1] * r[0]);
-      const reaches = along > 0 && off < 45;
-      expect(reaches, `${who} ${v}`).toBe(q.reaches);
+      const mine = q.spots.filter((x: any) => x.person);
+      expect(mine).toHaveLength(1);
+      // Işın, geçtiği durağın içinden geçer.
+      const through = q.spots.filter((x: any) => { const w = [x.p[0] - q.m[0], q.m[1] - x.p[1]]; return w[0] * r[0] + w[1] * r[1] > 0 && Math.abs(w[0] * r[1] - w[1] * r[0]) < q.ring; });
+      expect(through.map((x: any) => x.person), `${who} ${v}`).toEqual(q.reaches ? [true] : []);
       expect(q.fits).toBe(who !== 'cirak');
-      expect(Math.cos((q.out * rad)) * r[0] + Math.sin(q.out * rad) * r[1]).toBeCloseTo(1, 5);
+      expect(Math.cos(q.out * rad) * r[0] + Math.sin(q.out * rad) * r[1]).toBeCloseTo(1, 5);
       expect(q.i).not.toBe(45);
-      for (const [x, y] of [q.lamp, q.spot]) { expect(x).toBeGreaterThan(40); expect(x).toBeLessThan(1500); expect(y).toBeGreaterThan(40); expect(y).toBeLessThan(990); }
+      expect(q.spots.length).toBeGreaterThanOrEqual(3);
+      for (let a = 0; a < q.spots.length; a++) for (let b = a + 1; b < q.spots.length; b++) expect(Math.hypot(q.spots[a].p[0] - q.spots[b].p[0], q.spots[a].p[1] - q.spots[b].p[1])).toBeGreaterThan(2 * q.ring);
+      for (const [x, y] of [q.lamp, ...q.spots.map((x: any) => x.p)]) { expect(x).toBeGreaterThan(40); expect(x).toBeLessThan(1500); expect(y).toBeGreaterThan(40); expect(y).toBeLessThan(990); }
+    });
+  });
+
+  it('görünen bir yere ya da nesneye nişan alan otomatik oyuncu hiç doğru açı bulamaz', () => {
+    let tries = 0, hits = 0;
+    everyTry((q) => {
+      // Parmağın bırakıldığı yön 5°'ye yuvarlanır; duraklar, lamba, aynanın uçları, normalin ucu.
+      const dir = (p: number[]) => (Math.round((Math.atan2(q.m[1] - p[1], p[0] - q.m[0]) * 180) / Math.PI / 5) * 5 + 360) % 360;
+      for (const a of [...q.spots.map((x: any) => dir(x.p)), dir(q.lamp), q.theta, (q.theta + 180) % 360, q.normal]) { tries++; if (O.diff(a, q.out) <= R.SUS_TOL) hits++; }
+    });
+    expect(tries).toBeGreaterThan(5000);
+    expect(hits).toBe(0);
+  });
+
+  it('her yeni denemede lambanın yeri, aynanın eğimi ve yansıyan yön üçü de değişir', () => {
+    everyTry((q, who, v) => {
+      const n = R.susOf({ sus: { who, v: v + 1 }, order: { lay: 0 } }), p = R.susOf({ sus: { who, v }, order: { lay: 0 } });
+      for (const k of ['out', 'back', 'theta']) expect(n[k], `${who} ${v} ${k}`).not.toBe(p[k]);
+    });
+  });
+
+  it('uymayan sözün sırası kayda göre değişir; sıra ne olursa olsun üç söz uyar, biri uymaz', () => {
+    const places = new Set<number>();
+    for (let seed = 1; seed <= 40; seed++) {
+      const S = fresh(seed);
+      expect([...S.order.seq].sort()).toEqual([...R.SUSPECTS].sort());
+      places.add(S.order.seq.indexOf('cirak'));
+    }
+    expect([...places].sort()).toEqual([0, 1, 2, 3]);
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const S = fresh(seed), seen: string[] = [];
+      for (let n = 0; n < 6000 && S.vstep !== 'who'; n++) { if (S.sus?.open && !seen.includes(S.sus.who)) seen.push(S.sus.who); act(S, R.goodAction(S)); }
+      expect(seen).toEqual(S.order.seq);
     }
   });
 
-  it('sözü çocuk sınar: yanlış çizginin nedeni söylenir ve fener yer değiştirir', () => {
+  it('sözü çocuk sınar: yanlış çizginin nedeni söylenir ve aynı yerin başka aynası gelir', () => {
     for (const seed of [1, 4, 9]) {
       const S = fresh(seed);
       play(S, (x) => x.level === 5 && x.stage === 'level-done');
-      expect([S.sus.who, S.sus.open, S.sus.step]).toEqual(['saatci', true, 'ray']);
+      const who = S.order.seq[0];
+      expect([S.sus.who, S.sus.open, S.sus.step]).toEqual([who, true, 'ray']);
       const ids = R.actions(S).map((a: any) => a.id);
       expect(ids).not.toContain('next-level');
       expect(ids).not.toContain('send');
@@ -287,16 +334,39 @@ describe(`${ID} öğrenme akışı`, () => {
       // Beş derece yanlış çizgi de geçmez.
       const near = R.susOf(S).out + 5;
       act(S, 'sray-l');
-      for (let n = 0; n < 80 && S.sus.ray !== near; n++) act(S, 'sray-l');
+      for (let n = 0; n < 80 && S.sus.ray !== near % 360; n++) act(S, 'sray-l');
       act(S, 'send');
       expect([S.sus.step, S.cleared]).toEqual(['ray', []]);
       play(S, (x) => x.sus?.step === 'say');
-      act(S, 'stmt-no');
+      act(S, R.susOf(S).fits ? 'stmt-no' : 'stmt-yes');
       expect([S.sus.step, S.sus.v, S.cleared]).toEqual(['ray', 3, []]);
       play(S, (x) => x.sus?.open === false);
-      expect(S.cleared).toEqual(['saatci']);
+      expect(S.cleared).toEqual(who === 'cirak' ? [] : [who]);
       expect(R.actions(S).map((a: any) => a.id)).toContain('next-level');
     }
+  });
+
+  it('6 ve 7 numaralı eski kayıt: açılış bir kez gelir, sonra aynı yerden sürer', () => {
+    const points: [string, (x: any) => boolean][] = [
+      ['iz ortası', (x) => x.level === 8 && x.stage === 'case'], ['10. izden sonra', (x) => x.level === 10 && x.stage === 'level-done'],
+      ['söz sınaması', (x) => x.level === 10 && x.stage === 'level-done' && x.sus?.open], ['sınav', (x) => x.stage === 'exam'], ['bitti', (x) => x.done],
+    ];
+    for (const v of [6, 7]) for (const [name, until] of points) {
+      const S = fresh(9);
+      play(S, until);
+      const old = JSON.parse(JSON.stringify(S));
+      old.v = v; delete old.order.seq;
+      const T = R.migrate(old);
+      expect([T.v, T.stage, T.intro, T.done, T.level], name).toEqual([8, 'intro', 0, false, S.level]);
+      act(T, 'intro-next'); act(T, 'intro-who'); act(T, 'intro-start');
+      expect([T.stage, T.level, T.done], name).toEqual([S.stage, S.level, S.done]);
+      expect(Object.keys(T.clues)).toEqual(Object.keys(S.clues));
+      play(T, (x) => x.done);
+      expect(T.stage).toBe('done');
+    }
+    expect(R.migrate({ v: 5 })).toBeNull();
+    const now = fresh(9);
+    expect(R.migrate(now)).toBe(now);
   });
 
   it('haritadan seçilen yer yeniden oynanır ve haritaya dönülür', () => {

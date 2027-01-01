@@ -8,7 +8,7 @@
   /** Her izin ipucu resmi (assets/art/ic_<n>.png). */
   const ICON = [10, 12, 12, 7, 13, 13, 10, 5, 4, 0, 4, 11, 10, 8, 5, 4, 11, 13, 7, 7];
   /** Karar panosundaki altı ipucunun resimleri (rules.js PINS sırasıyla). */
-  const PINICON = [0, 7, 7, 12, 5, 11];
+  const PINICON = [0, 7, 10, 0, 0, 12];
   let tab = 'map', picked = null, seen = '';
 
   const el = (tag, parent, text, cls) => { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; parent?.append(e); return e; };
@@ -74,14 +74,13 @@
     el('q', top, c.t(`stmt.${q.who}`));
     el('p', card, c.t(step === 'done' ? `see.done.${q.who}` : `see.${step}.${q.who}`));
     const box = el('div', card, undefined, 'checkbox'), stage = el('div', box, undefined, 'checkstage');
-    // Görünen parça: ayna, fener ve kişinin yeri birlikte sığar.
+    // Görünen parça: ayna, el lambası ve bütün duraklar birlikte sığar. Hangi durağın kişiye ait olduğu kırpmayı etkilemez.
     const u = (a) => [Math.cos((a * Math.PI) / 180), -Math.sin((a * Math.PI) / 180)];
     const at = (p, a, d) => [p[0] + u(a)[0] * d, p[1] + u(a)[1] * d];
-    const side = u(q.out + 90)[1] >= 0 ? q.out + 90 : q.out - 90;
-    const beside = at(q.spot, side, 92);
-    const pts = [at(q.m, q.normal, 190), q.lamp, q.spot, beside, [q.m[0] - 150, q.m[1] - 150], [q.m[0] + 150, q.m[1] + 150]];
+    const sent = step !== 'ray';
+    const pts = [at(q.m, q.normal, 190), q.lamp, ...q.spots.map((x) => x.p), [q.m[0] - 130, q.m[1] - 130], [q.m[0] + 130, q.m[1] + 130]];
     const x0 = Math.min(...pts.map((p) => p[0])) - 75, x1 = Math.max(...pts.map((p) => p[0])) + 75;
-    const y0 = Math.min(...pts.map((p) => p[1])) - 60, y1 = Math.max(...pts.map((p) => p[1])) + 85;
+    const y0 = Math.min(...pts.map((p) => p[1])) - 65, y1 = Math.max(...pts.map((p) => p[1])) + 75;
     const w = Math.max(x1 - x0, (y1 - y0) * 1.6), h = w / 1.6;
     // Parça resmin dışına taşmaz.
     const fit = (v, room) => (room < 0 ? room / 2 : Math.min(room, Math.max(0, v)));
@@ -93,40 +92,41 @@
     const path = (d, cls, width) => svg('path', s, { d, class: cls, 'stroke-width': width * k });
     const line = (a, b, cls, width) => path(`M${a[0]} ${a[1]} L${b[0]} ${b[1]}`, cls, width);
     const head = (tip, a, cls) => path(`M${at(tip, a + 150, 20 * k)[0]} ${at(tip, a + 150, 20 * k)[1]} L${tip[0]} ${tip[1]} L${at(tip, a - 150, 20 * k)[0]} ${at(tip, a - 150, 20 * k)[1]}`, cls, 5);
-    const R = 112 * k;
+    const R = 100 * k;
     // Açıölçer: sıfırı normalde, iki yanda.
     for (let d = -90; d <= 90; d += 5) line(at(q.m, q.normal + d, R - (d % 30 ? (d % 10 ? 6 : 11) : 18) * k), at(q.m, q.normal + d, R), 'tick', d % 30 ? 2 : 3.5);
-    svg('circle', s, { cx: q.spot[0], cy: q.spot[1], r: 34 * k, class: 'ring', 'stroke-width': 4 * k });
+    // Duraklar: hepsi aynı; gönderdikten sonra kişinin durağı belli olur.
+    for (const x of q.spots) svg('circle', s, { cx: x.p[0], cy: x.p[1], r: q.ring, class: sent && x.person ? 'ring mineplace' : 'ring', 'stroke-width': (sent && x.person ? 6 : 4) * k });
+    // Limanın aynası ayağının üstünde durur.
+    line(q.m, [q.m[0], q.m[1] + 46 * k], 'post', 7); line([q.m[0] - 20 * k, q.m[1] + 46 * k], [q.m[0] + 20 * k, q.m[1] + 46 * k], 'post', 7);
     line(at(q.m, q.theta, 62 * k), at(q.m, q.theta + 180, 62 * k), 'mirror', 12);
-    line(q.m, at(q.m, q.normal, 178 * k), 'normal', 4);
-    line(q.lamp, q.m, 'ray', 7); head(at(q.m, q.back, 150 * k), q.back + 180, 'ray');
-    svg('image', s, { href: 'assets/art/lamp_on.png', x: q.lamp[0] - 36 * k, y: q.lamp[1] - 36 * k, width: 72 * k, height: 72 * k });
-    const drawn = path('', step === 'ray' ? 'mine' : 'sent', step === 'ray' ? 6 : 7);
-    const far = Math.max(q.dist + 130 * k, 260 * k);
-    const draw = (a) => { const len = step === 'ray' ? 170 * k : far; drawn.setAttribute('d', a === null ? '' : `M${q.m[0]} ${q.m[1]} L${at(q.m, a, len)[0]} ${at(q.m, a, len)[1]}`); };
-    draw(step === 'ray' ? S.sus.ray : q.out);
-    if (step !== 'ray') head(at(q.m, q.out, Math.min(far - 20 * k, Math.max(190 * k, q.dist * 0.6))), q.out, 'sent');
+    line(q.m, at(q.m, q.normal, 168 * k), 'normal', 4);
+    line(q.lamp, q.m, 'ray', 7); head(at(q.m, q.back, 140 * k), q.back + 180, 'ray');
+    svg('image', s, { href: 'assets/art/lamp_on.png', x: q.lamp[0] - 34 * k, y: q.lamp[1] - 34 * k, width: 68 * k, height: 68 * k });
+    const drawn = path('', sent ? 'sent' : 'mine', sent ? 7 : 6);
+    const far = q.dist + 110 * k;
+    const draw = (a) => { const len = sent ? far : 150 * k; drawn.setAttribute('d', a === null ? '' : `M${q.m[0]} ${q.m[1]} L${at(q.m, a, len)[0]} ${at(q.m, a, len)[1]}`); };
+    draw(sent ? q.out : S.sus.ray);
+    if (sent) head(at(q.m, q.out, q.dist * 0.72), q.out, 'sent');
     svg('circle', s, { cx: q.m[0], cy: q.m[1], r: 7 * k, class: 'dot' });
 
-    // Yazılar ve resim çizgilerin ve birbirinin üstüne gelmez. Yer seçimi yalnız ekranda görünen şeylere bakar
-    // (gönderilmemiş cevap yönü hesaba katılmaz): kişinin yanı, aynadan kişiye bakan doğruya göre seçilir.
-    const sight = (Math.atan2(q.m[1] - q.spot[1], q.spot[0] - q.m[0]) * 180) / Math.PI;
+    // Yazılar ve resim çizgilerin, durakların ve birbirinin üstüne gelmez.
     const size = stage.getBoundingClientRect(), px = size.width / w; // tahta birimi → ekran noktası
     const P = (p) => [(p[0] - vx) * px, (p[1] - vy) * px];
     const taken = [], dots = [];
     const trace = (a, b) => { const A = P(a), B = P(b), n = Math.ceil(Math.hypot(B[0] - A[0], B[1] - A[1]) / 4); for (let i = 0; i <= n; i++) dots.push([A[0] + ((B[0] - A[0]) * i) / n, A[1] + ((B[1] - A[1]) * i) / n]); };
-    { const tip = at(q.m, q.back, 150 * k); for (const t of [150, -150]) trace(tip, at(tip, q.back + 180 + t, 22 * k)); }
-    trace(q.lamp, q.m); trace(q.m, at(q.m, q.normal, 178 * k)); trace(at(q.m, q.theta, 62 * k), at(q.m, q.theta + 180, 62 * k));
-    trace(q.m, at(q.m, sight, q.dist + 130 * k));
-    if (step !== 'ray') trace(q.m, at(q.m, q.out, far));
-    const L = P(q.lamp); taken.push({ x: L[0], y: L[1], w: 72 * k * px, h: 72 * k * px });
+    { const tip = at(q.m, q.back, 140 * k); for (const t of [150, -150]) trace(tip, at(tip, q.back + 180 + t, 22 * k)); }
+    trace(q.lamp, q.m); trace(q.m, at(q.m, q.normal, 168 * k)); trace(at(q.m, q.theta, 62 * k), at(q.m, q.theta + 180, 62 * k));
+    if (sent) { trace(q.m, at(q.m, q.out, far)); const tip = at(q.m, q.out, q.dist * 0.72); for (const t of [150, -150]) trace(tip, at(tip, q.out + t, 22 * k)); }
+    const L = P(q.lamp); taken.push({ x: L[0], y: L[1], w: 68 * k * px, h: 68 * k * px });
+    for (const x of q.spots) { const c2 = P(x.p); taken.push({ x: c2[0], y: c2[1], w: q.ring * 2 * px, h: q.ring * 2 * px }); }
     const lap = (a, b) => Math.max(0, Math.min(a.x + a.w / 2, b.x + b.w / 2) - Math.max(a.x - a.w / 2, b.x - b.w / 2)) * Math.max(0, Math.min(a.y + a.h / 2, b.y + b.h / 2) - Math.max(a.y - a.h / 2, b.y - b.h / 2));
     const put = (e, spots) => {
       const bw = e.offsetWidth + 4, bh = e.offsetHeight + 4;
       let best = null;
       spots.forEach(([x, y], n) => {
         const box = { x: Math.min(size.width - bw / 2, Math.max(bw / 2, x)), y: Math.min(size.height - bh / 2, Math.max(bh / 2, y)), w: bw, h: bh };
-        const cost = taken.reduce((c2, o) => c2 + lap(box, o), 0) + 40 * dots.filter((d) => Math.abs(d[0] - box.x) < bw / 2 + 2 && Math.abs(d[1] - box.y) < bh / 2 + 2).length + n * 0.05;
+        const cost = taken.reduce((c2, o) => c2 + lap(box, o), 0) + 150 * dots.filter((d) => Math.abs(d[0] - box.x) < bw / 2 + 2 && Math.abs(d[1] - box.y) < bh / 2 + 2).length + n * 0.05;
         if (!best || cost < best.cost) best = { ...box, cost };
       });
       taken.push(best);
@@ -136,15 +136,17 @@
     };
     const around = (c2, from, to, step2) => { const list = []; for (let d = from; d <= to; d += step2) for (let a = 0; a < 360; a += 15) list.push([c2[0] + Math.cos(((a + 90) * Math.PI) / 180) * d, c2[1] + Math.sin(((a + 90) * Math.PI) / 180) * d]); return list; };
     const label = (text, cls = '') => el('span', stage, text, `tag ${cls}`);
-    const img = pic(`sus_${q.who}`, stage, 'here');
-    const spot = P(q.spot);
-    put(img, around(spot, img.offsetWidth * 0.75 + 8, img.offsetWidth * 2.4, 8));
-    const shown = [(parseFloat(img.style.left) / 100) * size.width, (parseFloat(img.style.top) / 100) * size.height];
-    put(label(place, 'place'), around(shown, img.offsetWidth / 2 + 12, img.offsetWidth * 2, 6));
-    put(label(c.t('ui.normal')), [198, 210, 150, 120].flatMap((d) => [0, 5, -5, 11, -11, 18, -18].map((j) => P(at(q.m, q.normal + j, d * k)))));
-    for (const d of [-60, -30, 30, 60]) put(label(`${Math.abs(d)}°`, 'deg'), [20, 28, 36, 46, 58, -36, -46].flatMap((r) => [0, 4, -4, 8, -8].map((j) => { const t = at(q.m, q.normal + d + j, R + r * k); return P(t); })));
-    put(label(c.t('ui.lamp')), around(L, 36 * k * px + 10, 36 * k * px + 60, 6));
-    if (step !== 'ray') return;
+    if (sent) {
+      // Kişi, ışın gönderildikten sonra kendi durağında görünür.
+      const img = pic(`sus_${q.who}`, stage, 'here'), spot = P(q.spot), rr = q.ring * px;
+      put(img, around(spot, rr + img.offsetWidth * 0.5, rr + img.offsetWidth * 2.4, 8));
+      const shown = [(parseFloat(img.style.left) / 100) * size.width, (parseFloat(img.style.top) / 100) * size.height];
+      put(label(place, 'place'), around(shown, img.offsetWidth / 2 + 12, img.offsetWidth * 2.4, 6));
+    }
+    put(label(c.t('ui.normal')), [...[180, 192, 204, 150, 125, 100, 80].flatMap((d) => [0, 5, -5, 11, -11, 18, -18, 27, -27].map((j) => P(at(q.m, q.normal + j, d * k)))), ...around(P(at(q.m, q.normal, 168 * k)), 18, 162, 9), ...around(P(at(q.m, q.normal, 90 * k)), 27, 108, 9)]);
+    for (const d of [-60, -30, 30, 60]) put(label(`${Math.abs(d)}°`, 'deg'), [18, 26, 34, 44, -34, -44].flatMap((r) => [0, 4, -4, 8, -8].map((j) => { const t = at(q.m, q.normal + d + j, R + r * k); return P(t); })));
+    put(label(c.t('ui.lamp')), around(L, 34 * k * px + 10, 34 * k * px + 60, 6));
+    if (sent) return;
     // Aynadan dışarı sürükleyince çizgi parmağı izler; parmak kalkınca yön kaydedilir.
     let a = null;
     const angle = (e) => { const r = s.getBoundingClientRect(), x = vx + ((e.clientX - r.left) / r.width) * w, y = vy + ((e.clientY - r.top) / r.height) * h;
@@ -203,9 +205,18 @@
       }
       return;
     }
+    if (S.vstep === 'who') {
+      el('h2', cork, c.t('verdict.who'));
+      const row = el('div', cork, undefined, 'suspects four pick');
+      R.SUSPECTS.forEach((who, n) => {
+        const b = c.button(`who-${n}`, 'paper whocard', '', row);
+        pic(`sus_${who}`, b); el('b', b, c.t(`sus.${who}`)); el('q', b, c.t(`stmt.${who}`));
+      });
+      return;
+    }
     el('h2', cork, c.t('verdict.proof'));
     const lower = el('div', cork, undefined, 'pins');
-    portrait(c, lower, 'cirak', 'accused');
+    portrait(c, lower, R.CULPRIT, 'accused');
     const cards = el('div', lower, undefined, 'choices');
     const shift = S.order.lay % R.PINS.length;
     for (const n of R.PINS.map((_, k) => R.PINS[(k + shift) % R.PINS.length])) {

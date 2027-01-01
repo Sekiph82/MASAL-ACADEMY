@@ -59,3 +59,11 @@ Görseller: art/job-harbourmap.json, job-suspects.json, job-clues.json (Codex Im
 
 ## Dava (2027-01-01, üçüncü tur)
 Açılış üç resim: fenerin aynası kırıldı, yerine pürüzlü levha takıldı, anahtar dört kişide; her biri yer ve ışık üstüne bir söz söyledi. 6, 11, 18. izde ve en sonda çocuk o izin limandaki aynasından yansıyan ışını çizer (5° kesinlik, harf yok, kişinin yeri önceden belli) ve sözün ışığa uyup uymadığını söyler. Saatçi, Balıkçı, Camcı'nın sözü uyar; Çırağın 'tavan arasında ışık yoktu' sözü uymaz. Sonra altı kanıt kartından üçü iğnelenir (yanlış kart nedeniyle birlikte kalır), Çırak kazayı anlatır, Lodos ve Reis teşekkür eder. Dosyaya üç çizim: düz, eğik, pürüzlü yüzey (üç paralel ışın, üç normal); 45° gelme yok; neden yanlışsa yalnız neden yinelenir. Kayıt sürümü 7. (Önceki 'Sahneler' bölümündeki şüpheli ve karar akışının yerine geçer.)
+
+## Dava (2027-01-01, dördüncü tur)
+- Olay: saat dokuzda fener son kez parladı, o anda aynası kırıldı; kıran o sırada fenerdeydi. Dört kişi nerede olduğunu ve parıltıyı görüp görmediğini söyler. Üç söz ışığa uyar, Çırağınki uymaz.
+- Seçim: suçlu hep Çırak (kapanış onun anlatımıdır); sınama sırası kayda göre karışır (6, 11, 18. izler ve dosya sonu), uymayan sözün yeri ve evet/hayır dizisi değişir.
+- Söz sınaması: aynanın çevresinde birbirinin aynısı duraklar; kişinin durağı ancak ışın gönderilince açılır. Durağın ortasına nişan almak tam açı vermez. Her yanlışta aynı yerin başka aynası: lamba, eğim, yön değişir.
+- Dosya sonu: önce kişi, sonra üç kart. Sınavda yanlış neden yeni çizim getirir.
+- “Fener” yalnız deniz feneridir; elde tutulan “el lambası / lamba”.
+- Eski kayıt (6, 7): açılış bir kez gösterilir, aynı yerden sürer (sürüm 8).

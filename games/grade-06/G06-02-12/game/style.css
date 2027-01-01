@@ -256,3 +256,10 @@ main { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 330px
 }
 @media (prefers-reduced-motion: reduce) { .intro .sea, #map .fresh, #map .beam.go, #map .sweep, .party img { animation: none; } }
 .btn.chip { min-width: 52px; min-height: 52px; }
+.checkstage circle.ring.mineplace { stroke: var(--brass); stroke-dasharray: none; }
+.checkstage path.post { stroke: #b9a06a; }
+.suspects.pick { flex: 1; align-items: center; gap: 16px; }
+.suspects.pick .whocard { flex: 1; max-width: 240px; min-height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; padding: 10px 8px; border: 0; font: inherit; cursor: pointer; }
+.suspects.pick .whocard img { width: min(120px, 10vw); aspect-ratio: 1; object-fit: contain; }
+.suspects.pick .whocard b { font-size: 20px; }
+.suspects.pick .whocard q { font-size: 17px; line-height: 1.25; }

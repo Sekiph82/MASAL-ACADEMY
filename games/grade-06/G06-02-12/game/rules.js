@@ -267,7 +267,7 @@
       // Her izde yapılan ölçüm kanıt panosuna yazılır.
       S.clues[S.level] = Math.round(proof(S).i) || 0;
       if (S.free) { S.stage = 'free'; S.feedback = { key: 'fb.free.back', tone: 'ok' }; return; }
-      const who = Object.keys(CLEARED).find((x) => CLEARED[x] === S.level + 1);
+      const who = S.order.seq[CHECK_AT.indexOf(S.level + 1)];
       if (who) susStart(S, who); else S.sus = null;
       S.stage = 'level-done'; S.feedback = { key: 'ending.level', tone: 'ok' };
       return;
@@ -287,30 +287,50 @@
 
   // ------------------------------------------------------------ dosyanın sonu: suçlu, en güçlü kanıt, yazılı yoklama
   const SUSPECTS = ['cirak', 'camci', 'saatci', 'balikci'];
-  /** Şüpheli hangi izden sonra elenir (kanıt panosunda üstü çizilir). */
-  const CLEARED = { saatci: 6, balikci: 11, camci: 18 };
+  /** Söz sınaması şu izlerden sonra gelir; dördüncüsü dosya sonundadır. Kimin sırasının ne olacağı kayda göre değişir (order.seq). */
+  const CHECK_AT = [6, 11, 18];
   const REASONS = 4;
-  /** Karar panosundaki altı ipucu (0 ışın, 1 çekmece, 2 tavan arası köşesi, 3 anahtar, 4 gölge, 5 camlar) ve çırağı gerçekten gösteren üçü. */
+  /** Kanıt panosundaki altı kart (0 uymayan söz, 1 çekmece, 2 levhanın eşi, 3 ve 4 uyan sözler, 5 anahtar) ve fenerdekini gösteren üçü. */
   const PINS = [0, 1, 2, 3, 4, 5], PIN_NEED = [0, 1, 2];
   /**
-   * Dört söz, dört ışık sınaması. Ayna o izin limandaki yerinde (m), kişinin yeri (spot) çizimden önce bellidir.
-   * `out` aynadan çıkan ışığın yönü, `saw` kişinin “parıltıyı gördüm” deyip demediği. Yeniden denemede fener
-   * başka yere alınır (gelme açısı ve yanı değişir), ayna geceki yere bakacak biçimde çevrilir.
+   * Dört söz, dört ışık sınaması. `at` o yerin aynasının limandaki yeri, `saw` kişinin “parıltıyı gördüm” deyip demediği,
+   * `hit` ışığın kişinin durduğu yere gerçekten gidip gitmediği. `sets`: her denemede [yansıyan yön, gelme açısı, yan];
+   * art arda iki denemede el lambasının yeri, aynanın eğimi ve yansıyan yön üçü de değişir.
    */
   const CHECKS = {
-    saatci: { level: 6, m: [135, 480], spot: [385, 430], out: 50, saw: false, sets: [[40, 1], [30, 1], [55, 1], [20, -1]] },
-    balikci: { level: 11, m: [1300, 455], spot: [720, 610], out: 195, saw: true, sets: [[65, 1], [30, -1], [55, 1], [25, 1]] },
-    camci: { level: 18, m: [900, 120], spot: [800, 263], out: 235, saw: true, sets: [[40, -1], [25, 1], [55, -1], [20, 1]] },
-    cirak: { level: 13, m: [1040, 265], spot: [575, 265], out: 180, saw: false, sets: [[25, -1], [55, -1], [20, 1], [35, -1]] },
+    saatci: { at: [385, 450], saw: false, hit: false, sets: [[50, 40, 1], [200, 30, -1], [320, 55, 1], [110, 20, -1]] },
+    balikci: { at: [700, 660], saw: true, hit: true, sets: [[195, 65, 1], [40, 30, -1], [300, 55, -1], [120, 25, 1]] },
+    camci: { at: [1045, 280], saw: true, hit: true, sets: [[235, 40, -1], [30, 25, 1], [160, 55, -1], [320, 20, 1]] },
+    cirak: { at: [575, 300], saw: false, hit: true, sets: [[180, 25, -1], [330, 40, -1], [80, 20, 1], [225, 35, -1]] },
   };
-  const LAMP_FAR = 260;
+  /** Aynanın çevresindeki duraklar: hepsi aynı görünür; kişi birindedir ve yeri ancak ışın gönderilince açılır. */
+  const RING_FAR = 190, RING_ANG = 13, LAMP_FAR = 200, SHIFT = [[0, 0], [55, 30], [-55, 35], [30, -30]];
   const step2 = (p, a, d) => { const u = O.vec(a); return [p[0] + u.x * d, p[1] + u.y * d]; };
+  const noise = (n) => ((Math.imul(n + 1, 2654435761) >>> 0) / 4294967296);
   function susOf(S) {
-    const { who, v } = S.sus, q = CHECKS[who], [i, side] = q.sets[(v + S.order.lay) % q.sets.length];
-    const normal = O.norm(q.out - side * i), back = O.norm(normal - side * i);
-    const dist = Math.hypot(q.spot[0] - q.m[0], q.spot[1] - q.m[1]);
-    const to = step2(q.m, q.out, dist), reaches = Math.hypot(to[0] - q.spot[0], to[1] - q.spot[1]) < 45;
-    return { who, v, i, side, out: q.out, normal, back, theta: O.norm(normal + 90) % 180, m: q.m, spot: q.spot, lamp: step2(q.m, back, LAMP_FAR), dist, saw: q.saw, reaches, fits: q.saw === reaches, level: q.level };
+    const { who, v } = S.sus, q = CHECKS[who], n = (v + S.order.lay) % q.sets.length, [out, i, side] = q.sets[n];
+    const normal = O.norm(out - side * i), back = O.norm(normal - side * i);
+    const m = [q.at[0] + SHIFT[n][0], q.at[1] + SHIFT[n][1]];
+    const seed = S.order.lay * 31 + v * 7 + SUSPECTS.indexOf(who) * 13;
+    const pick = (k) => noise(seed * 5 + k);
+    const gap = 36 + Math.floor(pick(0) * 3) * 4, lean = pick(1) < 0.5 ? -1 : 1;
+    // Işık oraya gidiyorsa bir durak doğru yönün 6° yanında durur (durağın içinden geçer, tam ortasından değil);
+    // gitmiyorsa doğru yön iki durağın arasında kalır. Durağın ortasına nişan almak hiçbir zaman tam açı vermez.
+    const starts = q.hit ? [[O.norm(out + lean * 6), 1], [O.norm(out + lean * 6), -1]]
+      : [[O.norm(out + 24 + Math.floor(pick(2) * 7)), 1], [O.norm(out - 24 - Math.floor(pick(3) * 7)), -1]];
+    const dirs = [];
+    for (const [from, way] of starts) {
+      for (let k = 0; k < 4; k++) {
+        const d = O.norm(from + way * gap * k);
+        if (O.diff(d, normal) <= 125 && O.diff(d, back) >= 28 && !dirs.some((x) => O.diff(x, d) < 29)) dirs.push(d);
+      }
+    }
+    dirs.sort((x, y) => O.diff(x, out) - O.diff(y, out));
+    dirs.length = Math.min(dirs.length, 5);
+    const mine = q.hit ? dirs[0] : dirs[Math.floor(pick(4) * dirs.length)];
+    const spots = dirs.sort((x, y) => x - y).map((dir) => ({ dir, p: step2(m, dir, RING_FAR), person: dir === mine }));
+    const reaches = O.diff(mine, out) <= RING_ANG;
+    return { who, v, i, side, out, normal, back, theta: O.norm(normal + 90) % 180, m, spots, spot: step2(m, mine, RING_FAR), lamp: step2(m, back, LAMP_FAR), dist: RING_FAR, ring: RING_FAR * Math.sin((RING_ANG * Math.PI) / 180), saw: q.saw, reaches, fits: q.saw === reaches };
   }
   const susStart = (S, who) => { S.sus = { who, v: 0, open: !S.cleared.includes(who), step: 'ray', ray: null }; };
   const susTask = (q) => `IZ-SOZ-${q.who}-V${q.v}`;
@@ -332,7 +352,7 @@
   /** Söz sınaması: önce yansıyan ışın çizilir, sonra sözün ışığa uyup uymadığı söylenir. */
   function suspect(S, id) {
     const q = susOf(S);
-    // Yanlışta fener başka yere alınır: aynı çizim ezberle geçilmez.
+    // Yanlışta aynı yerin başka aynası sınanır: lamba, ayna ve yön birlikte değişir.
     const again = (key) => { S.sus = { ...S.sus, v: S.sus.v + 1, step: 'ray', ray: null }; S.feedback = { key, vars: { who: q.who }, tone: 'warn' }; };
     if (id === 'sray-l' || id === 'sray-r') {
       const base = S.sus.ray ?? q.normal;
@@ -382,7 +402,14 @@
   function finish(S) { S.done = true; S.stage = 'done'; S.feedback = { key: 'ending.won', tone: 'ok' }; }
   /** Dosya sonu eylemleri (çırağın sözü, kanıt, çırağın anlatması, yoklama). */
   function closing(S, id) {
-    if (S.stage === 'verdict' && id === 'to-pins') { S.vstep = 'pins'; S.sus = null; S.pins = []; S.feedback = { key: 'fb.pin.start', tone: 'info' }; }
+    // Önce kişi seçilir, sonra kanıt. Yanlış kişide nedeni ışıktan söylenir.
+    if (S.stage === 'verdict' && id === 'to-who') { S.vstep = 'who'; S.sus = null; S.pins = []; S.feedback = { key: 'fb.who.start', tone: 'info' }; }
+    else if (S.stage === 'verdict' && id.startsWith('who-')) {
+      const who = SUSPECTS[Number(id.slice(4))];
+      emit(S, 'attempt', { levelId: levelOf(S).id, taskId: 'IZ-KIM', stepId: 'kisi', correct: who === CULPRIT, errorCode: who === CULPRIT ? null : 'E_WHO', hintLevel: 0, response: id });
+      if (who === CULPRIT) { S.vstep = 'pins'; S.feedback = { key: 'fb.pin.start', tone: 'ok' }; }
+      else { S.errors.E_WHO = (S.errors.E_WHO || 0) + 1; S.feedback = { key: `fb.who.${who}`, tone: 'warn' }; }
+    }
     else if (S.stage === 'verdict' && id.startsWith('pin-')) {
       const n = Number(id.slice(4));
       S.pins = S.pins.includes(n) ? S.pins.filter((x) => x !== n) : S.pins.length < PIN_NEED.length ? [...S.pins, n] : S.pins;
@@ -411,8 +438,8 @@
       } else if (id.startsWith('reason-')) {
         const r = Number(id.slice(7)), right = r === 0, rough = !!p.rough;
         examAttempt(S, rough ? 'sinav-dagilma' : 'sinav-neden', right, rough ? 'E_SCATTER' : r === 1 ? 'E_SURFACE' : 'E_ANGLE', `r=${r}`);
-        // Yanlış nedende yalnız neden sorusu yinelenir (seçenekler yer değiştirir); çizim durur.
-        if (!right) { S.exam = { ...S.exam, order: [...S.exam.order.slice(1), S.exam.order[0]] }; S.feedback = { key: rough ? `fb.exam.rough${r}` : `fb.exam.reason${r}`, tone: 'warn' }; }
+        // Yanlış nedende yeni bir durum gelir: başka açı, baştan çizim, sonra yine neden.
+        if (!right) { retry(rough ? `fb.exam.rough${r}` : `fb.exam.reason${r}`); S.exam = { ...S.exam, order: [...S.exam.order.slice(1), S.exam.order[0]] }; }
         else if (S.exam.n + 1 < EXAM.length) { begin(S.exam.n + 1); S.feedback = { key: S.exam.n === 1 ? 'fb.exam.next' : 'fb.exam.rough', tone: 'ok' }; }
         else finish(S);
       }
@@ -421,12 +448,32 @@
 
   /** Açılışın üç resmi, her birinin kendi düğmesi vardır. */
   const INTRO = ['intro-next', 'intro-who', 'intro-start'];
+  /** Son parlama anında fenerde olan: sözü ışığa uymayan. */
+  const CULPRIT = 'cirak';
   const DECISIVE = /^(light|check)$/;
 
   const RULES = {
     LEVELS, ERROR_TO_LEVEL, PLAN, VARIANTS, ORDER, COLS, ROWS, RAY_STEP, MIRROR_STEP, TOL, NORMAL_TOL, AIM, BUILD,
-    degChoices, evOut, hasDemo, SUSPECTS, CHECKS, CLEARED, PINS, PIN_NEED, susOf, rayWhy, SUS_TOL, REASONS, EXAM,
+    degChoices, evOut, hasDemo, SUSPECTS, CHECKS, CHECK_AT, CULPRIT, RING_ANG, PINS, PIN_NEED, susOf, rayWhy, SUS_TOL, REASONS, EXAM,
     round, variant, taskOf, caseOf, scene, traceAll, answer, proof, judge, rayFacts, rayOk, normalOk,
+    /** 6 ve 7 numaralı eski kayıtlar: biten izler kalır, açılış bir kez gösterilir, aynı yerden sürülür. */
+    migrate(snap) {
+      if (snap?.v === 8) return snap;
+      if (snap?.v !== 6 && snap?.v !== 7) return null;
+      const S = JSON.parse(JSON.stringify(snap));
+      S.v = 8; S.order.seq = ['saatci', 'balikci', 'camci', 'cirak'];
+      S.cleared = S.cleared || []; S.events = [];
+      if (S.sus) S.sus = { who: S.sus.who, v: 0, open: !!S.sus.open, step: S.sus.open ? 'ray' : 'done', ray: null };
+      if (S.stage === 'verdict') {
+        if (S.vstep === 'check' && !S.sus) susStart(S, 'cirak');
+        if (S.vstep === 'pins') S.vstep = 'who';
+      }
+      S.pins = [];
+      if (S.exam) S.exam.k = S.exam.k || 0;
+      if (S.stage !== 'intro') { S.resume = { stage: S.stage, feedback: S.feedback, done: !!S.done }; S.done = false; S.stage = 'intro'; S.feedback = { key: 'fb.start.ornek', tone: 'info' }; }
+      S.intro = 0;
+      return S;
+    },
     jumpTo(S, n) { if (!LEVELS[n]) return false; S.done = false; startLevel(S, n); return true; },
     goodActions: (S) => new Set([RULES.goodAction(S)].filter(Boolean)),
     init(seed, t) {
@@ -434,8 +481,9 @@
       for (const k of Object.keys(VARIANTS)) order[k] = shuffle(t, VARIANTS[k].map((_, i) => i));
       order.base = Math.floor(t.rand() * 2);
       order.lay = Math.floor(t.rand() * 60);
+      order.seq = shuffle(t, [0, 1, 2, 3]).map((i) => SUSPECTS[i]);
       const S = {
-        v: 7, intro: 0, sus: null, cleared: [], pins: [], free: false, order, level: 0, round: 0, vi: 0, exTheta: 60, records: [], solved: [], stats: {}, slips: {}, made: [],
+        v: 8, intro: 0, sus: null, cleared: [], pins: [], free: false, order, level: 0, round: 0, vi: 0, exTheta: 60, records: [], solved: [], stats: {}, slips: {}, made: [],
         errors: {}, events: [], clues: {}, replay: false, vstep: 'check', exam: null, done: false, lit: 0, served: 0, mirrors: [0, 0], cv: 0, c: {},
       };
       startLevel(S, 0);
@@ -484,7 +532,8 @@
         if (S.level === LEVELS.length - 1) S.made.forEach((_, n) => add(`open-${n}`));
       } else if (S.stage === 'free') LEVELS.forEach((_, n) => add(`go-${n}`));
       else if (S.stage === 'verdict') {
-        if (S.vstep === 'check') { if (S.sus.open) check(); else add('to-pins'); }
+        if (S.vstep === 'check') { if (S.sus.open) check(); else add('to-who'); }
+        else if (S.vstep === 'who') SUSPECTS.forEach((_, n) => add(`who-${n}`));
         else if (S.vstep === 'words') add('mend');
         else { PINS.forEach((n) => add(`pin-${n}`)); if (S.pins.length === PIN_NEED.length) add('accuse'); }
       } else if (S.stage === 'exam') {
@@ -508,16 +557,21 @@
         return;
       }
       if (S.stage === 'intro') {
-        if (id === INTRO[S.intro]) { if (S.intro < 2) { S.intro += 1; S.feedback = { key: `fb.intro.${S.intro}`, tone: 'info' }; } else { S.stage = 'ex-dark'; S.feedback = { key: 'fb.start.ornek', tone: 'info' }; } }
+        if (id === INTRO[S.intro]) {
+          if (S.intro < 2) { S.intro += 1; S.feedback = { key: `fb.intro.${S.intro}`, tone: 'info' }; }
+          // Eski kayıt: açılış bir kez gösterilir, sonra kalınan yerden sürer.
+          else if (S.resume) { S.stage = S.resume.stage; S.feedback = S.resume.feedback; S.done = S.resume.done; delete S.resume; }
+          else { S.stage = 'ex-dark'; S.feedback = { key: 'fb.start.ornek', tone: 'info' }; }
+        }
         return;
       }
       if (S.replay && id === 'next') { S.replay = false; S.stage = 'level-done'; S.feedback = { key: 'ending.level', tone: 'ok' }; return; }
       if (id === 'next-level') {
         if (S.level + 1 < LEVELS.length) startLevel(S, S.level + 1);
-        else { S.stage = 'verdict'; S.vstep = 'check'; susStart(S, 'cirak'); S.feedback = { key: 'fb.see.last', tone: 'info' }; }
+        else { S.stage = 'verdict'; S.vstep = 'check'; susStart(S, S.order.seq[3]); S.feedback = { key: 'fb.see.last', tone: 'info' }; }
         return;
       }
-      if (/^(pin|reason)-/.test(id) || id === 'accuse' || id === 'to-pins' || id === 'mend' || (S.stage === 'exam' && id === 'check')) { closing(S, id); return; }
+      if (/^(pin|reason|who)-/.test(id) || id === 'accuse' || id === 'to-who' || id === 'mend' || (S.stage === 'exam' && id === 'check')) { closing(S, id); return; }
       if (/^(sray|stmt)-/.test(id) || id === 'send') { suspect(S, id); return; }
       if (S.stage === 'free' && id.startsWith('go-')) { S.free = true; startLevel(S, Number(id.slice(3))); return; }
       const k = round(S).k;
@@ -595,7 +649,8 @@
       if (S.stage === 'level-done') return S.sus?.open ? check() : 'next-level';
       if (S.stage === 'free') return 'go-0';
       if (S.stage === 'verdict') {
-        if (S.vstep === 'check') return S.sus.open ? check() : 'to-pins';
+        if (S.vstep === 'check') return S.sus.open ? check() : 'to-who';
+        if (S.vstep === 'who') return `who-${SUSPECTS.indexOf(CULPRIT)}`;
         if (S.vstep === 'words') return 'mend';
         const bad = S.pins.find((x) => !PIN_NEED.includes(x)), missing = PIN_NEED.find((x) => !S.pins.includes(x));
         return bad !== undefined ? `pin-${bad}` : missing !== undefined ? `pin-${missing}` : 'accuse';

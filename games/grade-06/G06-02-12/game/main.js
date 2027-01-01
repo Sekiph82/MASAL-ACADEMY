@@ -412,7 +412,7 @@ function lensOn(S, now) {
   return S.stage === 'explained' || S.stage === 'exam' || (S.stage === 'evidence' && (reduced.matches || now - stageAt > 1600 || S.ev !== 'normal' || S.normal !== null || drag !== null));
 }
 /** Pürüzlü çizimde k. ışının çarptığı nokta. */
-const roughPivot = (k) => { const { x, y, R: r } = lens(); return { x: x + (k - 1) * r * 0.66, y: y + r * 0.34 }; };
+const roughPivot = (k) => { const { x, y, R: r } = lens(); return { x: x + (k - 1) * r * 0.8, y: y + r * 0.34 }; };
 /** Kâğıtta pürüzlü yüzey: üç paralel ışın, üç normal; yansıyan ışınları çocuk sırayla çizer. */
 function drawRough(S, p, write, say, seg, head) {
   const { x, y, R: r } = lens(), rad = Math.PI / 180;
@@ -430,7 +430,8 @@ function drawRough(S, p, write, say, seg, head) {
     if (k < done) { seg([c.x, c.y], at(c, back, r * 0.5), '#0c7a6e', 5); head(at(c, back, r * 0.5), back, '#0c7a6e'); }
     if (here) {
       for (let d = -90; d <= 90; d += 10) seg(at(c, q.normal + d, r * 0.25 - (d % 30 ? 5 : 10)), at(c, q.normal + d, r * 0.25), '#4a4160', d % 30 ? 1.5 : 3);
-      for (const d of [-60, -30, 30, 60]) { const w = at(c, q.normal + d, r * 0.33); say(`${Math.abs(d)}°`, w[0], w[1]); }
+      // Sayı, ışının ya da komşu çizginin üstüne gelecekse yazılmaz (çentikler kalır).
+      for (const d of [-60, -30, 30, 60]) { if (O.diff(q.normal + d, from) < 16) continue; const w = at(c, q.normal + d, r * 0.33); say(`${Math.abs(d)}°`, w[0], w[1]); }
       const a = drag?.kind === 'evray' && drag.angle !== null ? drag.angle : S.evRay;
       if (a !== null) { seg([c.x, c.y], at(c, a, r * 0.52), '#a8146f', 5, [12, 8]); head(at(c, a, r * 0.52), a, '#a8146f'); const w = at(c, a, r * 0.6); say(t('ui.yours'), w[0], w[1]); }
     }
@@ -653,7 +654,7 @@ function childRay(H, a, text) {
 function bounceAngles(sc) {
   const seen = {};
   anim.trace.bounces.forEach((b) => {
-    const tile = sc.tiles.find((x) => x.id === b.id); if (!tile) return;
+    const tile = sc.tiles.find((x) => x.id === b.id); if (!tile || tile.matte) return; // pürüzlü camda tek bir açı çifti yoktur
     const n = O.facingNormal(b.inDir, tile.angle);
     const j = (seen[b.id] = (seen[b.id] ?? -1) + 1); // aynı aynaya ikinci ışın: yaylar dışarıda, etiketler ayrık
     const at = b.id === 'long' ? b.at : tile;
@@ -1000,7 +1001,7 @@ function renderPanel() {
       if (ids.has('send')) primary('send', 'ui.send');
     }
   }
-  if (ids.has('to-pins')) primary('to-pins', 'ui.toPins');
+  if (ids.has('to-who')) primary('to-who', 'ui.toWho');
   if (ids.has('mend')) primary('mend', 'ui.mend');
   if ((S.stage === 'shown' && S.last.ok) || S.stage === 'explained') primary('next', 'ui.next');
   else if (S.stage === 'level-done') {
@@ -1017,7 +1018,7 @@ function renderPanel() {
   window.ISIK_STORY.render(S, story());
 
   $('level').textContent = t('hud.level', { n: S.level + 1, name: t(`level.${S.level + 1}`) });
-  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'intro' ? `intro${S.intro}` : S.stage === 'level-done' ? (S.sus?.open ? 'see' : 'level') : S.stage === 'free' ? 'free' : S.stage === 'verdict' ? (S.vstep === 'check' && S.sus.open ? 'see' : 'verdict') : S.stage === 'exam' ? `exam.${S.ev}` : S.stage === 'evidence' ? `ev.${S.ev}` : S.stage === 'explained' ? 'ev.done' : k === 'foil' && R.variant(S).mode === 'flat' ? 'foilFlat' : k}`);
+  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'intro' ? `intro${S.intro}` : S.stage === 'level-done' ? (S.sus?.open ? 'see' : 'level') : S.stage === 'free' ? 'free' : S.stage === 'verdict' ? (S.vstep === 'check' && S.sus.open ? 'see' : S.vstep === 'who' ? 'who' : 'verdict') : S.stage === 'exam' ? `exam.${S.ev}` : S.stage === 'evidence' ? `ev.${S.ev}` : S.stage === 'explained' ? 'ev.done' : k === 'foil' && R.variant(S).mode === 'flat' ? 'foilFlat' : k}`);
   $('progress').textContent = t('hud.task', { i: S.level + 1, n: R.LEVELS.length });
   const places = $('places'); places.replaceChildren();
   for (const p of S.level === 0 ? ['firin', 'tekne', 'saat', 'kediler'] : []) {
@@ -1210,7 +1211,8 @@ function restoreSafe(snap) {
 bridge.on('init', (p) => {
   muted = !!p.muted; syncMute();
   nickname = typeof p.profile?.nickname === 'string' ? p.profile.nickname.trim().slice(0, 24) : '';
-  if (p.savedSnapshot?.v === 7) restoreSafe(p.savedSnapshot);
+  const saved = R.migrate(p.savedSnapshot);
+  if (saved) restoreSafe(saved);
   render();
 });
 bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });
