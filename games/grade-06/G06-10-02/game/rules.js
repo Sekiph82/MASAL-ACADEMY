@@ -431,7 +431,7 @@
       moves: [
         (c) => { const m = spotMove(c, windows, { say: 'Turnike için iki yol var. 8 numara hangisinden girsin?', mover: 'p2', code: 'E_SHOT_COVERED_WINDOW', reach: !own, wrong: (r) => `O yolda ${r} numara var: şutun bloklanır. Boş yolu seç.`, ok: 'Yol açık.' }); return { ...m, apply(a, cc) { m.apply(a, cc); Object.assign(P(cc, 'p2'), { x: 795, y: 280 + side * 55 }); } }; },
         () => {
-          const near = { x: 834, y: 280 + side * 10, h: 3.55 }, across = { x: 834, y: 280 - side * 10, h: 3.55 }, low = { x: 832, y: 280, h: 3.08 };
+          const near = { x: 834, y: 280 + side * 10, h: 3.55 }, across = { x: 834, y: 280 - side * 10, h: 3.55 }, low = { x: 832, y: 280 - side * 24, h: 3.06 };
           const middle = { x: 834, y: 280, h: 3.94 }; // top edge of the board, well above the painted square
           const spots = (own ? [across, low, near, middle] : [low, middle, near, across]).map((s, i) => ({ ...s, id: 'abcd'[i], board: true }));
           const good = spots.find((s) => s.y === near.y && s.h === near.h).id;
@@ -518,7 +518,7 @@
   // L12: against a zone, put a player in the gap, pull two defenders in, pass out. WABC Level 2, 2.4 offence against zone.
   function L12(n) {
     const court = { players: team([[430, 280], [620, 80], [500, 120], [625, 505], [330, 380]]).map((p) => (p.id === 'p3' ? { ...p, x: 520, y: 130 } : p)), rivals: rivals([[560, 200], [540, 330], [725, 140], [722, 282], [720, 425]]), ball: 'p1' };
-    const spots = [{ id: 'a', x: 575, y: 215 }, { id: 'b', x: 642, y: 240 }, { id: 'c', x: 706, y: 300 }];
+    const spots = [{ id: 'a', x: 590, y: 244 }, { id: 'b', x: 642, y: 240 }, { id: 'c', x: 690, y: 322 }];
     if (n % 2) { // the other wing: the whole zone is turned over, not only the order of the spots
       for (const p of [...court.players, ...court.rivals, ...spots]) p.y = 560 - p.y;
     }
@@ -587,17 +587,22 @@
     const side = n % 4 < 2 ? 1 : -1; // where the rival presses from
     const court = { players: team([[430, 280], [330, 280 - side * 130], [560, 280 + side * 120]]), rivals: rivals([[470, 280 + side * 55], [505, 280 + side * 95]]), ball: 'p1', fixed: true, held: true };
     const names = ['sol', 'sağ'];
+    const pivot = Math.floor(n / 2) % 2; // which foot is asked for: the one that steps, or the one that stays
+    court.players[0].back = true;
     return {
       court,
       moves: [
         (c) => {
           const h = P(c, 'p1');
-          const spots = [{ id: 'a', x: h.x - 95, y: h.y - 70, label: 'Sol ayak' }, { id: 'b', x: h.x - 95, y: h.y, label: 'Sağ ayak' }, { id: 'c', x: h.x - 95, y: h.y + 70, label: 'İkisi de' }];
+          // The child's own feet are the targets; we look at the player's back, so left is on the left.
+          const spots = [{ id: 'a', x: h.x, y: h.y - 22, foot: 'l', of: 'p1', label: 'Sol ayak' }, { id: 'b', x: h.x, y: h.y + 22, foot: 'r', of: 'p1', label: 'Sağ ayak' }];
+          const answer = pivot ? (first ? 'b' : 'a') : (first ? 'a' : 'b');
           return {
-            say: `Sürmeyi bitirdin: önce ${names[first]} ayağın, sonra öbürü yere indi. Hangi ayağınla adım atabilirsin?`,
-            spots, kind: 'foot', cam: { type: 'near', x: h.x, y: h.y }, options: ['s-a', 's-b', 's-c'], good: [first ? 's-a' : 's-b'],
-            wrong: (a) => ({ code: 'E_PIVOT_FOOT', text: a === 's-c' ? 'İki ayağı da yerden kaldırıp basarsan hatalı yürüme olur: ilk inen ayak sabit kalır.' : `İlk inen ${names[first]} ayak sabit ayaktır. Onunla adım atıp yeniden yere basarsan hatalı yürüme olur.`, fx: { type: 'whistle' } }),
-            apply() {}, ok: 'Doğru. Sabit ayak yerde döner; pas ya da şut için kaldırılabilir ama top elden çıkmadan yere basamaz.',
+            say: `Sürmeyi bitirdin: önce ${names[first]} ayağın, sonra ${names[1 - first]} ayağın yere indi. ${pivot ? 'Kaldırıp yeniden basamayacağın sabit ayağa dokun.' : 'Adım atabileceğin ayağa dokun.'}`,
+            spots, buttons: [btn('both', 'İkisiyle de')], kind: 'foot', cam: { type: 'near', x: h.x, y: h.y, d: 5 }, options: ['s-a', 's-b', 'b-both'], good: [`s-${answer}`],
+            wrong: (a) => ({ code: 'E_PIVOT_FOOT', text: a === 'b-both' ? 'İki ayağı da kaldırıp basarsan hatalı yürüme olur: ilk inen ayak sabit kalır.'
+              : pivot ? `O ayakla adım atabilirsin: ${names[first]} ayağın önce indiği için sabit olan odur.` : `İlk inen ${names[first]} ayak sabit ayaktır. Onunla adım atıp yeniden basarsan hatalı yürüme olur.`, fx: { type: 'whistle' } }),
+            apply(a, cc) { P(cc, 'p1').back = false; }, ok: 'Doğru. İlk inen ayak sabittir: yerde döner, pas ya da şut için kalkabilir ama top elden çıkmadan yere basamaz.',
           };
         },
         (c) => {
@@ -715,7 +720,7 @@
     const who = ['p1', 'p2', 'p3'];
     const poses = [kinds, ['open', 'sad', 'tired'], ['tired', 'open', 'sad']][n % 3];
     const ask = [['tired', 'open', 'sad'], ['sad', 'tired', 'open'], ['open', 'sad', 'tired']][(n + Math.floor(n / 3)) % 3];
-    const court = { players: team([[300, 110], [430, 100], [560, 110]]).map((p, i) => ({ ...p, pose: poses[i] })), rivals: [], ball: null, cam: { type: 'near', x: 430, y: 150, wide: true }, front: true };
+    const court = { players: team([[300, 300], [430, 280], [560, 300]]).map((p, i) => ({ ...p, pose: poses[i] })), rivals: [], ball: null, cam: { type: 'near', x: 430, y: 300, wide: true }, front: true };
     return {
       court,
       moves: ask.map((need) => () => ({

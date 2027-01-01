@@ -341,6 +341,7 @@ export function makeKid(o) {
   body.scale.setScalar(o.scale ?? 1);
 
   const cur = JSON.parse(JSON.stringify(BASE));
+  let stance = 0; // feet apart, so that each can be pointed at
   let name = 'idle', clock = Math.random() * 6, shownFace = '';
   const setFace = () => {
     let k = FACE[name] ?? 'calm';
@@ -351,7 +352,7 @@ export function makeKid(o) {
   const apply = () => {
     hips.position.y = cur.hipY; hips.rotation.x = cur.hip; torso.rotation.x = cur.torso; head.rotation.set(cur.headX, cur.headY, 0);
     sL.rotation.set(cur.aL[0], 0, cur.aL[1]); sR.rotation.set(cur.aR[0], 0, cur.aR[1]); eL.rotation.x = cur.eL; eR.rotation.x = cur.eR;
-    tL.rotation.set(cur.tL[0], 0, cur.tL[1]); tR.rotation.set(cur.tR[0], 0, cur.tR[1]); kL.rotation.x = cur.kL; kR.rotation.x = cur.kR;
+    tL.rotation.set(cur.tL[0], 0, cur.tL[1] + stance); tR.rotation.set(cur.tR[0], 0, cur.tR[1] - stance); kL.rotation.x = cur.kL; kR.rotation.x = cur.kR;
   };
   return {
     root,
@@ -359,6 +360,10 @@ export function makeKid(o) {
     // Elin dünyadaki yeri (top bu elin altında sektirilir).
     hand(v, left = false) { const e = left ? eL : eR; e.updateWorldMatrix(true, false); return e.localToWorld(v.set(left ? -0.02 : 0.02, -0.28, 0.06)); },
     anim: () => name,
+    // Frees what only this child owns: its shapes and its face. The body and number materials are shared.
+    dispose() { root.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); faceMap.dispose(); face.material.dispose(); },
+    stance(v) { stance = v; },
+    foot(v, left = false) { const k = left ? kL : kR; k.updateWorldMatrix(true, false); return k.localToWorld(v.set(0, -0.315, 0.045)); },
     update(dt, snap = false) {
       clock += dt;
       const goal = { ...BASE, ...POSES[name](clock) }, k = snap ? 1 : 1 - Math.exp(-dt * 16);

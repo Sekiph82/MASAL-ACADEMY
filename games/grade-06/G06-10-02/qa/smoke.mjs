@@ -2,7 +2,8 @@
 //   node games/grade-06/G06-10-02/qa/smoke.mjs [shots-folder|-] [width x height, default 1400x876] [from-to]
 // On a slow machine the match can be run in several calls, each a range of match steps, e.g. 0-9, 9-18, 18-27.
 // Plays the whole match, makes the mistakes of the fast break, checks the greeting with a made-up name
-// and opens a save of the first live build.
+// and opens a save of the first live build. With WRONG=1 every question is first answered wrongly: the reason
+// must be said and nothing may move on.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -73,6 +74,14 @@ if (!(await read()).say.includes('Deniz')) problems.push('no greeting with the n
 await tap('start');
 const first = await game().evaluate(() => window.__perf());
 const cdp = await context.newCDPSession(page);
+await cdp.send('Performance.enable');
+// Memory while playing: page counters of the browser and what the renderer holds.
+async function memory(at) {
+  const m = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((x) => [x.name, x.value]));
+  const r = await game().evaluate(() => window.__perf());
+  console.log(`mem ${at}: heap ${Math.round(m.JSHeapUsedSize / 1e6)} MB, dom nodes ${m.Nodes}, listeners ${m.JSEventListeners}, documents ${m.Documents}, geometries ${r.geometries}, textures ${r.textures}`);
+}
+page.on('crash', () => { console.log(`PAGE CRASH after move ${moves} (${seen})`); process.exit(2); });
 const touch = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y }] : [] });
 const centre = async (selector, low = false) => { const b = await game().locator(selector).boundingBox(); return { x: b.x + b.width / 2, y: b.y + b.height * (low ? 0.7 : 0.5) }; };
 // The answer is made the way a child makes it: a finger drags the one who acts to the place; otherwise it taps.
@@ -88,7 +97,7 @@ async function answer(id, picture) {
   dragged += 1;
   return true;
 }
-let seen = '', moves = 0, dragged = 0;
+let seen = '', moves = 0, dragged = 0, wrongs = 0;
 const pictured = new Set(), frames = [];
 await game().evaluate(() => { window.__frames = []; let last = performance.now(); const f = (t) => { window.__frames.push(t - last); last = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
 const mistakes = new Set();
@@ -100,7 +109,7 @@ if (from) await game().evaluate((from) => {
   Object.assign(save, { si: from });
   window.__GA__.restore(save);
 }, from);
-while (moves < 300) {
+while (moves < 400) {
   const now = await read();
   if (now.s.finished) break;
   if (now.s.si >= to) break;
@@ -108,10 +117,21 @@ while (moves < 300) {
   await game().waitForFunction(() => !document.body.classList.contains('showing'), null, { timeout: 60000 }); // ERA's basket is watched first
   await page.waitForTimeout(700); // targets follow the children; judge them once they have arrived
   for (const bad of await layout(now.options)) problems.push(`${key}: ${bad}`);
-  if (`${now.level}-${now.s.si}` !== seen) { seen = `${now.level}-${now.s.si}`; if (now.s.demo === 0) await shot(`${now.level}-teach`); }
+  if (`${now.level}-${now.s.si}` !== seen) { await memory(`${now.level} step ${now.s.si} move ${moves}`); seen = `${now.level}-${now.s.si}`; if (now.s.demo === 0) await shot(`${now.level}-teach`); }
   const graded = !now.s.over && now.s.started && now.s.demo === null;
   const picture = graded && !pictured.has(now.level) ? (pictured.add(now.level), `${now.level}-act`) : null;
   const before = await game().evaluate(() => window.__GA__.state().turn);
+  const slip = process.env.WRONG && graded && now.options.find((o) => !now.good.includes(o));
+  if (slip) {
+    await answer(slip, null);
+    await page.waitForTimeout(250);
+    const after = await game().evaluate(() => ({ s: window.__GA__.state(), tone: document.getElementById('bubble').dataset.tone, say: document.getElementById('say').textContent }));
+    if (after.s.picks.length !== now.s.picks.length || after.s.t !== now.s.t) problems.push(`${key}: the wrong answer ${slip} moved the play on`);
+    if (after.tone !== 'error' || after.say.length < 15) problems.push(`${key}: no reason after the wrong answer ${slip} (${after.tone}: ${after.say})`);
+    else wrongs += 1;
+    await page.waitForTimeout(2100); // the mistake is played out and everybody goes back
+    for (const bad of await layout(now.options)) problems.push(`${key} after a slip: ${bad}`);
+  }
   await answer(now.s.over ? 'next' : now.good[0], picture);
   await page.waitForTimeout(120);
   if (await game().evaluate(() => window.__GA__.state().turn) === before) problems.push(`${key}: the answer ${now.good[0]} did nothing`);
@@ -129,6 +149,7 @@ await shot('zz-end');
 const events = await page.evaluate(() => window.events);
 if (JSON.stringify(events).includes('Deniz')) problems.push('the name left the game in an event');
 const count = (type) => events.filter((e) => e.type === type).length;
+console.log(`wrong answers explained ${wrongs}`);
 console.log(`moves ${moves}, score ${end.s.us}-${end.s.them}, level_completed ${count('level_completed')}, attempts ${count('attempt')}, saves ${count('save')}, game_completed ${count('game_completed')}`);
 
 // A save of the first live build (inside L07) opens where it was.

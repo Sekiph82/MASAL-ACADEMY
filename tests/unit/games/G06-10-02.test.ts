@@ -105,7 +105,11 @@ function createSolver() {
         const off = (s: Pt) => toLine(s, carrier, hoop) + (gap(s, hoop) > gap(carrier, hoop) ? 1000 : 0);
         return pick([spots.reduce((a, b) => (off(a) < off(b) ? a : b))]);
       }
-      case 'foot': { const first = view.say.includes('önce sol') ? 'Sol' : 'Sağ'; return pick(spots.filter((s) => s.label.endsWith('ayak') && !s.label.startsWith(first))); }
+      case 'foot': {
+        // The foot that touched the floor first stays; the other one may step.
+        const first = view.say.includes('önce sol') ? 'l' : 'r', asked = view.say.includes('sabit');
+        return pick(spots.filter((s) => (s.foot === first) === asked));
+      }
       case 'turn': return pick([spots.reduce((a, b) => (gap(a, nearest(rivals, a)) > gap(b, nearest(rivals, b)) ? a : b))]);
       case 'ref': {
         const touching = gap(rivals[0], P('p2')) < 45 && ['push', 'hug'].includes(rivals[0].pose);
@@ -535,4 +539,17 @@ describe('Basketbol Koçu', () => {
       }
     }
   }, 60_000);
+
+  it('pivot foot: the question and the side of the answer both change', () => {
+    const si = R.STEPS.findIndex((x: any) => x.li === 13);
+    const seen = new Set<string>();
+    for (let v = 0; v < 4; v += 1) {
+      const s = start(si, v), say = R.view(s).say as string;
+      seen.add(`${say.includes('sabit') ? 'stays' : 'steps'} ${good(s)} ${say.includes('önce sol') ? 'first-left' : 'first-right'}`);
+    }
+    expect([...seen].map((x) => x.split(' ')[0]).filter((x) => x === 'stays')).toHaveLength(2);
+    expect(new Set([...seen].map((x) => x.split(' ')[1]))).toEqual(new Set(['s-a', 's-b']));
+    // the answer is not "the foot named second" every time
+    expect(new Set([...seen].map((x) => { const [, id, first] = x.split(' '); return (id === 's-a') === (first === 'first-left'); }))).toEqual(new Set([true, false]));
+  });
 });

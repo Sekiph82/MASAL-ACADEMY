@@ -208,7 +208,10 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   function ensure(id, number, team) {
     const have = players.get(id);
     if (have?.number === number) return have;
-    if (have) scene.remove(have.root); // the same place on the roster, another shirt (the goalkeeper)
+    if (have) { // the same place on the roster, another shirt (the goalkeeper, rotating numbers): free the old child
+      scene.remove(have.root); have.kid.dispose();
+      have.root.traverse((o) => { if (o.isMesh && !o.userData.body && o.geometry !== blobGeo) o.material.dispose(); });
+    }
     const kid = makeKid(LOOKS[number]);
     kid.root.scale.setScalar(KID);
     const disc = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.5, 28), new THREE.MeshBasicMaterial({ color: team === 'ours' ? 0x0d47a1 : 0xb3261e }));
@@ -268,12 +271,12 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     marks.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.transparent) o.material.dispose(); } });
     marks.clear();
     for (const s of spots) {
-      if (s.lane) continue;
+      if (s.lane || s.foot) continue;
       const w = toWorld(s);
       if (s.slot !== undefined) { flat(new THREE.PlaneGeometry(1.5, 1.1), 0x14213d, 0.9, w.x, w.z); flat(new THREE.PlaneGeometry(1.3, 0.9), 0xfff27a, 0.95, w.x, w.z, 0.024); continue; }
       if (s.board) { // a target on the backboard itself
-        const face = (geo, color, x) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, depthWrite: false })); m.rotation.y = -Math.PI / 2; m.position.set(x, s.h, w.z); marks.add(m); };
-        face(new THREE.CircleGeometry(0.11, 24), 0xfff27a, 12.77); face(new THREE.RingGeometry(0.11, 0.15, 24), 0x14213d, 12.76);
+        const face = (geo, color, x) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1, depthWrite: false, depthTest: false, toneMapped: false })); m.renderOrder = 10; m.rotation.y = -Math.PI / 2; m.position.set(x, s.h, w.z); marks.add(m); };
+        face(new THREE.CircleGeometry(0.17, 28), 0xfff27a, 12.77); face(new THREE.RingGeometry(0.17, 0.225, 28), 0x14213d, 12.76); face(new THREE.CircleGeometry(0.05, 16), 0x14213d, 12.755);
         continue;
       }
       flat(new THREE.CircleGeometry(0.85, 36), 0xfff27a, 0.6, w.x, w.z); flat(new THREE.RingGeometry(0.85, 1.02, 36), 0x14213d, 0.9, w.x, w.z, 0.024);
@@ -295,7 +298,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
 
   // ---- camera: as close as it can be with every player, spot and (when asked) the hoop on screen
   const cam = { pos: V(0, 13, 22), look: V(0, 1, -1), wantPos: V(0, 13, 22), wantLook: V(0, 1, -1) };
-  let attack = 1, first = true, extra = [], wide = false, pose = null, both = false, boost = 1; // boost: children drawn larger when the camera is far
+  let attack = 1, first = true, extra = [], wide = false, must = [], pose = null, both = false, boost = 1; // boost: children drawn larger when the camera is far
   const probe = new THREE.PerspectiveCamera();
   const fromCoach = (x, z, d, pos, look) => { pos.set(x, d * 0.72, z + d * 0.7); look.set(x, 1, z - 0.6); };
   function frameCamera() {
@@ -307,9 +310,28 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       const side = Math.sign(players.get(holder)?.root.position.z || pose.side || 1);
       cam.wantPos.set(attack * 8.0, 3.7, side * 3.6); cam.wantLook.set(attack * 12.4, 3.1, side * 0.4); return;
     }
-    if (pose?.type === 'near') { const w = toWorld(pose); fromCoach(w.x, w.z, pose.d ?? (pose.wide ? 16 : 11), cam.wantPos, cam.wantLook); return; }
-    const points = [...players.values()].filter((p) => p.root.visible).map((p) => p.goal ?? p.root.position).concat(extra).map((p) => ({ x: p.x, z: p.z }));
+    const near = pose?.type === 'near';
+    // A close-up must show whoever is to be touched or dragged; otherwise everybody is shown.
+    const wanted = near ? must.map((id) => players.get(id)).filter((p) => p?.root.visible) : [];
+    const shown = wanted.length || (near && extra.length) ? wanted : [...players.values()].filter((p) => p.root.visible);
+    const points = shown.map((p) => p.goal ?? p.root.position).concat(extra).map((p) => ({ x: p.x, z: p.z }));
     if (!points.length) return;
+    // Room for a finger-sized target at the sides, whatever the width of the screen.
+    const edge = Math.min(0.95, 1 - 90 / (canvas.clientWidth || 1400));
+    const fits = (p) => { const n = p.clone().project(probe); return Math.abs(n.x) < edge && n.y > -0.7 && n.y < 0.84; };
+    if (near) {
+      // The close view of the task, moved back only as far as a narrow screen needs.
+      const w = toWorld(pose), tall = points.flatMap((p) => [V(p.x, 0.1, p.z), V(p.x, 1.6 * KID, p.z)]);
+      let d = pose.d ?? (pose.wide ? 16 : 11);
+      probe.copy(camera);
+      for (; d < 110; d += 0.5) {
+        fromCoach(w.x, w.z, d, probe.position, cam.wantLook);
+        probe.lookAt(cam.wantLook); probe.updateMatrixWorld();
+        if (tall.every((p) => { const n = p.clone().project(probe); return Math.abs(n.x) < edge && n.y > -0.92 && n.y < 0.9; })) break;
+      }
+      fromCoach(w.x, w.z, d, cam.wantPos, cam.wantLook);
+      return;
+    }
     const tall = points.flatMap((p) => [V(p.x - 0.55, 0, p.z + 0.3), V(p.x + 0.55, 0, p.z + 0.3), V(p.x, 1.6 * KID * 1.15 + 0.5, p.z)]);
     if (handKit.visible) tall.push(V(attack * 20, 2.2, -1.6), V(attack * 20, 0, 1.6));
     else if (wide) tall.push(V(attack * 13, 3.9, 0), V(attack * 13, 0, 0));
@@ -318,11 +340,11 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     const x = (Math.min(...xs) + Math.max(...xs)) / 2, z = (Math.min(...zs) + Math.max(...zs)) / 2;
     probe.copy(camera);
     let d = 12;
-    for (; d < 48; d += 0.5) {
+    for (; d < 110; d += 0.5) {
       fromCoach(x, z, d, probe.position, cam.wantLook);
       probe.lookAt(cam.wantLook); probe.updateMatrixWorld();
       // Room is left below for the choice buttons and above for the two help buttons.
-      if (tall.every((p) => { const n = p.clone().project(probe); return Math.abs(n.x) < 0.95 && n.y > -0.7 && n.y < 0.84; })) break;
+      if (tall.every(fits)) break;
     }
     fromCoach(x, z, d, cam.wantPos, cam.wantLook);
     boost = Math.min(1.25, Math.max(1, d / 18));
@@ -430,12 +452,14 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     setSport(hand) { basketKit.visible = !hand; handKit.visible = hand; bench.position.z = hand ? -1.9 : 0; ballSize = hand ? 0.66 : 1; ball.material.color.set(hand ? 0x5aa9ff : 0xffffff); },
     project(x, y, z) { const p = V(x, y, z).project(camera); return { x: (p.x + 1) / 2 * canvas.clientWidth, y: (1 - p.y) / 2 * canvas.clientHeight }; },
     position: (id) => (players.get(id)?.root.visible ? players.get(id).root.position : null),
+    foot: (id, side) => players.get(id)?.kid.foot(V(0, 0, 0), side === 'l') ?? null,
     // list: [{ id, number, team, at: {x,y} on the rules board, pose, face: id | {x,y} }]
-    place(list, { snap = false, holder: who = null, reach = false, hoop = 1, showHoop = false, view = null } = {}) {
+    place(list, { snap = false, holder: who = null, reach = false, hoop = 1, showHoop = false, view = null, focus = [] } = {}) {
       if (hoop !== attack) { attack = hoop; snap = true; }
-      wide = showHoop; pose = view; both = false;
+      wide = showHoop; pose = view; both = false; must = focus;
       for (const item of list) {
         const p = ensure(item.id, item.number, item.team), to = toWorld(item.at);
+        p.kid.stance(item.stance || 0);
         p.root.visible = true; p.hand = item.hand || 0; p.pose = item.pose || 'ready'; p.reach.visible = !!reach && item.team === 'rival'; p.reachSize = typeof reach === 'number' ? reach / 90 : 1;
         p.face = item.face ? toWorld(item.face) : { x: attack * 12.4, z: 0 };
         const far = Math.hypot(to.x - p.root.position.x, to.z - p.root.position.z);

@@ -67,8 +67,9 @@ function placeHall(list, snap) {
   hall.place(list.map((p) => ({
     id: p.id, number: p.number, team: p.team, at: p,
     pose: p.pose || (p.id === holder ? (view.held ? 'hold' : 'dribble') : 'ready'), hand: p.hand,
-    face: view.front || p.front ? { x: p.x, y: 4000 } : p.team === 'rival' && holder && holder !== p.id ? at(holder) : undefined,
-  })), { holder, snap, reach: view.reach ? (fast ? R.FREE_GAP_DRAW : R.PRESS_R) : false, hoop: view.hoop, showHoop: view.wideHoop || fast, view: view.cam });
+    stance: view.kind === 'foot' && p.back ? 0.22 : 0,
+    face: p.back ? { x: p.x, y: -4000 } : view.front || p.front ? { x: p.x, y: 4000 } : p.team === 'rival' && holder && holder !== p.id ? at(holder) : undefined,
+  })), { holder, snap, reach: view.reach ? (fast ? R.FREE_GAP_DRAW : R.PRESS_R) : false, hoop: view.hoop, showHoop: view.wideHoop || fast, view: view.cam, focus: [...view.options, ...view.actors].filter((id) => /^[pr]-/.test(id)).map((id) => id.slice(2)) });
 }
 // While ERA's basket is shown the board still has the old score and no answer is taken.
 let held = 0, shownFx = 0, popTimer = 0;
@@ -231,8 +232,18 @@ function follow() {
       return;
     }
     if (s.board) { // the target dots on the backboard
-      const w = toWorld(s), c = hall.project(12.77 * view.hoop, s.h, w.z);
-      areas.push({ el: node(id, 'spot board', `Panoda ${i + 1}. nokta`), x: c.x, y: c.y, w: 50, h: 50 });
+      const w = toWorld(s), c = hall.project(12.77 * view.hoop, s.h, w.z), rim = hall.project(12.77 * view.hoop, s.h + 0.23, w.z);
+      const size = Math.max(56, Math.min(96, Math.abs(c.y - rim.y) * 2.4));
+      areas.push({ el: node(id, 'spot board', `Panoda ${i + 1}. nokta`), x: c.x, y: c.y, w: size, h: size });
+      return;
+    }
+    if (s.foot) { // the player's own feet; each card stands just outside its foot
+      const at = (side) => { const f = hall.foot(s.of, side); return f && hall.project(f.x, f.y, f.z); };
+      const mine = at(s.foot), other = at(s.foot === 'l' ? 'r' : 'l');
+      if (!mine) return;
+      const out = mine.x < other.x ? -1 : 1, el = node(id, `spot named foot ${out < 0 ? 'west' : 'east'}`, s.label);
+      el.textContent = s.label;
+      areas.push({ el, x: mine.x + out * 44, y: mine.y - 6, w: 104, h: 60 });
       return;
     }
     const c = ground(s), side = ground({ x: s.x + 30, y: s.y });
@@ -263,8 +274,17 @@ function follow() {
     const head = hall.project(at.x, 2.45 * hall.boost(), at.z), feet = hall.project(at.x, 0, at.z), h = Math.max(92, feet.y - head.y + 20);
     areas.push({ el: handle(actor), x: feet.x, y: (head.y + feet.y) / 2, w: Math.max(70, h * 0.62), h });
   }
+  const world = $('world').getBoundingClientRect(), help = $('tools').getBoundingClientRect();
+  const tools = { left: help.left - world.left - 4, bottom: help.bottom - world.top + 4 };
   // An answer near the edge of a close view stays on the court, clear of the bubble below.
-  for (const a of areas) a.y = Math.min(a.y, height - a.h / 2 - 2);
+  for (const a of areas) {
+    a.y = Math.min(a.y, height - a.h / 2 - 2);
+    a.x = Math.min(width - a.w / 2 - 2, Math.max(a.w / 2 + 2, a.x));
+    // A target never reaches out of the top, nor under the two help buttons: its upper part is cut off.
+    const under = a.x + a.w / 2 > tools.left ? tools.bottom : 2;
+    const top = a.y - a.h / 2, bottom = a.y + a.h / 2;
+    if (top < under) { a.h = Math.max(52, bottom - under); a.y = under + a.h / 2; }
+  }
   separate(areas);
   for (const a of areas) place(a.el, a);
   for (const [id, el] of nodes) el.hidden = !live.has(id);
@@ -316,6 +336,7 @@ function hud() {
   acts.replaceChildren(...list);
   $('hint').hidden = !S.started || S.over || S.wait || S.finished;
   $('again').hidden = S.finished;
+  $('lvl').textContent = `Bölüm ${R.STEPS[S.si].li + 1} / ${R.LEVELS.length}`;
   if (S.started) {
     const n = R.view(S).tasks, left = S.demo !== null ? n : S.over ? 0 : S.queue.length;
     $('goal').textContent = `${R.level(S).title} · ${S.demo !== null ? 'Koç gösteriyor' : '●'.repeat(Math.max(0, n - left)) + '○'.repeat(left)}`;

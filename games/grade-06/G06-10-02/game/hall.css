@@ -7,6 +7,7 @@ button[hidden]{display:none!important}
 #top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:#14213d;color:#fff}
 .brand{display:flex;align-items:center;gap:10px}
 .brand h1{margin:0;font-size:22px;white-space:nowrap}
+#lvl{padding:4px 10px;border-radius:10px;background:#ffd447;color:#14213d;font-size:18px;white-space:nowrap}
 #score{display:flex;align-items:center;gap:14px;padding:2px 20px;border:3px solid #6b7fb3;border-radius:16px;font-weight:800;font-size:20px;white-space:nowrap}
 #score b{color:#ffd447;font-size:32px;font-variant-numeric:tabular-nums}
 #score em{font-style:normal;font-size:18px;color:#cfe0ff}
@@ -22,7 +23,8 @@ button[hidden]{display:none!important}
 .hit.player,.hit.thing,.hit.spot{z-index:2}
 .hit.spot{border:3px solid #14213d;border-radius:50%}
 .hit.spot.named{border-radius:18px;font-size:19px;background:#fffef2}
-.hit.spot.board{border-width:2px}
+.hit.spot.board{border-width:3px;border-color:#fff;box-shadow:0 0 0 2px #14213d}
+.hit.spot.named.foot{border:4px solid #14213d;background:#fff27a}
 .hit.spot.slot{border-radius:10px;border-color:transparent}
 .hit.thing.hoop{border:4px dashed #fff;border-radius:50%}
 .grip{position:absolute;left:0;top:0;z-index:3;touch-action:none;cursor:grab;border-radius:22px;border:3px dashed #fff;box-shadow:0 0 0 2px #14213d}
@@ -40,7 +42,7 @@ button[hidden]{display:none!important}
 .hit.no{animation:no .35s 2}
 @keyframes no{25%{margin-left:-7px}75%{margin-left:7px}}
 .hit:focus-visible,.tool:focus-visible,#acts button:focus-visible{outline:4px solid #ffd447}
-.tag{position:absolute;left:0;top:0;z-index:1;min-width:38px;height:30px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;pointer-events:none;border:2px solid #fff}
+.tag{position:absolute;left:0;top:0;z-index:4;min-width:38px;height:30px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff;pointer-events:none;border:2px solid #fff}
 .tag[hidden]{display:none}
 [data-ga-history-container]{display:none!important}
 .tag.ours{background:#1f6fe0}.tag.rival{background:#c4351f}
@@ -58,6 +60,10 @@ button[hidden]{display:none!important}
 @media (max-width:1100px){#goal{display:none}}
 @media (max-width:1330px){#goal{font-size:19px;padding:5px 10px}}
 @media (max-height:620px){#dock{height:104px;padding:6px 10px}#coach-face{width:70px;height:70px}#bubble{font-size:18px;line-height:1.25;padding:4px 12px}#acts button{min-height:50px;min-width:150px;font-size:18px;padding:0 14px}.brand h1{font-size:19px}}
+/* Narrow screens (split screen, upright tablet): the coach's words get a taller place. */
+@media (max-width:900px) and (min-height:621px){#dock{height:172px;gap:8px;padding:8px}#coach-face{width:62px;height:62px;border-width:3px}#bubble{font-size:19px;line-height:1.25;padding:6px 12px}}
+@media (max-width:900px){#top{gap:6px;padding:6px 8px}.brand{gap:6px}.brand h1{display:none}#score{gap:8px;padding:2px 8px;font-size:18px}#score b{font-size:26px}#score em{font-size:15px}#clock{font-size:15px}}
+@media (max-width:700px){#top{gap:4px;padding:5px 6px}.brand{gap:4px}.brand img{width:32px;height:32px}#lvl{font-size:15px;padding:3px 6px}#score{gap:6px;padding:2px 6px;font-size:16px;border-width:2px}#score b{font-size:24px}#score em{font-size:13px}#clock{font-size:13px}#top .tool{padding:0 8px;font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 body.showing #hits, body.showing #acts { visibility: hidden; }
 #score.other b,#score.other span{display:none}
@@ -66,3 +72,5 @@ body.showing #hits, body.showing #acts { visibility: hidden; }
 #pop{position:absolute;left:50%;top:76px;transform:translateX(-50%);z-index:4;padding:4px 22px;border-radius:16px;border:4px solid #fff;background:#1f6fe0;color:#fff;font-weight:800;font-size:28px;pointer-events:none;white-space:nowrap}
 #pop.rival{background:#c4351f}
 #pop[hidden]{display:none}
+/* A phone-low screen: the help buttons and the coach's bar take less of the court. */
+@media (max-height:420px){#dock{height:88px}#coach-face{width:52px;height:52px;border-width:3px}#bubble{font-size:17px;border-width:3px}#top{padding:2px 8px}#tools{top:4px;right:6px;gap:6px}#tools .tool{min-height:48px;padding:0 8px;font-size:17px}#acts{bottom:4px}}
