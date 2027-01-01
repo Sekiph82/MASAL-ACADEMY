@@ -30,7 +30,10 @@ const figures = new Map();
 function person(look, use = '') {
   const key = JSON.stringify(look) + use;
   if (!figures.has(key)) figures.set(key, makeKid({ shorts: 0x27364f, socks: 0xffffff, shoes: 0x333333, ...look }));
-  return figures.get(key);
+  // A figure is kept from scene to scene and comes back as new: a demonstration may have hidden it.
+  const kid = figures.get(key);
+  kid.root.visible = true; kid.root.scale.setScalar(1);
+  return kid;
 }
 
 const css = $('style', '', document.head);
@@ -189,7 +192,7 @@ function lineUp(list, z, shift = 0, gap = 0.16) {
 const IN_WALL = { window: 0.42, door: 0 };
 // Each of these tasks has its own place for things. 'move': what is carried waits on a shelf on the wall and
 // the child takes it down. 'back': what is aimed at hangs on the wall and the child hangs things there.
-const ARRANGE = { card: ['move', 2.2], seat: ['move', 1.5], give: ['move', 2.2], tools: ['move', 2.2], deliver: ['move', 1.5], pack: ['move', 1.35], pin: ['back', 0.55], clash: ['back', 0.42], week: ['back', 0.62], often: ['back', 0.62] };
+const ARRANGE = { card: ['move', 2.2], seat: ['move', 1.5], give: ['move', 2.2], tools: ['move', 2.2], deliver: ['move', 1.5], pack: ['move', 1.35], pin: ['back', 0.55], clash: ['back', 0.42], week: ['back', 0.34], often: ['back', 0.34] };
 function toWall(list, lift, size = 1.5) {
   for (const thing of list) {
     const far = (REACH - 1 + 3.02) / (REACH - 1 - thing.z);
@@ -295,7 +298,8 @@ function populate(t, q) {
     if (painted.length && !back.length) for (const t of list) { t.x = -2.5; t.homeAt = [t.x, t.z]; t.root.position.x = t.x; }
   }
   arrange(t, front, back);
-  counterFor(Object.values(things).filter((x) => !x.painted && !x.kid && !x.wall && x.root.userData.stool?.visible));
+  counterFor(Object.values(things).filter((x) => !x.painted && !x.kid && !x.wall && q.type !== 'count' && x.root.userData.stool?.visible));
+  if (counter && counter.unit !== 'step') for (const [id, x] of [['ten', -1.55], ['one', 1.55]]) { const item = things[id]; item.x = x; item.z = -1.5; item.homeAt = [x, -1.5]; item.root.position.set(x, 0, -1.5); }
   for (const [id, lift] of Object.entries(IN_WALL)) {
     const thing = things[id]; if (!thing || thing.painted) continue;
     // Moved back to the wall along the line of sight, and as much larger, so that it looks as big as before.
@@ -335,9 +339,9 @@ const seen = (p) => { const v = p.clone().applyMatrix4(still.matrixWorldInverse)
 function corners(thing) {
   if (thing.painted) return thing.rect;
   const p = thing.root.position;
-  if (thing.kid) return [new THREE.Vector3(p.x - 0.4, thing.height, p.z), new THREE.Vector3(p.x + 0.4, 0, p.z)];
+  if (thing.kid) return [new THREE.Vector3(p.x - 0.4, thing.height, p.z), new THREE.Vector3(p.x + 0.4, 0, p.z + 0.25)];
   const k = thing.root.scale.x;
-  return [new THREE.Vector3(p.x + thing.min.x * k, p.y + thing.max.y * k, p.z), new THREE.Vector3(p.x + thing.max.x * k, p.y + Math.max(0, thing.min.y) * k, p.z)];
+  return [new THREE.Vector3(p.x + thing.min.x * k, p.y + thing.max.y * k, p.z), new THREE.Vector3(p.x + thing.max.x * k, p.y + Math.max(0, thing.min.y) * k, p.z + 0.35 * k)];
 }
 // Where a figure stands just outside the things, whatever the painting behind shows.
 function clearOf(z, wide) {
@@ -400,11 +404,12 @@ function settle(s, q) {
 function carry(thing, dt) {
   const at = you.root.position, k = calm ? 1 : 1 - Math.exp(-12 * dt), base = thing.root.userData.base ?? 0;
   thing.carried = true;
-  if (thing.kid) { thing.root.position.lerp(new THREE.Vector3(at.x - 0.6, 0, at.z - 0.75), k); return; }
+  // A friend comes along beside the child, a little nearer, so that both are seen.
+  if (thing.kid) { thing.root.position.lerp(new THREE.Vector3(at.x + (at.x > 0 ? 0.7 : -0.7), 0, at.z + 0.45), k); return; }
   stoolOf(thing, false);
   const size = 0.75;
   thing.root.scale.setScalar(size);
-  thing.root.position.lerp(new THREE.Vector3(at.x, 0.72 - base * size, at.z + 0.34), k);
+  thing.root.position.lerp(new THREE.Vector3(at.x, 1.78 - base * size, at.z), k);
 }
 function makeYou(index) {
   if (youLook === index && you) return;
@@ -423,7 +428,7 @@ function demoScene(q) {
     const rect = typeof id === 'string' && !things[id] && paintedRect(placeName, id);
     if (rect) things[id] = { id, painted: true, rect, x: (rect[0].x + rect[1].x) / 2, z: -2.7 };
   }
-  if (!ids.length) return;
+  if (!ids.length && !q.demo.alone) return;
   hideTaskThings();
   const made = ids.map((id) => (PEOPLE[id] ? makePerson(id) : makeThing(id)));
   const had = { ...things };
@@ -456,15 +461,16 @@ function steps(q) {
       out.push({ long: 2.4, run: (p) => { const now = Math.round((420 + ((to - 420 + 720) % 720) * p) / 5) * 5; drawClock({ hour: Math.floor(now / 60) % 12 || 12, min: now % 60 }); } });
     } else if (verb === 'pose') {
       if (a === 'sit') { out.push(walkAct(() => friend, () => new THREE.Vector3(things.chair.root.position.x, 0, things.chair.root.position.z + 0.12))); }
-      out.push({ long: 1.4, start: () => { friend.doing = a; if (a === 'sit') { const c = things.chair.root; c.rotation.y = 1; c.scale.setScalar(1.3); friend.root.rotation.y = 1; friend.root.position.set(c.position.x + 0.1, 0.05, c.position.z + 0.08); } if (a === 'shout') { const arcs = soundArcs((friend.height - 0.46) / 1.45); friend.root.add(arcs); friend.held = [arcs]; } }, run: () => {} });
-    } else if (verb === 'cross') out.push({ long: 0.9, start: () => { friend.doing = null; for (const held of friend.held?.splice(0) ?? []) held.removeFromParent(); const x = card('✕', 0.5, 0.5, '#d9483b', 0.8, '#ffffff'); x.position.set(0.55, friend.height - 0.55, 0.3); friend.root.add(x); (friend.held ??= []).push(x); }, run: () => {} });
+      out.push({ long: 1.4, start: () => { friend.doing = a; if (a === 'sit') { const c = things.chair.root; c.rotation.y = 1; c.scale.setScalar(1.3); friend.root.rotation.y = 1; friend.root.position.set(c.position.x + 0.1, 0.05, c.position.z + 0.08); } if (a === 'shout') { const arcs = soundArcs((friend.height - 0.46) / 1.45); friend.root.add(arcs); const yell = card('AAA!', 0.62, 0.3, '#ffd21f', 0.8); yell.position.set(0.72, friend.height - 0.2, 0.3); friend.root.add(yell); friend.held = [arcs, yell]; } }, run: () => {} });
+    } else if (verb === 'cross') out.push({ long: 0.9, start: () => { const x = card('✕', 0.42, 0.42, '#d9483b', 0.8, '#ffffff'); x.position.set(0, friend.height + 0.16, 0.3); friend.root.add(x); (friend.held ??= []).push(x); }, run: () => {} });
     else if (verb === 'close') out.push(walkAct(() => friend, nextTo(b ?? a))), out.push({ long: 1.1, run: (p) => things[a].root.userData.progress(1 - p) });
+    else if (verb === 'reach') out.push({ long: 1.2, start: () => { const t = things[a]; friend.root.position.set(t.root.position.x - 0.34, 0, -2.85); friend.root.rotation.y = 0; friend.doing = 'hand'; }, run: () => {} });
     else if (verb === 'tick') out.push({ long: 0.6, start: () => { const t = things[a], x = card('✓', 0.3, 0.3, '#17703f', 0.8, '#ffffff'); x.position.set(0.3, t.max.y - 0.05, 0.14); t.root.add(x); }, run: () => {} });
     else if (verb === 'cards') a.forEach((_, i) => out.push({ long: 0.75, start: () => { sentence.hidden = false; sentence.textContent = a.slice(0, i + 1).join(' '); }, run: () => {} }));
     else if (verb === 'count') {
       const list = [...Array(Math.floor(a / 10)).fill(10), ...Array(a % 10).fill(1)];
       let sum = 0;
-      for (const add of list) { sum += add; const n = sum; out.push({ long: 0.7, start: () => { if (counter.group) disposePlace(counter.group); counter.group = new THREE.Group(); counter.group.position.z = -1.7; pile(counter.group, counter.unit, n); place.add(counter.group); counter.n = -1; sentence.hidden = false; sentence.textContent = `${n}`; }, run: () => {} }); }
+      for (const add of list) { sum += add; const n = sum; out.push({ long: 0.7, start: () => { if (counter.group) disposePlace(counter.group); counter.group = new THREE.Group(); counter.group.position.z = -0.6; pile(counter.group, counter.unit, n); place.add(counter.group); counter.n = -1; sentence.hidden = false; sentence.textContent = `${n}`; }, run: () => {} }); }
     }
   }
   return out;
@@ -629,7 +635,7 @@ function answer(action, id, before, after, right) {
   // A counted pencil or book flies from the small stand into the pile.
   if (counter && counter.unit !== 'step' && (action === 't-ten' || action === 't-one') && thing) {
     const g = new THREE.Group(); PROPS[`${counter.unit}_${id}`](g); g.userData.stool.visible = false; place.add(g);
-    const from = thing.root.position.clone(), to = new THREE.Vector3(id === 'ten' ? -0.45 : 0.4, 0.45 - 0.34, -1.6);
+    const from = thing.root.position.clone(), to = new THREE.Vector3(id === 'ten' ? -0.45 : 0.4, 0.45 - 0.34, -0.55);
     effects.push({ t: 0, long: 0.55, run: (p) => { g.position.lerpVectors(from, to, p); g.position.y += Math.sin(p * Math.PI) * 0.9; if (p >= 1) disposePlace(g); } });
   }
   // A day card turns round when it is chosen.
@@ -694,7 +700,7 @@ function render() {
   if (s.step !== 'demo') settle(s, q);
   if (counter && counter.n !== s.n && s.step !== 'demo') {
     if (counter.group) disposePlace(counter.group);
-    counter.n = s.n; counter.group = new THREE.Group(); counter.group.position.z = counter.unit === 'step' ? -1.5 : -1.7; pile(counter.group, counter.unit, s.n); place.add(counter.group);
+    counter.n = s.n; counter.group = new THREE.Group(); counter.group.position.z = counter.unit === 'step' ? -1.5 : -0.6; pile(counter.group, counter.unit, s.n); place.add(counter.group);
   }
   // A chosen child may be one of the choosers, so only the others are taken away.
   if (!intro && chooser.length) { chooser.forEach((c) => { if (c !== you) c.root.removeFromParent(); }); chooser = []; }
@@ -807,12 +813,13 @@ function barText(s, t, q) {
 let storyTimer = 0;
 function storyFor(s, t) {
   const n = R.DAY.findIndex((d) => d.level === t.level), first = R.DAY[n].tasks[0].id === t.id && !s.tries && !s.streak;
-  if (n === 17 && placeName === 'square') rain();
+  if (n === 16) rain();
   if (!first || s.step === 'right') { story.hidden = true; return; }
   story.textContent = R.STORY[n]; story.hidden = false; clearTimeout(storyTimer); storyTimer = setTimeout(() => { story.hidden = true; }, 2600);
-  // The surprises pass while the example is watched, so that nothing drives across the child's own turn.
-  if (n === 0 && s.step === 'demo') bus();
-  if (n === 11 && s.step === 'demo') stray();
+  // The surprises pass in the sky or along the far wall, never in front of anybody.
+  if (n === 0) birds();
+  if (n === 11) stray();
+  if (n === 17 && placeName === 'square') bus();
 }
 function rain() {
   const g = new THREE.Group(), drop = new THREE.MeshBasicMaterial({ color: 0x8fc4ee, transparent: true, opacity: 0.55 });
@@ -820,13 +827,30 @@ function rain() {
   place.add(g);
   effects.push({ t: 0, long: 1e9, run: () => { g.children.forEach((d, i) => { const k = (clock * 0.9 + i * 0.137) % 1; d.position.set(((i * 1.37) % 9) - 4.5 - k * 0.5, 3.6 - k * 3.6, -3.05); d.visible = !calm; }); } });
 }
+// The school bus passes along the far wall of the square: everybody and everything stands in front of it.
 function bus() {
-  const g = new THREE.Group(), paint = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.5 });
-  const part = (w, h, d, c, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paint(c)); m.position.set(x, y, 0); g.add(m); };
-  part(2.4, 0.95, 0.5, 0xf2a02c, 0, 0.72); for (let i = 0; i < 4; i++) part(0.4, 0.36, 0.52, 0xcfe8ff, -0.82 + i * 0.52, 0.9);
-  for (const x of [-0.75, 0.75]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.56, 20), paint(0x14233f)); w.rotation.x = Math.PI / 2; w.position.set(x, 0.24, 0); g.add(w); }
-  g.position.set(-8, 0, -2.6); place.add(g);
-  effects.push({ t: 0, long: 2.6, run: (p) => { g.position.x = -8 + 16 * p; g.visible = p < 1; } });
+  const g = new THREE.Group(), paint = (color) => new THREE.MeshStandardMaterial({ color, roughness: 0.45 });
+  const slab = (w, h, r, d, color, x, y, z = 0) => {
+    const o = new THREE.Shape(), hw = w / 2, hh = h / 2;
+    o.moveTo(-hw + r, -hh); o.lineTo(hw - r, -hh); o.quadraticCurveTo(hw, -hh, hw, -hh + r); o.lineTo(hw, hh - r); o.quadraticCurveTo(hw, hh, hw - r, hh); o.lineTo(-hw + r, hh); o.quadraticCurveTo(-hw, hh, -hw, hh - r); o.lineTo(-hw, -hh + r); o.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+    const m = new THREE.Mesh(new THREE.ExtrudeGeometry(o, { depth: d, bevelEnabled: false }), paint(color)); m.position.set(x, y, z - d / 2); g.add(m); return m;
+  };
+  const disc = (r, d, color, x, y, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, d, 28), paint(color)); m.rotation.x = Math.PI / 2; m.position.set(x, y, z); g.add(m); };
+  slab(2.6, 0.98, 0.22, 0.4, 0xffc21f, 0, 0.74); slab(2.5, 0.12, 0.05, 0.02, 0x14233f, 0, 0.55, 0.21); slab(2.3, 0.08, 0.03, 0.3, 0xe8a80c, -0.05, 1.27);
+  for (let i = 0; i < 4; i++) { const x = -0.98 + i * 0.44; slab(0.34, 0.36, 0.06, 0.02, 0xbfe3ff, x, 0.92, 0.21); disc(0.075, 0.02, [0x8a5228, 0x2b2b2b, 0xd9883a, 0x5a3418][i], x, 0.86, 0.22); }
+  slab(0.3, 0.72, 0.05, 0.02, 0x8fc4ee, 0.88, 0.7, 0.21); slab(0.02, 0.72, 0.005, 0.02, 0x14233f, 0.88, 0.7, 0.23);
+  slab(0.1, 0.34, 0.04, 0.02, 0xbfe3ff, 1.18, 0.9, 0.21); disc(0.07, 0.03, 0xfff6c0, 1.24, 0.48, 0.21);
+  const sign = card('OKUL', 0.6, 0.18, '#ffffff', 0.7); sign.position.set(-0.2, 0.4, 0.24); g.add(sign);
+  for (const x of [-0.82, 0.62]) { disc(0.26, 0.48, 0x1b1f27, x, 0.27, 0); disc(0.11, 0.5, 0xc7ced9, x, 0.27, 0); }
+  g.position.set(-8, 0, -3.0); place.add(g);
+  effects.push({ t: 0, long: 4.5, run: (p) => { g.position.x = -8 + 16 * p; g.visible = p < 1; } });
+}
+// A few birds cross the morning sky, above the houses.
+function birds() {
+  const g = new THREE.Group(), ink = new THREE.MeshBasicMaterial({ color: 0x2b3a5c, toneMapped: false });
+  const flock = [0, 1, 2].map((i) => { const bird = new THREE.Group(); bird.position.set(-i * 0.5, (i % 2) * 0.22, 0); g.add(bird); return [-1, 1].map((side) => { const wing = new THREE.Group(); const m = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.035, 0.02), ink); m.position.x = side * 0.1; wing.add(m); bird.add(wing); return wing; }); });
+  g.position.set(-7, 3.5, -3.1); place.add(g);
+  effects.push({ t: 0, long: 6, run: (p) => { g.position.x = -7 + 14 * p; g.visible = p < 1; flock.forEach(([l, r], i) => { const flap = calm ? 0.3 : 0.25 + Math.sin(p * 80 + i) * 0.4; l.rotation.z = -flap; r.rotation.z = flap; }); } });
 }
 function stray() {
   const g = new THREE.Group(), fur = new THREE.MeshStandardMaterial({ color: 0xd9883a, roughness: 0.9 });
@@ -835,7 +859,7 @@ function stray() {
   for (const x of [-0.16, -0.05, 0.08, 0.18]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.14, 0.05), fur); leg.position.set(x, 0.07, 0); g.add(leg); }
   const tail = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.03, 8, 20, Math.PI), fur); tail.position.set(-0.32, 0.32, 0); tail.rotation.z = 0.9; g.add(tail);
   place.add(g);
-  effects.push({ t: 0, long: 5, run: (p) => { g.position.set(-6 + 12 * p, Math.abs(Math.sin(p * 60)) * 0.04, 0.1); g.visible = p < 1; } });
+  effects.push({ t: 0, long: 5, run: (p) => { g.position.set(-6 + 12 * p, Math.abs(Math.sin(p * 60)) * 0.04, -2.95); g.visible = p < 1; } });
 }
 function walkTo(id) {
   const thing = things[id];
@@ -899,11 +923,11 @@ function frame(width, height) {
   const box3 = (x1, y1, x2, y2, z) => [new THREE.Vector3(x1, y1, z), new THREE.Vector3(x2, y2, z)];
   const boxes = [...extra, ...Object.values(things).map(corners)];
   if (placeKey === 'intro') boxes.push(box3(-2.95, 1.75, 2.95, 0, -0.9));
-  if (counter) boxes.push(counter.unit === 'step' ? box3(-1.95, 2.0, 1.95, 0, -1.5) : box3(-0.9, 1.15, 0.9, 0, -1.7));
+  if (counter) boxes.push(counter.unit === 'step' ? box3(-1.95, 2.0, 1.95, 0, -1.5) : box3(-0.9, 1.15, 0.9, 0, -0.35));
   if (clockFace.visible) boxes.push(box3(-0.95, clockFace.position.y + 0.95, 0.95, clockFace.position.y - 0.95, -2.2));
   boxes.push(...namedRects());
-  if (friend) { const p = friendHome; boxes.push(box3(p.x - 0.55, friend.height - 0.08, p.x + 0.55, 0, p.z)); }
-  if (you?.root.visible) boxes.push(box3(home.x - 0.55, 1.7, home.x + 0.55, 0, home.z));
+  if (friend) { const p = friendHome; boxes.push(box3(p.x - 0.55, friend.height - 0.08, p.x + 0.55, 0, p.z), box3(p.x - 0.3, 0.2, p.x + 0.3, -0.04, p.z + 0.3)); }
+  if (you?.root.visible) boxes.push(box3(home.x - 0.55, 1.7, home.x + 0.55, 0, home.z), box3(home.x - 0.3, 0.2, home.x + 0.3, -0.04, home.z + 0.3));
   const at = boxes.map(([p, q]) => { const [x1, y1] = seen(p), [x2, y2] = seen(q); return [x1, y1, x2, y2]; });
   const ys = [...at.flatMap((r) => [r[1], r[3]]), seen(new THREE.Vector3(0, 1.9, -3.2))[1]];
   const topY = Math.max(...ys), tall = topY - Math.min(...ys), side = Math.max(...at.flatMap((r) => [Math.abs(r[0]), Math.abs(r[2])]));
@@ -1022,7 +1046,7 @@ function named() {
     return { rect: [Math.round(x1), Math.round(y1), Math.round(x2), Math.round(y2)], covered: x1 < -2 || y1 < -2 || x2 > root.clientWidth + 2 || hud.some((h) => Math.min(x2, h.right) - Math.max(x1, h.left) > 4 && Math.min(y2, h.bottom) - Math.max(y1, h.top) > 4) };
   });
 }
-window.__day__ = { busy: () => Boolean(goal?.id), marks, named, shown: () => !stage || stage.at >= stage.list.length, job: () => job && !job.done ? job.on : null, info: () => ({ ...renderer.info.memory, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
+window.__day__ = { raw: () => ({ THREE, renderer, scene, camera, things, friend, you, place, clockFace, counter, root }), busy: () => Boolean(goal?.id), marks, named, shown: () => !stage || stage.at >= stage.list.length, job: () => job && !job.done ? job.on : null, info: () => ({ ...renderer.info.memory, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
 
 // ---- opening: the world is prepared in small steps behind the loading screen ----
 const boot = document.getElementById('boot'), fill = boot?.querySelector('.boot-bar i');

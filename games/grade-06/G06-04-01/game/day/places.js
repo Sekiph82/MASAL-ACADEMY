@@ -277,7 +277,8 @@ export const PROPS = {
   },
   can: (g) => { stool(g, 0.3); tube(g, 0.2, 0.2, 0.3, 0x3f9b52, -0.04, 0.47, 0, 0.35, 0.3); const spout = tube(g, 0.03, 0.045, 0.34, 0x3f9b52, 0.25, 0.52, 0, 0.35, 0.3); spout.rotation.z = -0.95; tube(g, 0.07, 0.035, 0.06, 0x2f7a40, 0.4, 0.62, 0).rotation.z = -0.95; ring(g, 0.15, 0.025, 0x2f7a40, -0.08, 0.63, 0, Math.PI); },
   sponge: (g) => { stool(g, 0.42); box(g, 0.44, 0.16, 0.3, 0xffd21f, 0, 0.51, 0, 1); box(g, 0.44, 0.06, 0.3, 0x3f9b52, 0, 0.62, 0, 1); for (const [x, y] of [[-0.14, 0.5], [0.02, 0.54], [0.15, 0.48], [-0.05, 0.47], [0.1, 0.56]]) ball(g, 0.022, 0xc9a514, x, y, 0.15).scale.z = 0.3; },
-  paper: (g) => { stool(g, 0.42); for (let i = 0; i < 5; i++) box(g, 0.44, 0.022, 0.34, i % 2 ? 0xf1f3f5 : 0xffffff, (i % 3) * 0.015, 0.44 + i * 0.026, 0).rotation.y = (i % 2 - 0.5) * 0.12; face(g, drawn(0.34, 0.42, (c, W, H) => { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.strokeStyle = '#8aa8c8'; c.lineWidth = 4; for (let y = 0.2; y < 0.9; y += 0.14) { c.beginPath(); c.moveTo(W * 0.12, H * y); c.lineTo(W * 0.88, H * y); c.stroke(); } c.strokeStyle = '#14233f'; c.strokeRect(0, 0, W, H); }), 0, 0.8, -0.1); },
+  // A pad of lined paper standing up: flat sheets would disappear behind the edge of a shelf.
+  paper: (g) => { stool(g, 0.42); for (let i = 0; i < 4; i++) box(g, 0.42, 0.5, 0.02, i % 2 ? 0xdfe4ea : 0xffffff, i * 0.018 - 0.03, 0.69, -i * 0.03); face(g, drawn(0.36, 0.44, (c, W, H) => { c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.strokeStyle = '#8aa8c8'; c.lineWidth = 4; for (let y = 0.2; y < 0.9; y += 0.14) { c.beginPath(); c.moveTo(W * 0.12, H * y); c.lineTo(W * 0.88, H * y); c.stroke(); } c.strokeStyle = '#14233f'; c.strokeRect(0, 0, W, H); }), -0.03, 0.69, 0.015); },
   plants: (g, state) => { stool(g, 0.3); const holder = group(g, 0, 0.3, 0), dry = state !== 'fine'; plant(holder, -0.22, 0, dry); const one = holder.userData.water; plant(holder, 0.22, 0, dry); const two = holder.userData.water; g.userData.water = () => { one(); two(); };
     g.userData.progress = (k) => holder.traverse((o) => { if (o.userData.arm !== undefined && dry) o.rotation.z = (-1.25 - (o.userData.arm % 2) * 0.3) * (1 - k) + (-0.4 - (o.userData.arm % 3) * 0.2) * k; if (k >= 1 && o.isMesh && o.geometry.type === 'SphereGeometry') o.material = std(0x3f9b52); }); },
   board: (g, state) => {
@@ -311,9 +312,11 @@ export const PROPS = {
 };
 function pencil(g, x, y) { tube(g, 0.035, 0.035, 0.42, 0xffd21f, x, y + 0.21, 0); tube(g, 0.001, 0.035, 0.08, 0xe8c59a, x, y + 0.46, 0); tube(g, 0.037, 0.037, 0.05, 0xe0567a, x, y + 0.025, 0); }
 function bundle(g, y, unit) {
-  if (unit === 'pencil') { for (let i = 0; i < 10; i++) { const a = i < 7 ? i * Math.PI * 2 / 7 : (i - 7) * Math.PI * 2 / 3, r = i < 7 ? 0.1 : 0.035; const p = group(g, Math.cos(a) * r, 0, Math.sin(a) * r); pencil(p, 0, y); } tube(g, 0.145, 0.145, 0.07, 0xd9483b, 0, y + 0.2, 0); }
-  else { for (let i = 0; i < 10; i++) box(g, 0.42, 0.055, 0.3, [0xd9483b, 0x3577d4, 0x3f9b52, 0xf2a02c, 0x8e4ec6][i % 5], 0, y + 0.028 + i * 0.058, 0, 0.6); box(g, 0.07, 0.6, 0.32, 0xfff6e0, 0, y + 0.29, 0); }
-  face(g, card('10', 0.24, 0.18, '#ffffff', 0.75), 0.24, y + 0.3, 0.2);
+  // All ten are seen: five in front, five behind them and higher, so that every point stands in a gap.
+  if (unit === 'pencil') { for (let i = 0; i < 10; i++) { const back = i > 4, p = group(g, -0.19 + (i % 5) * 0.09 + (back ? 0.045 : 0), back ? 0.14 : 0, back ? -0.07 : 0.03); pencil(p, 0, y); } box(g, 0.5, 0.07, 0.18, 0xd9483b, 0, y + 0.15, 0); }
+  // Ten books with a gap between them, each one a little to the side, with its white pages showing.
+  else for (let i = 0; i < 10; i++) { const x = i % 2 ? 0.05 : -0.05, at = y + 0.022 + i * 0.066; box(g, 0.42, 0.044, 0.3, [0xd9483b, 0x3577d4, 0x3f9b52, 0xf2a02c, 0x8e4ec6][i % 5], x, at, 0, 0.6); box(g, 0.34, 0.024, 0.01, 0xfff6e0, x + 0.02, at, 0.152); }
+  face(g, card('10', 0.24, 0.16, '#ffffff', 0.75), 0, y - 0.09, 0.32);
 }
 // What has been counted so far, standing on the counting table.
 export function pile(g, unit, n) {

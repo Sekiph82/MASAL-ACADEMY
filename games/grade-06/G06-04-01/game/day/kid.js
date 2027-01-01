@@ -192,10 +192,10 @@ function headParts(o) {
   }
   if (o.glasses) {
     for (const x of [-1, 1]) {
-      P.push({ g: new THREE.TorusGeometry(0.046, 0.0065, 8, 28), color: 0x1d2a44, p: [x * 0.061, 0.17, 0.186], r: [0, x * 0.26, 0] });
-      P.push({ g: new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.104, 0.174, 0.168], [0.158, 0.174, 0.1], [0.186, 0.17, 0]].map(([a, b, c]) => new THREE.Vector3(a * x, b, c))), 8, 0.005, 5), color: 0x1d2a44 });
+      P.push({ g: new THREE.TorusGeometry(0.036, 0.0055, 8, 28), color: 0x1d2a44, p: [x * 0.052, 0.17, 0.174], r: [0, x * 0.3, 0] });
+      P.push({ g: new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.086, 0.174, 0.166], [0.128, 0.174, 0.11], [0.15, 0.17, 0.02]].map(([a, b, c]) => new THREE.Vector3(a * x, b, c))), 8, 0.005, 5), color: 0x1d2a44 });
     }
-    P.push({ g: cap(0.0055, 0.018, 6), color: 0x1d2a44, p: [0, 0.176, 0.199], r: [0, 0, Math.PI / 2] });
+    P.push({ g: cap(0.0055, 0.018, 6), color: 0x1d2a44, p: [0, 0.176, 0.185], r: [0, 0, Math.PI / 2] });
   }
   return P;
 }

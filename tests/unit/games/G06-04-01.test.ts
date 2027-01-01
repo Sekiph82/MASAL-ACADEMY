@@ -55,6 +55,11 @@ describe('My Daily Adventure screen', () => {
     expect(listed.filter((say) => !says.includes(say))).toEqual([]);
   });
 
+  // The picture itself is checked in a browser by qa/rendered.mjs.
+  it('brings a kept figure back visible, whatever a demonstration did to it', () => {
+    expect(read('day/main.js')).toContain('kid.root.visible = true; kid.root.scale.setScalar(1);');
+  });
+
   it('keeps an older save when it opens one', () => {
     const main = read('day/main.js');
     expect(main).toContain('const { classic: kept, ...state } = data');
@@ -225,7 +230,7 @@ describe('My Daily Adventure: every sentence is about what is on screen', () => 
   });
 
   it('performs every demonstration with things that stand in it', () => {
-    const verbs = ['go', 'send', 'carry', 'clock', 'pose', 'cross', 'close', 'tick', 'cards', 'count'];
+    const verbs = ['go', 'send', 'carry', 'clock', 'pose', 'cross', 'close', 'reach', 'tick', 'cards', 'count'];
     for (const t of rules.TASKS) for (const q of t.v) {
       if (!q.demo) continue;
       const scene = rules.sceneOf(t, q, true);
