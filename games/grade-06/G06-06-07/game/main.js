@@ -710,7 +710,7 @@ function frame(now) {
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); frames.push(now - last); if (frames.length > 600) frames.shift(); last = now; clock += dt;
   if (upset?.until && clock > upset.until) { upset.kid.play(upset.pose); upset = null; }
   frown.hidden = !upset;
-  if (upset) { const r = upset.root.position, at = screenOf(r.x, 2.55, r.z); frown.style.translate = `${Math.round(at.x - 26)}px ${Math.round(at.y - 52)}px`; }
+  if (upset) { const r = upset.root.position, at = screenOf(r.x, 2.55, r.z); frown.style.translate = `${Math.round(at.x - 26)}px ${Math.max(58, Math.round(at.y - 52))}px`; }
   const S = K.S;
   step(dt, clock);
   const p = player.root.position;
