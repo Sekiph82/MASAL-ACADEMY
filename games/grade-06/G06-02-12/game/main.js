@@ -919,7 +919,7 @@ function renderPanel() {
   const measuring = (k === 'ornek' && S.stage === 'ex-lit') || data;
   const quiet = !measuring && S.stage !== 'shown' && S.stage !== 'level-done' && S.stage !== 'done';
   const wrong = (S.stage === 'shown' && !S.last.ok) || S.stage === 'evidence';
-  if (measuring || (rows.length && !wrong && !quiet && !R.caseOf(S))) {
+  if (measuring || (rows.length && !wrong && !quiet && !R.caseOf(S) && S.stage !== 'level-done')) {
     book.classList.toggle('extra', !measuring); // alçak ekranda yalnız ölçüm sırasında görünür
     const table = document.createElement('table');
     table.innerHTML = `<caption></caption><thead><tr><th></th><th></th><th></th></tr></thead><tbody></tbody>`;
