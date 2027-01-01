@@ -7,6 +7,8 @@ const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let muted = false, nickname = '', lastAction = '', acted = false, audio = null;
+// The child's sound choice travels in the save. Until the host's init has come nothing is saved (the old save would be lost).
+let known = !bridge.embedded, hostMuted = false, chosenMute = null, landed = '';
 let shownKey = '', shownBall = null, token = 0, view = null, later = 0;
 
 const hall = createHall($('hall-canvas'), { reducedMotion });
@@ -48,28 +50,28 @@ function blip(kind) {
 const comma = () => (nickname ? `, ${nickname}` : '');
 function words() {
   const S = K.S, level = R.level(S);
-  if (S.finished) return { text: `MAÇ BİTTİ! Skor ERA ${S.us}, Yıldızlar ${S.them}. Harika koçluk yaptın${comma()}! Takım seni alkışlıyor!`, tone: 'success' };
+  if (S.finished) return { text: `MAÇ BİTTİ! ERA ${S.us}, Yıldızlar ${S.them}. Harika koçluk yaptın${comma()}!`, tone: 'success' };
   if (!S.started) {
     return S.si || Object.keys(S.completed).length
       ? { text: `Tekrar hoş geldin${comma()}! Maç kaldığı yerden sürüyor: ${level.title}.`, tone: 'info' }
-      : { text: `Merhaba${comma()}! Ben koçun. Okul spor şenliğinde maçımız var: her doğru karar sayı demek. Sahaya!`, tone: 'info' };
+      : { text: `Merhaba${comma()}! Ben koçun. Okul şenliğinde maçımız var: her doğru karar sayı demek.`, tone: 'info' };
   }
-  // After a mistake only the reason is said; the task itself stays on the court and in the bar.
-  const text = S.msg.tone === 'error' && !S.over ? S.msg.text : [S.msg.text, view.say].filter(Boolean).join(' ');
-  return { text: S.over && S.msg.tone === 'success' && nickname && S.si === R.STEPS.length - 1 ? `${text} Bravo ${nickname}!` : text, tone: S.msg.tone };
+  const said = R.bubble(S, view);
+  if (S.over && said.tone === 'success' && nickname && S.si === R.STEPS.length - 1) said.text = `${said.text} Bravo ${nickname}!`;
+  return said;
 }
 
 // ---- the hall
 const everyone = () => [...view.players.map((p) => ({ ...p, team: 'ours' })), ...view.rivals.map((p) => ({ ...p, team: 'rival' }))];
-function placeHall(list, snap) {
-  const holder = view.ball, at = (id) => list.find((p) => p.id === id);
+function placeHall(list, snap, holder = view.ball) {
+  const at = (id) => list.find((p) => p.id === id);
   const fast = !!view.lanes;
   hall.place(list.map((p) => ({
     id: p.id, number: p.number, team: p.team, at: p,
     pose: p.pose || (p.id === holder ? (view.held ? 'hold' : 'dribble') : 'ready'), hand: p.hand,
     stance: view.kind === 'foot' && p.back ? 0.22 : 0,
     face: p.back ? { x: p.x, y: -4000 } : view.front || p.front ? { x: p.x, y: 4000 } : p.team === 'rival' && holder && holder !== p.id ? at(holder) : undefined,
-  })), { holder, snap, reach: view.reach ? (fast ? R.FREE_GAP_DRAW : R.PRESS_R) : false, hoop: view.hoop, showHoop: view.wideHoop || fast, view: view.cam, focus: [...view.options, ...view.actors].filter((id) => /^[pr]-/.test(id)).map((id) => id.slice(2)) });
+  })), { holder, snap, air: holder ? null : view.air, reach: view.reach ? (fast ? R.FREE_GAP_DRAW : R.PRESS_R) : false, hoop: view.hoop, showHoop: view.wideHoop || fast, view: view.cam, focus: [...view.options, ...view.actors].filter((id) => /^[pr]-/.test(id)).map((id) => id.slice(2)) });
 }
 // While ERA's basket is shown the board still has the old score and no answer is taken.
 let held = 0, shownFx = 0, popTimer = 0;
@@ -86,7 +88,7 @@ function draw(action) {
   $('pop').hidden = true; clearTimeout(popTimer); held = 0; setShowing(false);
   if (snap) hall.hideAll();
   shownKey = key; shownBall = view.ball;
-  hall.setMarks(S.over || !S.started ? { things: view.things } : view);
+  hall.setMarks(S.over || !S.started ? { things: view.things } : { ...view, pick: picked() });
   const fast = !!view.lanes;
   hall.setLanes(R.LANES, fast && view.spots.some((s) => s.lane));
   if (fast) for (const lane of R.LANES) hall.placeLane(lane.id, mirrorY({ x: 180, y: lane.y - 56 }), mirrorY({ x: 510, y: lane.y + 56 }));
@@ -103,6 +105,20 @@ function draw(action) {
     placeHall(list.map((p) => (p.id === fx.rival ? { ...p, x: fx.x, y: fx.y, pose: fx.pose } : p)), false);
     void hall.throwBall(fx.to, { over: { time: 0.8, arc: 0.9, height: 1.5 }, bounce: { time: 0.7, arc: 0, bounce: true }, chest: { time: 0.45, arc: 0.1 } }[fx.style]);
     later = setTimeout(() => { if (mine === token) { placeHall(list, false); if (view.ball) void hall.throwBall(view.ball, { time: 0.4, arc: 0.4 }); } }, 1500);
+  } else if (view.after || view.throws) {
+    // The coach's demonstration: the court as it was, then the chosen move is done on it.
+    const mine = token, before = view;
+    placeHall(list, snap);
+    later = setTimeout(() => {
+      if (mine !== token) return;
+      if (before.throws?.type === 'passto') {
+        void hall.throwBall(before.throws.to, { over: { time: 0.8, arc: 0.9, height: 1.5 }, bounce: { time: 0.7, arc: 0, bounce: true }, chest: { time: 0.45, arc: 0.1 } }[before.throws.style]);
+      } else if (before.after) {
+        const { players, rivals, ball } = before.after;
+        placeHall([...players.map((p) => ({ ...p, team: 'ours' })), ...rivals.map((p) => ({ ...p, team: 'rival' }))], false, ball);
+        if (ball && ball !== before.ball) void hall.throwBall(ball, { time: 0.7, arc: 0.9 });
+      }
+    }, 900);
   } else {
     placeHall(list, snap);
     if (passed) void hall.throwBall(view.ball, { time: 0.55, arc: 0.9 });
@@ -115,6 +131,24 @@ function draw(action) {
   }
   if (action && S.fx?.type === 'basket' && S.fx.n !== shownFx) { shownFx = S.fx.n; showBaskets(S.fx); }
   hall.cheer(S.finished);
+  if (view.land && S.started && !S.over && landed !== `${key}.${S.demo}`) { landed = `${key}.${S.demo}`; land(); }
+}
+// The dribble ends: the two feet are seen touching the floor one after the other; only then is the child asked.
+let landing = 0;
+function land() {
+  const mine = ++landing;
+  setShowing(true);
+  void hall.land(view.land.id, view.land.first).then(() => { if (mine === landing) setShowing(false); });
+  setTimeout(() => { if (mine === landing) setShowing(false); }, 5000); // a hidden tab draws no frames
+}
+// What the coach chose in the demonstration, as a place on the court.
+function picked() {
+  const id = view.chosen;
+  if (!id) return null;
+  const rest = id.slice(2);
+  if (id[0] === 's') { const s = view.spots.find((x) => x.id === rest); return s && !s.board && !s.lane ? s : null; }
+  if (id[0] === 'h') return view.things.find((t) => t.id === rest) || null;
+  return [...view.players, ...view.rivals].find((p) => p.id === rest) || null;
 }
 // Every point on the scoreboard is a basket the child sees. ERA's basket is the moment: the ball through the net,
 // the team and the crowd cheer, then the board changes. Yıldızlar's points are told quietly before our attack.
@@ -209,7 +243,7 @@ function follow() {
     if (!chip) { chip = document.createElement('span'); chip.setAttribute('aria-hidden', 'true'); chip.textContent = p.number; chips.set(p.id, chip); $('hits').append(chip); }
     chip.hidden = false; used.add(p.id); chip.textContent = p.number;
     const head = hall.project(at.x, 2.45 * hall.boost(), at.z), feet = hall.project(at.x, 0, at.z);
-    chip.className = `tag ${ours ? 'ours' : 'rival'}${p.id === view.who ? ' next' : ''}`;
+    chip.className = `tag ${ours ? 'ours' : 'rival'}${p.id === view.who || view.chosen?.slice(2) === p.id ? ' next' : ''}`;
     // A player outside the close-up has no tag.
     if (head.behind || head.x < 24 || head.x > $('world').clientWidth - 24 || head.y < 4 || head.y > $('world').clientHeight) chip.hidden = true;
     else tags.push({ chip, x: head.x, y: head.y - 34 });
@@ -250,6 +284,8 @@ function follow() {
     const size = Math.max(64, Math.min(150, Math.abs(side.x - c.x) * 2));
     const el = node(id, s.label ? 'spot named' : s.slot !== undefined ? 'spot slot' : 'spot', s.label || `Sahadaki yer ${i + 1}`);
     el.textContent = s.label || '';
+    el.dataset.mark = s.ring === undefined ? '' : 'ABC'[s.ring];
+    if (s.ring !== undefined) el.setAttribute('aria-label', `${'ABC'[s.ring]} halkası`);
     areas.push({ el, x: c.x, y: c.y, w: s.label ? Math.max(96, s.label.length * 12 + 28) : size, h: s.label ? 60 : Math.max(56, size * 0.7) });
   });
   for (const t of view.things) {
@@ -263,9 +299,9 @@ function follow() {
   const width = $('world').clientWidth, height = $('world').clientHeight;
   // Cards with words (and the word in a lane) are kept clear.
   const cards = areas.filter((a) => a.el.textContent).map((a) => (a.el.className.includes('lane') ? { x: a.x, y: a.y, w: 120, h: 34 } : a));
-  layoutBadges(tags, cards, width, height);
+  const sign = hoopSign();
+  layoutBadges(tags, sign ? [...cards, sign] : cards, width, height);
   for (const t of tags) t.chip.style.transform = `translate(${Math.round(t.x - 19)}px, ${Math.round(t.y)}px)`;
-  ourHoop();
   // The one who acts: drag from here (the child, or the ball in the child's hands) to the answer.
   const grips = K.S.started && !K.S.over && !K.S.finished ? view.actors : [];
   for (const actor of grips) {
@@ -303,12 +339,18 @@ function follow() {
   }
 }
 
-// As an attack opens, our basket is pointed at.
-function ourHoop() {
+// Which basket matters now: the one we attack as an attack opens, the one we defend whenever we defend.
+function hoopSign() {
   const el = $('ourhoop');
   const c = hall.project(12.4 * hall.attack(), 3.9, 0), w = $('world').clientWidth;
-  el.hidden = !(K.S.started && !K.S.over && !K.S.finished && !K.S.picks.length && view.sport !== 'hand' && view.ball?.startsWith('p') && c.x > 20 && c.x < w - 20 && c.y > -20);
-  if (!el.hidden) el.style.transform = `translate(${Math.round(Math.min(w - 150, Math.max(10, c.x - 70)))}px, ${Math.round(Math.max(72, c.y - 34))}px)`;
+  const defending = view.hoop < 0;
+  const wanted = defending || view.ft || (view.ball?.startsWith('p') && !K.S.picks.length);
+  el.hidden = !(K.S.started && !K.S.over && !K.S.finished && view.sport !== 'hand' && wanted && c.x > 20 && c.x < w - 20 && c.y > -20);
+  if (el.hidden) return null;
+  el.textContent = defending ? 'Savunduğumuz pota ▼' : 'Hücum ettiğimiz pota ▼';
+  const width = el.offsetWidth || 230, x = Math.round(Math.min(w - width - 8, Math.max(8, c.x - width / 2))), y = Math.round(Math.max(72, c.y - 34));
+  el.style.transform = `translate(${x}px, ${y}px)`;
+  return { x: x + width / 2, y: y + 14, w: width, h: 30 };
 }
 
 // ---- bar, bubble and buttons
@@ -336,13 +378,16 @@ function hud() {
   acts.replaceChildren(...list);
   $('hint').hidden = !S.started || S.over || S.wait || S.finished;
   $('again').hidden = S.finished;
-  $('lvl').textContent = `Bölüm ${R.STEPS[S.si].li + 1} / ${R.LEVELS.length}`;
+  $('lvl').textContent = `Bölüm ${R.number(R.STEPS[S.si].li)} / ${R.LEVELS.length}`;
   if (S.started) {
     const n = R.view(S).tasks, left = S.demo !== null ? n : S.over ? 0 : S.queue.length;
     $('goal').textContent = `${R.level(S).title} · ${S.demo !== null ? 'Koç gösteriyor' : '●'.repeat(Math.max(0, n - left)) + '○'.repeat(left)}`;
   }
-  const { text, tone } = words();
+  const { text, ask = '', tone } = words();
   $('say').textContent = text;
+  $('say').hidden = !text;
+  $('ask').textContent = ask;
+  $('ask').hidden = !ask;
   $('bubble').dataset.tone = tone;
   if (lastAction) $('bubble').setAttribute('data-ga-confirmed', lastAction);
 }
@@ -353,6 +398,7 @@ function render(action) {
 }
 
 function store() {
+  if (!known) return;
   const snapshot = K.api.snapshot();
   bridge.emit('save', { snapshot });
 }
@@ -380,7 +426,9 @@ K.on((ev, action) => {
   if (action.id === 'coach') {
     lastAction = action.id;
     $('bubble').setAttribute('data-ga-confirmed', action.id);
+    hud(); // the question is back in the bubble
     $('bubble').classList.remove('pulse'); void $('bubble').offsetWidth; $('bubble').classList.add('pulse');
+    if (view.land && !K.S.over) land();
     return;
   }
   lastAction = action.id;
@@ -395,7 +443,7 @@ K.on((ev, action) => {
 });
 
 function press(target) {
-  if (target.closest('[data-ga-restart]')) { acted = true; lastAction = ''; K.api.reset(K.S.seed + 1); store(); return; }
+  if (target.closest('[data-ga-restart]')) { acted = true; lastAction = ''; K.api.reset(K.S.seed + 1); K.S.mute = muted; store(); return; }
   const b = target.closest('[data-ga-action]');
   if (b) act(b.dataset.gaAction);
 }
@@ -410,7 +458,7 @@ document.addEventListener('pointerup', (e) => {
   press(f.el);
 });
 document.addEventListener('click', (e) => { if (performance.now() - tappedAt > 700) press(e.target); });
-$('mute').addEventListener('click', () => syncMute(!muted));
+$('mute').addEventListener('click', () => { syncMute(!muted); chosenMute = muted; K.S.mute = muted; store(); });
 function syncMute(value) {
   muted = value;
   $('mute').setAttribute('aria-pressed', String(muted));
@@ -421,11 +469,16 @@ K.api.structureWitness = () => { const seed = K.S.seed, H = window.GAKernel(R); 
 K.api.reset(Number(params.get('seed')) || 1 + Math.floor(Math.random() * 900));
 
 bridge.on('init', (p) => {
-  syncMute(!!p.muted);
+  hostMuted = !!p.muted;
   nickname = R.cleanNickname(p.profile?.nickname);
-  if (!(p.savedSnapshot && !acted && load(p.savedSnapshot))) hud();
+  const loaded = p.savedSnapshot && !acted && load(p.savedSnapshot);
+  known = true;
+  const own = chosenMute ?? !!K.S.mute; // what the child chose, now or in the saved game
+  syncMute(hostMuted || own);
+  K.S.mute = own;
+  if (!loaded) hud();
 });
-bridge.on('set_muted', (p) => syncMute(!!p.muted));
+bridge.on('set_muted', (p) => { if (!!p.muted === hostMuted) return; hostMuted = !!p.muted; syncMute(hostMuted); K.S.mute = hostMuted; });
 bridge.on('pause', () => store());
 
 new ResizeObserver(() => { if (hall.sync()) follow(); }).observe($('world'));

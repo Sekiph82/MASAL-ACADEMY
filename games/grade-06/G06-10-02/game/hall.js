@@ -264,10 +264,14 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     if (id === 'bag') { const bag = solid(new THREE.CapsuleGeometry(0.34, 0.8, 4, 14), 0x2e9e57, 0, 0.34, 0); bag.rotation.z = Math.PI / 2; solid(new THREE.TorusGeometry(0.24, 0.05, 8, 20, Math.PI), 0x14213d, 0, 0.66, 0); }
     else if (id === 'water') { for (const [px, pz, r] of [[0, 0, 0.75], [0.6, 0.25, 0.4], [-0.55, -0.2, 0.35]]) { const m = add(new THREE.CircleGeometry(r, 28), new THREE.MeshStandardMaterial({ color: 0x4fb6ff, roughness: 0.05, metalness: 0.5, transparent: true, opacity: 0.85 }), px, 0.015 + r * 0.004, pz, g); m.rotation.x = -Math.PI / 2; } }
     else if (id === 'bottle') { solid(new THREE.CylinderGeometry(0.14, 0.14, 0.62, 14), 0x35b6c9, 0, 0.31, 0); solid(new THREE.CylinderGeometry(0.07, 0.07, 0.14, 10), 0xffffff, 0, 0.69, 0); }
-    else if (id === 'table') { solid(new THREE.BoxGeometry(2.4, 0.12, 0.9), 0x8a5a2e, 0, 0.95, 0); solid(new THREE.BoxGeometry(2.3, 0.85, 0.08), 0x2f6fbf, 0, 0.47, 0.38); solid(new THREE.BoxGeometry(0.9, 0.5, 0.2), 0x14213d, 0, 1.27, 0); solid(new THREE.BoxGeometry(0.3, 0.22, 0.04), 0xffd447, -0.2, 1.28, 0.12); solid(new THREE.BoxGeometry(0.3, 0.22, 0.04), 0xffd447, 0.2, 1.28, 0.12); }
+    else if (id === 'table') {
+      const map = canvasTexture(512, 96, (c, w, h) => { c.fillStyle = '#ffd447'; c.fillRect(0, 0, w, h); c.fillStyle = '#14213d'; c.font = '800 66px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('SKOR MASASI', w / 2, h / 2 + 4); });
+      add(new THREE.PlaneGeometry(2.3, 0.44), new THREE.MeshBasicMaterial({ map, transparent: true }), 0, 0.56, 0.44, g);
+      solid(new THREE.BoxGeometry(2.4, 0.12, 0.9), 0x8a5a2e, 0, 0.95, 0); solid(new THREE.BoxGeometry(2.3, 0.85, 0.08), 0x2f6fbf, 0, 0.47, 0.38); solid(new THREE.BoxGeometry(0.9, 0.5, 0.2), 0x14213d, 0, 1.27, 0); solid(new THREE.BoxGeometry(0.3, 0.22, 0.04), 0xffd447, -0.2, 1.28, 0.12); solid(new THREE.BoxGeometry(0.3, 0.22, 0.04), 0xffd447, 0.2, 1.28, 0.12); }
     else solid(new THREE.BoxGeometry(2.2, 0.02, 0.34), 0x1f6fe0, 0, 0.02, 0); // a taped team line: harmless
   }
-  function setMarks({ spots = [], mark = [], things = [] }) {
+  const RINGS = [0xfff27a, 0x8fe3ff, 0xffb3d1]; // floor rings of one question differ by colour and letter
+  function setMarks({ spots = [], mark = [], things = [], pick = null }) {
     marks.traverse((o) => { if (o.isMesh) { o.geometry.dispose(); if (o.material.transparent) o.material.dispose(); } });
     marks.clear();
     for (const s of spots) {
@@ -279,7 +283,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
         face(new THREE.CircleGeometry(0.17, 28), 0xfff27a, 12.77); face(new THREE.RingGeometry(0.17, 0.225, 28), 0x14213d, 12.76); face(new THREE.CircleGeometry(0.05, 16), 0x14213d, 12.755);
         continue;
       }
-      flat(new THREE.CircleGeometry(0.85, 36), 0xfff27a, 0.6, w.x, w.z); flat(new THREE.RingGeometry(0.85, 1.02, 36), 0x14213d, 0.9, w.x, w.z, 0.024);
+      flat(new THREE.CircleGeometry(0.85, 36), RINGS[s.ring ?? 0], 0.75, w.x, w.z); flat(new THREE.RingGeometry(0.85, 1.02, 36), 0x14213d, 0.9, w.x, w.z, 0.024);
     }
     if (mark.length === 1) { const w = toWorld(mark[0]); flat(new THREE.RingGeometry(0.7, 1, 36), 0xffd447, 1, w.x, w.z, 0.03); }
     if (mark.length === 2) {
@@ -287,6 +291,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       for (let d = 0.4; d < len; d += 0.8) flat(new THREE.CircleGeometry(0.2, 16), 0xffd447, 1, a.x + (b.x - a.x) * d / len, a.z + (b.z - a.z) * d / len, 0.03);
     }
     for (const t of things) { const w = toWorld(t); thing(t.id, w.x, w.z); }
+    if (pick) { const w = toWorld(pick); flat(new THREE.RingGeometry(1.05, 1.4, 40), 0xffa21a, 1, w.x, w.z, 0.04); }
     extra = [...spots.filter((s) => !s.board), ...mark, ...things].map((p) => toWorld(p));
     frameCamera();
   }
@@ -311,6 +316,8 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       cam.wantPos.set(attack * 8.0, 3.7, side * 3.6); cam.wantLook.set(attack * 12.4, 3.1, side * 0.4); return;
     }
     const near = pose?.type === 'near';
+    // A low view, so that faces are seen.
+    const view = pose?.low ? (x, z, d, pos, look) => { pos.set(x, d * 0.36, z + d * 0.92); look.set(x, 1, z); } : fromCoach;
     // A close-up must show whoever is to be touched or dragged; otherwise everybody is shown.
     const wanted = near ? must.map((id) => players.get(id)).filter((p) => p?.root.visible) : [];
     const shown = wanted.length || (near && extra.length) ? wanted : [...players.values()].filter((p) => p.root.visible);
@@ -325,11 +332,11 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       let d = pose.d ?? (pose.wide ? 16 : 11);
       probe.copy(camera);
       for (; d < 110; d += 0.5) {
-        fromCoach(w.x, w.z, d, probe.position, cam.wantLook);
+        view(w.x, w.z, d, probe.position, cam.wantLook);
         probe.lookAt(cam.wantLook); probe.updateMatrixWorld();
         if (tall.every((p) => { const n = p.clone().project(probe); return Math.abs(n.x) < edge && n.y > -0.92 && n.y < 0.9; })) break;
       }
-      fromCoach(w.x, w.z, d, cam.wantPos, cam.wantLook);
+      view(w.x, w.z, d, cam.wantPos, cam.wantLook);
       return;
     }
     const tall = points.flatMap((p) => [V(p.x - 0.55, 0, p.z + 0.3), V(p.x + 0.55, 0, p.z + 0.3), V(p.x, 1.6 * KID * 1.15 + 0.5, p.z)]);
@@ -358,6 +365,24 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   const listeners = [];
   let waiting = [];
   const settled = () => !flight && [...players.values()].every((p) => !p.goal);
+  // Both feet in the air, then one touches the floor, then the other; a ring flashes where each one lands.
+  const thud = new THREE.Mesh(new THREE.RingGeometry(0.16, 0.34, 24), new THREE.MeshBasicMaterial({ color: 0xffa21a, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide }));
+  thud.rotation.x = -Math.PI / 2; thud.visible = false; thud.renderOrder = 9; scene.add(thud);
+  function landStep(p, dt) {
+    const L = p.land; L.t += dt;
+    const ramp = (at) => Math.max(0, Math.min(1, 1 - (L.t - at) / 0.25)); // 1 = in the air
+    const one = ramp(0.7), two = ramp(1.7);
+    p.kid.lift(L.first === 'l' ? one : two, L.first === 'l' ? two : one);
+    p.root.position.y = 0.55 * one;
+    const down = L.t >= 1.95 ? 2 : L.t >= 0.95 ? 1 : 0;
+    if (down > L.down) {
+      L.down = down;
+      const foot = p.kid.foot(V(0, 0, 0), (down === 1) === (L.first === 'l'));
+      thud.position.set(foot.x, 0.05, foot.z); thud.visible = true; L.flash = L.t; heard?.('bounce');
+    }
+    if (thud.visible) { const age = L.t - L.flash; thud.scale.setScalar(1 + age * 2); if (age > 0.6) thud.visible = false; }
+    if (L.t > 2.6 || reducedMotion) { p.kid.lift(0, 0); thud.visible = false; p.land = null; L.done(); }
+  }
   function step(dt, elapsed = dt) {
     clock.t += dt;
     // The farther the camera, the larger the ball is drawn, so that it stays about a finger nail wide.
@@ -378,6 +403,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       }
       p.root.position.y = p.jump > 0 ? Math.sin(Math.min(1, p.jump) * Math.PI) * 0.7 : 0;
       p.jump = Math.max(0, p.jump - dt * 1.6);
+      if (p.land) landStep(p, dt);
       p.kid.update(dt, reducedMotion);
     }
     for (const kid of extras) kid.update(dt, false);
@@ -441,7 +467,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
 
   return {
     setLanes, placeLane, setMarks,
-    hideAll() { for (const p of players.values()) { p.root.visible = false; p.goal = null; } holder = null; flight = null; waiting = []; },
+    hideAll() { for (const p of players.values()) { p.root.visible = false; p.goal = null; if (p.land) { p.kid.lift(0, 0); p.land.done(); p.land = null; } } thud.visible = false; holder = null; flight = null; waiting = []; },
     // Bring camera and children to their places at once, so overlay buttons can be laid out straight away.
     sync() { if (!resize()) return false; first = true; step(0); camera.updateMatrixWorld(); return true; },
     onFrame: (f) => listeners.push(f),
@@ -454,7 +480,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     position: (id) => (players.get(id)?.root.visible ? players.get(id).root.position : null),
     foot: (id, side) => players.get(id)?.kid.foot(V(0, 0, 0), side === 'l') ?? null,
     // list: [{ id, number, team, at: {x,y} on the rules board, pose, face: id | {x,y} }]
-    place(list, { snap = false, holder: who = null, reach = false, hoop = 1, showHoop = false, view = null, focus = [] } = {}) {
+    place(list, { snap = false, holder: who = null, air = null, reach = false, hoop = 1, showHoop = false, view = null, focus = [] } = {}) {
       if (hoop !== attack) { attack = hoop; snap = true; }
       wide = showHoop; pose = view; both = false; must = focus;
       for (const item of list) {
@@ -468,7 +494,8 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       }
       if (snap) { flight = null; waiting = []; }
       if (who !== undefined && !flight) holder = who;
-      ball.visible = !!who;
+      ball.visible = !!who || !!air;
+      if (air && !flight) { const w = toWorld(air); ball.position.set(w.x, air.h, w.z); }
       frameCamera();
       if (snap) first = true;
     },
@@ -509,6 +536,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       await new Promise((resolve) => { flight = { from: rim.clone(), to: () => V(side * 12.4, 0.3, 0.4), k: 0, time: 0.55, arc: 0 }; waiting.push(resolve); });
     },
     jump(id) { const p = players.get(id); if (p) p.jump = 1; },
+    land(id, first) { const p = players.get(id); return p ? new Promise((done) => { p.land = { t: 0, down: 0, flash: 0, first, done }; }) : Promise.resolve(); },
     // A badly aimed shot: up to the wrong place on the board, then down.
     async miss(id, at, height) {
       const p = players.get(id), w = toWorld(at), hit = V(attack * 12.7, height, w.z);

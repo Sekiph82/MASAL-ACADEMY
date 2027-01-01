@@ -226,7 +226,7 @@ const POSES = {
   // Düşüş: bir diz yerde, gövde öne eğik, iki el öne uzanır; uzuvlar birbirine geçmez.
   trip: () => ({ hipY: 0.36, hip: 0.5, torso: 0.45, headX: -0.55, tL: [-0.5, 0.12], kL: 2.0, tR: [-1.5, -0.14], kR: 1.3, aL: [-1.5, 0.3], aR: [-1.5, -0.3], eL: -0.1, eR: -0.1 }),
   lie: () => ({ hipY: 0.17, hip: -1.5, headX: 0.1, tL: [0, 0.14], tR: [0, -0.14], aL: [0, 0.5], aR: [0, -0.5] }),
-  sad: () => ({ torso: 0.18, headX: 0.5, aL: [-0.35, -0.05], aR: [-0.35, 0.05], eL: -0.5, eR: -0.5 }),
+  sad: () => ({ torso: 0.14, headX: 0.72, aL: [0.15, 0.04], aR: [0.15, -0.04], eL: -0.02, eR: -0.02 }),
   open: () => ({ aL: [-0.9, 0.9], aR: [-0.9, -0.9], eL: -0.4, eR: -0.4 }),
   push: () => ({ torso: 0.25, tL: [-0.5, 0], kL: 0.5, tR: [0.4, 0], kR: 0.4, aL: [-1.55, 0.1], aR: [-1.55, -0.1], eL: -0.05, eR: -0.05 }),
   dizzy: (t) => ({ torso: Math.sin(t * 2) * 0.16, headX: 0.25, headY: Math.sin(t * 1.4) * 0.3, aR: [-1.7, 0.4], eR: -2.3 }),
@@ -241,7 +241,8 @@ const POSES = {
   cheer: (t) => ({ aL: [-0.2, 2.5 + Math.sin(t * 6) * 0.2], aR: [-0.2, -2.5 - Math.sin(t * 6) * 0.2], eL: -0.2, eR: -0.2 }),
   wave: (t) => ({ aR: [-0.2, -2.5 + Math.sin(t * 7) * 0.3], eR: -0.5 }),
   // Bent forward, hands on knees: catching a breath.
-  tired: () => ({ hipY: 0.55, torso: 0.75, headX: 0.3, tL: [-0.55, 0.08], kL: 0.7, tR: [-0.55, -0.08], kR: 0.7, aL: [-0.95, 0.1], aR: [-0.95, -0.1], eL: -0.05, eR: -0.05 }),
+  // Hands on the knees, back bent, the face lifted to breathe: seen from the front as "out of breath".
+  tired: (t) => ({ hipY: 0.5, torso: 0.7 + Math.sin(t * 4) * 0.07, headX: -0.55, tL: [-0.75, 0.28], kL: 0.95, tR: [-0.75, -0.28], kR: 0.95, aL: [-1.0, 0.12], aR: [-1.0, -0.12], eL: -0.05, eR: -0.05 }),
   // The same dribble with the other hand.
   dribbleLeft: () => ({ torso: 0.16, tR: [-0.55, 0], kR: 0.55, tL: [0.4, 0], kL: 0.75, aR: [0.5, -0.35], aL: [-0.6, 0.35], eL: -0.9, eR: -0.9 }),
   // The ball held still in both hands.
@@ -342,6 +343,7 @@ export function makeKid(o) {
 
   const cur = JSON.parse(JSON.stringify(BASE));
   let stance = 0; // feet apart, so that each can be pointed at
+  let upL = 0, upR = 0; // a foot off the floor: knee bent, heel up
   let name = 'idle', clock = Math.random() * 6, shownFace = '';
   const setFace = () => {
     let k = FACE[name] ?? 'calm';
@@ -352,7 +354,7 @@ export function makeKid(o) {
   const apply = () => {
     hips.position.y = cur.hipY; hips.rotation.x = cur.hip; torso.rotation.x = cur.torso; head.rotation.set(cur.headX, cur.headY, 0);
     sL.rotation.set(cur.aL[0], 0, cur.aL[1]); sR.rotation.set(cur.aR[0], 0, cur.aR[1]); eL.rotation.x = cur.eL; eR.rotation.x = cur.eR;
-    tL.rotation.set(cur.tL[0], 0, cur.tL[1] + stance); tR.rotation.set(cur.tR[0], 0, cur.tR[1] - stance); kL.rotation.x = cur.kL; kR.rotation.x = cur.kR;
+    tL.rotation.set(cur.tL[0] - 0.35 * upL, 0, cur.tL[1] + stance); tR.rotation.set(cur.tR[0] - 0.35 * upR, 0, cur.tR[1] - stance); kL.rotation.x = cur.kL + 1.5 * upL; kR.rotation.x = cur.kR + 1.5 * upR;
   };
   return {
     root,
@@ -363,6 +365,7 @@ export function makeKid(o) {
     // Frees what only this child owns: its shapes and its face. The body and number materials are shared.
     dispose() { root.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); faceMap.dispose(); face.material.dispose(); },
     stance(v) { stance = v; },
+    lift(l, r) { upL = l; upR = r; },
     foot(v, left = false) { const k = left ? kL : kR; k.updateWorldMatrix(true, false); return k.localToWorld(v.set(0, -0.315, 0.045)); },
     update(dt, snap = false) {
       clock += dt;

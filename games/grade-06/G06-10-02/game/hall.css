@@ -1,7 +1,7 @@
 /* The sports hall fills the screen; score above, the coach below, nothing printed over the court. */
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#14213d;color:#14213d;font-family:system-ui,"Segoe UI",sans-serif}
-#game{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;touch-action:none}
+#game{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;touch-action:none}
 button{font-family:inherit;cursor:pointer}
 button[hidden]{display:none!important}
 #top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 14px;background:#14213d;color:#fff}
@@ -11,7 +11,8 @@ button[hidden]{display:none!important}
 #score{display:flex;align-items:center;gap:14px;padding:2px 20px;border:3px solid #6b7fb3;border-radius:16px;font-weight:800;font-size:20px;white-space:nowrap}
 #score b{color:#ffd447;font-size:32px;font-variant-numeric:tabular-nums}
 #score em{font-style:normal;font-size:18px;color:#cfe0ff}
-#goal{margin:0;padding:6px 16px;border-radius:14px;background:#fff;color:#14213d;font-weight:800;font-size:22px;white-space:nowrap}
+#goal{margin:0;padding:4px 12px;border-radius:14px;background:#fff;color:#14213d;font-weight:800;font-size:20px;line-height:1.2;text-align:center;flex:0 1 auto;min-width:0}
+.brand,#score,#mute{flex:none}
 #tools{position:absolute;right:12px;top:10px;z-index:4;display:flex;gap:10px}
 #tools .tool{box-shadow:0 4px 0 #c9b489}
 .tool{min-height:52px;padding:0 14px;border:0;border-radius:14px;background:#fff;color:#14213d;font-weight:800;font-size:18px;white-space:nowrap}
@@ -25,6 +26,7 @@ button[hidden]{display:none!important}
 .hit.spot.named{border-radius:18px;font-size:19px;background:#fffef2}
 .hit.spot.board{border-width:3px;border-color:#fff;box-shadow:0 0 0 2px #14213d}
 .hit.spot.named.foot{border:4px solid #14213d;background:#fff27a}
+.hit.spot[data-mark]:not([data-mark=''])::after{content:attr(data-mark);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#14213d;color:#fff;font-size:18px}
 .hit.spot.slot{border-radius:10px;border-color:transparent}
 .hit.thing.hoop{border:4px dashed #fff;border-radius:50%}
 .grip{position:absolute;left:0;top:0;z-index:3;touch-action:none;cursor:grab;border-radius:22px;border:3px dashed #fff;box-shadow:0 0 0 2px #14213d}
@@ -49,7 +51,9 @@ button[hidden]{display:none!important}
 .tag.next{background:#ffd447;color:#14213d;outline:3px solid #14213d}
 #dock{display:flex;align-items:center;gap:12px;padding:10px 14px;height:128px;background:#2f6fbf}
 #coach-face{flex:none;width:96px;height:96px;border-radius:50%;border:5px solid #fff;background:#bfe3ff}
-#bubble{flex:1 1 0;min-width:0;margin:0;align-self:stretch;display:flex;align-items:center;padding:8px 18px;border-radius:22px;border:5px solid #fff;background:#fff;font-weight:700;font-size:22px;line-height:1.3;overflow:auto}
+#bubble{flex:1 1 0;min-width:0;margin:0;align-self:stretch;display:flex;align-items:center;padding:8px 18px;border-radius:22px;border:5px solid #fff;background:#fff;font-weight:700;font-size:22px;line-height:1.3;overflow:auto;flex-direction:column;align-items:flex-start;justify-content:safe center}
+#ask{font-weight:800;color:#123f8c}
+#say[hidden],#ask[hidden]{display:none}
 #bubble[data-tone="success"]{border-color:#3fae5a}#bubble[data-tone="error"]{border-color:#e4572e}
 #bubble.pulse{animation:pulse .5s}
 @keyframes pulse{50%{transform:scale(1.02)}}
@@ -58,7 +62,7 @@ button[hidden]{display:none!important}
 #acts button{min-height:60px;min-width:180px;padding:0 20px;border:0;border-radius:18px;background:#1d6b3a;color:#fff;font-weight:800;font-size:20px;box-shadow:0 5px 0 #0e3d20}
 #acts button.main{background:#ffd447;color:#14213d;box-shadow:0 5px 0 #a8850e;min-width:220px;font-size:24px}
 @media (max-width:1100px){#goal{display:none}}
-@media (max-width:1330px){#goal{font-size:19px;padding:5px 10px}}
+@media (max-width:1330px){#goal{font-size:17px;padding:4px 8px}}
 @media (max-height:620px){#dock{height:104px;padding:6px 10px}#coach-face{width:70px;height:70px}#bubble{font-size:18px;line-height:1.25;padding:4px 12px}#acts button{min-height:50px;min-width:150px;font-size:18px;padding:0 14px}.brand h1{font-size:19px}}
 /* Narrow screens (split screen, upright tablet): the coach's words get a taller place. */
 @media (max-width:900px) and (min-height:621px){#dock{height:172px;gap:8px;padding:8px}#coach-face{width:62px;height:62px;border-width:3px}#bubble{font-size:19px;line-height:1.25;padding:6px 12px}}
@@ -67,7 +71,7 @@ button[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 body.showing #hits, body.showing #acts { visibility: hidden; }
 #score.other b,#score.other span{display:none}
-#ourhoop{position:absolute;left:0;top:0;z-index:1;width:140px;text-align:center;padding:2px 0;border-radius:12px;background:#1f6fe0;border:2px solid #fff;color:#fff;font-weight:800;font-size:18px;pointer-events:none}
+#ourhoop{position:absolute;left:0;top:0;z-index:1;white-space:nowrap;text-align:center;padding:2px 10px;border-radius:12px;background:#1f6fe0;border:2px solid #fff;color:#fff;font-weight:800;font-size:18px;pointer-events:none}
 #ourhoop[hidden]{display:none}
 #pop{position:absolute;left:50%;top:76px;transform:translateX(-50%);z-index:4;padding:4px 22px;border-radius:16px;border:4px solid #fff;background:#1f6fe0;color:#fff;font-weight:800;font-size:28px;pointer-events:none;white-space:nowrap}
 #pop.rival{background:#c4351f}

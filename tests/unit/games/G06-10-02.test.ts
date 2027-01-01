@@ -33,7 +33,7 @@ function createSolver() {
   return function solve(level: number, task: string, view: any): string[] {
     const players: any[] = view.players, rivals: any[] = view.rivals, options: string[] = view.options;
     const P = (id: string) => players.find((p) => p.id === id);
-    if (task !== key) { key = task; tapped = []; start = new Map(players.map((p) => [p.id, { x: p.x, y: p.y }])); }
+    if (task !== key) { key = task; tapped = []; start = new Map([...players, ...rivals].map((p) => [p.id, { x: p.x, y: p.y }])); }
     const carrier = view.ball ? P(view.ball) ?? rivals.find((r) => r.id === view.ball) : null;
     const clear = (a: Pt, b: Pt) => rivals.every((r) => toLine(r, a, b) >= 42);
     const free = (s: Pt) => rivals.every((r) => gap(r, s) >= 58);
@@ -107,7 +107,7 @@ function createSolver() {
       }
       case 'foot': {
         // The foot that touched the floor first stays; the other one may step.
-        const first = view.say.includes('önce sol') ? 'l' : 'r', asked = view.say.includes('sabit');
+        const first = view.say.includes('Önce sol') ? 'l' : 'r', asked = /sabit/i.test(view.say);
         return pick(spots.filter((s) => (s.foot === first) === asked));
       }
       case 'turn': return pick([spots.reduce((a, b) => (gap(a, nearest(rivals, a)) > gap(b, nearest(rivals, b)) ? a : b))]);
@@ -116,6 +116,8 @@ function createSolver() {
         return [touching ? 'b-foul' : 'b-play'];
       }
       case 'who': return [`r-${nearest(rivals, P('p2')).id}`];
+      // The rival who left their own player: not the one already on the ball at the start, now far from where they stood.
+      case 'helper': return rivals.filter((r) => r.id !== 'r1' && gap(r, start.get(r.id)!) > 40).map((r) => `r-${r.id}`);
       case 'care': return ['p-p2'];
       case 'boxout': return [`r-${nearest(rivals, P(view.who)).id}`];
       case 'loose': return [`p-${nearest(players.filter((p) => p.id !== 'p4'), view.mark[0]).id}`];
@@ -518,6 +520,165 @@ describe('Basketbol Koçu', () => {
     expect(checked).toBeGreaterThan(3);
   });
 
+  // ---- what the coach says is true in the picture ------------------------------------------
+  const HAND_GOAL = 450 + 20 / 0.0335;
+  const inArea = (q: Pt) => Math.hypot((HAND_GOAL - q.x) * 0.0335, Math.max(0, Math.abs(q.y - 280) * 0.032 - 1.5)) < 6;
+  const onLine = (rivals: any[], a: Pt, b: Pt) => rivals.filter((r) => toLine(r, a, b) < R.PASS_R);
+  const beside = (rivals: any[], q: Pt) => rivals.filter((r) => gap(r, q) < R.PRESS_R);
+  // Every reachable question of every level in twelve layouts, every wrong option of it.
+  function everyQuestion(visit: (s: any, view: any, li: number) => void) {
+    for (let si = 0; si < R.STEPS.length; si += 1) for (let v = 0; v < 12; v += 1) {
+      const s = start(si, v);
+      let guard = 0;
+      while (!s.over && guard++ < 60) { visit(s, R.view(s), R.STEPS[si].li); tap(s, good(s)); }
+    }
+  }
+
+  it('L08: the direct pass to 15 is closed by a rival on the line, is refused, and is never accepted after a repair', () => {
+    const si = R.STEPS.findIndex((x: any) => x.li === 7);
+    for (let v = 0; v < 12; v += 1) {
+      const first = start(si, v), view = R.view(first);
+      const p = (id: string) => view.players.find((q: any) => q.id === id);
+      expect(Math.min(...view.rivals.map((r: any) => toLine(r, p('p1'), p('p5')))), `v${v}`).toBeLessThan(10);
+      expect(view.say).toContain('Doğrudan pası hangi rakip keser');
+      while (first.picks.length < 1) tap(first, good(first));
+      expect(R.view(first).options).toContain('p-p5');
+      expect(R.goodActions(first).has('p-p5'), `v${v}`).toBe(false);
+      const after = tap(clone(first), 'p-p5');
+      expect(after.msg.tone).toBe('error');
+      expect(after.picks).toEqual(first.picks);
+      // a save of an earlier build that took the direct pass: the pass is taken back
+      for (const ver of [5, 6]) {
+        const old = R.migrate({ ...clone(first), ver, picks: [...first.picks, 'p-p5'] });
+        R.repair(old);
+        expect(old.picks).toEqual(first.picks);
+        expect(R.goodActions(old).has('p-p5')).toBe(false);
+      }
+    }
+  });
+
+  it('every reason that names a pass line, a rival beside a spot or the goal area is true on the court', () => {
+    let checked = 0;
+    everyQuestion((s, view) => {
+      const all = [...view.players, ...view.rivals];
+      for (const id of view.options) {
+        if (R.goodActions(s).has(id)) continue;
+        const said = tap(clone(s), id).msg.text as string, where = `${R.level(s).id} v${s.v} ${id}: ${said}`;
+        const target = id.startsWith('s-') ? view.spots.find((q: any) => `s-${q.id}` === id) : all.find((q: any) => id.slice(2) === q.id);
+        const from = view.players.find((q: any) => q.id === view.ball) ?? view.players.find((q: any) => `p-${q.id}` === view.actors[0]);
+        const named = /^(\d+) numara.*(yolun üstünde|pasın yolunda|yolu tutuyor|yolu var)/.exec(said);
+        if (/pas(ın)? yol(un)?u?(n üstünde|nda)\b|yolun üstünde rakip|giden yolda rakip|bu pasın yolunda/.test(said) && id[0] !== 's') {
+          expect(onLine(view.rivals, from, target).length, where).toBeGreaterThan(0);
+          if (named) expect(onLine(view.rivals, from, target).map((r: any) => r.number), where).toContain(named[1]);
+          checked += 1;
+        }
+        if (/o yolu tutuyor/.test(said)) {
+          const holds = view.rivals.filter((r: any) => gap(r, target) < R.PRESS_R || toLine(r, from, target) < R.PASS_R);
+          expect(holds.map((r: any) => r.number), where).toContain(said.split(' ')[0]);
+          checked += 1;
+        }
+        if (/dibinde|yanında rakip|Orada rakip|numara bekliyor/.test(said)) { expect(beside(view.rivals, target).length + view.rivals.filter((r: any) => gap(r, target) < R.FREE_GAP_DRAW).length, where).toBeGreaterThan(0); checked += 1; }
+        if (/kale alanı/.test(said)) { expect(inArea(target), where).toBe(true); checked += 1; }
+        if (/pas yolunda rakip var/.test(said) && view.sport === 'hand' && id[0] === 's') { expect(onLine(view.rivals, from, target).length, where).toBeGreaterThan(0); checked += 1; }
+        if (/Rakibe döndün/.test(said)) expect(gap(target, nearest(view.rivals, target)), where).toBeLessThan(gap(from, nearest(view.rivals, from)) + 1);
+        if (/potadan uzak/.test(said)) expect(target.x, where).toBeLessThanOrEqual(560);
+        if (/Çizginin içi 2 sayı/.test(said)) expect(Math.hypot((850 - target.x) * 0.0335, (target.y - 280) * 0.032), where).toBeLessThan(6.75);
+      }
+      // and every accepted pass really has a free line
+      if (['pass', 'kick'].includes(view.kind)) for (const id of R.goodActions(s) as Set<string>) {
+        const from = view.players.find((q: any) => q.id === view.ball), to = view.players.find((q: any) => `p-${q.id}` === id);
+        if (to) expect(onLine(view.rivals, from, to), `${R.level(s).id} v${s.v} ${id}`).toHaveLength(0);
+      }
+    });
+    expect(checked).toBeGreaterThan(300);
+  });
+
+  it('what the question itself states is on the court: who moved, who is beside whom, which side the rival took', () => {
+    const last = new Map<string, number>();
+    everyQuestion((s, view, li) => {
+      const say = view.say as string, P = (id: string) => view.players.find((p: any) => p.id === id), where = `L${li + 1} v${s.v} t${s.t}: ${say}`;
+      if (li === 2 && view.kind === 'hand') {
+        const side = Math.sign(view.rivals[0].y - P('p1').y), key = `${s.si}.${s.v}.${s.t}`;
+        if (/yine aynı yanında/.test(say)) expect(side, where).toBe(last.get(key));
+        if (/öbür yanına geçti/.test(say)) expect(side, where).not.toBe(last.get(key));
+        last.set(key, side);
+      }
+      if (li === 11 && view.kind === 'collapse' && s.picks.length === 2) {
+        const two = [...view.rivals].sort((a: any, b: any) => gap(a, P('p3')) - gap(b, P('p3')));
+        expect(new Set(view.options.filter((o: string) => R.goodActions(s).has(o))), where).toEqual(new Set(two.slice(0, 2).map((r: any) => `r-${r.id}`)));
+        expect(gap(two[1], P('p3')), where).toBeLessThan(90);
+        expect(gap(two[2], P('p3')) - gap(two[1], P('p3')), where).toBeGreaterThan(25);
+      }
+      if (li === 15 && view.kind === 'loose') {
+        const mark = view.mark[0], order = view.players.filter((p: any) => p.id !== 'p4').map((p: any) => gap(p, mark)).sort((a: number, b: number) => a - b);
+        expect(order[1]! - order[0]!, where).toBeGreaterThan(35); // "the nearest" can be seen
+        expect(view.air, where).not.toBeNull();
+      }
+      if (li === 12 && s.picks.length > 0) expect(say).toContain('yer değiştirdi');
+    });
+  });
+
+  it('the coach never says more than about twenty-five words, and the question stays with the reason', () => {
+    const words = (t: string) => t.split(/\s+/u).filter(Boolean).length;
+    let most = 0, where = '';
+    const count = (s: any) => { const b = R.bubble(s), n = words(b.text) + words(b.ask); if (n > most) { most = n; where = `${R.level(s).id} ${b.text} / ${b.ask}`; } return b; };
+    for (let si = 0; si < R.STEPS.length; si += 1) for (let v = 0; v < 4; v += 1) {
+      const s = R.init(1);
+      Object.assign(s, { si, v });
+      tap(s, 'start');
+      let guard = 0;
+      while (!s.over && guard++ < 60) {
+        count(s);
+        if (s.demo === null && !s.wait) {
+          for (const id of R.view(s).options.filter((o: string) => !R.goodActions(s).has(o))) {
+            const slip = tap(clone(s), id), b = count(slip);
+            expect(b.ask, `${R.level(s).id} ${id}`).not.toBe('');
+            if (R.STEPS[si].li === 16) expect(b.ask).toContain('“');
+            const again = tap(clone(slip), 'coach'); // "Koç, tekrar" brings the whole question back
+            expect(R.bubble(again).ask).toBe(R.view(s).say);
+          }
+          count(tap(clone(s), 'hint'));
+        }
+        tap(s, good(s));
+      }
+      count(s);
+    }
+    expect(most, where).toBeLessThanOrEqual(28);
+  });
+
+  it('the demonstration performs on the court exactly what the coach says, and shows the scene the words are about', () => {
+    for (let si = 0; si < R.STEPS.length; si += 1) for (let v = 0; v < 6; v += 1) {
+      const s = R.init(1);
+      Object.assign(s, { si, v });
+      tap(s, 'start');
+      if (s.demo === null) continue;
+      tap(s, 'b-demo');
+      while (s.demo !== null) {
+        const view = R.view(s), where = `${R.level(s).id} v${v} step ${s.demo}: ${s.msg.text}`;
+        expect(view.chosen, where).toBeTruthy();
+        expect(s.msg.text.startsWith('Koç: '), where).toBe(true);
+        const number = /(\d+) numara/.exec(s.msg.text)?.[1];
+        const all = [...view.players, ...view.rivals];
+        if (number && /^[pr]-/.test(view.chosen)) expect(all.find((p: any) => p.id === view.chosen.slice(2)).number, where).toBe(number);
+        if (/çömelmişti/.test(s.msg.text)) expect(view.rivals[0].pose, where).toBe('crouch');
+        if (/Kollar yukarıdaydı/.test(s.msg.text)) expect(view.rivals[0].pose, where).toBe('cheer');
+        if (/Arada kimse yoktu/.test(s.msg.text)) expect(view.rivals[0].y, where).toBeLessThan(200);
+        if (R.STEPS[si].li === 6) expect(view.throws.type, where).toBe('passto');
+        tap(s, 'b-demo');
+      }
+    }
+  });
+
+  it('levels are numbered in the order they are played, and the sound choice opens again with the save', () => {
+    const shown: number[] = [];
+    for (const step of R.STEPS) if (shown.at(-1) !== R.number(step.li)) shown.push(R.number(step.li));
+    expect(shown).toEqual(Array.from({ length: 21 }, (_, i) => i + 1));
+    const s = tap(R.init(1), 'start');
+    s.mute = true;
+    expect(R.restorable(clone(s))).toBe(true);
+    expect(R.migrate({ ...clone(s), ver: 6, mute: undefined }).ver).toBe(7);
+  });
+
   // The badge stacking once restarted for ever: a rounded gap of 33.99999 was "nearer than 34" again and again.
   it('number badges are stacked in bounded time, apart and on screen, for 3-10 badges at any height', () => {
     let seed = 7;
@@ -545,7 +706,7 @@ describe('Basketbol Koçu', () => {
     const seen = new Set<string>();
     for (let v = 0; v < 4; v += 1) {
       const s = start(si, v), say = R.view(s).say as string;
-      seen.add(`${say.includes('sabit') ? 'stays' : 'steps'} ${good(s)} ${say.includes('önce sol') ? 'first-left' : 'first-right'}`);
+      seen.add(`${/sabit/i.test(say) ? 'stays' : 'steps'} ${good(s)} ${say.includes('Önce sol') ? 'first-left' : 'first-right'}`);
     }
     expect([...seen].map((x) => x.split(' ')[0]).filter((x) => x === 'stays')).toHaveLength(2);
     expect(new Set([...seen].map((x) => x.split(' ')[1]))).toEqual(new Set(['s-a', 's-b']));
