@@ -379,3 +379,13 @@ describe('G06-01-24 küçük adım: ikinci yanlıştan sonra tek parçalık soru
     step(S); expect(S.mini).toBeNull(); expect(R.stepOf(S).head).toBe(ask);
   });
 });
+
+describe('G06-01-24 dosyalar', () => {
+  it('oyunun bütün betikleri sözdizimi olarak geçerli (tarayıcı modülü olarak)', async () => {
+    const { spawnSync } = await import('node:child_process');
+    for (const f of ['main.js', ...readdirSync(join(dir, 'js')).map((x) => `js/${x}`)]) {
+      const r = spawnSync(process.execPath, ['--input-type=module', '--check'], { input: readFileSync(join(dir, f), 'utf8'), encoding: 'utf8' });
+      expect(r.status, `${f}: ${r.stderr.slice(0, 200)}`).toBe(0);
+    }
+  });
+});
