@@ -57,6 +57,8 @@ export function GamePlayer({ game, muted, startLevelId = null, onExit, onComplet
       onReject: (r) => console.warn('[masal-sdk] reddedildi:', r),
     });
     let learnerId: string | null = null;
+    // Kayıt oyuna verilmeden gelen 'save' boş açılış durumudur; yazılırsa gerçek ilerlemeyi siler.
+    let restored = false;
     h.on('ready', () => {
       void (async () => {
         let savedSnapshot: unknown = null;
@@ -72,11 +74,12 @@ export function GamePlayer({ game, muted, startLevelId = null, onExit, onComplet
         }
         setReady(true);
         h.send('init', { locale: 'tr', muted, savedSnapshot, startLevelId: startLevelId && /^[\w-]{1,64}$/.test(startLevelId) ? startLevelId : null, ...(profile ? { profile } : {}) });
+        restored = true;
       })();
     });
     // Çevrimdışı otomatik kayıt: oyun ilerlemesi ve denemeler cihazda (IndexedDB) tutulur.
     h.on('save', (p) => {
-      saving.current = getStore().then((db) => db.saveGame(game.id, p.snapshot)).catch((e) => console.warn('[masal] kayıt hatası', e));
+      if (restored) saving.current = getStore().then((db) => db.saveGame(game.id, p.snapshot)).catch((e) => console.warn('[masal] kayıt hatası', e));
       const waiters = saveWaiters.current.splice(0);
       waiters.forEach((fn) => fn());
     });
