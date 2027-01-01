@@ -1031,7 +1031,7 @@ function spotList(q) {
   if (m && s.hold !== null) add('put', up(m.p, 1.5), { w: 130, h: 130, aria: 'Küpü canavara ver' });
   return out;
 }
-let spotKey = '', camAt = {};
+let spotKey = '', camAt = {}, firstSpots = 0; // açılışta yanlış basılacak eski bir düğme yoktur: ilk saniyelerde bekletme olmaz
 const stillAt = new Map();
 /** Küçük adımın cevapları da dünyada durur: çocuğun başının üstünde üç sayı bloğu. */
 function miniSpots() { const at = new V3(H.pos.x, H.pos.y + 2.4, H.pos.z); return K.S.mini.options.map((text, i) => ({ id: `mini-${i}`, at, on: true, w: 104, h: 66, dx: (i - 1) * 122, dy: 0, cls: `num b${i}`, text, aria: `Küçük adımın cevabı: ${text}` })); }
@@ -1055,9 +1055,9 @@ function spotsUpdate() {
   // yaklaşan canavarın dokunma alanı küplerinkine binmez: küpün üstüne çekilir
   for (const m of placed) if (m.o.id.startsWith('meet-')) for (const t of placed) if (t.o.id.startsWith('take-') && Math.abs(m.x - t.x) < (m.o.w + t.o.w) / 2 && Math.abs(m.y - t.y) < (m.o.h + t.o.h) / 2) m.y = t.y - (m.o.h + t.o.h) / 2 - 2;
   // kayan düğmeye dokunma sayılmaz: düğme yerinde tutulur; yeri (ya da kamera) değiştiyse kısa süre dokunulmaz, komşuya basılmaz
-  const now = performance.now(), cam = G.view.cam.position; if (!camAt.p) camAt = { p: cam.clone(), t: -1e9 }; else if (camAt.p.distanceTo(cam) > 0.12) camAt = { p: cam.clone(), t: now };
+  const now = performance.now(), cam = G.view.cam.position; firstSpots ||= now; if (!camAt.p) camAt = { p: cam.clone(), t: -1e9 }; else if (camAt.p.distanceTo(cam) > 0.12) camAt = { p: cam.clone(), t: now };
   placed.forEach((p, i) => { const e = box_.children[i]; let r = stillAt.get(p.o.id); if (!r || Math.abs(p.x - r.x) > 6 || Math.abs(p.y - r.y) > 6) stillAt.set(p.o.id, r = { x: p.x, y: p.y, t: r ? now : -1e9 });
-    const dead = !p.o.id.startsWith('meet-') && (now - camAt.t < 400 || (p.o.id !== 'put' && now - r.t < 400)); if (dead !== e.classList.contains('moving')) e.classList.toggle('moving', dead);
+    const dead = now - firstSpots > 1500 && !p.o.id.startsWith('meet-') && (now - camAt.t < 400 || (p.o.id !== 'put' && now - r.t < 400)); if (dead !== e.classList.contains('moving')) e.classList.toggle('moving', dead);
     const x = Math.round(r.x), y = Math.round(r.y); if (e.style.left !== `${x}px` || e.style.top !== `${y}px`) { e.style.left = `${x}px`; e.style.top = `${y}px`; } /* küçük kamera kıpırtısında düğme yerinde durur */ });
 }
 
