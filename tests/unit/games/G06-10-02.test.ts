@@ -45,6 +45,8 @@ function createSolver() {
         if (level === 8) {
           const reaches = (from: any, seen: string[]): boolean => from.id === 'p5' || players.some((q) => !seen.includes(q.id) && clear(from, q) && reaches(q, [...seen, q.id]));
           open = open.filter((p) => options.includes(`p-${p.id}`) && reaches(p, ['p1', view.ball, p.id]));
+        } else if (view.say.includes('Rakipsiz')) {
+          open = open.filter(free);
         } else if (level !== 14 && level !== 1) {
           // The team-mate who has just moved for the pass (for the long pass: the one far up the court).
           const ran = level === 16 ? open.filter((p) => p.id === 'p4') : open.filter(moved);
@@ -90,7 +92,6 @@ function createSolver() {
         if (!rivals.some((r) => gap(r, carrier) < 100)) return ['s-go'];
         return mates().filter((p) => clear(carrier, p) && gap(p, nearest(rivals, p)) >= 90).map((p) => `p-${p.id}`);
       }
-      case 'finish': return ['h-hoop'];
       case 'free': return players.filter((p) => gap(p, nearest(rivals, p)) > 130).map((p) => `p-${p.id}`);
       case 'collapse': {
         const two = [...rivals].sort((a, b) => gap(a, P('p3')) - gap(b, P('p3'))).slice(0, 2).map((r) => `r-${r.id}`);
@@ -102,7 +103,7 @@ function createSolver() {
         const off = (s: Pt) => toLine(s, carrier, hoop) + (gap(s, hoop) > gap(carrier, hoop) ? 1000 : 0);
         return pick([spots.reduce((a, b) => (off(a) < off(b) ? a : b))]);
       }
-      case 'foot': { const first = view.say.includes('önce sol') ? 'Sol' : 'Sağ'; return pick(spots.filter((s) => !s.label.startsWith(first))); }
+      case 'foot': { const first = view.say.includes('önce sol') ? 'Sol' : 'Sağ'; return pick(spots.filter((s) => s.label.endsWith('ayak') && !s.label.startsWith(first))); }
       case 'turn': return pick([spots.reduce((a, b) => (gap(a, nearest(rivals, a)) > gap(b, nearest(rivals, b)) ? a : b))]);
       case 'ref': {
         const touching = gap(rivals[0], P('p2')) < 45 && ['push', 'hug'].includes(rivals[0].pose);
@@ -141,9 +142,10 @@ function createSolver() {
       case 'last': {
         const needThree = view.say.includes('3 sayı');
         const outside = (s: Pt) => Math.hypot((850 - s.x) * 0.0335, (s.y - 280) * 0.032) > 6.75;
-        return pick(spots.filter((s) => free(s) && (!needThree || outside(s))));
+        const near = (s: Pt) => Math.hypot((850 - s.x) * 0.0335, (s.y - 280) * 0.032) < 8;
+        return pick(spots.filter((s) => free(s) && (needThree ? outside(s) : near(s))));
       }
-      default: return [`unknown kind ${view.kind}`];
+      default: return view.options.join() === 'next' ? ['next'] : [`unknown kind ${view.kind}`];
     }
   };
 }
@@ -288,7 +290,7 @@ describe('Basketbol Koçu', () => {
     expect(R.migrate(null)).toBeNull();
   });
 
-  it('a save of the two review builds opens with its finished levels and the score of the table, at every place', () => {
+  it('a save of the three review builds opens with its finished levels and the score of the table, at every place', () => {
     for (let si = 0; si < 27; si += 1) {
       const two = { game: 'G06-10-02', ver: 2, si, v: 0, t: 0, picks: [], us: 10, them: 8, completed: { 'G06-10-02-L01': ['guided'], 'G06-10-02-L07': ['guided', 'independent'] } };
       const old = R.migrate(two);
@@ -298,6 +300,7 @@ describe('Basketbol Koçu', () => {
       const s = { ...old };
       tap(s, 'start');
       expect(playStep(s).over).toBe(true);
+      expect(R.restorable(R.migrate({ ...two, ver: 4 }))).toBe(true);
       const three = R.migrate({ ...two, ver: 3 });
       expect(R.restorable(three)).toBe(true);
       const t = { ...three };
@@ -308,9 +311,9 @@ describe('Basketbol Koçu', () => {
 
   it('the rival scores by its own attacks: a mistake never adds to their score', () => {
     for (let si = 0; si < R.STEPS.length; si += 1) {
-      const s = start(si, 0);
+      const s = start(si, 0), them = s.them;
       const wrong = R.view(s).options.find((o: string) => !R.goodActions(s).has(o));
-      if (wrong) { tap(s, wrong); expect(s.them).toBe(0); }
+      if (wrong) { tap(s, wrong); expect(s.them).toBe(them); }
     }
   });
 
@@ -338,7 +341,7 @@ describe('Basketbol Koçu', () => {
         const step = s.si;
         tap(s, id);
         if (s.fx?.type === 'basket' && s.fx.n === s.seq) {
-          if (s.fx.ours) { expect([2, 3, 5]).toContain(s.fx.ours); shown[0]! += s.fx.ours; }
+          if (s.fx.ours) { expect([1, 2, 3, 5]).toContain(s.fx.ours); shown[0]! += s.fx.ours; }
           if (s.fx.theirs) { expect([2, 3]).toContain(s.fx.theirs); shown[1]! += s.fx.theirs; }
         }
         expect([s.us, s.them], `step ${step}`).toEqual(shown);
@@ -349,11 +352,11 @@ describe('Basketbol Koçu', () => {
           last = { period: view.period, seconds, us: s.us, them: s.them };
         }
       }
-      expect([s.us, s.them]).toEqual([35, 33]);
+      expect([s.us, s.them]).toEqual([38, 36]);
     }
     const end = R.BOARD[R.LAST_MATCH];
     expect(end.clock).toBe('0:40');
-    expect(R.scoreBefore(R.LAST_MATCH)).toEqual([30, 33]);
+    expect(R.scoreBefore(R.LAST_MATCH)).toEqual([33, 33]);
   });
 
   it('free throw: the shooter is named and on the line, our players never take the places that are the rivals\'', () => {

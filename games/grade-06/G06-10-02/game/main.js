@@ -69,6 +69,10 @@ function placeHall(list, snap) {
     face: view.front || p.front ? { x: p.x, y: 4000 } : p.team === 'rival' && holder && holder !== p.id ? at(holder) : undefined,
   })), { holder, snap, reach: view.reach ? (fast ? R.FREE_GAP_DRAW : R.PRESS_R) : false, hoop: view.hoop, showHoop: view.wideHoop || fast, view: view.cam });
 }
+// While ERA's basket is shown the board still has the old score and no answer is taken.
+let held = 0, shownFx = 0, popTimer = 0;
+const setShowing = (on) => document.body.classList.toggle('showing', on);
+const showing = () => document.body.classList.contains('showing');
 function draw(action) {
   const S = K.S;
   view = R.view(S);
@@ -77,7 +81,7 @@ function draw(action) {
   const snap = key !== shownKey || !action;
   const passed = !snap && shownBall && view.ball && shownBall !== view.ball;
   token += 1; clearTimeout(later);
-  $('pop').hidden = true;
+  $('pop').hidden = true; clearTimeout(popTimer); held = 0; setShowing(false);
   if (snap) hall.hideAll();
   shownKey = key; shownBall = view.ball;
   hall.setMarks(S.over || !S.started ? { things: view.things } : view);
@@ -102,23 +106,28 @@ function draw(action) {
     if (passed) void hall.throwBall(view.ball, { time: 0.55, arc: 0.9 });
     if (fx?.type === 'miss') { const mine = token; void hall.miss(view.ball, fx, fx.h).then(() => { if (mine === token && view.ball) void hall.throwBall(view.ball, { time: 0.6 }); }); }
     if (fx?.type === 'whistle') hall.whistle();
-    if (fx?.type === 'basket') showBaskets(fx);
+    if (fx?.type === 'ftmiss') {
+      const mine = token, ours = view.players[0].id;
+      void hall.miss(view.ball, { x: 850, y: 285 }, 3.2).then(() => { if (mine === token) void hall.throwBall(ours, { time: 0.6 }); });
+    }
   }
+  if (action && S.fx?.type === 'basket' && S.fx.n !== shownFx) { shownFx = S.fx.n; showBaskets(S.fx); }
   hall.cheer(S.finished);
 }
-// Every point on the scoreboard is a basket the child sees: ours, then theirs at the other end.
+// Every point on the scoreboard is a basket the child sees. ERA's basket is the moment: the ball through the net,
+// the team and the crowd cheer, then the board changes. Yıldızlar's points are told quietly before our attack.
 function showBaskets({ ours, theirs }) {
   const mine = token, pop = (text, side) => { const el = $('pop'); el.textContent = text; el.className = side; el.hidden = false; };
-  const scorer = view.ball ?? view.players[0]?.id, rival = view.rivals.find((p) => !p.keeper)?.id;
+  if (theirs) { pop(`Yıldızlar +${theirs}`, 'rival'); popTimer = setTimeout(() => { $('pop').hidden = true; }, 3500); }
+  if (!ours) return;
+  const scorer = view.ball ?? view.players[0]?.id;
+  held = ours; setShowing(true);
+  const done = () => { if (mine === token) { held = 0; setShowing(false); hud(); } };
+  const failsafe = setTimeout(done, 9000); // a hidden tab draws no frames
   void hall.settle().then(async () => {
     if (mine !== token) return;
-    // ours: a number = points just scored; 0 = they were already shot; undefined = a practice shot, nothing counts.
-    if (ours !== 0) await hall.shoot(scorer, { points: ours || 2 });
-    if (mine !== token) return;
-    if (ours) { pop(`ERA +${ours}`, 'ours'); crowd(2.4, true); }
-    if (!theirs) return;
-    await hall.shoot(rival, { points: theirs, side: -hall.attack() });
-    if (mine === token) pop(`Yıldızlar +${theirs}`, 'rival');
+    await hall.shoot(scorer, { points: ours, onScore: () => { if (mine !== token) return; held = 0; pop(`ERA +${ours}`, 'ours'); crowd(2.4, true); hud(); } });
+    clearTimeout(failsafe); done();
   });
 }
 const mirrorY = (p) => (view.mirror ? { ...p, y: 560 - p.y } : p);
@@ -197,7 +206,7 @@ function follow() {
     let chip = chips.get(p.id);
     if (!chip) { chip = document.createElement('span'); chip.setAttribute('aria-hidden', 'true'); chip.textContent = p.number; chips.set(p.id, chip); $('hits').append(chip); }
     chip.hidden = false; used.add(p.id); chip.textContent = p.number;
-    const head = hall.project(at.x, 2.45, at.z), feet = hall.project(at.x, 0, at.z);
+    const head = hall.project(at.x, 2.45 * hall.boost(), at.z), feet = hall.project(at.x, 0, at.z);
     chip.className = `tag ${ours ? 'ours' : 'rival'}${p.id === view.who ? ' next' : ''}`;
     // A player outside the close-up has no tag.
     if (head.x < 24 || head.x > $('world').clientWidth - 24 || head.y < 4 || head.y > $('world').clientHeight) chip.hidden = true;
@@ -209,19 +218,6 @@ function follow() {
     }
   }
   for (const [id, chip] of chips) if (!used.has(id)) chip.hidden = true;
-  // Number tags never cover each other: the higher one on screen steps further up.
-  tags.sort((a, b) => b.y - a.y);
-  tags.forEach((t, i) => {
-    for (let j = 0; j < i; j += 1) if (Math.abs(tags[j].x - t.x) < 44 && Math.abs(tags[j].y - t.y) < 34) { t.y = tags[j].y - 34; j = -1; }
-  });
-  // A badge stays on screen and out from under the two help buttons.
-  const width = $('world').clientWidth, height = $('world').clientHeight;
-  tags.forEach((t, i) => {
-    t.x = Math.min(width - 22, Math.max(22, t.x)); t.y = Math.min(height - 32, Math.max(2, t.y));
-    if (t.x > width - 340 && t.y < 76) t.y = 78;
-    for (let j = 0; j < i; j += 1) if (Math.abs(tags[j].x - t.x) < 40 && Math.abs(tags[j].y - t.y) < 30) { t.x += t.x < tags[j].x ? -44 : 44; j = -1; }
-    t.chip.style.transform = `translate(${Math.round(t.x - 19)}px, ${Math.round(t.y)}px)`;
-  });
   view.spots.forEach((s, i) => {
     const id = `s-${s.id}`;
     if (!live.has(id)) return;
@@ -235,14 +231,14 @@ function follow() {
     }
     if (s.board) { // the target dots on the backboard
       const w = toWorld(s), c = hall.project(12.77 * view.hoop, s.h, w.z);
-      areas.push({ el: node(id, 'spot board', `Panoda ${i + 1}. nokta`), x: c.x, y: c.y, w: 64, h: 64 });
+      areas.push({ el: node(id, 'spot board', `Panoda ${i + 1}. nokta`), x: c.x, y: c.y, w: 50, h: 50 });
       return;
     }
     const c = ground(s), side = ground({ x: s.x + 30, y: s.y });
     const size = Math.max(64, Math.min(150, Math.abs(side.x - c.x) * 2));
-    const el = node(id, s.label ? 'spot named' : 'spot', s.label || `Sahadaki yer ${i + 1}`);
+    const el = node(id, s.label ? 'spot named' : s.slot !== undefined ? 'spot slot' : 'spot', s.label || `Sahadaki yer ${i + 1}`);
     el.textContent = s.label || '';
-    areas.push({ el, x: c.x, y: c.y, w: s.label ? Math.max(size, 158) : size, h: Math.max(56, size * 0.7) });
+    areas.push({ el, x: c.x, y: c.y, w: s.label ? Math.max(96, s.label.length * 12 + 28) : size, h: s.label ? 60 : Math.max(56, size * 0.7) });
   });
   for (const t of view.things) {
     const id = `h-${t.id}`;
@@ -251,12 +247,31 @@ function follow() {
     areas.push({ el: node(id, 'thing', { bag: 'Top çantası', water: 'Yerdeki su', bottle: 'Kenardaki matara', line: 'Takım çizgisi bandı', table: 'Skor masası', teacher: 'Koç' }[t.id]), x: c.x, y: t.id === 'teacher' ? Math.max(62, c.y - 50) : c.y - 14, w: 96, h: t.id === 'teacher' ? 112 : 76 });
   }
   if (live.has('h-hoop')) { const c = hall.project(12.4 * hall.attack(), 3.05, 0); areas.push({ el: node('h-hoop', 'thing hoop', 'Pota'), x: c.x, y: Math.max(c.y, 118), w: 110, h: 100 }); }
+  // Number tags never cover each other: the higher one on screen steps further up.
+  tags.sort((a, b) => b.y - a.y);
+  tags.forEach((t, i) => {
+    for (let j = 0; j < i; j += 1) if (Math.abs(tags[j].x - t.x) < 44 && Math.abs(tags[j].y - t.y) < 34) { t.y = tags[j].y - 34; j = -1; }
+  });
+  // A badge stays on screen and out from under the two help buttons.
+  const width = $('world').clientWidth, height = $('world').clientHeight;
+  // Cards with words (and the word in a lane) are kept clear: a badge under one steps above it.
+  const cards = areas.filter((a) => a.el.textContent).map((a) => (a.el.className.includes('lane') ? { x: a.x, y: a.y, w: 120, h: 34 } : a));
+  tags.forEach((t, i) => {
+    for (const c of cards) if (Math.abs(c.x - t.x) < c.w / 2 + 20 && t.y + 30 > c.y - c.h / 2 && t.y < c.y + c.h / 2) t.y = c.y - c.h / 2 - 33;
+    t.x = Math.min(width - 22, Math.max(22, t.x)); t.y = Math.min(height - 32, Math.max(2, t.y));
+    if (t.x > width - 340 && t.y < 76) t.y = 78;
+    // always the same way, so that a badge between two others cannot be pushed to and fro for ever
+    let way = 0;
+    for (let j = 0; j < i; j += 1) if (Math.abs(tags[j].x - t.x) < 40 && Math.abs(tags[j].y - t.y) < 30) { way ||= t.x < tags[j].x ? -1 : 1; t.x += way * 44; j = -1; }
+    t.chip.style.transform = `translate(${Math.round(t.x - 19)}px, ${Math.round(t.y)}px)`;
+  });
+  ourHoop();
   // The one who acts: drag from here (the child, or the ball in the child's hands) to the answer.
   const grips = K.S.started && !K.S.over && !K.S.finished ? view.actors : [];
   for (const actor of grips) {
     const at = hall.position(actor.slice(2));
     if (!at || live.has(actor)) continue;
-    const head = hall.project(at.x, 2.45, at.z), feet = hall.project(at.x, 0, at.z), h = Math.max(92, feet.y - head.y + 20);
+    const head = hall.project(at.x, 2.45 * hall.boost(), at.z), feet = hall.project(at.x, 0, at.z), h = Math.max(92, feet.y - head.y + 20);
     areas.push({ el: handle(actor), x: feet.x, y: (head.y + feet.y) / 2, w: Math.max(70, h * 0.62), h });
   }
   separate(areas);
@@ -277,6 +292,14 @@ function follow() {
   }
 }
 
+// As an attack opens, our basket is pointed at.
+function ourHoop() {
+  const el = $('ourhoop');
+  const c = hall.project(12.4 * hall.attack(), 3.9, 0), w = $('world').clientWidth;
+  el.hidden = !(K.S.started && !K.S.over && !K.S.finished && !K.S.picks.length && view.sport !== 'hand' && view.ball?.startsWith('p') && c.x > 20 && c.x < w - 20 && c.y > -20);
+  if (!el.hidden) el.style.transform = `translate(${Math.round(Math.min(w - 150, Math.max(10, c.x - 70)))}px, ${Math.round(Math.max(72, c.y - 34))}px)`;
+}
+
 // ---- bar, bubble and buttons
 function button(id, text, main) {
   const b = document.createElement('button');
@@ -285,7 +308,7 @@ function button(id, text, main) {
 }
 function hud() {
   const S = K.S, acts = $('acts');
-  $('ours').textContent = String(S.us); $('theirs').textContent = String(S.them);
+  $('ours').textContent = String(S.us - held); $('theirs').textContent = String(S.them);
   // Period and clock come from the match table in rules.js, so a reload shows the same ones.
   const ended = S.finished || (S.over && (S.si === R.LAST_MATCH || S.si === R.STEPS.length - 1));
   const half = ended ? 'MAÇ SONU' : view.sport === 'hand' ? 'HENTBOL MAÇI' : view.period;
@@ -296,10 +319,11 @@ function hud() {
   const list = [];
   if (S.finished) { const b = button('again-match', 'Maçı baştan oyna', true); delete b.dataset.gaAction; b.setAttribute('data-ga-restart', ''); list.push(b); }
   else if (!S.started) { const b = button('start', S.si ? 'Maça devam' : 'Maça başla', true); b.setAttribute('data-ga-prompt', 'start'); list.push(b); }
+  else if (S.wait) list.push(button('next', 'Devam ➜', true));
   else if (S.over) list.push(button('next', S.repeat ? 'Bir daha deneyelim' : S.si === R.STEPS.length - 1 ? 'Kutlamaya!' : 'Devam ➜', true));
   else for (const b of view.buttons) list.push(button(b.id, b.label));
   acts.replaceChildren(...list);
-  $('hint').hidden = !S.started || S.over || S.finished;
+  $('hint').hidden = !S.started || S.over || S.wait || S.finished;
   $('again').hidden = S.finished;
   if (S.started) {
     const n = R.view(S).tasks, left = S.demo !== null ? n : S.over ? 0 : S.queue.length;
@@ -329,6 +353,7 @@ function load(snapshot) {
 }
 let acceptedAt = -1000;
 function act(id) {
+  if (showing() && id !== 'coach') return; // the basket first
   // A second tap of the same finger must not count as an answer to the next question.
   if (id !== 'hint' && id !== 'coach' && performance.now() - acceptedAt < 450) return;
   acted = true;

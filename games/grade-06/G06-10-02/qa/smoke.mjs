@@ -105,6 +105,7 @@ while (moves < 300) {
   if (now.s.finished) break;
   if (now.s.si >= to) break;
   const key = `${now.level}-${now.s.si}-${now.s.t}-${now.s.picks.length}`;
+  await game().waitForFunction(() => !document.body.classList.contains('showing'), null, { timeout: 60000 }); // ERA's basket is watched first
   await page.waitForTimeout(700); // targets follow the children; judge them once they have arrived
   for (const bad of await layout(now.options)) problems.push(`${key}: ${bad}`);
   if (`${now.level}-${now.s.si}` !== seen) { seen = `${now.level}-${now.s.si}`; if (now.s.demo === 0) await shot(`${now.level}-teach`); }

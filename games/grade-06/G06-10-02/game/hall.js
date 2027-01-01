@@ -218,13 +218,16 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     kid.root.traverse((o) => { if (o.isMesh && o !== disc && o !== reach) o.userData.body = true; });
     shade(kid.root);
     scene.add(kid.root);
-    const p = { number, kid, root: kid.root, reach, team, goal: null, speed: 7, pose: 'ready', face: null, jump: 0 };
+    const p = { number, kid, root: kid.root, reach, reachSize: 1, team, goal: null, speed: 7, pose: 'ready', face: null, jump: 0 };
     players.set(id, p);
     return p;
   }
   const ballMap = canvasTexture(256, 128, (g) => { g.fillStyle = '#ee7b1d'; g.fillRect(0, 0, 256, 128); g.strokeStyle = '#3a1d08'; g.lineWidth = 4; for (const x of [0, 64, 128, 192]) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke(); } g.beginPath(); g.moveTo(0, 64); g.lineTo(256, 64); g.stroke(); });
   const ball = add(new THREE.SphereGeometry(0.26, 18, 12), new THREE.MeshStandardMaterial({ map: ballMap, roughness: 0.55 }), 0, 0.3, 0);
   ball.castShadow = true;
+  // A dark rim round the ball so that it shows on the orange floor from the coach's seat.
+  ball.add(new THREE.Mesh(new THREE.SphereGeometry(0.31, 18, 12), new THREE.MeshBasicMaterial({ color: 0x161a2e, side: THREE.BackSide })));
+  let ballSize = 1;
   const palm = V(0, 0, 0), other = V(0, 0, 0);
   let low = false, heard = null;
   let holder = null, flight = null, netSwing = 0, netSide = 1;
@@ -292,15 +295,22 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
 
   // ---- camera: as close as it can be with every player, spot and (when asked) the hoop on screen
   const cam = { pos: V(0, 13, 22), look: V(0, 1, -1), wantPos: V(0, 13, 22), wantLook: V(0, 1, -1) };
-  let attack = 1, first = true, extra = [], wide = false, pose = null, both = false;
+  let attack = 1, first = true, extra = [], wide = false, pose = null, both = false, boost = 1; // boost: children drawn larger when the camera is far
   const probe = new THREE.PerspectiveCamera();
   const fromCoach = (x, z, d, pos, look) => { pos.set(x, d * 0.72, z + d * 0.7); look.set(x, 1, z - 0.6); };
   function frameCamera() {
-    if (pose?.type === 'hoop') { cam.wantPos.set(attack * 9.2, 4.0, 2.3); cam.wantLook.set(attack * 12.7, 3.05, 0); return; }
+    const fov = pose?.type === 'hoop' ? 40 : 34; // a little wider for the shot, so that the shooter stays in view
+    if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    if (pose?.type === 'hoop' || pose?.type === 'near') boost = 1;
+    if (pose?.type === 'hoop') {
+      // From behind and above the shooter, on the side of the approach: shooter, square and rim in one view.
+      const side = Math.sign(players.get(holder)?.root.position.z || pose.side || 1);
+      cam.wantPos.set(attack * 8.0, 3.7, side * 3.6); cam.wantLook.set(attack * 12.4, 3.1, side * 0.4); return;
+    }
     if (pose?.type === 'near') { const w = toWorld(pose); fromCoach(w.x, w.z, pose.d ?? (pose.wide ? 16 : 11), cam.wantPos, cam.wantLook); return; }
     const points = [...players.values()].filter((p) => p.root.visible).map((p) => p.goal ?? p.root.position).concat(extra).map((p) => ({ x: p.x, z: p.z }));
     if (!points.length) return;
-    const tall = points.flatMap((p) => [V(p.x - 0.7, 0, p.z + 0.4), V(p.x + 0.7, 0, p.z + 0.4), V(p.x, 1.6 * KID + 0.6, p.z)]);
+    const tall = points.flatMap((p) => [V(p.x - 0.55, 0, p.z + 0.3), V(p.x + 0.55, 0, p.z + 0.3), V(p.x, 1.6 * KID * 1.15 + 0.5, p.z)]);
     if (handKit.visible) tall.push(V(attack * 20, 2.2, -1.6), V(attack * 20, 0, 1.6));
     else if (wide) tall.push(V(attack * 13, 3.9, 0), V(attack * 13, 0, 0));
     if (both) tall.push(V(-attack * 13, 3.9, 0), V(-attack * 13, 0, 0));
@@ -312,9 +322,10 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       fromCoach(x, z, d, probe.position, cam.wantLook);
       probe.lookAt(cam.wantLook); probe.updateMatrixWorld();
       // Room is left below for the choice buttons and above for the two help buttons.
-      if (tall.every((p) => { const n = p.clone().project(probe); return Math.abs(n.x) < 0.9 && n.y > -0.68 && n.y < 0.8; })) break;
+      if (tall.every((p) => { const n = p.clone().project(probe); return Math.abs(n.x) < 0.95 && n.y > -0.7 && n.y < 0.84; })) break;
     }
     fromCoach(x, z, d, cam.wantPos, cam.wantLook);
+    boost = Math.min(1.35, Math.max(1, d / 17));
   }
 
   // A soft dark patch under each child stands in for a second (shadow) rendering pass.
@@ -327,8 +338,12 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   const settled = () => !flight && [...players.values()].every((p) => !p.goal);
   function step(dt, elapsed = dt) {
     clock.t += dt;
+    // The farther the camera, the larger the ball is drawn, so that it stays about a finger nail wide.
+    ball.scale.setScalar(ballSize * Math.min(1.75, Math.max(1.15, camera.position.distanceTo(ball.position) / 17)));
     for (const p of players.values()) {
       if (!p.root.visible) continue;
+      p.root.scale.setScalar(KID * boost);
+      p.reach.scale.setScalar(p.reachSize / boost); // the pressing ring keeps its true size on the floor
       if (p.goal) {
         const dx = p.goal.x - p.root.position.x, dz = p.goal.z - p.root.position.z, d = Math.hypot(dx, dz);
         const move = Math.min(d, p.speed * dt);
@@ -411,7 +426,8 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     onSound: (f) => { heard = f; },
     busy: () => !settled(),
     attack: () => attack,
-    setSport(hand) { basketKit.visible = !hand; handKit.visible = hand; bench.position.z = hand ? -1.9 : 0; ball.scale.setScalar(hand ? 0.66 : 1); ball.material.color.set(hand ? 0x5aa9ff : 0xffffff); },
+    boost: () => boost,
+    setSport(hand) { basketKit.visible = !hand; handKit.visible = hand; bench.position.z = hand ? -1.9 : 0; ballSize = hand ? 0.66 : 1; ball.material.color.set(hand ? 0x5aa9ff : 0xffffff); },
     project(x, y, z) { const p = V(x, y, z).project(camera); return { x: (p.x + 1) / 2 * canvas.clientWidth, y: (1 - p.y) / 2 * canvas.clientHeight }; },
     position: (id) => (players.get(id)?.root.visible ? players.get(id).root.position : null),
     // list: [{ id, number, team, at: {x,y} on the rules board, pose, face: id | {x,y} }]
@@ -420,7 +436,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       wide = showHoop; pose = view; both = false;
       for (const item of list) {
         const p = ensure(item.id, item.number, item.team), to = toWorld(item.at);
-        p.root.visible = true; p.hand = item.hand || 0; p.pose = item.pose || 'ready'; p.reach.visible = !!reach && item.team === 'rival'; p.reach.scale.setScalar(typeof reach === 'number' ? reach / 90 : 1);
+        p.root.visible = true; p.hand = item.hand || 0; p.pose = item.pose || 'ready'; p.reach.visible = !!reach && item.team === 'rival'; p.reachSize = typeof reach === 'number' ? reach / 90 : 1;
         p.face = item.face ? toWorld(item.face) : { x: attack * 12.4, z: 0 };
         const far = Math.hypot(to.x - p.root.position.x, to.z - p.root.position.z);
         if (snap) { p.root.position.set(to.x, 0, to.z); p.goal = null; p.jump = 0; p.root.rotation.y = Math.atan2(p.face.x - to.x, p.face.z - to.z); }
@@ -445,7 +461,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     },
     // One basket for `side` (the basket we attack, or -side). The shooter first stands where that many points are
     // scored: inside the three-point arc for 2, outside it for 3.
-    async shoot(id, { points = 2, side = attack } = {}) {
+    async shoot(id, { points = 2, side = attack, onScore = null } = {}) {
       const p = players.get(id);
       if (!wide || pose || (side !== attack && !both)) { wide = true; pose = null; both = side !== attack; frameCamera(); }
       if (p?.root.visible) {
@@ -462,6 +478,10 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       ball.visible = true; holder = null; netSide = side;
       await new Promise((resolve) => { flight = { from, to: () => rim, k: 0, time: 0.85, arc: 2.1 }; waiting.push(resolve); });
       netSwing = 1; excitement = 4; heard?.('swish');
+      // The team cheers the basket.
+      for (const q of players.values()) if (q.team === 'ours' && q.root.visible) { q.pose = 'cheer'; q.jump = q === p ? q.jump : 0.6; }
+      coach.play('cheer'); setTimeout(() => coach.play('ready'), 2000);
+      onScore?.();
       await new Promise((resolve) => { flight = { from: rim.clone(), to: () => V(side * 12.4, 0.3, 0.4), k: 0, time: 0.55, arc: 0 }; waiting.push(resolve); });
     },
     jump(id) { const p = players.get(id); if (p) p.jump = 1; },
@@ -485,8 +505,12 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       const close = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
       close.position.set(-1.2, 2.65, -5.6); close.lookAt(-1.2, 2.48, -8.5);
       coach.update(1, true);
+      // Nobody on the court may stand between this little camera and the coach.
+      const between = [ball, ...[...players.values()].map((p) => p.root)].filter((o) => o.visible);
+      for (const o of between) o.visible = false;
       renderer.setSize(192, 192, false); renderer.render(scene, close);
       const url = canvas.toDataURL('image/png');
+      for (const o of between) o.visible = true;
       renderer.setSize(size.x || 300, size.y || 150, false);
       return url;
     },
