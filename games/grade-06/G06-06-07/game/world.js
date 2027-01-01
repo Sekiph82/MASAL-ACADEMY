@@ -170,11 +170,11 @@ export function house(parent, { x, z, ry = 0, w = 4.4, d = 3.6, h = 2.6, wall = 
   // Kapı: duvardan çıkan söve ve lento, kemer, iki tabla, eşik.
   box(0.92, 1.62, 0.08, mat(door, { map: T.wood }), 0, base + 0.81, d / 2 + 0.03, g);
   for (const sx of [-1, 1]) soft(0.14, 1.66, 0.24, 0.05, cream, sx * 0.53, base + 0.83, d / 2 + 0.06, g, 2);
-  const arch = mesh(new THREE.TorusGeometry(0.53, 0.08, 6, 14, Math.PI), cream, 0, base + 1.64, d / 2 + 0.1, g); arch.scale.y = 0.55;
+  const arch = mesh(new THREE.TorusGeometry(0.53, 0.08, 6, 14, Math.PI), cream, 0, base + 1.64, d / 2 + 0.1, g); arch.scale.y = 0.55; arch.castShadow = false;
   mesh(new THREE.CircleGeometry(0.47, 20, 0, Math.PI), mat(door, { map: T.wood }), 0, base + 1.62, d / 2 + 0.075, g, false).scale.y = 0.55;
   for (const py of [0.45, 1.18]) soft(0.6, 0.52, 0.05, 0.02, mat(new THREE.Color(door).multiplyScalar(1.18).getHex(), { map: T.wood }), 0, base + py, d / 2 + 0.085, g, 2);
   soft(1.34, 0.13, 0.42, 0.05, stone, 0, base + 0.065, d / 2 + 0.2, g, 2);
-  ball(0.06, mat(0xf2c85b, { metalness: 0.5, roughness: 0.3 }), 0.3, base + 0.84, d / 2 + 0.14, g, 10);
+  ball(0.06, mat(0xf2c85b, { metalness: 0.5, roughness: 0.3 }), 0.3, base + 0.84, d / 2 + 0.14, g, 8).castShadow = false;
   }
   const pane = (px, py, pz, turn) => {
     const q = group(px, pz, g, turn); q.position.y = py;
@@ -184,7 +184,7 @@ export function house(parent, { x, z, ry = 0, w = 4.4, d = 3.6, h = 2.6, wall = 
     box(0.78, 0.07, 0.12, mat(0xfdf6e6), 0, 0, 0, q); box(0.07, 0.78, 0.12, mat(0xfdf6e6), 0, 0, 0, q);
     for (const s of [-1, 1]) { soft(0.24, 0.92, 0.09, 0.03, mat(0x5f9e8f, { map: T.wood }), s * 0.64, 0, 0.04, q, 2); for (let k = -2; k <= 2; k++) box(0.18, 0.035, 0.03, mat(0x4b8274), s * 0.64, k * 0.16, 0.09, q); }
     soft(1.0, 0.18, 0.24, 0.05, mat(0x9a6a46), 0, -0.64, 0.12, q, 2);
-    for (let i = 0; i < 5; i++) ball(0.09, mat([0xef6a6a, 0xffd25c, 0xf59ac0][i % 3]), -0.36 + i * 0.18, -0.52, 0.15, q, 6);
+    for (let i = 0; i < 5; i++) ball(0.09, mat([0xef6a6a, 0xffd25c, 0xf59ac0][i % 3]), -0.36 + i * 0.18, -0.52, 0.15, q, 6).castShadow = false;
   };
   for (const s of [-1, 1]) { if (!bare) pane(s * (w / 2 - 0.85), base + 1.45, d / 2 + 0.03, 0); pane(s * (w / 2 + 0.03), base + 1.45, -0.2, s * Math.PI / 2); }
   if (sign) { const t = canvasTex(256, (c, S) => { c.fillStyle = '#7a4d2c'; c.fillRect(0, 0, S, S); c.fillStyle = '#fff3d6'; c.font = 'bold 62px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; sign.split(' ').forEach((word, i, a) => c.fillText(word, S / 2, S / 2 + (i - (a.length - 1) / 2) * 70)); }); mesh(new THREE.PlaneGeometry(1.3, 0.7), mat(0xffffff, { map: t }), 0, base + 2.2, d / 2 + 0.1, g); }
@@ -428,10 +428,10 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
   const blades = []; for (let i = 0; i < 5; i++) { const a = i * 1.2566 + (i % 2) * 0.4, dx = Math.cos(a), dz = Math.sin(a), lean = 0.05 + (i % 3) * 0.035, top = 0.1 - (i % 3) * 0.035; const p = [[dx * 0.015 - dz * 0.016, -0.14, dz * 0.015 + dx * 0.016], [dx * 0.015 + dz * 0.016, -0.14, dz * 0.015 - dx * 0.016], [dx * lean, top, dz * lean]]; blades.push(...p[0], ...p[1], ...p[2], ...p[0], ...p[2], ...p[1]); }
   const tuft = new THREE.BufferGeometry(); tuft.setAttribute('position', new THREE.Float32BufferAttribute(blades, 3)); tuft.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: blades.length / 3 }, () => [0, 1, 0]).flat(), 3));
   const roadside = (x, z) => roads.every(({ c, width }) => c.getSpacedPoints(60).every((q) => Math.hypot(q.x - x, q.z - z) > width / 2 + 0.1)) && plazas.every(([px, pz, r]) => Math.hypot(x - px, z - pz) > r + 0.05);
-  scatter(tuft, 0x55963c, 380, 0.17, 1.0, 1.6, 10, roadside);
-  scatter(tuft, 0x80b84c, 380, 0.14, 0.8, 1.35, 14, roadside);
+  scatter(tuft, 0x55963c, 340, 0.17, 1.0, 1.6, 10, roadside);
+  scatter(tuft, 0x80b84c, 340, 0.14, 0.8, 1.35, 14, roadside);
   {
-    const n = 450, im = new THREE.InstancedMesh(tuft, seeThrough(new THREE.MeshStandardMaterial({ color: 0x6fae48, roughness: 0.9 }), 'grass'), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0;
+    const n = 400, im = new THREE.InstancedMesh(tuft, seeThrough(new THREE.MeshStandardMaterial({ color: 0x6fae48, roughness: 0.9 }), 'grass'), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0;
     for (let i = 0; i < n * 2 && k < n; i++) { const { c, width } = roads[i % roads.length], u = rnd(), p = c.getPointAt(u), d = c.getTangentAt(u), off = (width / 2 + 0.14 + rnd() * rnd() * 0.7) * (rnd() < 0.5 ? -1 : 1), x = p.x - d.z * off, z = p.z + d.x * off; if (!clear(x, z) || !roadside(x, z)) continue; const s = 0.8 + rnd() * 0.7; q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); im.setMatrixAt(k++, m.compose(new THREE.Vector3(x, 0.14 * s, z), q, new THREE.Vector3(s, s, s))); }
     im.count = k; im.receiveShadow = true; root.add(im);
   }
@@ -439,7 +439,7 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
   for (const c of [0xfff4f0, 0xffd25c, 0xf59ac0, 0x9db4ff]) scatter(new THREE.IcosahedronGeometry(0.09, 0), c, 90, 0.14, 0.7, 1.3, 9);
   // Çalılar: yoldan, iş yerlerinden, komşuların durduğu yerden uzakta; içinden geçilmez.
   const roomy = (x, z) => clear(x, z) && !taken(x, z) && keepClear.every(([cx, cz]) => Math.hypot(x - cx, z - cz) > 9) && people.every(([px, pz]) => Math.hypot(x - px, z - pz) > 4) && roads.every(({ c }) => c.getSpacedPoints(40).every((q) => Math.hypot(q.x - x, q.z - z) > 3)) && plazas.every(([px, pz, r]) => Math.hypot(x - px, z - pz) > r + 2);
-  for (let i = 0, k = 0; i < 400 && k < 22; i++) { const x = (rnd() - 0.5) * 52, z = (rnd() - 0.5) * 52; if (!roomy(x, z)) continue; k++; block(x, z, 0.55); const c = i % 2 ? 0x56a046 : 0x6ab552; for (const [bx, by, bz, r] of [[0, 0.24, 0, 0.44], [0.34, 0.16, 0.08, 0.3], [-0.3, 0.17, -0.06, 0.32], [0.04, 0.16, 0.3, 0.28]]) { const o = mesh(farLeaf, leafMat(c), x + bx, by, z + bz, root); o.scale.set(r, r * 0.82, r); o.castShadow = false; } }
+  for (let i = 0, k = 0; i < 400 && k < 20; i++) { const x = (rnd() - 0.5) * 52, z = (rnd() - 0.5) * 52; if (!roomy(x, z)) continue; k++; block(x, z, 0.55); const c = i % 2 ? 0x56a046 : 0x6ab552; for (const [bx, by, bz, r] of [[0, 0.24, 0, 0.44], [0.34, 0.16, 0.08, 0.3], [-0.3, 0.17, -0.06, 0.32], [0.04, 0.16, 0.3, 0.28]]) { const o = mesh(farLeaf, leafMat(c), x + bx, by, z + bz, root); o.scale.set(r, r * 0.82, r); o.castShadow = false; } }
   // Bulutlar.
   const clouds = Array.from({ length: 7 }, (_, i) => { const c = group(-60 + i * 20, -60 - (i % 3) * 14, root); c.position.y = 14 + (i % 3) * 3; for (let k = 0; k < 4; k++) mesh(farLeaf, mat(0xffffff, { emissive: 0x8899aa }), k * 2 - 3, (k % 2) * 0.7, 0, c, false).scale.set(2, 1.3, 1.4); return c; });
 
