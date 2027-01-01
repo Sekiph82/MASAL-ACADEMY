@@ -177,7 +177,11 @@
   /** Kule kartındaki çubuk: hazır duran parça da kulenin boyudur; "Kalan" hep hedeften kule boyu çıkınca kalandır. */
   const towerBar = (st, bag, showLeft) => { const built = st.built || 0, total = built + st.want, now = built + value(st, bag), u = st.unit || 'cm'; return { pct: Math.min(100, (now / total) * 100), now: `Kulen: ${len(now, u)}${built ? ` (${len(built, u)} hazırdı)` : ''}`, left: `Kalan: ${showLeft ? len(Math.max(0, total - now), u) : 'sen hesapla'}` }; };
   /** Doğru cevaptan sonraki başlık: çarpımda çocuğun kurduğu işlem yazar (“60 → 60” boş bir satırdır). */
-  const flash = (st, chosen) => (st.product ? `${chosen.map((i) => st.items[i].v).join(' × ')} = ${st.want}` : `${st.head || ''} → ${show(st, st.want)}`);
+  const flash = (st, chosen) => {
+    if (st.product) return `${chosen.map((i) => st.items[i].v).join(' × ')} = ${st.want}`;
+    const h = st.head || '', v = show(st, st.want); // çıplak sayı kopuk kalır: neyin sayısı olduğu yazılır
+    return `${h} → ${/elma/.test(h) ? `${v} sepet` : /sepet$/.test(h) ? `her sepette ${v} meyve` : / sn/.test(h) ? `${v} kez` : v}`;
+  };
   const value2 = (st, bag) => (st.product ? bag.reduce((n, i) => n * st.items[i].v, bag.length ? 1 : 0) : value(st, bag));
   // ---- Türkçe ekler: sayının okunuşundaki son sözcüğe göre (40’ı, 42’yi, 56’yı, %20’si, 6’nın). ----
   const ONES = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], TENS = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
@@ -341,7 +345,7 @@
   /** Bir sorunun yöntemi: soru sırası (n) havuzdaki sayıları yeniden verir. */
   function method(q) {
     if (q.way === 'feed') { const [a, b] = (q.head.match(/\d+/g) || []).map(Number); if (q.product) return M_([`${q.want} ÷ 2 ile başla: bölünüyorsa 2 bir asal parçadır.`, 'Kalanı yine en küçük asala böl.', 'Şimdi sen: asal blokları canavara ver.']); if (q.tid === 'T06') { const [x, y] = q.times, upto = (n) => list(multiples(n, Math.floor(q.end / n))); return M_([`${x} sn’lik fener: ${upto(x)}`, `${y} sn’lik fener: ${upto(y)}`, 'Şimdi sen: iki listede de olanları say.']); } if (q.part === 2) return M_([`Bir sepete düşen elma: ${a0(q)} ÷ ${q.sets}.`, `Armut: ${b0(q)} ÷ ${q.sets}.`, 'Şimdi sen: ikisini topla.']); if (q.tid === 'T04') return M_([`${ek(a, 'gen')} bölenleri: ${list(divisors(a))}`, `${ek(b, 'gen')} bölenleri: ${list(divisors(b))}`, 'Şimdi sen: ortakların en büyüğünü ver.']); return M_([`${ek(a, 'gen')} katları: ${list(multiples(a))}`, `${ek(b, 'gen')} katları: ${list(multiples(b))}`, 'Şimdi sen: iki listede de olan ilk sayıyı ver.']); }
-    if (q.target === 'tower') return M_([`Hepsini aynı birime çevir: ${q.items.slice(0, 3).map((i) => `${i.label} = ${len(i.v, q.unit)}`).join(' · ')}`, `Hedef: ${q.goal}.`, 'Şimdi sen: blokları koy, “Kule tamam” de.']);
+    if (q.target === 'tower') return M_([`Hepsini aynı birime çevir: ${q.items.map((i) => [i.label, len(i.v, q.unit)]).filter(([a, b]) => a.split(' ')[1] !== b.split(' ')[1]).slice(0, 3).map((p) => p.join(' = ')).join(' · ')}`, `Hedef: ${q.goal}.`, 'Şimdi sen: blokları koy, “Kule tamam” de.']);
     return METHOD[q.tid]?.(q.n) || null;
   }
   /** İkinci yanlıştan sonra gerçekten küçük bir adım: sorunun tek parçası, kendi küçük sorusuyla. Sonra asıl soruya dönülür. */

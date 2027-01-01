@@ -517,6 +517,16 @@ describe('G06-01-24 ekrandaki söz ekrandaki şeyle aynıdır', () => {
     }
     expect(n).toBeGreaterThan(20);
   });
+  it('sepet ve fener sorularında başlıktaki sayının neyi saydığı yazılır', () => {
+    let n = 0;
+    for (const { id, s } of everyMonster() as any[]) if (id === 'T04' || id === 'T06') { expect(C.flash(s, s.solution || []), s.big).toMatch(/ (sepet|meyve|kez)$/); n++; }
+    expect(n).toBeGreaterThan(10);
+  });
+  it('kule yöntemindeki her çevirme gerçekten birim değiştirir (“60 cm = 60 cm” yazmaz)', () => {
+    let n = 0;
+    for (const id of C.STOPS.N.ids) for (let v = 0; v < 70; v++) for (const s of C.stop('N', id, v)) { const line: string = C.method(s).steps[0]; const pairs = [...line.matchAll(/([\d,]+ [a-z]+) = ([\d,]+ [a-z]+)/g)]; if (!line.startsWith('Hepsini')) continue; expect(pairs.length, line).toBeGreaterThan(0); for (const m of pairs) { expect(m[1].split(' ')[1], line).not.toBe(m[2].split(' ')[1]); expect(mm(m[1]), line).toBe(mm(m[2])); } n++; }
+    expect(n).toBeGreaterThan(50);
+  });
   it('yanlışta kaldırılan kule için neden, kaldırılan denemeyi anlattığını söyler', () => {
     let n = 0;
     for (const id of C.STOPS.N.ids) for (let v = 0; v < 70; v++) for (const s of C.stop('N', id, v)) for (const bag of [s.solution.slice(1), [...s.solution, 0]]) { const t = C.diagnose(id, 0, s, bag).text; if (!/Birimi/.test(t)) { expect(t, s.big).toMatch(/^Yaptığın kule /); n++; } }
