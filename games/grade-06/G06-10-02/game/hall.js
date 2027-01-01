@@ -325,7 +325,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
       if (tall.every((p) => { const n = p.clone().project(probe); return Math.abs(n.x) < 0.95 && n.y > -0.7 && n.y < 0.84; })) break;
     }
     fromCoach(x, z, d, cam.wantPos, cam.wantLook);
-    boost = Math.min(1.35, Math.max(1, d / 17));
+    boost = Math.min(1.25, Math.max(1, d / 18));
   }
 
   // A soft dark patch under each child stands in for a second (shadow) rendering pass.

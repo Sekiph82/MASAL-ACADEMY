@@ -274,6 +274,8 @@ function follow() {
     const head = hall.project(at.x, 2.45 * hall.boost(), at.z), feet = hall.project(at.x, 0, at.z), h = Math.max(92, feet.y - head.y + 20);
     areas.push({ el: handle(actor), x: feet.x, y: (head.y + feet.y) / 2, w: Math.max(70, h * 0.62), h });
   }
+  // An answer near the edge of a close view stays on the court, clear of the bubble below.
+  for (const a of areas) a.y = Math.min(a.y, height - a.h / 2 - 2);
   separate(areas);
   for (const a of areas) place(a.el, a);
   for (const [id, el] of nodes) el.hidden = !live.has(id);
