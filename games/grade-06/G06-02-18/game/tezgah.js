@@ -81,15 +81,17 @@ function rayBench(K) {
   const seg = [0, 1, 2].map(() => { const m = steel(); return { o: K.box(work, 1, 0.3, 0.34, m, 0, -0.52, 0.2), m }; });
   K.box(work, 0.7, 0.3, 0.34, steel(), X[2] + SPAN + 0.35, -0.52, 0.2);
   K.box(work, 0.4, 0.6, 0.8, K.M.stone, X[2] + SPAN + 1.1, -0.5, 0.2);
-  const suns = [0, 1, 2].map((i) => [0, 1, 2].map((n) => sun(work, X[i] + 0.45 + n * 0.42, 0.55)));
+  const suns = [0, 1, 2].map((i) => [0, 1, 2].map((n) => sun(work, X[i] + 0.45 + n * 0.42, 0.95)));
   const flag = [0, 1, 2].map(() => K.box(work, 0.07, 0.8, 0.42, K.M.mark, 0, -0.3, 0.2));
-  [0, 1, 2].forEach((i) => K.magnifier(work, X[i] + SPAN - 0.2, -0.52, 0.55, 0.48));
+  // Ek yeri işareti: boşluğu alttan gösteren sarı ok.
+  const joint = (parent, x, y, k = 1) => { const o = K.add(parent, new THREE.ConeGeometry(0.17 * k, 0.34 * k, 4), K.M.yellow, x, y, 0.95); o.castShadow = false; return o; };
+  [0, 1, 2].forEach((i) => joint(work, X[i] + SPAN - 0.2, -1.0));
   // Tek ek yeri: solda sabit uçlu parça, sağda komşu parça, aralarında boşluk.
   const demo = new THREE.Group(); g.add(demo);
   const grower = { m: steel() }; grower.o = K.box(demo, 1, 0.46, 0.5, grower.m, 0, -0.4, 0.2);
   K.box(demo, 0.4, 1, 0.8, K.M.dark, -3.2, -0.4, 0.2);
   const next = K.box(demo, 2.2, 0.46, 0.5, steel(), 0, -0.4, 0.2);
-  K.magnifier(demo, 0.9, -0.4, 0.75, 1.0);
+  const demoMark = joint(demo, 0.9, -1.12, 1.6);
   const demoSuns = [0, 1, 2].map((n) => sun(demo, -2.2 + n * 0.5, 0.65));
   const END = 1.5; // komşu parçanın başı
   let grow = 0, extra = 2, last = null;
@@ -97,7 +99,7 @@ function rayBench(K) {
     group: g,
     parts: () => ({ piece0: seg[0].o, piece1: seg[1].o, piece2: seg[2].o, demo: grower.o }),
     anchors: {
-      piece: (i) => V(X[i] + 0.95, 1.0, 0.2), joint: (i) => V(X[i] + SPAN - 0.25, -0.55, 0.6),
+      piece: (i) => V(X[i] + 0.95, 1.35, 0.2), joint: (i) => V(X[i] + SPAN - 0.25, -0.55, 0.6),
       gapMid: (i) => V(X[i] + SPAN - ((last?.gap[i] || 1) * U) / 2, -0.02, 0.6),
       demoFixed: () => V(-3.2, 0.35, 0.4), demoGap: () => V(END - 0.6, 0.15, 0.9), demoEnd: () => V(END - (last?.demoGap || 2) * UD, -0.4, 0.6), name: () => V(-1.2, -1.35, 0.9), ask: () => V(0, -1.3, 0.9),
     },
@@ -113,6 +115,7 @@ function rayBench(K) {
         const end = END - gapCm * UD + Math.min(extra, gapCm) * UD;
         grower.o.scale.x = end + 3; grower.o.position.x = (end - 3) / 2;
         next.position.x = END + 1.1;
+        demoMark.position.x = END - gapCm * UD / 2;
         const heat = Math.min(1, extra / 2);
         grower.m.color.setRGB(0.55 - heat * 0.2, 0.6 - heat * 0.45, 0.7 - heat * 0.6); grower.m.emissive.setRGB(0.5 * heat * heat, 0.08 * heat, 0);
         demoSuns.forEach((s, n) => { s.visible = n < (guide ? cond.sun : Math.round(sample / 10)); });

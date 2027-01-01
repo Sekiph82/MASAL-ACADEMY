@@ -39,6 +39,8 @@
       conds: [30, 50, 40, 60, 20, 70].map((dT) => ({ dT })),
       ...markJob(0, 0, 12, (c) => c.dT / 10, 'E_ARALIK_DAR', 'E_ARALIK_GENIS'),
       fault: (c, v) => (v < c.dT / 10 ? 'bukuldu' : 'aralik'),
+      // Yazılı yeni durum (ders nesnesi yok): köprünün yol ek yeri. keys: her durumun doğru seçeneği.
+      ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_YON' },
     },
     { // 2 — ray: güneşte ısınacak parçalardan hangisi ek yerinde sıkışır (gözlemden tahmin)
       id: 'ray', phase: 'partial', course: 'ray', inRide: true,
@@ -46,12 +48,13 @@
       predict: 'uzar', observe: [10, 20],
       // sun: parçanın aldığı güneş (1 gölge, 2 yarı gölge, 3 tam güneş) = uzama; gap: yanındaki boşluk (1 dar, 3 geniş).
       // Parça güneş sayısı kadar santimetre uzar (deneyde görülür); boşluk da santimetredir.
-      conds: [{ sun: [1, 3, 2], gap: [2, 2, 2] }, { sun: [3, 3, 3], gap: [3, 3, 1] }, { sun: [3, 1, 2], gap: [1, 2, 3] },
-        { sun: [2, 1, 3], gap: [2, 2, 1] }, { sun: [2, 2, 2], gap: [2, 1, 3] }, { sun: [1, 2, 3], gap: [2, 3, 1] }],
+      // at: ikinci adımda sorulan ek yeri. Sıkışmayan bir yer de sorulur; cevap 0, 1, 2 ve 3 cm olabilir.
+      conds: [{ sun: [1, 3, 2], gap: [2, 2, 2], at: 1 }, { sun: [2, 1, 3], gap: [2, 2, 1], at: 0 }, { sun: [3, 1, 2], gap: [0, 2, 3], at: 0 },
+        { sun: [3, 3, 3], gap: [3, 3, 1], at: 2 }, { sun: [2, 2, 2], gap: [2, 1, 3], at: 2 }, { sun: [1, 2, 3], gap: [2, 3, 0], at: 2 }],
       ...pickJob((c) => c.sun.findIndex((s, i) => s > c.gap[i]), (c) => (new Set(c.sun).size === 1 ? 'E_DERZ_BOSLUK' : 'E_DERZ_SICAKLIK')),
       fault: () => 'ray_dar',
       // İkinci adım: sıkışan yerde kaç santimetre yer eksik (seçenek metni santimetrenin kendisi).
-      ask: { n: 4, code: 'E_DERZ_EKSIK', right: (c) => Math.max(...c.sun.map((s, i) => s - c.gap[i])) },
+      ask: { n: 4, code: 'E_DERZ_EKSIK', right: (c) => Math.max(0, c.sun[c.at] - c.gap[c.at]) },
       // İki yanlıştan sonra küçük yönlendirmeli adım: tek bir ek yeri, başka sayılarla.
       guide: { n: 2, cases: [{ sun: 3, gap: 2 }, { sun: 1, gap: 2 }, { sun: 2, gap: 1 }, { sun: 2, gap: 3 }], right: (x) => (x.sun > x.gap ? 1 : 0) },
     },
@@ -64,7 +67,7 @@
       // Dıştakini ısıtmak ya da içtekini soğutmak gevşetir.
       ...pairJob(() => [0, 3], (c, i, o) => (o === 2 ? 'E_DISI_SOGUTTU' : 'E_ICI_ISITTI')),
       fault: () => 'karanlik',
-      ask: { n: 4, code: 'E_KAPAK_YON' },
+      ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_KAPAK_YON' },
     },
     { // 4 — top ve halka: biri geçsin, biri kalsın (hangisi, koşula göre değişir)
       id: 'halka', phase: 'independent', course: 'yarik',
@@ -74,7 +77,7 @@
       // Geçmesi için topu soğut (2) ya da halkayı ısıt (1); kalması için topu ısıt (0) ya da halkayı soğut (3).
       ...pairJob((c, i) => (c.want[i] ? [2, 1] : [0, 3]), (c, i, o) => (o % 2 ? 'E_HALKA_DARALDI' : 'E_TOP_BUYUDU')),
       fault: () => 'kapi',
-      ask: { n: 4, code: 'E_DELIK_YON' },
+      ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_DELIK_YON' },
     },
     { // 5 — yakıt: 200 litrelik bidonda benzin, 10 °C'de yaklaşık 2 litre genleşir. v: 176 + 2v litre.
       id: 'bidon', phase: 'independent', course: 'ucurum',
@@ -85,7 +88,7 @@
       ...markJob(0, 0, 12, (c) => 10 - c.dT / 10, 'E_SIVI_EKSIK', 'E_SIVI_TASTI'),
       shown: (v) => 176 + 2 * v,
       fault: (c, v) => (v > 10 - c.dT / 10 ? 'tasti' : 'yakit'),
-      ask: { n: 3, code: 'E_SIVI_YON' },
+      ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_SIVI_YON' },
     },
     { // 6 — balon tıkaç: taş sıcak, soğuk ya da aynı sıcaklıkta; hangi balon sonunda deliğe tam uyar?
       id: 'balon', phase: 'independent', course: 'yan',
@@ -96,8 +99,8 @@
       // v: 0 küçük, 1 tam delik boyunda, 2 büyük balon.
       ...pickJob((c) => 1 - SWELL[c.env], (c, v) => (v - 1 + SWELL[c.env] < 0 ? 'E_AZ_SIS' : 'E_COK_SIS')),
       fault: () => 'baca',
-      // İkinci adım: balon bacada ne olacak (0 büyür, 1 küçülür, 2 aynı kalır, 3 önce büyür sonra küçülür).
-      ask: { n: 4, code: 'E_GAZ_YON', right: (c) => ({ hot: 0, cold: 1, same: 2 })[c.env] },
+      // İkinci adım: aynı balonla başka bir durum (0 büyür, 1 küçülür, 2 aynı kalır, 3 önce büyür sonra küçülür).
+      ask: { n: 4, variants: 4, keys: [1, 3, 2, 0], code: 'E_GAZ_YON' },
       guide: { n: 3, cases: [{ env: 'hot' }, { env: 'cold' }, { env: 'same' }], right: (x) => ({ hot: 0, cold: 1, same: 2 })[x.env] },
     },
     { // 7 — tel seçimi: dört maddeyi soğutup gözle, sonra üçünü büzülme miktarına göre sırala
@@ -116,13 +119,13 @@
       },
       ready: (v) => digits(v, 4, 3).every((d) => d > 0),
       fault: () => 'tel_koptu',
-      ask: { n: 3, code: 'E_SOGUMA_YON' },
+      ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_SOGUMA_YON' },
     },
     { // 8 — gece limanı: yardım yok; katı büzülür, sıvı genleşir, gaz büzülür
       id: 'liman', phase: 'exam', course: 'liman', inRide: true,
       errors: ['E_LIMAN_KAPAK', 'E_LIMAN_SIVI', 'E_LIMAN_BALON'],
       predict: null, observe: null,
-      conds: [[30, 20, 40], [20, 40, 30], [50, 30, 20], [40, 50, 30], [60, 20, 50]].map((t) => ({ t })),
+      conds: [[30, 20, 40], [20, 40, 30], [50, 30, 20], [40, 50, 30], [60, 40, 50]].map((t) => ({ t })),
       type: 'uc', max: 32 ** 3 - 1,
       start: () => pack([0, 0, 20], 32),
       // v: [levha cm, yakıt basamağı (176 + 2v litre), balon çapı − 70 cm]

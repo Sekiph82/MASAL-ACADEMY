@@ -73,7 +73,7 @@
     const j = job(S);
     S.used[S.li] = S.q + 1;
     if (S.round) S.prog[S.li] = { round: S.round, stats: { ...S.stats } };
-    S.screen = 'shelter'; S.w = null; S.built = null; S.rideFails = 0; S.gap = j.start(); S.asked = false; S.place = 0; S.tried = 0; S.hand = -1; S.guess = null; S.note = null; S.wrong = null;
+    S.screen = 'shelter'; S.w = null; S.built = null; S.rideFails = 0; S.gap = j.start(); S.asked = false; S.place = 0; S.tried = 0; S.hand = -1; S.guess = null; S.note = null; S.wrong = null; S.wrongAsk = null;
     S.set = 0; S.miss = false;
     S.step = S.round === 0 && j.predict && S.sample < j.observe[j.observe.length - 1] ? 'tahmin' : 'ayar';
     // Art arda yanlışta önce küçük yönlendirmeli adım.
@@ -184,13 +184,14 @@
     }
   }
   /** Kurduktan sonraki "neden / hangisi" sorusu. Seçenek sırası koşulla döner; doğru metin işe ve koşula göredir. */
-  const askRight = (S) => (job(S).ask.right ? job(S).ask.right(cond(S)) : 0);
+  const askForm = (S) => (job(S).ask.variants ? S.q % job(S).ask.variants : 0);
+  const askRight = (S) => { const a = job(S).ask; return a.keys ? a.keys[askForm(S)] : a.right ? a.right(cond(S)) : 0; };
   const askText = (S, i) => (i + S.q) % job(S).ask.n;
   function answerWhy(S, i) {
-    const text = askText(S, i), ok = text === askRight(S), code = [].concat(job(S).ask.code)[S.q % (job(S).ask.variants || 1)];
+    const text = askText(S, i), ok = text === askRight(S), code = [].concat(job(S).ask.code)[askForm(S) % [].concat(job(S).ask.code).length];
     emit(S, 'attempt', { levelId: level(S).id, taskId: taskId(S), stepId: 'neden', correct: ok, errorCode: ok ? null : code, hintLevel: help(S), response: String(text) });
     if (ok) { S.asked = true; S.step = 'ayar'; return build(S); }
-    S.wrong = code; S.step = 'yanlis'; S.fails += 1; S.stats.tasks += 1;
+    S.wrong = code; S.wrongAsk = job(S).ask.keys ? askForm(S) : null; S.step = 'yanlis'; S.fails += 1; S.stats.tasks += 1;
   }
   /** Elde olan araçlar: 0 sıcak su, 1 buz. */
   const tools = (S) => (cond(S).only === undefined ? [0, 1] : [cond(S).only]);
@@ -303,7 +304,7 @@
 
   const RULES = {
     id: ID, LEVELS, ERROR_TO_LEVEL,
-    init, actions, apply, seen, migrate, tools, tik, help, job, cond, solve, unlocked, askText, askRight, ready, carried, guideCase,
+    init, actions, apply, seen, migrate, tools, tik, help, job, cond, solve, unlocked, askText, askForm, askRight, ready, carried, guideCase,
     status: (S) => (S.finished ? 'won' : 'playing'),
     progress: (S) => (S.done.filter(Boolean).length + (S.done[S.li] || S.screen === 'menu' ? 0 : Math.min(0.9, (S.round * 2 + (S.built ? 1.5 : S.screen === 'shelter' ? 1 : 0)) / 4))) / LEVELS.length,
     phase: (S) => (S.screen === 'free' || S.screen === 'freeOver' ? 'serbest' : level(S).id),

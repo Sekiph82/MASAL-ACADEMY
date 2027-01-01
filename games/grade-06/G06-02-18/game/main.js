@@ -759,13 +759,15 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (x.env) tag(t(`job.balon.env_${x.env}`), local('hole'), 0, -8, 'hot');
       else { tag(t('job.ray.gapcm', { n: x.gap }), local('demoGap'), 0, -30, 'gap'); tag(t('job.ray.will', { n: x.sun }), local('name'), 0, -8, 'hot'); }
     } else if (S.step === 'sor') {
-      const form = J.ask.variants ? S.q % J.ask.variants : '';
-      el('p', 'q', t(`${k}.ask${form}`), p).dataset.gaGoal = '';
+      const form = J.ask.variants ? R.askForm(S) : '';
+      el('p', 'q', t(`${k}.ask${form}`, { n: (c.at ?? 0) + 1 }), p).dataset.gaGoal = '';
       const list = el('div', 'choices', null, p);
-      for (let i = 0; i < J.ask.n; i++) button(list, `sor-${i}`, t(`${k}.sor${form}${R.askText(S, i)}`), '');
+      for (let i = 0; i < J.ask.n; i++) button(list, `sor-${i}`, t(`${k}.sor${J.ask.keys ? '' : form}${R.askText(S, i)}`), '');
+      // Sorunun istediği her sayı ekranda kalır: ek yeri adları, boşluklar ve ısınma.
+      if (J.id === 'ray') { facts(c, local); [0, 1, 2].forEach((i) => tag(t('job.ray.joint', { n: i + 1 }), local('joint', i), 0, 58, i === c.at ? 'hot' : 'soft')); }
     } else if (S.step === 'yanlis') {
       el('p', 'q bad', t(`why.${S.wrong}.title`), p).dataset.gaGoal = '';
-      el('p', '', t(`why.${S.wrong}`, c), p);
+      el('p', '', S.wrongAsk == null ? t(`why.${S.wrong}`, c) : t(`${k}.askWhy${S.wrongAsk}`), p);
       if (PART[J.id]) particleCanvas(p, PART[J.id]);
       button(p, 'yeniden', t('why.retryBench'), 'big');
     } else {
@@ -840,12 +842,12 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     if (J.type === 'pick') {
       const ray = J.id === 'ray';
       for (let i = 0; i < 3; i++) {
-        if (ray) { tag(t(`job.ray.sun${c.sun[i]}`), local('piece', i), 0, -14, 'hot'); tag(t('job.ray.gapcm', { n: c.gap[i] }), local('gapMid', i), 0, -42, 'gap'); }
         const b = button(screenEl, `pick-${i}`, ray ? t('job.ray.joint', { n: i + 1 }) : t(`job.balon.b${i}`), `mark${S.gap === i ? ' on' : ''}`);
         b.setAttribute('aria-pressed', String(S.gap === i));
         pin(b, local(ray ? 'joint' : 'item', i), 0, ray ? 72 : 34);
       }
-      if (!ray) tag(t(`job.balon.env_${c.say || c.env}`), local('hole'), 0, -8, 'hot');
+      if (ray) facts(c, local);
+      else tag(t(`job.balon.env_${c.say || c.env}`), local('hole'), 0, -8, 'hot');
       return;
     }
     if (J.type === 'order') {
@@ -906,6 +908,10 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       nudge('aralik-eksi', 'aralik-arti', local('ruler'), 0, 14, { x: 132 }, ...off);
       grip(J, local('edge', v), (x) => local('edge', x)(), 0);
     }
+  }
+  /** Ray işinin sayıları: her parçanın ısınması ve yanındaki boşluk. */
+  function facts(c, local) {
+    for (let i = 0; i < 3; i++) { tag(t(`job.ray.sun${c.sun[i]}`), local('piece', i), 0, -14, 'hot'); tag(t('job.ray.gapcm', { n: c.gap[i] }), local('gapMid', i), 0, -22, 'gap'); }
   }
   /** Gece limanı: yanında durulan nesne ayarlanır ve denenir; öbür yerlerin tabelasına dokununca oraya gidilir. */
   function harbourControls(S, J, c, local, nudge) {
