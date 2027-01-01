@@ -2,7 +2,7 @@
 import * as THREE from '../assets/three/three.module.js';
 import * as ERA from '../era-graphics.js';
 import { makeKid } from './kid.js';
-import { PROPS, buildPlace, disposePlace, preload, shared, WALL, card, paintedRect, PAINTED, furnish, pile, contact } from './places.js';
+import { PROPS, buildPlace, disposePlace, preload, shared, WALL, card, paintedRect, PAINTED, pile, contact } from './places.js';
 
 const R = window.GAME_RULES, K = window.GAKernel(R), bridge = window.MasalBridge;
 const $ = (tag, cls, parent) => { const el = document.createElement(tag); if (cls) el.className = cls; parent?.append(el); return el; };
@@ -165,7 +165,7 @@ function drawClock(s, alarm) {
 const tags = new Map(), turned = new THREE.Quaternion();
 function makePerson(id) {
   const [label, look] = PEOPLE[id], kid = person(look), height = 1.45 * (look.scale || 1) + 0.46;
-  if (!tags.has(id)) { const tag = card(label, 0.82, 0.25, '#ffffff', 0.76); tag.position.y = height - 0.1; kid.root.add(tag); tags.set(id, tag); }
+  if (!tags.has(id)) { const tag = card(label, 0.68, 0.3, '#ffffff', 0.82); tag.position.y = height - 0.08; tag.userData.nametag = true; kid.root.add(tag); tags.set(id, tag); }
   if (!kid.root.userData.patch) { kid.root.userData.patch = contact(0.8, 0.6); kid.root.add(kid.root.userData.patch); }
   const tag = tags.get(id); tag.visible = true;
   kid.root.position.set(0, 0, 0); kid.root.rotation.set(0, 0, 0);
@@ -242,6 +242,11 @@ function arrange(t, front, back) {
     }
     const carried = front.map((id) => things[id]).filter(Boolean);
     if (carried.length) lineUp(carried, -0.7, 0, 0.6);
+    // The clocks hang far enough apart that a large card fits under each; the cards stand clear of the table edge.
+    if (t.id === 'clash' || t.id === 'free') {
+      list.filter((x) => x.id.startsWith('h')).forEach((thing, i, all) => { thing.x = (i - (all.length - 1) / 2) * 1.75; thing.root.position.x = thing.x; thing.homeAt = [thing.x, thing.z]; });
+      for (const thing of carried) { thing.lift = 0.16; thing.root.position.y = thing.lift; if (thing.root.userData.stool) thing.root.userData.stool.visible = false; }
+    }
   }
 }
 // One wooden counter under all the small things of a row, instead of a stool under each.
@@ -258,6 +263,32 @@ function counterFor(list) {
     for (const x of [from + 0.1, to - 0.1]) part(0.1, h - 0.07, 0.42, leg, x, (h - 0.07) / 2);
     g.userData.furniture = true; place.add(g);
     for (const x of row) x.root.userData.stool.visible = false, x.counter = true;
+  }
+}
+// Friends who are to be seated: everybody keeps a place of their own, side by side, waiting and seated alike,
+// so that nobody ever stands in front of anybody and no name tag lies on another one.
+const COLUMN = 0.8;
+function columns(q, front, back) {
+  const waiting = front.map(makePerson);
+  const targets = [...back, ...(q.extra ?? [])].map((id) => {
+    const t = makeThing(id), slots = Math.max(1, Object.values(q.map).filter((v) => v === id).length);
+    t.corner = ['easel', 'drum', 'goal'].includes(id);
+    t.block = t.corner ? t.width + 0.08 + slots * COLUMN : Math.max(t.width, slots * COLUMN);
+    t.count = slots;
+    return t;
+  });
+  const wait = { block: waiting.length * COLUMN, people: waiting };
+  const row = targets.length === 2 ? [targets[0], wait, targets[1]] : [wait, ...targets];
+  let at = -(row.reduce((sum, b) => sum + b.block, 0) + 0.14 * (row.length - 1)) / 2;
+  const put = (t, x, z) => { t.x = x; t.z = z; t.lift = 0; t.homeAt = [x, z]; t.root.position.set(x, 0, z); place.add(t.root); things[t.id] = t; };
+  for (const b of row) {
+    if (b.people) b.people.forEach((p, i) => put(p, at + COLUMN * (i + 0.5), -1.1));
+    else if (b.corner) { put(b, at + b.width / 2, -1.1); b.slots = [at + b.width + 0.08 + COLUMN / 2]; b.slotZ = -1.1; }
+    else {
+      put(b, at + b.block / 2, -0.6);
+      b.slots = Array.from({ length: b.count }, (_, i) => b.x + (i - (b.count - 1) / 2) * COLUMN); b.slotZ = -1.1;
+    }
+    at += b.block + 0.14;
   }
 }
 function populate(t, q) {
@@ -281,6 +312,8 @@ function populate(t, q) {
     // The stepping button waits in front of the path, not over its squares.
     if (q.unit === 'step') for (const [id, x] of [['back', -0.6], ['one', 0.6]]) { const sign = things[id]; sign.root.scale.setScalar(0.8); sign.z = -0.4; sign.root.position.set(x, 0, -0.4); sign.homeAt = [x, -0.4]; sign.x = x; }
     counter = { unit: q.unit, n: -1, group: null };
+  } else if (front.length && front.every((id) => PEOPLE[id])) {
+    columns(q, front, back);
   } else if (front.length) {
     const made = (id) => (PEOPLE[id] ? makePerson(id) : makeThing(id, id, state[id]));
     const moved = front.map(made), stays = [...back, ...(q.extra ?? [])].map(made);
@@ -288,12 +321,7 @@ function populate(t, q) {
     // One row when it fits. Otherwise the low row stands in front, so that nothing hides what is behind it:
     // friends wait behind the tables and corners, things wait in front of their owners.
     if (wide <= 4.8) lineUp([...moved, ...stays], -1.1, 0, 0.2);
-    else {
-      const swap = front.every((id) => PEOPLE[id]) && back.every((id) => !PEOPLE[id]);
-      const groups = swap ? back.map((t) => Math.max(1, Object.values(q.map).filter((v) => v === t).length)) : [];
-      const apart = swap && stays.length === 2 ? Math.max(0.45, (groups[0] + groups[1]) * 0.45 + 0.12 - (stays[0].width + stays[1].width) / 2) : 0.45;
-      lineUp(swap ? moved : stays, -2.2, 0, 0.45); lineUp(swap ? stays : moved, -0.45, 0, swap ? apart : 0.3);
-    }
+    else { lineUp(stays, -2.2, 0, 0.45); lineUp(moved, -0.45, 0, 0.3); }
   } else {
     const list = [...back, ...(q.extra ?? [])].map((id) => (PEOPLE[id] ? makePerson(id) : makeThing(id, id, state[id])));
     lineUp(list, -1.2, 0, q.cast ? 0.2 : 0.28);
@@ -350,10 +378,12 @@ function corners(thing) {
 function clearOf(z, wide) {
   const painted = Object.values(things).filter((x) => x.painted).flatMap(corners).map((p) => Math.abs(seen(p)[0]));
   const depth = REACH - 1 - z + 0.25;
-  return Math.min(3.5, Math.max(wide + 0.55, painted.length ? Math.max(...painted) * depth + 0.45 : 0));
+  return Math.min(Math.max(3.5, wide + 0.55), Math.max(wide + 0.55, painted.length ? Math.max(...painted) * depth + 0.45 : 0));
 }
 // Things already put somewhere stay where they were put.
-const SURFACE = { shelf: 1.07, box: 0.52, desk: 0.66, chair: 0.49, red: 0.66, blue: 0.66, single: 0.66, group: 0.59, bag: 0.8 };
+// The height a thing rests at. Into a box it goes down to the floor of the box; into the bag, down into its mouth.
+const SURFACE = { shelf: 1.07, box: 0.06, desk: 0.66, chair: 0.49, red: 0.66, blue: 0.66, single: 0.66, group: 0.59, bag: 0.45 };
+const BAG_REST = { scarf: 0.575, crayons: 0.5 };
 // A thing flies from where it is to where it belongs; a ball is thrown high and turns.
 function fly(thing, x, y, z, size, high = 0.45) {
   const from = thing.root.position.clone(), was = thing.root.scale.x, to = new THREE.Vector3(x, y, z);
@@ -374,7 +404,6 @@ function settle(s, q) {
     thing.tick.visible = s.seq.includes(thing.id);
   }
   if (!q || q.type !== 'pairs') return;
-  const n = {};
   for (const thing of Object.values(things)) if (!thing.painted && q.map[thing.id] !== undefined && !s.seq.includes(thing.id) && s.held !== thing.id) {
     const rest = thing.rest;
     stoolOf(thing, rest.stool && !thing.counter); thing.placed = false;
@@ -382,28 +411,30 @@ function settle(s, q) {
     else if (!thing.flying) { thing.root.position.set(rest.x, rest.y, rest.z); thing.root.scale.setScalar(rest.size); thing.lift = rest.y; }
   }
   for (const id of s.seq) {
-    const thing = things[id], to = things[q.map[id]], at = n[q.map[id]] = (n[q.map[id]] || 0) + 1, side = at === 1 ? -1 : at === 2 ? 1 : 0;
+    const thing = things[id], to = things[q.map[id]];
+    if (!thing || !to) continue;
+    // Each thing has its own side of a place, whatever was put there first.
+    const mates = Object.keys(q.map).filter((k) => q.map[k] === q.map[id]), at = mates.indexOf(id), side = at === 0 ? -1 : at === 1 ? 1 : 0;
     let spot, size = thing.root.scale.x, high = 0.45;
     if (id === 'can' && to.id === 'plants' || id === 'sponge' && to.id === 'board') {
       stoolOf(thing, false); size = 0.6; spot = [to.x - 0.45, 0.75 - (thing.root.userData.base ?? 0) * size, to.z + 0.3];
     } else if (thing.kid) {
-      // A friend stands behind the table or beside the corner.
-      const beside = ['easel', 'drum', 'goal'].includes(to.id);
-      const many = Object.values(q.map).filter((v) => v === to.id).length;
-      spot = [to.x + (beside ? (to.id === 'goal' ? -0.5 : 0.45) : (at - 1 - (many - 1) / 2) * 0.9), 0, to.z + (beside ? 0.25 : -0.5)]; size = 1;
+      // A friend goes to the place kept for them behind the table or beside the corner.
+      spot = [to.slots?.[at] ?? to.x, 0, to.slotZ ?? -1.1]; size = 1;
     } else {
       stoolOf(thing, false); size = 0.72;
       const base = thing.root.userData.base ?? 0;
       if (to.kid) { size = 0.66; spot = [to.x + (things.plants && things.plants.x > to.x && things.plants.x - to.x < 1.3 ? -0.4 : 0.4), 0.5 - base * size, to.z + 0.3]; }
-      else if (to.wall) { size = 0.9; spot = [to.x + side * 0.1, Math.max(0, to.lift - 0.05) - base * size, to.z + 0.25]; }
+      else if (to.wall) { size = /^(e_|meet)/.test(id) ? 1.75 : 0.9; spot = [to.x + side * 0.1, Math.max(0, to.lift - 0.05) - base * size, to.z + 0.25]; }
       else if (SURFACE[to.id] !== undefined) {
         if (to.id === 'bag') size = 0.45;
         // A numbered box is big: on a chair it is drawn smaller, so the chair is still a chair.
         if (/^n\d/.test(id)) size = 0.52;
         if (id === 'ball' && to.id === 'box') high = 1.1;
-        // What goes into the box rests high in it, so that it is seen over the front wall and the flap.
-        const heap = (id === 'scarf' || id === 'ball') && to.id === 'box' ? 0.16 : 0;
-        spot = [to.x + side * (to.id === 'bag' ? 0.24 : 0.27), SURFACE[to.id] + heap - base * size, to.z + (to.id === 'bag' ? 0.02 : 0.12)];
+        // A scarf hangs below its fold: in the box the ends lie on the floor of the box, over the bag they hang out.
+        const heap = id === 'scarf' && to.id === 'box' ? 0.27 : 0;
+        const rest = to.id === 'bag' ? BAG_REST[id] ?? SURFACE.bag : SURFACE[to.id] + heap;
+        spot = [to.x + side * (to.id === 'bag' ? 0.13 : 0.24), rest - base * size, to.z + (to.id === 'bag' ? 0.11 : to.id === 'box' ? 0 : 0.12)];
       } else { size = 0.66; spot = [to.x + side * 0.28, 0, to.z + 0.55]; }
     }
     if (!thing.placed) { thing.placed = true; thing.carried = false; fly(thing, ...spot, size, high); }
@@ -414,8 +445,8 @@ function settle(s, q) {
 function carry(thing, dt) {
   const at = you.root.position, k = calm ? 1 : 1 - Math.exp(-12 * dt), base = thing.root.userData.base ?? 0;
   thing.carried = true;
-  // A friend comes along beside the child, a little nearer, so that both are seen.
-  if (thing.kid) { thing.root.position.lerp(new THREE.Vector3(at.x + (at.x > 0 ? 0.7 : -0.7), 0, at.z + 0.45), k); return; }
+  // A friend who is chosen hops up in their own place, until they are told where to go.
+  if (thing.kid) { const rest = thing.rest; thing.root.position.lerp(new THREE.Vector3(rest.x, 0.2, rest.z), k); return; }
   stoolOf(thing, false);
   const size = 0.75;
   thing.root.scale.setScalar(size);
@@ -464,8 +495,12 @@ function steps(q) {
       out.push(walkAct(who, nextTo(a)));
       out.push({ long: 0.4, start: () => { const t = things[a], w = who(); stoolOf(t, false); t.dragged = true; t.follow = w; }, run: () => {} });
       out.push(walkAct(who, nextTo(b)));
-      out.push({ long: 0.7, start: () => { const t = things[a], to = things[b]; t.follow = null; who().doing = c ? 'push' : 'point'; const x = to.root.position.x, z = to.root.position.z; // Into a box it comes to rest on top, where it can be seen.
-      const y = to.kid ? 0.55 : b === 'box' ? 0.74 : SURFACE[b] ?? 0.5; fly(t, x + (to.kid ? 0.4 : 0), y - (t.root.userData.base ?? 0) * 0.7, z + (to.wall ? 0.3 : 0.2), 0.7); }, run: () => {} });
+      out.push({ long: 0.7, start: () => { const t = things[a], to = things[b]; t.follow = null; who().doing = c ? 'push' : 'point'; const x = to.root.position.x, z = to.root.position.z; // Into a box it goes down to the floor of the box.
+      const y = to.kid ? 0.55 : SURFACE[b] ?? 0.5; fly(t, x + (to.kid ? 0.4 : 0), y - (t.root.userData.base ?? 0) * 0.7, z + (to.wall ? 0.3 : 0.2), 0.7); }, run: () => {} });
+    } else if (verb === 'peek') out.push({ long: 1.3, run: (p) => things[a].root.userData.peek(p, 'ball') });
+    else if (verb === 'drive') {
+      let from = 0;
+      out.push({ long: 1.6, start: () => { from = things[a].root.position.x; }, run: (p) => { const t = things[a]; t.flying = true; t.root.position.x = from + p * 1.2; friend.root.position.set(t.root.position.x, 0.25, t.z - 0.45); } });
     } else if (verb === 'clock') {
       const [h, m] = a.split(':').map(Number), to = (h % 12) * 60 + m;
       out.push({ long: 2.4, run: (p) => { const now = Math.round((420 + ((to - 420 + 720) % 720) * p) / 5) * 5; drawClock({ hour: Math.floor(now / 60) % 12 || 12, min: now % 60 }); } });
@@ -629,6 +664,12 @@ function react(id, right) {
   // There and, if it was not what the sentence named, back again.
   const act1 = (p) => (right ? Math.min(1, p * 2) : Math.sin(p * Math.PI));
   if (thing.painted) { if (PAINTED.corridor[id] && placeName === 'corridor') { thing.leaf ??= openDoor(id); to(1.3, (p) => { thing.leaf.rotation.y = -1.25 * act1(p); }); } return; }
+  if (thing.root.userData.peek) { to(1.5, (p) => thing.root.userData.peek(act1(p), right ? 'cat' : null)); return; }
+  if (id.startsWith('v_')) {
+    // The right one sets off for school with the child on it; another one only rocks and stays.
+    if (right) { const from = thing.root.position.x; to(1.7, (p) => { thing.flying = true; thing.root.position.x = from + p * p * 7; if (you) { you.root.position.set(thing.root.position.x, id === 'v_bike' ? 0.3 : 0, thing.z - (id === 'v_bike' ? 0 : 0.5)); } }); } else to(0.9, (p) => { thing.root.rotation.z = Math.sin(p * 25) * 0.06 * (1 - p); });
+    return;
+  }
   if (thing.root.userData.progress && (id === 'door' || id === 'window')) { to(1.3, (p) => thing.root.userData.progress(act1(p))); return; }
   if (id === 'bottle' && you) {
     const from = thing.root.position.clone(), mouth = new THREE.Vector3(you.root.position.x + 0.1, 0.7, you.root.position.z + 0.2);
@@ -724,7 +765,6 @@ function render() {
     for (const g of extraKids.splice(0)) g.root.removeFromParent();
     if (friend) { for (const held of friend.held ?? []) held.removeFromParent(); friend.held = []; friend.doing = null; }
     night.style.opacity = '0'; night.style.display = 'none'; sun.intensity = 1.5; hemi.intensity = 1.7;
-    if (t) extra.push(...furnish(place, t.id));
     if (t?.id === 'table') { const table = card('9:00  Maths\n10:00  English\n11:00  Music', 1.7, 0.86, '#ffffff', 0.74); table.position.set(0, 2.15, -2.6); place.add(table); extra.push([new THREE.Vector3(-0.85, 2.58, -2.6), new THREE.Vector3(0.85, 1.72, -2.6)]); }
     const wide = Math.max(1.1, counter?.unit === 'step' ? 1.95 : 0, ...Object.values(things).filter((x) => !x.painted).map((x) => Math.abs(x.x) + x.width / 2));
     home.set(done ? 0 : Object.keys(things).length ? clearOf(-0.8, wide) : 2.2, 0, done ? -0.4 : -0.8);
@@ -842,7 +882,7 @@ function barText(s, t, q) {
   if (s.tries === 1 && ['model', 'guided'].includes(t.phase)) return q.type === 'tap' || s.out ? `Bir yanlış seçenek elendi. ${heard}` : q.type === 'clock' ? `Kısa ibre hazır. Uzun ibreyi sen ayarla.` : q.type === 'count' ? `Onluklar hazır. Kalanını sen koy.` : `İlk parça hazır, sen devam et. ${heard}`;
   if (s.streak) return `Bir daha, yeni bir durum: ${heard}`;
   if (R.together(s) && (R.atFirstStep(s) || q.type === 'tap')) return `Birlikte: ${q.join}`;
-  return DRAGGY.has(t.id) ? `${heard} Parmağınla sürükle.` : q.type === 'clock' ? `${heard} İbreyi parmağınla çevir ya da düğmelere bas.` : heard;
+  return DRAGGY.has(t.id) ? `${heard} Parmağınla sürükle.` : q.type === 'clock' ? `${heard} İbreyi çevir.` : heard;
 }
 // One story from morning to evening, with a little surprise now and then.
 let storyTimer = 0;
@@ -908,7 +948,7 @@ function walkTo(id) {
 
 function load(data) {
   if (!data) return;
-  if (data.v === 'day2' || data.v === 'day3' || data.v === 'day4' || data.v === 'day5') { const { classic: kept, ...state } = data; classic = kept || null; K.api.restore(R.repair(state)); return; }
+  if (data.v === 'day2' || data.v === 'day3' || data.v === 'day4' || data.v === 'day5' || data.v === 'day6') { const { classic: kept, ...state } = data; classic = kept || null; K.api.restore(R.repair(state)); return; }
   // A save of an older version is kept whole beside the new one, so that nothing the child did is lost.
   classic = data;
 }
@@ -962,9 +1002,6 @@ function frame(width, height) {
   if (clockFace.visible) boxes.push(box3(-0.95, clockFace.position.y + 0.95, 0.95, clockFace.position.y - 0.95, -2.2));
   boxes.push(...namedRects());
   if (friend) { const p = friendHome; boxes.push(box3(p.x - 0.55, friend.height - 0.08, p.x + 0.55, 0, p.z), box3(p.x - 0.3, 0.2, p.x + 0.3, -0.04, p.z + 0.3)); }
-  // A friend who is fetched comes to the child's outer side: there is room for them there.
-  const state = K.api.state();
-  if (state.step !== 'intro' && !state.done && Object.keys(R.variant(state).map ?? {}).some((id) => PEOPLE[id])) boxes.push(box3(home.x + 0.3, 1.9, home.x + 1.15, 0, home.z + 0.45));
   if (you?.root.visible) boxes.push(box3(home.x - 0.55, 1.7, home.x + 0.55, 0, home.z), box3(home.x - 0.3, 0.2, home.x + 0.3, -0.04, home.z + 0.3));
   const at = boxes.map(([p, q]) => { const [x1, y1] = seen(p), [x2, y2] = seen(q); return [x1, y1, x2, y2]; });
   const ys = [...at.flatMap((r) => [r[1], r[3]]), seen(new THREE.Vector3(0, 1.9, -3.2))[1]];
@@ -1086,7 +1123,7 @@ function named() {
     return { rect: [Math.round(x1), Math.round(y1), Math.round(x2), Math.round(y2)], covered: x1 < -2 || y1 < -2 || x2 > root.clientWidth + 2 || hud.some((h) => Math.min(x2, h.right) - Math.max(x1, h.left) > 4 && Math.min(y2, h.bottom) - Math.max(y1, h.top) > 4) };
   });
 }
-window.__day__ = { raw: () => ({ THREE, renderer, scene, camera, things, friend, you, place, clockFace, counter, root }), busy: () => Boolean(goal?.id), marks, named, shown: () => !stage || stage.at >= stage.list.length, job: () => job && !job.done ? job.on : null, info: () => ({ ...renderer.info.memory, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
+window.__day__ = { load: (data) => load(data), raw: () => ({ THREE, renderer, scene, camera, things, friend, you, place, clockFace, counter, root }), busy: () => Boolean(goal?.id), marks, named, shown: () => !stage || stage.at >= stage.list.length, job: () => job && !job.done ? job.on : null, info: () => ({ ...renderer.info.memory, triangles: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
 
 // ---- opening: the world is prepared in small steps behind the loading screen ----
 const boot = document.getElementById('boot'), fill = boot?.querySelector('.boot-bar i');

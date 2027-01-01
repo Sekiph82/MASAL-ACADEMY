@@ -51,7 +51,7 @@ describe('My Daily Adventure screen', () => {
   it('shows the named thing also in word-card tasks', () => {
     const says = rules.TASKS.flatMap((t: any) => t.v).filter((q: any) => q.type === 'words').map((q: any) => q.say);
     const listed = Object.keys(rules.SCENERY);
-    expect(listed).toHaveLength(8);
+    expect(listed).toHaveLength(6);
     expect(listed.filter((say) => !says.includes(say))).toEqual([]);
   });
 
@@ -208,9 +208,9 @@ describe('My Daily Adventure: every sentence is about what is on screen', () => 
     [/\bschool gate\b|\bdemir kapı/i, 'gate'], [/\bart room\b|\bresim oda/i, 'art'], [/\bthe library\b|\bkütüphane/i, 'library books shelf'],
     [/\bthe gym\b|\bspor salon/i, 'gym'], [/\bthe lab\b|\blaboratuvar/i, 'lab'],
     [/\bschool map\b|\bharita/i, 'map'], [/\bbell\b|\bzil/i, 'bell'], [/\bbooks?\b|\bkitap(?!lık)|\bkitab/i, 'books reading book one shelf library'],
-    [/\bdesk\b|\bsıra(nın üstü|ya git)/i, 'desk bluedesk reddesk greendesk yellowdesk single pairdesk group'], [/\bbox\b|\bkutu/i, 'box bin slot_where slot_when n23 n32 n13 n30 n14 n40 n15 n50 n31 n16 n60'],
-    [/\bball\b|\btop(u|a|un)?\b(?!la)/i, 'ball goalball gym'], [/\bchair\b|\bsandalye/i, 'chair'], [/\bdoor\b|\bkapı(yı|nın|ya)?\b/i, 'door art library gym lab gate'],
-    [/\bwindow\b|\bpencere/i, 'window'], [/\bboard\b|\btahta/i, 'board'], [/\bplants?\b|\bçiçek/i, 'plants'], [/\bcar\b|\baraba/i, 'how_car'],
+    [/\bdesk\b|\bsıra(nın üstü|ya git)/i, 'desk bluedesk reddesk greendesk yellowdesk single pairdesk group h_on h_under'], [/\bbox\b|\bkutu/i, 'box bin slot_where slot_when n23 n32 n13 n30 n14 n40 n15 n50 n31 n16 n60 h_in'],
+    [/\bball\b|\btop(u|a|un)?\b(?!la)/i, 'ball goalball gym h_in'], [/\bchair\b|\bsandalye/i, 'chair'], [/\bdoor\b|\bkapı(yı|nın|ya)?\b/i, 'door art library gym lab gate'],
+    [/\bwindow\b|\bpencere/i, 'window'], [/\bboard\b|\btahta/i, 'board'], [/\bplants?\b|\bçiçek/i, 'plants'], [/\bcar\b|\baraba/i, 'how_car v_car'],
     [/\bsponge\b|\bsünger/i, 'sponge'], [/\bruler\b|\bcetvel/i, 'ruler'], [/\bdrum\b|\bdavul/i, 'drum'], [/\bbottle\b|\bmatara|\bşişe/i, 'bottle'],
     [/\bEce\b|\bEce[’']/, 'ece'], [/\bMert\b/, 'mert'], [/\bSam\b/, 'sam'], [/\bLeo\b/, 'leo'], [/\bMaya\b/, 'maya'], [/\bNora\b/, 'nora'], [/\bAli\b(?! )|\bAli\b/, 'ali'],
     [/\bMs Demir\b/, 'teacher'],
@@ -230,7 +230,7 @@ describe('My Daily Adventure: every sentence is about what is on screen', () => 
   });
 
   it('performs every demonstration with things that stand in it', () => {
-    const verbs = ['go', 'send', 'carry', 'clock', 'pose', 'cross', 'close', 'reach', 'tick', 'cards', 'count'];
+    const verbs = ['go', 'send', 'carry', 'clock', 'pose', 'cross', 'close', 'reach', 'tick', 'cards', 'count', 'peek', 'drive'];
     for (const t of rules.TASKS) for (const q of t.v) {
       if (!q.demo) continue;
       const scene = rules.sceneOf(t, q, true);

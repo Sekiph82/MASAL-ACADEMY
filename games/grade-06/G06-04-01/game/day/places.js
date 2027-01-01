@@ -160,7 +160,55 @@ function football(g, r, x, y, z) {
   const mesh = put(g, new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), new THREE.MeshStandardMaterial({ map, roughness: 0.45 })), x, y, z);
   mesh.rotation.set(0.35, 0.5, 0);
 }
+// Three places the cat can hide in, each closed by the same purple cloth, so that none gives itself away.
+function hiding(g, cover, prize, lift) {
+  const found = group(g, ...prize), cat = group(found), toy = group(found);
+  const fur = 0xd9883a;
+  ball(cat, 0.15, fur, 0, 0.15, 0).scale.set(1.2, 1, 1); ball(cat, 0.12, fur, 0.14, 0.31, 0.06);
+  for (const x of [0.08, 0.2]) tube(cat, 0.001, 0.042, 0.09, fur, x, 0.44, 0.06);
+  for (const x of [0.1, 0.18]) ball(cat, 0.021, 0x14233f, x, 0.33, 0.17);
+  ball(toy, 0.14, 0xe8792a, 0, 0.14, 0, 0.85); ring(toy, 0.142, 0.007, 0x2a1a12, 0, 0.14, 0);
+  found.visible = false;
+  const home = cover.position.y;
+  g.userData.peek = (k, what) => { cover.position.y = home + k * lift; cover.rotation.z = k * 0.5; found.visible = Boolean(what) && k > 0.08; cat.visible = what === 'cat'; toy.visible = what === 'ball'; };
+}
+const CLOTH = 0x8e4ec6;
+const wheel = (g, r, x, y, z) => { ring(g, r, 0.035, 0x1b1f27, x, y, z); ring(g, r * 0.3, 0.02, 0xc7ced9, x, y, z); };
+
 export const PROPS = {
+  h_on: (g) => {
+    table(0xc47f45, 1.0)(g);
+    const cover = group(g, 0, 0.66, 0); box(cover, 0.66, 0.46, 0.4, CLOTH, 0, 0.23, 0, 0.9);
+    hiding(g, cover, [0, 0.67, 0], 0.66);
+  },
+  h_under: (g) => {
+    table(0xc47f45, 1.0)(g);
+    const cover = group(g, 0, 0, 0.14); box(cover, 0.66, 0.5, 0.1, CLOTH, 0, 0.27, 0.16, 0.9);
+    hiding(g, cover, [0, 0.02, 0.1], 0.72);
+  },
+  h_in: (g) => {
+    for (const [w, d, x, z] of [[0.84, 0.05, 0, 0.27], [0.84, 0.05, 0, -0.27], [0.05, 0.56, -0.4, 0], [0.05, 0.56, 0.4, 0]]) box(g, w, 0.4, d, 0xd9a96a, x, 0.2, z);
+    const cover = group(g, 0, 0.4, 0); box(cover, 0.9, 0.1, 0.62, CLOTH, 0, 0.05, 0, 0.9);
+    hiding(g, cover, [0, 0.26, 0], 0.62);
+  },
+  v_bus: (g) => {
+    box(g, 1.5, 0.72, 0.5, 0xffc21f, 0, 0.62, 0); box(g, 1.52, 0.09, 0.52, 0x14233f, 0, 0.47, 0);
+    for (let i = 0; i < 3; i++) box(g, 0.3, 0.26, 0.02, 0xbfe3ff, -0.52 + i * 0.4, 0.76, 0.26);
+    box(g, 0.2, 0.52, 0.02, 0x8fc4ee, 0.62, 0.6, 0.26);
+    for (const x of [-0.46, 0.46]) wheel(g, 0.18, x, 0.22, 0.28);
+  },
+  v_bike: (g) => {
+    for (const x of [-0.42, 0.42]) wheel(g, 0.27, x, 0.31, 0);
+    const bar = (x1, y1, x2, y2) => { const m = box(g, Math.hypot(x2 - x1, y2 - y1), 0.055, 0.055, 0x17703f, (x1 + x2) / 2, (y1 + y2) / 2, 0); m.rotation.z = Math.atan2(y2 - y1, x2 - x1); };
+    bar(-0.42, 0.31, -0.02, 0.31); bar(-0.02, 0.31, -0.18, 0.72); bar(-0.42, 0.31, -0.18, 0.66); bar(-0.18, 0.66, 0.28, 0.68); bar(-0.02, 0.31, 0.28, 0.68); bar(0.42, 0.31, 0.26, 0.84);
+    box(g, 0.2, 0.06, 0.12, 0x1b1f27, -0.19, 0.76, 0); box(g, 0.18, 0.05, 0.05, 0x1b1f27, 0.28, 0.87, 0);
+  },
+  v_car: (g) => {
+    box(g, 1.3, 0.34, 0.55, 0xd9483b, 0, 0.4, 0); box(g, 0.72, 0.32, 0.52, 0xd9483b, -0.08, 0.72, 0);
+    for (const x of [-0.26, 0.1]) box(g, 0.28, 0.2, 0.02, 0xbfe3ff, x, 0.73, 0.27);
+    box(g, 0.08, 0.1, 0.06, 0xfff6c0, 0.64, 0.43, 0.26);
+    for (const x of [-0.4, 0.4]) wheel(g, 0.17, x, 0.2, 0.3);
+  },
   bell: (g) => {
     for (const x of [-0.34, 0.34]) box(g, 0.09, 1.45, 0.09, 0x6d4a2f, x, 0.72, 0); box(g, 0.82, 0.1, 0.12, 0x6d4a2f, 0, 1.46, 0);
     const swing = group(g, 0, 1.4, 0);
@@ -229,7 +277,7 @@ export const PROPS = {
     const colors = [0xd9483b, 0x3577d4, 0x3f9b52, 0xf2a02c, 0x8e4ec6];
     for (const [y, n] of [[0.11, 8], [0.53, 7]]) for (let i = 0; i < n; i++) box(g, 0.11, 0.3 - (i % 3) * 0.03, 0.3, colors[(i + n) % 5], -0.48 + i * 0.135, y + 0.15 - (i % 3) * 0.015, 0, 0.6);
   },
-  box: (g) => { box(g, 0.9, 0.06, 0.6, 0xb98a50, 0, 0.03, 0); box(g, 0.9, 0.42, 0.05, 0xd9a96a, 0, 0.23, 0.29); box(g, 0.9, 0.42, 0.05, 0xc99a5c, 0, 0.23, -0.29); for (const x of [-0.44, 0.44]) box(g, 0.05, 0.42, 0.6, 0xcfa060, x, 0.23, 0); for (const [z, a] of [[0.4, 0.9], [-0.4, -0.9]]) box(g, 0.86, 0.03, 0.24, 0xe0b878, 0, 0.46, z).rotation.x = a; },
+  box: (g) => { box(g, 0.9, 0.06, 0.6, 0xb98a50, 0, 0.03, 0); box(g, 0.9, 0.18, 0.05, 0xd9a96a, 0, 0.09, 0.29); box(g, 0.9, 0.42, 0.05, 0xc99a5c, 0, 0.23, -0.29); for (const x of [-0.44, 0.44]) box(g, 0.05, 0.42, 0.6, 0xcfa060, x, 0.23, 0); for (const [z, a] of [[-0.4, -0.9]]) box(g, 0.86, 0.03, 0.24, 0xe0b878, 0, 0.46, z).rotation.x = a; },
   bag: (g) => backpack(g, 0x3577d4, true),
   chair: (g) => { box(g, 0.6, 0.07, 0.55, 0xf2a02c, 0, 0.45, 0, 0.5); box(g, 0.6, 0.55, 0.07, 0xf2a02c, 0, 0.78, -0.24, 0.5); for (const x of [-0.25, 0.25]) for (const z of [-0.22, 0.22]) box(g, 0.06, 0.44, 0.06, 0x58667a, x, 0.22, z); },
   desk: table(0xc47f45, 1.1),

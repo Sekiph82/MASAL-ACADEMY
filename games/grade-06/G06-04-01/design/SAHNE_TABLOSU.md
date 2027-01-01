@@ -6,8 +6,8 @@ Satırlar `game/rules.js` verisinden üretildi; “uyuyor” sütunu 90 sürüm�
 |---|---|---|---|---|
 | L149 walk | 1 | First go to the bus stop. Then go to the bakery. | dokunulanlar: bakery, bus stop, park, shop | evet |
 | L149 walk | 2 | First go to the park. Then go to the shop. | dokunulanlar: bakery, bus stop, park, shop | evet |
-| L149 sign | 1 | How do you go to school? | kartlar: school, walk, I, to | evet |
-| L149 sign | 2 | How does Leo go to school? | kartlar: bus, Leo, by, goes | evet |
+| L149 sign | 1 | We go to school by bus today. | dokunulanlar: bike, bus, car | evet |
+| L149 sign | 2 | Let’s ride our bikes to school. | dokunulanlar: bike, bus, car | evet |
 | L149 gate | 1 | Meet me at the school gate at eight o’clock. | dokunulanlar: school gate, bus stop, bakery | evet |
 | L149 gate | 2 | I’m waiting at the bus stop. | dokunulanlar: school gate, bus stop, bakery | evet |
 | L139 library | 1 | The library is between the art room and the gym. | dokunulanlar: art room, library, gym, science lab | evet |
@@ -30,8 +30,8 @@ Satırlar `game/rules.js` verisinden üretildi; “uyuyor” sütunu 90 sürüm�
 | L140 table | 2 | What lesson do we have after English? | dokunulanlar: Maths, English, Music | evet |
 | L144 globe | 1 | Put the globe on the bookshelf, please. | dokunulanlar: globe, ball, bookshelf, box | evet |
 | L144 globe | 2 | Put the ball in the box, please. | dokunulanlar: ball, globe, bookshelf, box | evet |
-| L144 cat | 1 | Where is the cat? | kartlar: under, The cat, the desk, is | evet |
-| L144 cat | 2 | Where are the books? | kartlar: on, The books, the bookshelf, are | evet |
+| L144 cat | 1 | Where is the cat? It’s under the desk. | dokunulanlar: on the desk, under the desk, in the box | evet |
+| L144 cat | 2 | Look for the cat in the box. | dokunulanlar: on the desk, under the desk, in the box | evet |
 | L144 seat | 1 | My bag goes on the chair and my books go on the desk. | dokunulanlar: school bag, books, desk, chair | evet |
 | L144 seat | 2 | Put my books on the chair and my ball on the desk, please. | dokunulanlar: books, ball, chair, desk | evet |
 | L146 ask | 1 | It’s very hot today. | kartlar: the window, May I, close, please?, open | evet |
@@ -102,7 +102,7 @@ Her gösterim görevin kendi sahnesinden kurulur; anlatılan iş yapılır. Biri
 | Seviye / görev | Açıklama | Söylenen | Yapılan |
 |---|---|---|---|
 | L149 walk | Bak: Ece bakkala yürüyor. “Go to” bir yere git demek. | Look! I go to the shop. | go shop |
-| L149 sign | Bak: resimde araba var. Ece kartları sırayla diziyor. | I go to school by car. | cards I go to school by car. |
+| L149 sign | Bak: Ece arabaya biniyor. “by car” arabayla demek. | I go to school by car. | go v_car; drive v_car |
 | L149 gate | Bak: Ece fırına yürüyor. “Meet me” benimle buluş demek. | Meet me at the bakery. | go bakery |
 | L139 library | Bak: Mert resim odasına yürüyor. “next to” yanında demek. | The art room is next to the library. | go art |
 | L139 two | Bak: Mert laboratuvara yürüyor. | We have science. I go to the lab. | go lab |
@@ -114,7 +114,7 @@ Her gösterim görevin kendi sahnesinden kurulur; anlatılan iş yapılır. Biri
 | L140 finish | Bak: Ms Demir ibreleri ikiyi çeyrek geçeye getiriyor. | It’s quarter past two. | clock 2:15 |
 | L140 table | Bak: Leo saat dokuzdaki dersin panosuna gidiyor. | At nine we have Maths. | go maths |
 | L144 globe | Bak: Ms Demir kitapları alıp sıranın üstüne koyuyor. | I put the books on the desk. | carry books desk |
-| L144 cat | Bak: Leo topu kutuya koyup yerini söylüyor. | Where is the ball? The ball is in the box. | carry ball box; cards The ball is in the box. |
+| L144 cat | Bak: Leo topunu arıyor ve kutunun kapağını kaldırıyor. | Where is my ball? It’s in the box. | go h_in; peek h_in |
 | L144 seat | Bak: Sam topunu kutuya koyuyor. | My ball goes in the box. | carry ball box |
 | L146 ask | Bak: Ms Demir izin cümlesini diziyor, sonra kapıyı kapatıyor. | May I close the door, please? | cards May I close the door, please?; close door |
 | L146 do | Bak: Ms Demir sandalyeye oturuyor. “You may” yapabilirsin demek. | You may sit on the chair. | pose sit |
