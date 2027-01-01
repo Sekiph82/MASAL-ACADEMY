@@ -237,3 +237,6 @@ body:has(#ask.big) #use{right:calc(150px + env(safe-area-inset-right));bottom:ca
 body:has(#ask:not([hidden])) #banner { display: none; }
 #prog { left: 258px !important; transform: none !important; }
 #combo { display: none !important; }
+
+/* Küpün işaret oku altta durur: üstte olunca küpün sayısını örtüyordu. */
+#spots .spot.thing[data-ga-action^="take-"] .cue{top:auto;bottom:-30px;transform:translateX(-50%) rotate(180deg)}
