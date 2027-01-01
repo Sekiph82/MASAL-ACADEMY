@@ -1,7 +1,7 @@
 // Termal Mühendis sesleri: hepsi burada üretilir (WebAudio). Keskin tıslama yok; dosya ve dış kaynak yok.
 (() => {
   'use strict';
-  let ac = null, out = null, noise = null, muted = false, layers = null, beat = 0;
+  let ac = null, out = null, noise = null, muted = false, layers = null, step = 0, nextAt = 0, intensity = 0;
   try { muted = localStorage.getItem('masal-g060218-mute') === '1'; } catch { /* depo yoksa ses açık */ }
   function loop(freq, q, type = 'lowpass') {
     const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
@@ -33,7 +33,21 @@
     s.buffer = noise; f.type = 'lowpass'; f.frequency.value = freq;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + dur);
   }
+  // ---- İniş müziği: dört ölçülük döngü (La minör, Fa, Sol, Mi). Kül yaklaştıkça hızlanır, katman katman dolar.
+  const hz = (n) => 220 * Math.pow(2, n / 12);
+  const ROOT = [0, -4, -2, -5], CHORD = [[0, 3, 7, 12], [0, 4, 7, 12], [0, 4, 7, 12], [0, 4, 7, 10]];
+  const LEAD = [12, null, null, 15, null, 19, null, 17, null, null, 15, null, 14, null, null, null];
+  function note(i, wait, len) {
+    const bar = Math.floor(i / 16) % 4, k = i % 16, r = ROOT[bar], c = CHORD[bar], x = intensity;
+    if (k % 4 === 0) tone(62, 0.22, 'sine', 0.22 + x * 0.16, wait, 0.55);                                  // davul
+    if (k % 8 === 4) burst(0.1, 1500, 0.14 + x * 0.12, wait);                                             // trampet
+    if (k % 2 === 0) tone(hz(r - 12) * (k % 8 === 6 ? 2 : 1), len * 1.7, 'triangle', 0.13, wait);          // bas
+    if (x > 0.22 || k % 2 === 0) tone(hz(r + c[k % 4] + 12), len * 0.9, 'square', 0.014 + x * 0.018, wait); // arpej
+    if (bar % 2 === 1 || x > 0.5) { const n = LEAD[k]; if (n !== null) tone(hz(r + n + (x > 0.75 ? 12 : 0)), len * 2.6, 'sawtooth', 0.026 + x * 0.02, wait); } // ezgi
+    if (x > 0.55 && k % 2 === 1) burst(0.04, 3200, 0.07, wait);                                           // zil
+  }
   const PLAY = {
+    cheer: () => { [523, 659, 784, 1046, 784, 1046, 1318].forEach((f, i) => tone(f, 0.26, 'square', 0.08, i * 0.08)); burst(0.9, 1400, 0.35, 0.05); },
     jump: () => burst(0.18, 900, 0.25), land: () => { burst(0.3, 420, 0.7); tone(90, 0.18, 'sine', 0.3, 0, 0.5); },
     crash: () => { burst(0.9, 600, 1); tone(120, 0.6, 'triangle', 0.45, 0, 0.3); burst(0.4, 300, 0.6, 0.35); },
     boost: () => { tone(160, 0.8, 'sawtooth', 0.12, 0, 3); burst(0.7, 1600, 0.3); }, grind: () => { tone(740, 0.5, 'triangle', 0.1); tone(1108, 0.4, 'sine', 0.06); },
@@ -55,8 +69,10 @@
       set(layers.wind.g, riding ? 0.06 + speed / 160 : 0.04); set(layers.wind.f, 300 + speed * 18);
       set(layers.board.g, riding && ground ? 0.03 + speed / 500 : 0); set(layers.ash.g, riding ? near * near * 0.9 + 0.05 : 0); set(layers.lava.g, lava ? 0.25 : 0);
       if (!riding) return;
-      beat -= dt;
-      if (beat <= 0) { beat = 0.62 - near * 0.34; tone(62, 0.24, 'sine', 0.28 + near * 0.25, 0, 0.55); tone(98, 0.14, 'sine', 0.1, beat * 0.5, 0.7); if (near > 0.5) tone(196, beat * 1.6, 'triangle', 0.05); }
+      intensity += (near - intensity) * Math.min(1, dt * 1.5);
+      const len = 60 / (104 + intensity * 56) / 4;
+      if (nextAt < t || nextAt > t + 1) nextAt = t + 0.05;
+      while (nextAt < t + 0.25) { note(step, nextAt - t, len); step = (step + 1) % 64; nextAt += len; }
     },
   };
 })();
