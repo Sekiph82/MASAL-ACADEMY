@@ -438,4 +438,77 @@ describe('Basketbol Koçu', () => {
     expect(seen.longest / seen.all).toBeLessThan(0.55);
     expect(seen.shortest / seen.all).toBeLessThan(0.55);
   });
+
+  // Every court a child can reach in a step, walked as a graph (every accepted answer, not a sample): while the
+  // play is open there is an accepted answer. A hint or a slip never moves anyone; what it changes is which moves
+  // come back, so every combination of moves that can come back is opened too.
+  it('no question is ever without an accepted answer, in any level, variant or reachable state', () => {
+    let states = 0;
+    const seen = new Set<string>();
+    const walk = (from: any, si: number) => {
+      const open = [from];
+      while (open.length) {
+        const s: any = open.pop();
+        if (s.over || s.si !== si) continue;
+        const key = JSON.stringify([si, s.v, s.t, s.picks, s.queue, s.need, s.wait, s.demo, s.scored]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const right = [...R.goodActions(s)] as string[], offered = R.actions(s).map((a: any) => a.id);
+        const where = `L${levelNo(si)} si${si} v${s.v} t${s.t} picks ${s.picks} need ${JSON.stringify(s.need)}`;
+        if (!right.length || right.some((id) => !offered.includes(id))) expect.fail(`no accepted answer: ${where} offered ${offered}`);
+        states += 1;
+        for (const id of right) open.push(tap(clone(s), id));
+      }
+    };
+    for (let si = 0; si < R.STEPS.length; si += 1) for (let v = 0; v < 12; v += 1) {
+      const first = R.init(1);
+      Object.assign(first, { si, v });
+      tap(first, 'start');
+      first.demo = null;
+      walk(first, si);
+      // the repeats: as if these moves of task t had been missed, reached through the real end of the step
+      R.plays(si, first.v).forEach((play: any, t: number) => {
+        const keys: string[] = R.moveKeys(play);
+        for (let mask = 1; mask < 2 ** keys.length; mask += 1) {
+          const s = clone(first);
+          Object.assign(s, { t, queue: [t], failed: [{ t, keys: keys.filter((_, i) => mask & (1 << i)) }], scored: [0, 1] });
+          let guard = 0;
+          while (!s.need && !s.over && guard++ < 20) tap(s, good(s));
+          walk(s, si);
+        }
+      });
+    }
+    expect(states).toBeGreaterThan(3000);
+  }, 600_000);
+
+  it('a save already standing on the L08 question with no pass left opens and goes on', () => {
+    const si = R.STEPS.findIndex((x: any) => x.li === 7);
+    let checked = 0;
+    for (let v = 0; v < 8; v += 1) {
+      const first = R.init(1);
+      Object.assign(first, { si, v });
+      tap(first, 'start');
+      // Walk to every state where the next pass can go straight to 15, then leave the save as the old build did.
+      const open = [first], seen = new Set<string>();
+      while (open.length) {
+        const s: any = open.pop();
+        if (s.over || s.si !== si) continue;
+        const key = JSON.stringify([s.t, s.picks]);
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const right = [...R.goodActions(s)] as string[];
+        if (right.includes('p-p5') && s.picks.length < 3) {
+          const stuck = { ...clone(s), ver: 5, picks: [...s.picks, 'p-p5'] };
+          const state = R.migrate(stuck);
+          expect(R.restorable(state)).toBe(true);
+          expect(R.repair(state), `v${v} ${stuck.picks}`).toBe(true);
+          expect(R.goodActions(state).size).toBeGreaterThan(0);
+          expect(playStep(state).over).toBe(true);
+          checked += 1;
+        }
+        for (const id of right) open.push(tap(clone(s), id));
+      }
+    }
+    expect(checked).toBeGreaterThan(3);
+  });
 });

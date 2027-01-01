@@ -505,11 +505,12 @@
             return { code: 'E_OPEN_SPACE_COVERED', text: `Pas gider ama ${nr(to.id)} numaradan 15’e yol çıkmaz: top orada sıkışır. Bir sonraki pası da düşün.` };
           },
           apply(a, cc) { cc.ball = a.slice(2); cc.seen = [...cc.seen, cc.ball]; },
-          ok: i === 2 ? 'Top öbür kanatta: savunma yetişemedi!' : 'Güzel pas.',
+          ok: 'Güzel pas.',
         };
       };
       const why = (c) => pointMove(c, [P(c, 'p1'), P(c, 'p5')], { say: '15 numara öbür kanatta. Doğrudan pası hangi rakip keser? Ona dokun.', code: 'E_OPEN_SPACE_PASS_BLOCKED', ok: 'Evet: doğrudan yol kapalı.' });
-      return { court, moves: [why, move(0), move(1), move(2)] };
+      // The chain ends when the ball reaches 15, after two, three or four passes (four are enough for five players).
+      return { court, moves: [why, move(0), move(1), move(2), move(3)], done: (c) => c.ball === 'p5', doneOk: 'Top öbür kanatta: savunma yetişemedi!' };
     };
     return [play(n), play(n + 1)];
   }
@@ -1034,6 +1035,7 @@
   function mirrored(play) {
     const c = play.court;
     return {
+      ...play,
       court: { ...c, players: c.players.map(my), rivals: c.rivals.map(my), ...(c.things ? { things: c.things.map(my) } : {}) },
       // Moves are written in the unmirrored court; the view mirrors what it draws.
       moves: play.moves,
@@ -1057,21 +1059,32 @@
       const move = play.moves[i](court), kind = move.kind || 'x';
       seen[kind] = (seen[kind] || 0) + 1;
       keys.push(`${kind}#${seen[kind]}`);
-      move.apply(move.good[0], court);
+      if (!play.done?.(court)) move.apply(move.good[0], court);
     }
     return keys;
   }
   // In a repeat the moves that were already right are played by the team: the child meets only the missed ones.
+  // How many moves the play takes when every answer is right (a chain may end before its last written move).
+  function playLength(play) {
+    const court = replay(play, []);
+    for (let i = 0; i < play.moves.length; i += 1) {
+      if (play.done?.(court)) return i;
+      const move = play.moves[i](court);
+      move.apply(move.good[0], court);
+    }
+    return play.moves.length;
+  }
   function skipKnown(st) {
     const need = st.need?.[st.t];
     if (!need) return true;
-    const play = plays(st.si, st.v)[st.t], keys = moveKeys(play);
-    const wanted = need.map((k) => (keys.includes(k) ? keys.indexOf(k) : Math.min(keys.length - 1, Number(k.split('#')[1]) - 1)));
-    while (st.picks.length < keys.length && !wanted.includes(st.picks.length)) {
-      if (!wanted.some((i) => i > st.picks.length)) return false; // nothing left to repeat
+    const play = plays(st.si, st.v)[st.t], keys = moveKeys(play), length = playLength(play);
+    const wanted = need.map((k) => Math.min(length - 1, keys.includes(k) ? keys.indexOf(k) : Number(k.split('#')[1]) - 1));
+    const ended = () => !!play.done?.(replay(play, st.picks));
+    while (st.picks.length < length && !wanted.includes(st.picks.length)) {
+      if (!wanted.some((i) => i > st.picks.length) || ended()) return false; // nothing left to repeat
       st.picks.push(play.moves[st.picks.length](replay(play, st.picks)).good[0]);
     }
-    return st.picks.length < keys.length;
+    return st.picks.length < length && !ended();
   }
   // The opening picture of a task: what stands where. A task never opens on the picture just played.
   function picture(si, v, t) {
@@ -1096,7 +1109,8 @@
   // The coach shows the method first, on another layout than the one the child gets.
   function demoScene(st) {
     const list = plays(st.si, st.v + 1), play = list[0];
-    const length = Math.min(DEMO_MOVES, play.moves.length);
+    // A play may be over before its last written move: the coach never goes past that.
+    const length = Math.min(DEMO_MOVES, playLength(play));
     const picks = [];
     for (let i = 0; i < st.demo; i += 1) picks.push(play.moves[i](replay(play, picks)).good[0]);
     const court = replay(play, picks);
@@ -1140,7 +1154,7 @@
   const taskId = (st) => `${levelOf(st).id}-${stepOf(st).phase}-T${st.t + 1}-v${st.v}`;
   const emit = (st, type, payload) => st.events.push({ type, payload: { levelId: levelOf(st).id, ...payload } });
 
-  const blank = () => ({ game: GAME, ver: 5, wait: false, need: null, missed: [], pic: '', demo: null, queue: [], failed: [], flawed: [], scored: [], si: 0, v: 0, t: 0, picks: [], over: false, dirty: false, helped: false, clean: 0, started: false, finished: false, unlocked: 0, completed: {}, mastered: {}, again: {}, us: 0, them: 0, fx: null, seq: 0, msg: { text: '', tone: 'info' }, events: [] });
+  const blank = () => ({ game: GAME, ver: 6, wait: false, need: null, missed: [], pic: '', demo: null, queue: [], failed: [], flawed: [], scored: [], si: 0, v: 0, t: 0, picks: [], over: false, dirty: false, helped: false, clean: 0, started: false, finished: false, unlocked: 0, completed: {}, mastered: {}, again: {}, us: 0, them: 0, fx: null, seq: 0, msg: { text: '', tone: 'info' }, events: [] });
   function init(seed) {
     const st = blank();
     st.base = Math.abs(Math.floor(seed)) % 2;
@@ -1225,8 +1239,15 @@
     st.fx = move.fx ? { ...move.fx, n: st.seq } : { type: 'ok', from: id, n: st.seq };
     st.msg = move.ok ? { text: move.ok, tone: 'success' } : { text: '', tone: 'info' };
     const play = plays(st.si, st.v)[st.t];
-    if (st.picks.length < play.moves.length && skipKnown(st)) return;
-    // One play is over.
+    const ended = !!play.done?.(replay(play, st.picks));
+    if (ended) st.msg = { text: play.doneOk, tone: 'success' };
+    if (!ended && st.picks.length < play.moves.length && skipKnown(st)) return;
+    endPlay(st, ended ? play.doneOk : move.ok);
+  }
+
+  // One play is over: what comes next in this step.
+  function endPlay(st, ok) {
+    const tasks = plays(st.si, st.v).length;
     if (st.dirty) { st.failed.push({ t: st.t, keys: [...st.missed] }); if (!st.flawed.includes(st.t)) st.flawed.push(st.t); }
     st.queue = st.queue.filter((i) => i !== st.t);
     // Baskets that fall before the step ends: the first of the two last shots, and the free throw.
@@ -1235,20 +1256,20 @@
       const points = li === 19 ? 3 : 1;
       st.us += points; st.scored.push(st.t);
       st.fx = { type: 'basket', n: st.seq, ours: points, theirs: 0 };
-      st.msg = { text: li === 19 ? `${move.ok} Skor eşit: ${st.us}-${st.them}.` : `${move.ok} Atışı izle: 1 sayı.`, tone: 'success' };
+      st.msg = { text: li === 19 ? `${ok} Skor eşit: ${st.us}-${st.them}.` : `${ok} Atışı izle: 1 sayı.`, tone: 'success' };
       st.wait = true;
       return;
     }
     if (li === 8 && st.t === 1 && !st.need && !st.scored.includes(1)) { // their free throw: they miss, we rebound
       st.scored.push(1);
       st.fx = { type: 'ftmiss', n: st.seq };
-      if (st.queue.length) { st.wait = true; st.msg = { text: `${move.ok} Atışı izle.`, tone: 'success' }; return; }
+      if (st.queue.length) { st.wait = true; st.msg = { text: `${ok} Atışı izle.`, tone: 'success' }; return; }
     }
     if (st.queue.length) {
       const t = st.queue[0];
       st.v = freshV(st, st.si, st.v, t);
       openTask(st, t);
-      st.msg = { text: `${move.ok} Şimdi yeni bir durum: yerler değişti.`, tone: 'success' };
+      st.msg = { text: `${ok} Şimdi yeni bir durum: yerler değişti.`, tone: 'success' };
       return;
     }
     if (st.failed.length) {
@@ -1259,10 +1280,33 @@
       st.failed = [];
       st.v = freshV(st, st.si, st.v + 1, st.queue[0]);
       openTask(st, st.queue[0]);
-      st.msg = { text: `${move.ok} Yardım aldığın adımı bir de kendin yap: yerler değişti.`, tone: 'success' };
+      st.msg = { text: `${ok} Yardım aldığın adımı bir de kendin yap: yerler değişti.`, tone: 'success' };
       return;
     }
     finishStep(st, tasks);
+  }
+
+  // A save may stand on a court whose play is already over (L08: ball at 15, no pass left), or hold a pass that
+  // is no longer offered. The good part of the play is kept and the match goes on.
+  function repair(st) {
+    if (!st.started || st.over || st.wait || st.finished || (st.demo !== null && st.demo !== undefined)) return false;
+    const play = plays(st.si, st.v)[st.t];
+    if (!play) return false;
+    const court = replay(play, []);
+    let n = 0;
+    while (n < st.picks.length && n < play.moves.length && !play.done?.(court)) {
+      const move = play.moves[n](court);
+      if (!move.options.includes(st.picks[n]) || !move.good.includes(st.picks[n])) break;
+      move.apply(st.picks[n], court);
+      n += 1;
+    }
+    const over = !!play.done?.(court) || n >= play.moves.length;
+    if (!over && n === st.picks.length) return false;
+    st.picks = st.picks.slice(0, n);
+    st.events = [];
+    st.fx = null;
+    if (over) { st.msg = { text: play.doneOk || 'Güzel!', tone: 'success' }; endPlay(st, st.msg.text); }
+    return true;
   }
 
   const done = (st, i) => !!st.completed[STEPS[i].levelId]?.includes(STEPS[i].phase);
@@ -1357,6 +1401,8 @@
     return st;
   }
   function migrate(old) {
+    // Version 5 (the long chain of L08 could stop with no pass left): the same shape; repair() then puts the play right.
+    if (old?.game === GAME && old.ver === 5) return STEPS[old.si] && Array.isArray(old.picks) ? { ...JSON.parse(JSON.stringify(old)), ver: 6 } : null;
     if (old?.game === GAME && old.ver === 2) return fromTwo(old);
     if (old?.game === GAME && (old.ver === 3 || old.ver === 4)) return fromThree(old);
     if (!old || old.gameId !== GAME || old.version !== 1) return null;
@@ -1387,8 +1433,8 @@
 
   (typeof window === 'undefined' ? globalThis : window).GAME_RULES = {
     BOARD, scoreBefore, LEVELS, STEPS, ERROR_TO_LEVEL, TEACH, LAST_MATCH, LANES, NUM, PASS_R, PRESS_R, FREE_GAP_DRAW: FREE_GAP, FB_SHAPES, HALF,
-    init, actions, apply, goodActions, tags, jumpTo, solve, view, migrate, cleanNickname, plays, scene,
-    restorable: (s) => !!s && s.game === GAME && s.ver === 5 && !!STEPS[s.si] && Array.isArray(s.picks),
+    init, actions, apply, repair, moveKeys, goodActions, tags, jumpTo, solve, view, migrate, cleanNickname, plays, scene,
+    restorable: (s) => !!s && s.game === GAME && s.ver === 6 && !!STEPS[s.si] && Array.isArray(s.picks),
     status: (st) => (st.finished ? 'won' : 'playing'),
     progress,
     phase: (st) => (st ? `L${String(stepOf(st).li + 1).padStart(2, '0')}` : 'L01'),

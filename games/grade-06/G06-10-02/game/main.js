@@ -347,10 +347,13 @@ function store() {
   bridge.emit('save', { snapshot });
 }
 function load(snapshot) {
-  if (R.restorable(snapshot)) { K.api.restore(snapshot); return true; }
-  const old = R.migrate(snapshot); // save of the first live build
-  if (!old) return false;
-  K.api.restore({ ...K.api.state(), ...old });
+  const old = R.restorable(snapshot) ? null : R.migrate(snapshot); // save of an earlier build
+  if (!old && !R.restorable(snapshot)) return false;
+  const state = old ? { ...K.api.state(), ...old } : JSON.parse(JSON.stringify(snapshot));
+  state.events = [];
+  const repaired = R.repair(state); // never open on a question without an answer
+  K.api.restore(state);
+  if (repaired) { for (const e of state.events) bridge.emit(e.type, e.payload); store(); }
   return true;
 }
 let acceptedAt = -1000;
