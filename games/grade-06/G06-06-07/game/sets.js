@@ -76,7 +76,8 @@ Object.assign(MODEL, {
   'su-birikinti': (p) => { cyl(1.1, 1.1, 0.03, mat(WATER, { transparent: true, opacity: 0.75 }), 0, 0.03, 0, p, 20); box(0.25, 0.25, 0.8, mat(STONE), -0.9, 0.3, -0.3, p); },
   'parcalar': (p) => pile(p, 11, 0.95, (x, z, i) => { const s = box(0.3, 0.09, 0.2, mat(0xc4654a), x, 0.07, z, p); s.rotation.set(i * 0.3, i, i * 0.2); }),
   'cali': (p) => { for (const [x, z, r] of [[0, 0, 0.6], [0.6, 0.1, 0.45], [-0.55, 0.15, 0.4]]) ball(r, mat(0x4f9a44), x, r * 0.75, z, p, 10); },
-  'toprak-yigini': (p) => { cyl(0.05, 0.9, 0.4, mat(0x6e4a30), 0, 0.2, 0, p, 14); },
+  // Kesekli toprak yığını: düz koni, yerde duran kapak gibi görünüyordu.
+  'toprak-yigini': (p) => { for (const [x, z, r, c] of [[0, 0, 0.5, 0x6e4a30], [0.42, 0.12, 0.34, 0x7d5636], [-0.4, 0.18, 0.36, 0x654329], [0.08, -0.36, 0.34, 0x7d5636], [0.05, 0.42, 0.22, 0x6e4a30], [-0.7, -0.15, 0.13, 0x7d5636], [0.76, -0.22, 0.12, 0x654329], [0.5, 0.52, 0.1, 0x6e4a30]]) ball(r, mat(c), x, r * 0.55, z, p, 7); },
   'toprak': (p) => { cyl(0.05, 0.32, 0.26, mat(0x6e4a30), 0, 0.13, 0, p, 10); },
   'toprak-dolu': (p) => { cyl(0.27, 0.27, 0.1, mat(0x6e4a30), 0, 0.05, 0, p, 14); },
   'top': (p) => { ball(0.3, mat(0xe4573f, { roughness: 0.4 }), 0, 0.3, 0, p, 14); const s = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.035, 6, 24), mat(0xfff6e0)); s.position.y = 0.3; s.rotation.x = 1.2; p.add(s); },

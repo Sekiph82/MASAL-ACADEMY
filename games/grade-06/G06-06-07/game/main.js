@@ -805,9 +805,11 @@ function frame(now) {
   sun.position.set(p.x - 9, 18, p.z + 9); sun.target.position.copy(p);
   // Kamera: arkadan ve yukarıdan, yumuşak takip.
   const show = rise >= 0 && rise < 2.4;
+  const closeUp = !inside && !show && (S.stage === 'card' || (S.stage === 'result' && S.result.ok)) && R.variant(S).good.focus;
+  player.root.visible = !closeUp; // yakın planda çocuk işin önünde durmaz
   if (inside) { const x0 = inside.x0; cam.set(x0 + (p.x - x0) * 0.4, 5.2, p.z * 0.4 + 7.4); aim.set(x0 + (p.x - x0) * 0.5, 1, p.z * 0.3 - 0.8); }
   else if (show) { cam.set(PLOT.x, 5.5, PLOT.z - 15); aim.set(PLOT.x, 3, PLOT.z); }
-  else if ((S.stage === 'result' || S.stage === 'card') && (S.stage === 'card' || S.result.ok) && R.variant(S).good.focus) { const f = local(S.k, R.variant(S).good.focus); cam.set(f.x, 2.6, f.z + 4.4); aim.set(f.x, -0.35, f.z); } // yapılan işin kendisi yakından
+  else if (closeUp) { const f = local(S.k, closeUp); cam.set(f.x, 2.6, f.z + 4.4); aim.set(f.x, -0.35, f.z); } // yapılan işin kendisi yakından
   else if (S.stage === 'result' || S.stage === 'card') { const c = CENTERS[S.k]; cam.set(c[0], 4.6, c[1] + 9.6); aim.set(c[0], -0.9, c[1]); } // sonuç, panelin üstünde görünsün
   else {
     // Araya ev girerse kamera yukarıdan bakar.
