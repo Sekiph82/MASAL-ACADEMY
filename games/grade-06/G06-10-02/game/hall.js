@@ -450,7 +450,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     attack: () => attack,
     boost: () => boost,
     setSport(hand) { basketKit.visible = !hand; handKit.visible = hand; bench.position.z = hand ? -1.9 : 0; ballSize = hand ? 0.66 : 1; ball.material.color.set(hand ? 0x5aa9ff : 0xffffff); },
-    project(x, y, z) { const p = V(x, y, z).project(camera); return { x: (p.x + 1) / 2 * canvas.clientWidth, y: (1 - p.y) / 2 * canvas.clientHeight }; },
+    project(x, y, z) { const p = V(x, y, z).project(camera); return { x: (p.x + 1) / 2 * canvas.clientWidth, y: (1 - p.y) / 2 * canvas.clientHeight, behind: p.z > 1 || Math.abs(p.z) > 1 }; },
     position: (id) => (players.get(id)?.root.visible ? players.get(id).root.position : null),
     foot: (id, side) => players.get(id)?.kid.foot(V(0, 0, 0), side === 'l') ?? null,
     // list: [{ id, number, team, at: {x,y} on the rules board, pose, face: id | {x,y} }]

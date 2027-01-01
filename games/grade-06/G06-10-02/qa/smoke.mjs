@@ -117,11 +117,13 @@ while (moves < 400) {
   await game().waitForFunction(() => !document.body.classList.contains('showing'), null, { timeout: 60000 }); // ERA's basket is watched first
   await page.waitForTimeout(700); // targets follow the children; judge them once they have arrived
   for (const bad of await layout(now.options)) problems.push(`${key}: ${bad}`);
+  if (moves % 20 === 19) await memory(`${now.level} step ${now.s.si} move ${moves}`);
   if (`${now.level}-${now.s.si}` !== seen) { await memory(`${now.level} step ${now.s.si} move ${moves}`); seen = `${now.level}-${now.s.si}`; if (now.s.demo === 0) await shot(`${now.level}-teach`); }
   const graded = !now.s.over && now.s.started && now.s.demo === null;
   const picture = graded && !pictured.has(now.level) ? (pictured.add(now.level), `${now.level}-act`) : null;
   const before = await game().evaluate(() => window.__GA__.state().turn);
-  const slip = process.env.WRONG && graded && now.options.find((o) => !now.good.includes(o));
+  const slip = process.env.WRONG && graded && !now.s.need && // a repeat is played right, or it would come back for ever
+     now.options.find((o) => !now.good.includes(o));
   if (slip) {
     await answer(slip, null);
     await page.waitForTimeout(250);

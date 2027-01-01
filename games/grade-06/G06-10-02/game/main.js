@@ -211,7 +211,7 @@ function follow() {
     const head = hall.project(at.x, 2.45 * hall.boost(), at.z), feet = hall.project(at.x, 0, at.z);
     chip.className = `tag ${ours ? 'ours' : 'rival'}${p.id === view.who ? ' next' : ''}`;
     // A player outside the close-up has no tag.
-    if (head.x < 24 || head.x > $('world').clientWidth - 24 || head.y < 4 || head.y > $('world').clientHeight) chip.hidden = true;
+    if (head.behind || head.x < 24 || head.x > $('world').clientWidth - 24 || head.y < 4 || head.y > $('world').clientHeight) chip.hidden = true;
     else tags.push({ chip, x: head.x, y: head.y - 34 });
     const id = `${ours ? 'p' : 'r'}-${p.id}`;
     if (live.has(id)) {
