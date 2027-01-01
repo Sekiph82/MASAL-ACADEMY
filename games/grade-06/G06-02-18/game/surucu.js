@@ -261,7 +261,8 @@ export function createRagdoll(rider) {
     boardV.copy(vel).multiplyScalar(0.85).add(V(3, up + 2.5, 0)); boardW.set(5, 3, 7);
     on = true; start.look = look;
   }
-  function step(dt, floor) {
+  /** wall: kapalı kapının dünya z'si; gövde ve tahta ondan öteye geçemez. */
+  function step(dt, floor, wall = -Infinity) {
     if (!on) return;
     for (const n of JOINTS) {
       const p = P[n], o = prev[n], vx = (p.x - o.x) * 0.995, vy = (p.y - o.y) * 0.995, vz = (p.z - o.z) * 0.995;
@@ -271,12 +272,14 @@ export function createRagdoll(rider) {
       LINKS.forEach(([a, b], i) => { const d = P[b].clone().sub(P[a]), l = d.length() || 1, k = (l - len[i]) / l * 0.5; P[a].addScaledVector(d, k); P[b].addScaledVector(d, -k); });
       for (const n of JOINTS) {
         const p = P[n], f = floor(p.x, -p.z) + 0.11;
+        if (p.z < wall) { p.z = wall; prev[n].z = wall; }
         if (p.y < f) { p.y = f; prev[n].x += (p.x - prev[n].x) * 0.07; prev[n].z += (p.z - prev[n].z) * 0.07; prev[n].y += (p.y - prev[n].y) * 0.5; }
       }
     }
     rider.apply(P, start.look);
     const b = rider.board;
     boardV.y -= 9.81 * dt; b.position.addScaledVector(boardV, dt); b.rotateX(boardW.x * dt); b.rotateY(boardW.y * dt); b.rotateZ(boardW.z * dt);
+    if (b.position.z < wall) { b.position.z = wall; boardV.z = Math.abs(boardV.z) * 0.2; }
     const f = floor(b.position.x, -b.position.z) + 0.08;
     if (b.position.y < f) { b.position.y = f; boardV.y = Math.abs(boardV.y) * 0.35; boardV.x *= 0.8; boardV.z *= 0.9; boardW.multiplyScalar(0.7); }
   }

@@ -347,7 +347,9 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
 
     if (doll.on) {
       crashAt += dt;
-      doll.step(Math.min(dt, 0.033), (x, s) => D.surface(C, x, s));
+      // Kapı kapalıysa yolcu ona çarpıp önünde kalır.
+      const wall = S.built && !S.built.ok && world.group.userData.gate ? world.group.userData.gate.position.z + 0.6 : -Infinity;
+      doll.step(Math.min(dt, 0.033), (x, s) => D.surface(C, x, s), wall);
       const c = doll.centre;
       const deck = C.bridge && -c.z > C.bridge.a - 6 && -c.z < C.bridge.b + 6 ? D.deckY(C, clamp(-c.z, C.bridge.a, C.bridge.b)) : -Infinity;
       // Yolcu panelin sağında, yakından görünür; kamera köprü tabliyesinin altına inmez.
@@ -358,7 +360,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
         // Boşluk üstten görünür; bükülme ve sarkma yandan.
         if (S.built.why === 'aralik' || S.built.why === 'ray_genis') fixedCam(B.x + 7, y + 11, -at + 6, B.x, y, -at - 1.5, 46, -W * 0.19, dt);
         else fixedCam(B.x + 9, y + 5, -at + 11, B.x, y - 2.5, -at, 52, -W * 0.19, dt);
-      } else fixedCam(c.x + 2.1, Math.max(c.y + 2.4, deck + 2.4), c.z + 3, c.x, c.y - 0.1, c.z - 0.4, 50, -W * 0.2, dt * (crashAt < 2 ? 3 : 1));
+      } else fixedCam(c.x + 2.1, Math.max(c.y + 2.4, deck + 2.4), Math.max(c.z + 3, wall + 3.5), c.x, c.y - 0.1, c.z - 0.4, 50, -W * 0.2, dt * (crashAt < 2 ? 3 : 1));
       // Devrilen tahta yanarak savrulur: dil dil alev ve is.
       if (crashAt < 2.4 && hotBoard > 0.05) for (let i = 0; i < 5; i++) { const o = rider.board.position; fire.emit({ x: o.x + (Math.random() - 0.5) * 0.9, y: o.y + 0.05, z: o.z + (Math.random() - 0.5) * 0.9 }, { x: (Math.random() - 0.5) * 1.4, y: 1 + Math.random() * 2.4, z: (Math.random() - 0.5) * 1.4 }, Math.random() > 0.5 ? col.flame : col.flame2, 0.5, 0.09 + Math.random() * 0.14, 0.3 + Math.random() * 0.45); }
       if (crashAt < 1.6 && Math.random() < 0.7) dust.emit({ x: rider.board.position.x, y: rider.board.position.y + 0.25, z: rider.board.position.z }, { x: (Math.random() - 0.5), y: 1.1, z: (Math.random() - 0.5) }, col.redSmoke, 0.4, 0.4, 1.1, 2.6);
