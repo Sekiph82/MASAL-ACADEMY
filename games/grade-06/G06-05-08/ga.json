@@ -1,0 +1,21 @@
+{
+ "id": "g06-05-08",
+ "title": "Harita Kaptanı",
+ "tagline": "Haritada yeri bul, paketin peşinden atla",
+ "knowledgeGoal": "Ülkemizin, kıtaların ve okyanusların birbirine göre nerede olduğunu harita ve küre üzerinde bulmak",
+ "genre": "üçüncü şahıs paraşüt ve kanat tulum dalışı",
+ "minutes": 6,
+ "entry": "game/index.html",
+ "viewport": { "width": 1400, "height": 876 },
+ "playtest": { "episodes": 2, "randomEpisodes": 2, "idleEpisodes": 1, "maxSteps": 4000, "minWinSteps": 10, "rollouts": 1, "rolloutDepth": 4 },
+ "version": "0.1.0",
+ "i18n": { "locales": ["tr"], "default": "tr", "dir": "game/i18n" },
+ "onboarding": { "firstAction": "basla" },
+ "engine": "plain",
+ "platforms": ["tablet"],
+ "orientation": "landscape",
+ "claims": { "knowledge": true, "agents": false },
+ "ux": { "loss": "none", "numericMeters": false, "turnLimits": false, "consequences": "reaction" },
+ "look": { "dimension": "3d", "style": "golden evening skydiving over the Bosphorus", "stylisation": "wingsuit pilot chasing a red parachute pack", "palette": ["#d8232a", "#2f86b4", "#f3c14a", "#fff8ea", "#17335f"], "camera": "third person chase behind and above", "conceit": "pick the place on the globe, then jump after the pack" },
+ "inputWitness": { "version": 2, "cases": [ { "id": "start", "events": [ { "kind": "click", "target": "[data-ga-action=\"basla\"]" } ], "expect": { "source": "state", "path": ["screen"], "equals": "ornek" } } ] }
+}

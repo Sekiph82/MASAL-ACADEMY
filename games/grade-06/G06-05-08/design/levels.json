@@ -1,0 +1,16 @@
+{
+ "version": 2,
+ "beats": [
+  {
+   "id": "L01",
+   "levelId": "G06-05-08-L01",
+   "kind": "teach",
+   "intendedDifficulty": 2,
+   "rules": ["K1"],
+   "newConcepts": ["kıta ve okyanus", "göreceli konum"],
+   "goal": "Deniz tarifinden ülkemizi kürede bul ve paketin peşinden atla.",
+   "minutes": 5,
+   "errorCodes": ["E_OKYANUS", "E_BASKA_KITA", "E_YAKIN"]
+  }
+ ]
+}

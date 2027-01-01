@@ -1,0 +1,16 @@
+{
+ "version": 1,
+ "goal": "Ülkemizin, kıtaların ve okyanusların birbirine göre konumunu harita ve küre üzerinde bulmak",
+ "learner": "6. sınıf öğrencisi; yön ve kıta adlarını duymuş, haritada konum tarif etmeyi yeni pekiştiriyor.",
+ "rules": [
+  {
+   "id": "K1",
+   "kind": "decision",
+   "statement": "Bir yer, çevresindeki denizlere, kıtalara ve yönlere göre tarif edilir (göreceli konum); Türkiye'nin kuzeyinde Karadeniz, güneyinde Akdeniz, batısında Ege vardır ve toprakları Asya ile Avrupa'dadır.",
+   "source": "curriculum/grade-06/outcomes/SB.json G6-SB-4 (SB.6.2.1, program s. 72)",
+   "misconception": "Yakın bir ülkeyi ya da denizi aradığı ülke sanır; kıta ile ülkeyi karıştırır.",
+   "mechanic": "Küreyi çevirip atlayış noktasını seçer; yanlışsa o yerin üstüne düşer ve iki nokta haritada gösterilir.",
+   "verification": "game/geo.js, game/rules.js; tests/unit/games/G06-05-08.test.ts"
+  }
+ ]
+}
