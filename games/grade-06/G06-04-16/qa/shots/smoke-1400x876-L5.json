@@ -1,0 +1,63 @@
+{
+ "viewport": "1400x876",
+ "steps": [
+  "ready",
+  "take-note_river",
+  "take-camp_oak",
+  "word-0",
+  "word-1",
+  "word-2",
+  "say",
+  "next"
+ ],
+ "errors": [],
+ "frames": {
+  "L5": {
+   "count": 600,
+   "meanMs": 17.249166666666667,
+   "p95Ms": 16.80000000000291,
+   "worstMs": 66.59999999999854,
+   "over60Budget": 389,
+   "profile": "hafif",
+   "scale": 0.7776000000000001,
+   "width": 700,
+   "height": 438,
+   "tris": 3557834,
+   "calls": 153
+  }
+ },
+ "loadMs": 4683,
+ "info": {
+  "profile": "hafif",
+  "scale": 1,
+  "width": 900,
+  "height": 563,
+  "tris": 3564188,
+  "calls": 155
+ },
+ "falls": 1,
+ "end": {
+  "li": 5,
+  "stage": "intro",
+  "hint": 0,
+  "v": "a",
+  "target": "tent",
+  "good": "ready"
+ },
+ "spoken": [
+  "Someone wants to go fishing in the river. Find what they need in the tree behind the old oak.",
+  "fishing rod",
+  "Someone wants to watch birds far away. Find what they need in the tree by the river.",
+  "binoculars",
+  "First go to the tree by the river and look in the bird box. Then go to the tree in front of the tent and look in the nest. Finally go to the tree behind the old oak and look in the hole.",
+  "Someone did not turn off the tap. We are wasting water. Find this problem.",
+  "People left plastic bottles and bags on the ground. Animals may eat them and get hurt. Find this problem.",
+  "The campfire is still burning. Make the forest safe.",
+  "bucket of water",
+  "Well done. The forest is safe.",
+  "There is a bottle by the river. There is a tin behind the old oak. There is a newspaper in front of the tent. There is a jar on the fallen log.",
+  "rubbish bag",
+  "Well done. The forest is clean.",
+  "My note is in the bird box by the river. Take it to the camper behind the old oak. The camper must not feed the animals."
+ ]
+}
