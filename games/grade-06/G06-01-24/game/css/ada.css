@@ -232,3 +232,8 @@ body:has(#ask.big) #use{right:calc(150px + env(safe-area-inset-right));bottom:ca
 #method .tbl{border-collapse:collapse;width:100%;text-align:center}
 #method .tbl td,#method .tbl th{border:1px solid #1c2340;padding:2px 4px}
 #ask small.why{display:block;font-size:18px;color:#5b2ea6}
+
+/* Soru kartı açıkken büyük yazı hiç çıkmaz (ada adı yürürken görünür); ilerleme kutusu kalplerin yanında durur: ikisi de dünyadaki sayıları örtmez. */
+body:has(#ask:not([hidden])) #banner { display: none; }
+#prog { left: 258px !important; transform: none !important; }
+#combo { display: none !important; }

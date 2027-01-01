@@ -337,3 +337,45 @@ describe('G06-01-24 ikinci çözücü: her sorunun her seçeneği', () => {
     expect([6, 3].map((n) => C.ek(n, 'gen'))).toEqual(['6’nın', '3’ün']); expect(C.ek(24, 'abl')).toBe('24’ten');
   });
 });
+
+describe('G06-01-24 kule kartı: Kulen + Kalan her adımda hedefi verir', () => {
+  it('dört kule görevi, bütün soruları, her blok adımı', () => {
+    const toM = (x: string) => mm(x.trim());
+    for (const id of C.STOPS.N.ids as string[]) for (let v = 0; v < 24; v++) for (const s of C.stop('N', id, v)) {
+      const goal = s.goal.split(' + ').reduce((n: number, p: string) => n + toM(p), 0);
+      const hazir = s.ask.match(/^([\d,]+ \S+) hazır/)?.[1];
+      for (let k = 0; k <= s.solution.length; k++) {
+        const t = C.towerBar(s, s.solution.slice(0, k), true), at = `${id} ${v} adım ${k}: ${s.goal} | ${t.now} | ${t.left}`;
+        const now = t.now.match(/^Kulen: ([\d,]+ \S+)/)![1], left = t.left.match(/^Kalan: ([\d,]+ \S+)$/)![1];
+        expect(toM(now) + toM(left), at).toBe(goal);
+        if (k === 0) expect(toM(now), at).toBe(hazir ? toM(hazir) : 0);
+        if (k === s.solution.length) expect(toM(left), at).toBe(0);
+      }
+    }
+  });
+});
+
+describe('G06-01-24 küçük adım: ikinci yanlıştan sonra tek parçalık soru, sonra asıl soru', () => {
+  const all = () => [
+    ...C.TASKS.flatMap((t: any) => Object.entries(C.STOPS).filter(([, d]: any) => d.ids.includes(t.id)).flatMap(([key]: any) => Array.from({ length: 8 }, (_, v) => C.stop(key, t.id, v)).flat())),
+    ...C.MONSTERS.concat('T06').flatMap((id: string) => Array.from({ length: 8 }, (_, v) => C.monster(id, v)).flat()),
+  ];
+  it('her soru türünün küçük adımı var, üç ayrı seçenekli, asıl sorudan farklı', () => {
+    for (const q of all()) {
+      const m = C.mini(q), at = `${q.tid} ${q.title || q.head}`;
+      expect(m, at).toBeTruthy();
+      expect(new Set(m.options).size, at).toBe(3);
+      expect(m.ask, at).not.toMatch(/undefined|NaN/); expect(m.options.join(' '), at).not.toMatch(/undefined|NaN/);
+      expect(m.answer, at).toBeGreaterThanOrEqual(0);
+      const calc = m.ask.match(/(\d+) ([÷×−]) (\d+) = \?$/);
+      if (calc) { const [, a, op, b] = calc; expect(Number(m.options[m.answer]), at).toBe(op === '÷' ? +a / +b : op === '×' ? +a * +b : +a - +b); }
+    }
+  });
+  it('akış: bir yanlışta küçük adım yok, ikincide var; yanlış cevap açıklar, doğru cevap asıl soruya döndürür', () => {
+    const S = R.init(7); const wrong = () => { const st = R.stepOf(S); const i = st.items.findIndex((x: any) => x.v !== st.want); R.apply(S, { id: `take-${i}` }); R.apply(S, { id: 'put' }); };
+    const ask = R.stepOf(S).head; wrong(); expect(S.mini).toBeNull(); wrong(); expect(S.mini).toBeTruthy();
+    expect(R.actions(S).map((a: any) => a.id)).toEqual(['mini-0', 'mini-1', 'mini-2', 'listen']);
+    R.apply(S, { id: `mini-${(S.mini.answer + 1) % 3}` }); expect(S.mini).toBeTruthy(); expect(S.say.tone).toBe('warn');
+    step(S); expect(S.mini).toBeNull(); expect(R.stepOf(S).head).toBe(ask);
+  });
+});

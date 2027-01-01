@@ -135,7 +135,7 @@ function itemMesh(look, label_, ci, v) {
   let top = 1.1;
   if (look === 'plank') { add(1.6, 0.24, 0.55, 0, 0.14, 0, col); add(0.1, 0.26, 0.57, -0.7, 0.14, 0, '#8a5a35', 0.02); add(0.1, 0.26, 0.57, 0.7, 0.14, 0, '#8a5a35', 0.02); top = 0.8; }
   else if (look === 'crate') { add(0.8, 0.8, 0.8, 0, 0.4, 0, '#c98a45', 0.1); add(0.86, 0.16, 0.86, 0, 0.66, 0, '#8f5a28'); add(0.3, 0.3, 0.3, 0, 0.92, 0, '#ff5a3c', 0.14); top = 1.55; }
-  else if (look === 'cube') { const c = numberCube(Number(label_), CUBE[ci % 4], 0.85); c.position.y = 0.45; g.add(c); return g; }
+  else if (look === 'cube') { const c = numberCube(Number(label_), CUBE[ci % 4], 0.85); c.position.y = 0.45; g.add(c); const l = label(label_, 0.62); l.position.set(0, 1.35, 0); g.add(l); return g; }
   else if (look === 'bucket') { add(0.72, 0.7, 0.72, 0, 0.36, 0, '#2f9bff', 0.22); add(0.6, 0.08, 0.6, 0, 0.7, 0, '#bfe6ff'); add(0.08, 0.34, 0.08, -0.36, 0.86, 0, '#5b667d', 0.02); add(0.08, 0.34, 0.08, 0.36, 0.86, 0, '#5b667d', 0.02); add(0.8, 0.08, 0.08, 0, 1.04, 0, '#5b667d', 0.02); top = 1.55; }
   else if (look === 'fish') { add(0.8, 0.38, 0.3, 0, 0.35, 0, '#ff8a1f', 0.18); add(0.26, 0.42, 0.12, -0.5, 0.35, 0, '#ffb52e'); add(0.12, 0.12, 0.34, 0.22, 0.43, 0, '#171c2e', 0.05); }
   else if (look === 'weight') { add(0.78, 0.6, 0.78, 0, 0.3, 0, '#4a5468', 0.14); add(0.3, 0.18, 0.3, 0, 0.68, 0, '#8d97b4', 0.08); top = 1.3; }
@@ -329,7 +329,7 @@ function syncWave(q) {
     for (const o of q.items) {
       const ring_ = halo(); ring_.visible = true; ring_.scale.setScalar(0.75); ring_.material.color.set('#ffffff'); ring_.position.set(o.p.x, o.p.y + 0.06, o.p.z); q.dyn.push(ring_);
       if (o.gone) continue;
-      const g = new T.Group(), cube = numberCube(sp.items[o.i].v, CUBE[s.order.indexOf(o.i) % CUBE.length], 1.05); cube.position.y = 0.62; g.add(cube); o.g = put_(q, g, o.p);
+      const g = new T.Group(), cube = numberCube(sp.items[o.i].v, CUBE[s.order.indexOf(o.i) % CUBE.length], 1.05); cube.position.y = 0.62; g.add(cube); const tag = label(String(sp.items[o.i].label ?? sp.items[o.i].v), 0.7, { bg: '#fffaf0', color: '#141a2e', border: '#1c2340' }); tag.position.y = 1.75; g.add(tag); o.g = put_(q, g, o.p);
       if (popNow && st.open === 'W') popIn(o.g, s.order.indexOf(o.i), o.p);
     }
   }
@@ -358,7 +358,8 @@ function friend(x, y, z) {
 
 /** Rehberli asal canavarda örneği önce Dot adım adım oynar: 2 → 2 × 2 → … = 60. */
 function demo(sp) {
-  st.demoDone = true; const list = sp.solution.map((i) => sp.items[i].v), lines = list.map((_, k) => `${list.slice(0, k + 1).join(' × ')} = ${list.slice(0, k + 1).reduce((a, b) => a * b, 1)}`);
+  st.demoDone = true; // gösterim hep 30 üstünden: sorudaki sayının çözümü gösterilmez
+  const list = [2, 3, 5], lines = list.map((_, k) => `Örnek 30: ${list.slice(0, k + 1).join(' × ')} = ${list.slice(0, k + 1).reduce((a, b) => a * b, 1)}`);
   st.demo = { text: lines[0], until: G.t + 1.6 * lines.length + 0.4 };
   lines.forEach((text, k) => wait(1.6 * k).then(() => { if (st?.demo) { st.demo.text = text; sfx('tick'); card(); } }));
   wait(1.6 * lines.length + 0.5).then(() => { if (st) { st.demo = null; card(); } });
@@ -515,7 +516,7 @@ function syncRoom(q) {
     if (sp.built) { h = sp.built * u; const m = vb((b) => b.box(2.3, h * 0.97, 1.7, 0, h / 2, 0, '#8a93a8', { r: 0.1 })); const lb = label(`hazır: ${sp.builtLabel}`, 0.6); lb.position.set(-2.6, h / 2, 0); m.add(lb); put_(q, m, new V3(q.x, q.y, q.target.z)); }
     s.bag.forEach((i, k) => { const v = sp.items[i].v * u, m = vb((b) => b.box(2.2, v * 0.94, 1.6, 0, v / 2, 0, BC[k % 6], { r: 0.1 })); put_(q, m, new V3(q.x, q.y + h, q.target.z)); const lb = label(sp.items[i].label, 0.55); lb.position.set(1.7, v / 2, 0); m.add(lb); h += v; if (!fresh && k === s.bag.length - 1) fall(m); });
     put_(q, vb((b) => b.box(0.16, 4.6, 0.16, -1.8, 2.3, 0, '#8a5a35', { r: 0.03 }).box(3.8, 0.12, 0.12, 0, 4.6, 0, '#ffe066', { r: 0.03 })), new V3(q.x, q.y, q.target.z));
-    put_(q, label(sp.goal, 1.0, { color: '#ffe066' }), new V3(q.x, q.y + 5.4, q.target.z));
+    put_(q, label(sp.goal, 1.0, { color: '#ffe066' }), new V3(q.x, q.y + (innerHeight < 620 ? 4.3 : 5.4), q.target.z)); // alçak ekranda hedef yazısı üstten kesilmesin
     return;
   }
   if (q.kind === 'V') return;
@@ -526,7 +527,7 @@ function syncRoom(q) {
     if (q.kind === 'M') { g.add(vb((b) => b.box(1.2, 1.2, 1.2, 0, 0.6, 0, '#ff4b4b', { r: 0.16 }).box(1.26, 0.22, 1.26, 0, 0.36, 0, '#fff4dc', { r: 0.02 }).box(0.1, 0.5, 0.1, 0.2, 1.4, 0, '#3b2b1c', { r: 0.03 }).box(0.2, 0.2, 0.2, 0.28, 1.68, 0, '#ffd23f', { r: 0.08 }))); (q.boxes ||= []).push(box(p.x, p.z, 1.1, 1.1, p.y + 1.2, p.y)); }
     else if (q.kind === 'S') { g.add(rock(2.3, 2.1)); g.children[0].position.y = 0.42; const b = box(p.x, p.z, 2.3, 2.1, q.y + 0.42, q.y - 0.2, { safe: true }); b.pad = i; q.boxes.push(b); top = 1.6; }
     else if (q.kind === 'C') { const chest = M.makeChest(false); chest.scale.setScalar(1.25); g.add(chest); g.userData.chest = chest; (q.boxes ||= []).push(box(p.x, p.z, 1.3, 1, p.y + 1, p.y)); }
-    else { const c = numberCube(it.label, CUBE[s.order.indexOf(i) % CUBE.length], 1.2); c.position.y = 0.7; g.add(c); top = 0; }
+    else { const c = numberCube(it.label, CUBE[s.order.indexOf(i) % CUBE.length], 1.2); c.position.y = 0.7; g.add(c); top = 1.85; } // sayı küpün üstünde de durur: çocuk küpün önüne geçse de okunur
     if (top) { const lb = label(it.label, 0.9, { bg: BC[s.order.indexOf(i) % 6], border: '#1c2340' }); lb.position.y = top; lb.scale.multiplyScalar(R.look(s, `pick-${i}`).scale); g.add(lb); }
     put_(q, g, p); if (fresh && st.open === q.t) popIn(g, s.order.indexOf(i), p);
     return { i, p, g };
@@ -543,10 +544,12 @@ function openRoom(q) {
 function burpoAttack(q) {
   const phase = K.S.step, key = `${K.S.li}-${phase}`; if (q.attacking || q.hit === key) { sync(q); card(); return; }
   q.hit = key; ui.banner(`${phase + 1}. AŞAMA`, ['Dalgadan zıpla!', 'Çift dalga!', 'Gökten taş: kaç!'][phase] || '', 1400, 'gold');
-  if (phase === 2) { rockRain(q); return; } clearRoom(q); q.key = null; q.attacking = true; card(); sfx('slam'); shake(0.7); pop3('GÜM!', q.x, q.y + 4, q.r.cz - 3, { h: 1.1, color: '#ffb3c7' });
+  clearRoom(q); q.key = null; q.attacking = true; card(); if (phase === 2) { rockRain(q); return; } // her aşamada önceki küpler kalkar: yeni soru eski küplerle durmaz
+  sfx('slam'); shake(0.7); pop3('GÜM!', q.x, q.y + 4, q.r.cz - 3, { h: 1.1, color: '#ffb3c7' });
   const m = new T.Mesh(new T.TorusGeometry(1, 0.09, 8, 72).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color: '#ffb52e' })); G.scene.add(m); const cx = q.x, cz = q.r.cz - 4.6; m.position.set(cx, q.y + 0.25, cz);
   let hit = false;
-  wait(0.9 + 0).then(() => tw(2.6, (k) => { const rad = 1.5 + k * 13; m.scale.set(rad, 1, rad); if (!hit && !H.air && (Math.abs(Math.hypot(H.pos.x - cx, H.pos.z - cz) - rad) < 0.45 || (phase === 1 && Math.abs(Math.hypot(H.pos.x - cx, H.pos.z - cz) - (rad - 3)) < 0.45))) { hit = true; hurt(new V3(cx, q.y, cz)); } })).then(() => { drop(m); q.attacking = false; if (!st) return; say('Burpo acıktı!'); sync(q); card(); });
+  const m2 = phase === 1 ? new T.Mesh(m.geometry, m.material.clone()) : null; if (m2) { m2.material.color.set('#ff5a4e'); m2.position.copy(m.position); m2.visible = false; G.scene.add(m2); } // ikinci dalga gözle görülür
+  wait(0.9 + 0).then(() => tw(2.6, (k) => { const rad = 1.5 + k * 13; m.scale.set(rad, 1, rad); if (m2) { m2.visible = rad > 4; m2.scale.set(Math.max(0.1, rad - 3), 1, Math.max(0.1, rad - 3)); } if (!hit && !H.air && (Math.abs(Math.hypot(H.pos.x - cx, H.pos.z - cz) - rad) < 0.45 || (phase === 1 && Math.abs(Math.hypot(H.pos.x - cx, H.pos.z - cz) - (rad - 3)) < 0.45))) { hit = true; hurt(new V3(cx, q.y, cz)); } })).then(() => { drop(m); if (m2) drop(m2); q.attacking = false; if (!st) return; say('Burpo acıktı!'); sync(q); card(); });
 }
 /** Üçüncü aşama: gölgesi görünen yere taş düşer. */
 function rockRain(q) {
@@ -907,6 +910,11 @@ function stateRow(q, sp) {
   if (s.item.length > 1 || lv.stop || lv.wave) return `<div class="state dots">${s.item.map((_, i) => `<i class="${i < s.step ? 'on' : i === s.step ? 'now' : ''}">●</i>`).join('')}<span>${s.step + 1}. ${lv.stop === 'P' ? 'aşama' : 'soru'} / ${s.item.length}</span></div>`;
   return '';
 }
+/** Küçük adım: asıl soru bekler, çocuk tek parçayı çözer. */
+function miniCard(m) {
+  const say_ = K.S.say, conf = lastAct && lastAct !== 'listen' ? ` data-ga-confirmed="${lastAct}"` : '';
+  return `<div class="head"><button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><div class="mid"><b><i>Küçük adım</i> ${esc(m.ask)}</b><p class="${say_?.tone || 'info'}" data-ga-goal${conf}>${esc(say_?.tone === 'warn' ? say_.text : 'Önce bunu çöz, sonra asıl soruya döneceğiz.')}</p></div></div><div class="blocks">${m.options.map((o, i) => `<button class="num b${i}" data-ga-action="mini-${i}">${esc(o)}</button>`).join('')}</div>`;
+}
 function bigCard(q, sp) {
   const s = K.S, say_ = s.say, hint = R.actions(s).some((a) => a.id === 'hint'), flash = st.flash && G.t < st.flash.until;
   const big = q.g ? `Köprü ${sp.head.replace(/ m$/, ' metre').replace(/ cm$/, ' santimetre')} olacak` : sp.big;
@@ -920,8 +928,8 @@ function bigCard(q, sp) {
     row = '<p class="grab">Boşluğun yanındaki tahtalara dokun.</p>';
   } else if (q.room) {
     if (q.kind === 'V') row = `<div class="state sum"><span class="typed">${esc(s.bag.join('') || '?')}</span></div><p class="grab">Kasanın üstündeki tuşlara dokun.</p>`;
-    else if (q.kind === 'N') { const v = C.value(sp, s.bag); row = `<div class="state"><div class="bar"><i style="width:${Math.min(100, (v / sp.want) * 100).toFixed(1)}%"></i></div><span>Kulen: ${inUnit(v, sp)}</span><span>Kalan: ${level().phase === 'guided' ? inUnit(Math.max(0, sp.want - v), sp) : '?'}</span></div><p class="grab">Kulenin yanındaki bloklara dokun.</p>`; }
-    else row = `<p class="grab">${q.attacking ? 'Burpo yer dalgası yapıyor: zıpla!' : HOW[q.kind]}</p>`;
+    else if (q.kind === 'N') { const t = C.towerBar(sp, s.bag, level().phase === 'guided'); row = `<div class="state tower"><div class="bar"><i style="width:${t.pct.toFixed(1)}%"></i></div><span>${t.now}</span><span>${t.left}</span></div><p class="grab">Kulenin yanındaki bloklara dokun.</p>`; }
+    else row = `<p class="grab">${q.attacking ? (K.S.step === 2 ? 'Gökten taş yağıyor: kaç!' : 'Burpo yer dalgası yapıyor: zıpla!') : HOW[q.kind]}</p>`;
   } else if (!R.independent(s)) {
     row = `<p class="grab"${s.hold !== null ? ' data-ga-goal' : ''}>${s.hold !== null ? 'Küpü canavara götür!' : 'Doğru küpü al, canavara götür!'}</p>`;
   } else row = `<p class="grab"${s.hold !== null ? ' data-ga-goal' : ''}>${s.hold !== null ? 'Küpü canavara götür!' : 'Doğru küpü al, canavara götür!'}</p>`;
@@ -932,7 +940,7 @@ export function card() {
   if (!K) return; const e = document.getElementById('ask');
   const s = K.S; if (s.done || !st || st.free || (st.cine && st.open !== 'W')) { ui.ask(null); return; }
   const far = st.open !== skey();
-  if (!far) { const sp = R.stepOf(s), q = st.stations[skey()]; st.last = sp; if (q.wave || q.g || q.soccer || q.room) { ui.ask(bigCard(q, sp)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } }
+  if (!far) { const sp = R.stepOf(s), q = st.stations[skey()]; st.last = sp; if (s.mini) { ui.ask(miniCard(s.mini)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } if (q.wave || q.g || q.soccer || q.room) { ui.ask(bigCard(q, sp)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } }
   e.classList.remove('big');
   const m = far ? { text: 'Sıradaki durağa yürü.', tone: 'info' } : sentence();
   const hint = R.actions(s).some((a) => a.id === 'hint');
@@ -1018,7 +1026,7 @@ function spotList(q) {
 let spotKey = '';
 function spotsUpdate() {
   const box_ = document.getElementById('spots'), q = cur_();
-  const list = q && st.open === q.t && q.built && (!st.cine || q.wave) && !G.paused && !K.S.done ? spotList(q) : [];
+  const list = q && st.open === q.t && q.built && (!st.cine || q.wave) && !G.paused && !K.S.done && !K.S.mini ? spotList(q) : [];
   const key = list.map((o) => `${o.id}|${o.cls}|${o.text}|${o.on}|${o.ring}|${Math.round(o.w)}`).join(';');
   if (key !== spotKey) {
     spotKey = key;
@@ -1080,6 +1088,7 @@ function reachFor(id) {
 }
 // ---------- baskı: çocuk hareket etmeye başlayınca dünya da kımıldar; düşünürken bekler ----------
 function pressure(q, dt) {
+  if (K.S.mini) return; // küçük adımda çocuk rahat düşünür
   const s = K.S;
   if (q.soccer && q.keeper && st.open === q.t && !q.done) {
     const key = `${s.li}-${s.rep}-${s.step}`; if (q.liveKey !== key) { q.liveKey = key; q.live = false; q.kp = 0; }
@@ -1118,8 +1127,9 @@ function picture(v) {
 function methodBoard() {
   const e = document.getElementById('method'); let html = '';
   const q = st && !st.free ? cur_() : null;
-  if (q && st.open === skey() && !q.attacking) { const s = K.S, sp = R.stepOf(s); if (R.modeled(s) || s.wrong >= 2) { const m = C.method(sp); if (m) html = `<h3>${s.wrong >= 2 ? 'Daha küçük adım' : 'Nasıl yapılır?'}</h3>${picture(m.vis)}<ol>${m.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`; } }
+  if (q && st.open === skey() && !q.attacking) { const s = K.S, sp = R.stepOf(s); if (R.modeled(s) || s.wrong >= 1) { const m = C.method(sp); if (m) html = `<h3>Nasıl yapılır?</h3>${picture(m.vis)}<ol>${m.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`; } }
   if (e.dataset.html !== html) { e.dataset.html = html; e.innerHTML = html; e.hidden = !html; }
+  G.sideShift = html ? 150 : 0; // tahta solda durur, dünya sağa kayar: sayıların üstü örtülmez
 }
 
 // ---------- her karede ----------
@@ -1131,7 +1141,10 @@ function tick(dt) {
     // yanına gidilen canavar seçilir (sorular sırayla değil, çocuğun seçtiği canavardan)
     if (q.wave && st.open === 'W' && K.S.hold === null && !K.S.bag.length && G.t > (st.meetAt || 0)) { for (const m of q.mons.values()) if (m.li !== K.S.li && Math.hypot(H.pos.x - m.p.x, H.pos.z - m.p.z) < 3.2) { st.meetAt = G.t + 1.2; act(`meet-${m.li}`); break; } }
     // taşların üstü: atlanan taş cevaptır
-    const sp = R.stepOf(K.S); if (st.open === q.t && !q.wait && (sp.way === 'jump' || q.kind === 'S') && q.kind !== 'stones' && !H.air && H.on?.pad != null && G.t > (st.hold || 0)) { q.stand = (q.stand || 0) + dt; if (q.stand > (q.room ? 1.1 : 0.4)) { q.stand = 0; st.hold = G.t + 1.5; if (R.actions(K.S).some((a) => a.id === `pick-${H.on.pad}`)) act(`pick-${H.on.pad}`); } } else q.stand = 0;
+    // Yeni soru geldiğinde çocuk hâlâ eski taşın üstündeyse o taş cevap sayılmaz: yeniden zıplaması ya da başka taşa geçmesi gerekir.
+    const padKey = `${K.S.li}-${K.S.rep}-${K.S.step}`; if (q.padKey !== padKey) { q.padKey = padKey; q.lock = { x: H.pos.x, z: H.pos.z, until: G.t + 1.5 }; q.stand = 0; }
+    if (q.lock) { if (G.t < q.lock.until) { q.lock.x = H.pos.x; q.lock.z = H.pos.z; } else if ((!H.air && H.on?.pad == null) || Math.hypot(H.pos.x - q.lock.x, H.pos.z - q.lock.z) > 1.4) q.lock = null; }
+    const sp = R.stepOf(K.S); if (st.open === q.t && !q.wait && (sp.way === 'jump' || q.kind === 'S') && q.kind !== 'stones' && !H.air && H.on?.pad != null && !q.lock && G.t > (st.hold || 0)) { q.stand = (q.stand || 0) + dt; if (q.stand > (q.room ? 1.1 : 0.4)) { q.stand = 0; st.hold = G.t + 1.5; if (R.actions(K.S).some((a) => a.id === `pick-${H.on.pad}`)) act(`pick-${H.on.pad}`); } } else q.stand = 0;
     if (q.prop?.userData.lamps && sp.a) q.prop.userData.lamps.forEach((l, i) => { const p = (i ? sp.b : sp.a) * 0.35, on = (G.t % p) < 0.35; l.scale.setScalar(on ? 1.35 : 0.8); l.material.color.setScalar(on ? 1.6 : 0.45); });
     glow(q); pressure(q, dt);
   }

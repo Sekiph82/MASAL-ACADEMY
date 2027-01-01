@@ -48,7 +48,7 @@
     const t = task(S);
     S.vi = S.used[t.id] || 0; S.used[t.id] = S.vi + 1;
     S.item = level(S).stop ? C.stop(level(S).stop, t.id, S.vi % t.variants) : level(S).wave ? C.monster(t.id, S.vi % t.variants) : t.make(S.vi % t.variants, S.seed);
-    Object.assign(S, { step: 0, hint: 0, wrong: 0, result: null, why: null });
+    Object.assign(S, { step: 0, hint: 0, wrong: 0, result: null, why: null, mini: null });
     openStep(S);
   }
   function startLevel(S, li) {
@@ -59,7 +59,7 @@
   }
 
   // Dalgada canavar değiştirmek: yarım kalan soru saklanır, geri dönünce sürer.
-  const KEEP = ['item', 'step', 'vi', 'rep', 'wrong', 'hint', 'bag', 'hold', 'order', 'run', 'streak', 'why'];
+  const KEEP = ['item', 'step', 'vi', 'rep', 'wrong', 'hint', 'bag', 'hold', 'order', 'run', 'streak', 'why', 'mini'];
   function load(S, li) { S.li = li; for (const k of KEEP) S[k] = S.kept[li][k]; delete S.kept[li]; S.say = null; }
   function meet(S, li) {
     S.kept[S.li] = {}; for (const k of KEEP) S.kept[S.li][k] = S[k];
@@ -102,6 +102,7 @@
       attempt(S, false, d.code, response);
       S.say = { tone: 'warn', text: d.text };
       S.result = { ok: false, code: d.code, value: st.way === 'carry' || st.way === 'feed' ? C.value2(st, chosen) : null, chosen, li: S.li };
+      if (S.wrong === 2) S.mini = C.mini(st); // ikinci yanlış: tek parçalık küçük bir adım, sonra asıl soru
       if (st.way === 'carry' || st.way === 'smash' || st.way === 'feed') { S.bag = []; S.hold = null; }
       return;
     }
@@ -162,7 +163,8 @@
     GROUPS, groupOf,
     actions(S) {
       const acts = [];
-      if (!S.done) {
+      if (!S.done && S.mini) for (let i = 0; i < S.mini.options.length; i++) acts.push({ id: `mini-${i}`, type: 'put' });
+      else if (!S.done) {
         const st = stepOf(S);
         for (const li of mates(S)) acts.push({ id: `meet-${li}`, type: 'meet' });
         if (st.way === 'dial') { if (S.bag.length < 3) for (let d = 0; d < 10; d++) acts.push({ id: `dig-${d}`, type: 'put' }); if (S.bag.length) { acts.push({ id: 'back', type: 'back' }); acts.push({ id: 'check', type: 'check' }); } }
@@ -190,6 +192,12 @@
       // Dünya bitince istenen küçük oyun yeniden oynanır: yalnız onun levelleri açılır.
       if (S.done && id.startsWith('replay-')) { const g = id.slice(7), list = LEVELS.filter((l) => groupOf(l) === g); if (!list.length) return; for (const l of list) delete S.completed[l.id]; S.done = false; S.kept = {}; startLevel(S, list[0].n - 1); return; }
       if (id === 'listen' || S.done) return;
+      if (S.mini) {
+        if (!id.startsWith('mini-')) return;
+        if (Number(id.slice(5)) === S.mini.answer) { S.mini = null; S.say = { tone: 'ok', text: 'Güzel! Şimdi asıl soruya dön.' }; }
+        else S.say = { tone: 'warn', text: S.mini.why };
+        return;
+      }
       if (id === 'hint') {
         S.hint += 1;
         S.say = { tone: 'hint', text: stepOf(S).hint || task(S).hint };
@@ -222,6 +230,7 @@
     goodActions(S) {
       const good = new Set();
       if (S.done) return good;
+      if (S.mini) { good.add(`mini-${S.mini.answer}`); return good; }
       const st = stepOf(S);
       if (st.way === 'jump' || st.way === 'lever' || st.way === 'kick') { good.add(`pick-${st.answer}`); return good; }
       if (st.way === 'dial') { const want = String(st.want), typed = S.bag.join(''); good.add(!want.startsWith(typed) ? 'back' : typed === want ? 'check' : `dig-${want[typed.length]}`); return good; }

@@ -31,12 +31,17 @@
   // ---- T01, T05: kalas köprüsü ----
   const T01 = [['2,4 m', '1,2 m|60 cm|80 cm|0,4 m|90 cm|70 cm', [0, 2, 3]], ['3,1 m', '1,5 m|0,9 m|70 cm|110 cm|80 cm|40 cm', [0, 1, 2]], ['2,7 m', '110 cm|0,7 m|90 cm|1,3 m|60 cm|0,5 m', [0, 1, 2]], ['3,2 m', '140 cm|0,8 m|1 m|70 cm|0,6 m|50 cm', [0, 1, 2]], ['2,3 m', '0,9 m|80 cm|60 cm|1,1 m|40 cm|70 cm', [0, 1, 2]], ['3,4 m', '1,6 m|110 cm|0,7 m|90 cm|1,2 m|50 cm', [0, 1, 2]]];
   const T05 = [['3 m', '1350 mm', '1 m|650 mm|35 cm|0,9 m|400 mm|55 cm', [0, 1]], ['4 m', '2250 mm', '1,1 m|650 mm|45 cm|0,8 m|300 mm|70 cm', [0, 1]], ['250 cm', '0,65 m', '900 mm|0,6 m|35 cm|1,2 m|500 mm|40 cm', [0, 1, 2]], ['3,2 m', '1450 mm', '80 cm|0,7 m|250 mm|1,3 m|600 mm|35 cm', [0, 1, 2]], ['2,8 m', '950 mm', '1,2 m|400 mm|25 cm|0,9 m|700 mm|55 cm', [0, 1, 2]]];
-  const T02 = [[6, 8], [4, 10], [9, 12], [8, 12], [6, 9], [10, 15], [12, 15], [6, 10]];
-  const T04 = [[24, 36], [18, 30], [32, 48], [40, 56], [27, 45], [42, 56], [36, 60], [45, 75]];
-  const T06 = [[4, 6], [6, 9], [8, 12], [6, 10], [9, 12], [10, 15]];
+  // Canavar sayıları elle yazılmış kısa listeden değil üreteçten gelir: koşula uyan bütün çiftler, sabit tohumla karıştırılır.
+  const pool = (first, all, seed) => [first, ...shuffle(rnd(seed), all.filter((x) => String(x) !== String(first)))].slice(0, 24);
+  const pairs = (lo, hi, ok) => { const out = []; for (let a = lo; a <= hi; a++) for (let b = a + 1; b <= hi; b++) if (b % a && ok(a, b)) out.push([a, b]); return out; };
+  const T02 = pool([6, 8], pairs(4, 18, (a, b) => lcm(a, b) <= 72), 2);
+  const T04 = pool([24, 36], pairs(16, 75, (a, b) => gcd(a, b) >= 6 && (a + b) / gcd(a, b) <= 11), 4);
+  const T06 = pool([4, 6], pairs(4, 15, (a, b) => lcm(a, b) <= 60), 6);
   const T07 = [[11, 15, 7, 21, 9, 13], [17, 27, 5, 33, 23, 15], [19, 25, 11, 39, 31, 21], [29, 49, 3, 51, 13, 35], [37, 45, 2, 57, 41, 1]];
   const T08 = [[[4, 0], [6, 0]], [[7, 5], [2, 5]], [[3, 5], [8, 0]], [[5, 0], [1, 5]]]; // [yüzler basamağı, birler basamağı]
-  const T09 = [60, 84, 90, 126, 72, 150];
+  // 30 gösterim sayısıdır, soru olmaz: çocuk gösterimi kopyalayamasın.
+  const primesOf = (n) => { const out = []; for (const p of [2, 3, 5, 7]) while (n % p === 0) { out.push(p); n /= p; } return n === 1 ? out : []; };
+  const T09 = pool(60, Array.from({ length: 161 }, (_, i) => i + 40).filter((n) => { const f = primesOf(n); return f.length >= 3 && f.length <= 5 && new Set(f).size >= 2; }), 9);
   const T10 = [[12, 18], [16, 24], [20, 30], [18, 27], [24, 32]];
   // ---- Ada 2 ----
   const T11 = [[240, 35, '50 cm|0,3 m|4 cm|0,2 m|60 cm|10 cm'], [360, 25, '40 cm|0,5 m|7 cm|0,3 m|20 cm|15 cm'], [180, 45, '0,6 m|20 cm|1 cm|0,4 m|30 cm|5 cm'], [320, 15, '30 cm|0,1 m|8 cm|0,2 m|25 cm|12 cm'], [500, 22, '0,5 m|40 cm|20 cm|0,7 m|10 cm|35 cm']];
@@ -163,6 +168,8 @@
   };
   const monster = (id, v) => MONSTER[id](v).map((s, k) => ({ ...(s.product ? { ...s, mode: 'multi' } : s), tid: id, n: v, part: k + 1, hint: s.hint || MONSTER_HINT[id](s, k) }));
   const MONSTER_HINT = { T02: (s) => `${s.head.replace(' ve ', ' ile ')}: büyük sayının katlarını say, ötekine bölünen ilkini bul.`, T04: (s, k) => (k ? 'Elmayı ve armudu sepet sayısına ayrı ayrı böl, sonra topla.' : 'İki sayıyı da artansız bölen sayıları dene; en büyüğünü al.'), T09: (s) => `${ek(s.want, 'acc')} önce 2’ye, sonra 3’e, 5’e bölmeyi dene.`, T06: () => 'Birlikte yandıkları ilk anı bul, sonra o aralıkla say.' };
+  /** Kule kartındaki çubuk: hazır duran parça da kulenin boyudur; "Kalan" hep hedeften kule boyu çıkınca kalandır. */
+  const towerBar = (st, bag, showLeft) => { const built = st.built || 0, total = built + st.want, now = built + value(st, bag), u = st.unit || 'cm'; return { pct: Math.min(100, (now / total) * 100), now: `Kulen: ${len(now, u)}${built ? ` (${len(built, u)} hazırdı)` : ''}`, left: `Kalan: ${showLeft ? len(Math.max(0, total - now), u) : '?'}` }; };
   const value2 = (st, bag) => (st.product ? bag.reduce((n, i) => n * st.items[i].v, bag.length ? 1 : 0) : value(st, bag));
   // ---- Türkçe ekler: sayının okunuşundaki son sözcüğe göre (40’ı, 42’yi, 56’yı, %20’si, 6’nın). ----
   const ONES = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], TENS = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
@@ -325,6 +332,54 @@
     if (q.target === 'tower') return M_([`Hepsini aynı birime çevir: ${q.items.slice(0, 3).map((i) => `${i.label} = ${len(i.v, q.unit)}`).join(' · ')}`, `Hedef: ${q.goal}.`, 'Şimdi sen: blokları koy, “Kule tamam” de.']);
     return METHOD[q.tid]?.(q.n) || null;
   }
+  /** İkinci yanlıştan sonra gerçekten küçük bir adım: sorunun tek parçası, kendi küçük sorusuyla. Sonra asıl soruya dönülür. */
+  function mini(q) {
+    const spf = (n) => { for (let p = 2; p * p <= n; p++) if (n % p === 0) return p; return n; };
+    const make = (ask, ans, w1, w2, why) => {
+      const list = [String(ans)]; for (const w of [w1, w2]) { let v = String(w), k = 1; while (list.includes(v)) v = String(Number(w) + k++); list.push(v); }
+      const order = shuffle(rnd([...ask].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)), list);
+      return { ask, options: order, answer: order.indexOf(String(ans)), why };
+    };
+    const div = (n, d, lead = '') => make(`${lead}${n} ÷ ${d} = ?`, n / d, n / d + 1, Math.max(1, n / d - 1), `${n} sayısını ${d} eş gruba ayır: her grupta kaç tane var?`);
+    const half = (n) => div(n, spf(n));
+    const count3 = (k) => make(`${ek(k, 'gen')} katlarını say: ${k}, ${2 * k}, ?`, 3 * k, 2 * k + 1, 4 * k, `Her adımda ${k} ekle: ${2 * k} + ${k}.`);
+    const minus = (t, b) => make(`${t} − ${b} = ?`, t - b, t + b, t - b + 1, `${t} sayısından ${b} geri say.`);
+    const ten = (n) => make(`${n} sayısının %10’u kaç? (10’a böl)`, tr(n / 10), tr(n / 100), tr(n / 10 + 10), `%10, ${n} ÷ 10 demek.`);
+    const digits = (x) => { const d = String(x).split('').map(Number), t = d.reduce((a, b) => a + b, 0); return make(`${x}: rakamlarını topla. ${d.join(' + ')} = ?`, t, t + 1, t + 3, 'Rakamları tek tek topla.'); };
+    const frac = (k, unit) => make(`1 ${unit} ${k} eş parçaya bölündü. Bir parça kaçta kaç?`, `1/${k}`, `${k}/1`, `1/${k + 1}`, `Alta parça sayısı (${k}), üste aldığın 1 parça yazılır.`);
+    if (q.way === 'feed') {
+      const [a, b] = (q.head.match(/\d+/g) || []).map(Number);
+      if (q.product) return half(q.want);
+      if (q.part === 2) return div(a0(q), q.sets);
+      if (q.tid === 'T04') { const p = spf(gcd(a, b)); return div(a, p, 'Elmaları gruplayalım: '); }
+      return count3(Math.max(a, b));
+    }
+    if (q.target === 'tower' || q.target === 'gap' || q.way === 'carry' && q.items.some((i) => /[a-z]m$| m$/.test(i.label))) {
+      const u = q.unit || 'cm', other_ = q.items.find((i) => !String(i.label).endsWith(` ${u}`)), it = other_ || q.items[0];
+      if (!other_) { const [to, k] = u === 'mm' ? ['cm', 0.1] : u === 'm' ? ['cm', 100] : ['mm', 10]; return make(`${it.label} kaç ${to} eder?`, tr(it.v * k), tr(it.v * k * 10), tr(it.v * k + 10), '1 m = 100 cm = 1000 mm, 1 cm = 10 mm.'); }
+      return make(`${it.label} kaç ${u} eder?`, it.v, it.v * 10, Math.max(1, Math.round(it.v / 10)), '1 m = 100 cm = 1000 mm, 1 km = 1000 m, 1 cm = 10 mm.');
+    }
+    const n = q.n, other = () => Number(q.items[(q.answer + 1) % q.items.length].label);
+    const M = {
+      T07: () => { const c = q.items.map((i) => Number(i.label)).find((x) => x > 3 && spf(x) < x) || 21; return div(c, spf(c), `${c} taşı ${spf(c)} sıraya diz: `); },
+      T21: () => half(p21(n)), T22: () => half(p22(n)),
+      T10: () => half(p10(n)[0]), T29: () => half(p29(n)[0]),
+      T03: () => digits(other()), T08: () => digits(other()),
+      T23: () => { const x = other(), l = x % 100; return make(`${x} sayısının son iki rakamının oluşturduğu sayı hangisi?`, l, Math.floor(x / 10), l + 10, 'En sağdaki iki rakama bak.'); },
+      T24: () => { const x = p24(n)[0]; return half(x % 2 && x % 3 && x % 5 ? x * 2 : x); },
+      T13: () => frac(q13(n)[1], 'pide'),
+      T11: () => ten(q11(n)[0]), T16: () => ten(q16(n)[0]), T20: () => ten(q20(n)[0]), T28: () => ten(p28(n)[0]),
+      T14: () => { const [a, x, b] = p14(n); return minus(x / a + b, b); },
+      T15: () => { const [k, e, x] = p15(n); return minus(k * x + e, e); },
+      T25: () => { const [d, c] = p25(n); return minus(2 * d + c, d + c); },
+      T30: () => { const [d, c] = p30(n); return minus(2 * d + c, d + c); },
+      T26: () => { const [a, b, m] = p26(n); return n % 2 === 0 ? make(`${a} × ${m} = ?`, a * m, a + m, a * m + a, `${a} tane ${m} topla.`) : minus(a * m + b, b); },
+      T12: () => { const d = p12(n)[1]; return make(`1 litre ${d} bardaksa 2 litre kaç bardak?`, 2 * d, d + 2, 3 * d, `${d} + ${d}.`); },
+      T18: () => frac(p18(n)[1], 'metre'),
+      T27: () => { const [t, , d] = p27(n); return div(t, d); },
+    };
+    return M[q.tid]?.() || null;
+  }
   const a0 = (q) => q.pair[0], b0 = (q) => q.pair[1];
   const STOPS = {
     F: { name: 'Futbol', ids: ['T13', 'T11', 'T16', 'T20'], make: SOCCER, rounds: 3 },
@@ -338,10 +393,11 @@
   const tagged = (make, id, n) => ({ ...make[id](n), tid: id, n });
   /** Patronun her levelinde üç aşama: kendi sorusu ve öteki küçük oyunlardan iki soru; her tekrarda sırayla değişir. */
   const BOSS_MIX = { T29: [[HUNT, 'T27'], [TNT, 'T21'], [SOCCER, 'T11'], [STONES, 'T23']], T30: [[HUNT, 'T28'], [STONES, 'T08'], [SOCCER, 'T16'], [TNT, 'T07']] };
+  const noStone = (t) => (/^n: /.test(t) ? t : t.replace(/taşa zıpla/, 'sayıyı ver').replace(/taşı(?![a-zçğıöşü])/, 'sayıyı').replace(/taş(?![a-zçğıöşü:])/, 'sayı'));
   const stop = (key, id, v) => {
     const k = STOPS[key].rounds;
-    if (key === 'P') { const mix = BOSS_MIX[id]; return [tagged(BOSS, id, v * 3), ...[0, 1].map((r) => { const [make, t] = mix[(v + r) % mix.length]; return tagged(make, t, 1000 + v * 3 + r); }), ]; }
+    if (key === 'P') { const mix = BOSS_MIX[id]; return [tagged(BOSS, id, v * 3), ...[0, 1].map((r) => { const [make, t] = mix[(v + r) % mix.length], q = tagged(make, t, 1000 + v * 3 + r); /* ödünç soruda da iş aynıdır: küp Burpo’ya verilir (taş yok) */ return { ...q, title: noStone(q.title), big: q.big && noStone(q.big), ask: 'Cevabın yazdığı küpü Burpo’ya ver.' }; }), ]; }
     return Array.from({ length: k }, (_, r) => ({ ...STOPS[key].make[id](v * k + r), tid: id, n: v * k + r }));
   };
-  window.MA_CONTENT = { method, TASKS, monster, value2, stop, STOPS, MONSTERS: ['T02', 'T09', 'T04'], ERROR_CODES, ek, len, factors, ISLANDS: ['Güneşli Kuleler', 'Şapır Koyu'], gcd, lcm, rnd, shuffle, mm, cm, value, show, sumLine, diagnose };
+  window.MA_CONTENT = { towerBar, mini, method, TASKS, monster, value2, stop, STOPS, MONSTERS: ['T02', 'T09', 'T04'], ERROR_CODES, ek, len, factors, ISLANDS: ['Güneşli Kuleler', 'Şapır Koyu'], gcd, lcm, rnd, shuffle, mm, cm, value, show, sumLine, diagnose };
 })();
