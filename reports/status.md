@@ -1,6 +1,6 @@
 # 2027-01-01 — Gölge Atölyesi yayında
 - G06-08-05 50ce5fe8 ilk kez yayınlandı (canlı sürüm af2e852a, 29 oyun). İnceleme 80/100 (07f5d5ec); sonra iki küçük kusur düzeltildi (doğru parça seçilince değerlendirme, numara rozeti). Birim 29/29. Canlıda robot 854 adım oynadı, sayfa hatası yok; süre sınırı nedeniyle sona kadar gitmedi. 20 level iki ekran boyunda dokunarak yapımcı ajan tarafından bitirildi.
-- İncelemeden geçemeyenler, düzeltmede: Futbol 67, My Daily Adventure 61, Işık Dedektifi 58, Matematik Adası 49.
+- İncelemeden geçemeyenler, düzeltmede: Futbol 67, My Daily Adventure 61, Işık Dedektifi 71 (önce 58), Termal Mühendis 61 (önce 50, ilk 8 level), Matematik Adası 49. My Daily Adventure düzeltildi (0950fe6a), yeniden inceleniyor.
 - Termal Mühendis 8 level (9224681d); sığınak soruları elle yapılan işe çevriliyor. Sincap oyunu ilk beş level (f669156e) yenileniyor.
 - Yeni ortak kurallar: testler her soruyu kendisi çözer; açılışta cevap belli olmaz; örnek, ipucu ve geri bildirimde adı geçen her şey sahnededir; eski kayıtlar her sürümde denenir.
 - Yapılmadı: gerçek tablet, duyulan ses, öğrenci ve öğretmen denemesi.
