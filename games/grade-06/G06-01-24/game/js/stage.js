@@ -1156,7 +1156,7 @@ function tick(dt) {
     // taşların üstü: atlanan taş cevaptır
     // Yeni soru geldiğinde çocuk hâlâ eski taşın üstündeyse o taş cevap sayılmaz: yeniden zıplaması ya da başka taşa geçmesi gerekir.
     const padKey = `${K.S.li}-${K.S.rep}-${K.S.step}`; if (q.padKey !== padKey) { q.padKey = padKey; q.lock = { x: H.pos.x, z: H.pos.z, until: G.t + 1.5 }; q.stand = 0; }
-    if (q.lock) { if (G.t < q.lock.until) { q.lock.x = H.pos.x; q.lock.z = H.pos.z; } else if ((!H.air && H.on?.pad == null) || Math.hypot(H.pos.x - q.lock.x, H.pos.z - q.lock.z) > 1.4) q.lock = null; }
+    if (q.lock) { if (G.t < q.lock.until) { q.lock.x = H.pos.x; q.lock.z = H.pos.z; } else if (H.air || H.on?.pad == null || Math.hypot(H.pos.x - q.lock.x, H.pos.z - q.lock.z) > 1.4) q.lock = null; /* zıplamak da seçimdir: aynı taş yine doğruysa takılmaz */ }
     const sp = R.stepOf(K.S); if (st.open === q.t && !q.wait && (sp.way === 'jump' || q.kind === 'S') && q.kind !== 'stones' && !H.air && H.on?.pad != null && !q.lock && G.t > (st.hold || 0)) { q.stand = (q.stand || 0) + dt; if (q.stand > (q.room ? 1.1 : 0.4)) { q.stand = 0; st.hold = G.t + 1.5; if (R.actions(K.S).some((a) => a.id === `pick-${H.on.pad}`)) act(`pick-${H.on.pad}`); } } else q.stand = 0;
     if (q.prop?.userData.lamps && sp.a) q.prop.userData.lamps.forEach((l, i) => { const p = (i ? sp.b : sp.a) * 0.35, on = (G.t % p) < 0.35; l.scale.setScalar(on ? 1.35 : 0.8); l.material.color.setScalar(on ? 1.6 : 0.45); });
     glow(q); pressure(q, dt);
