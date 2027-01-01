@@ -427,7 +427,8 @@ import * as ERA from './era-graphics.js';
     let n = Dr.step;
     while (n && !has(`${base}.goal.${n}`)) n -= 1;
     const title = t(`${base}.goal${n ? `.${n}` : ''}${kind}`);
-    let tip = Dr.note ? t(Dr.note) : R.help(S) > 0 ? t(`${base}.tip${kind}`) : '';
+    const done = (Dr.no === 3 && Dr.step > 0) || (Dr.no === 19 && Dr.step > 1); // pas aşaması bitti: şut adımında pas ipucu durmaz
+    let tip = Dr.note ? t(Dr.note) : R.help(S) > 0 && !done ? t(`${base}.tip${kind}`) : '';
     if (Dr.no === 16) { // kural, atışın seçildiği adımda yazılır; kart yön topunun üstüne inmesin
       tip = `${t(Dr.V.last === 0 ? 'lv.16.last.us' : 'lv.16.last.them')} ${Dr.note ? t(Dr.note) : Dr.step === 2 ? t('lv.16.tip') : ''}`.trim();
       if (Dr.step === 3) tip = t(Dr.V.last === 0 ? 'lv.16.last.us' : 'lv.16.last.them');
@@ -931,6 +932,10 @@ import * as ERA from './era-graphics.js';
       if (stretched) D.flat(tex.shadow, (p.x > 0 ? 1 : -1) * (L - PLANE), clampZ(p.dv.hz - p.dv.side * (age < 0.5 ? 0.5 : 0.75)), 1.1, 1.9);
       else D.flat(tex.shadow, p.x + (p.act === 'slide' || p.act === 'down' ? 0 : 0.12), p.z, p.act === 'slide' || p.act === 'down' ? 1.9 : 1.15, 0.6);
     }
+    if (w.drill?.id === 'g' && w.drill.no === 17) { // güvenli saha: kararın ölçüsü olan çizgi parlak görünür
+      for (const z of [-PW, PW]) D.flat(tex.white, 0, z, 2 * L, 0.34, { alpha: 0.95 });
+      for (const x of [-L, L]) D.flat(tex.white, x, 0, 0.34, 2 * PW, { alpha: 0.95 });
+    }
     if (task?.sides) { // kimin yarısı: zemine çok hafif takım rengi
       D.flat(tex.halfUs, -L / 2, 0, L, 2 * PW, { alpha: 0.2 }); D.flat(tex.halfThem, L / 2, 0, L, 2 * PW, { alpha: 0.2 });
     }
@@ -986,7 +991,7 @@ import * as ERA from './era-graphics.js';
       if (at.x > 40 && at.x < VW - 40 && x - at.x <= 60) sign(t(key), x, at.y, fill);
     }
     const a = D.project(0, 0, PW + 0.2);
-    sign(`${t('ui.attack')}  →`, Math.max(left + 110, Math.min(VW - (buttonsEl.hidden ? 140 : 340), a.x)), Math.min(VH - 28, a.y + 24), '#7ce8df');
+    sign(`${t('ui.attack')}  →`, Math.max(left + 110, stickEl.hidden ? 0 : stickEl.getBoundingClientRect().right + 110, Math.min(VW - (buttonsEl.hidden ? 140 : 340), a.x)), Math.min(VH - 28, a.y + 24), '#7ce8df');
   }
   /** İkinci yardım: doğru yer ya da oyuncu sahada gösterilir. */
   let hintId = null, hintAt = 0;
