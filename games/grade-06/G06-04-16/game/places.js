@@ -95,7 +95,7 @@ export const SQUIRREL_SPOTS = [[2.55, .02], [2.5, -.55], [2.1, -.85], [3.2, -1.2
 export const PREP_SPOTS = { on: null, under: [3.5, 1.2], behind: [3.7, -1.8], between: [1.6, 1.6] };
 /** Kuşun uçtuğu geniş alanlar. */
 export const JAY_SPOTS = [[4.6, -1.4], [-1.6, -2.2], [1.8, -3.4], [-.9, 1.6]];
-export const NAMED_SITES = { ...SITES, river: [2.2, riverY(2.2)], oak: [.9, .1] };
+export const NAMED_SITES = { ...SITES, ...MORE_SITES, river: [2.2, riverY(2.2)], oak: [.9, .1] };
 /** İnsanın çalıştığı açıklık: başlangıç ve baktığı yön; `ahead` ileri, `side` sağa sola. */
 export const ARENA = { from: [1.0, 1.9], to: [4.6, 3.9] };
 export function arenaPoint(ahead, side) {

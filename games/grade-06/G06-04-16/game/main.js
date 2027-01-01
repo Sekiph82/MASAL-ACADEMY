@@ -686,9 +686,11 @@ function subjects(E, S) {
   const lv = R.level(S);
   if (lv.task) {
     const id = (S.stage === 'wrong' && S.last?.vars?.pick) || S.done_work.at(-1); if (!id) return [];
+    // büyük orman günü biterken temizlenecek dere görünür
+    if (lv.n === 20 && S.stage === 'right' && E.who === 'human') { const r = ['p-river-0', 'p-river-1', 'p-river-2'].filter((x) => E.kit.get(x)); if (r.length) return r; }
     const c = scene.byId?.[id] || (scene.all || []).find((x) => x.id === id);
-    if (lv.n === 9 && S.stage !== 'wrong') return ['chick', 'hen'].filter((x) => E.kit.get(x));
-    if (S.stage === 'wrong' && E.kit.get('seen-me')) return [id, 'seen-me', 'hawk-seen'].filter((x) => E.kit.get(x));
+    if (lv.n === 9 && S.stage !== 'wrong') return ['chick'].filter((x) => E.kit.get(x));
+    if (S.stage === 'wrong' && E.kit.get('seen-me')) return ['seen-me', 'hawk-seen'];
     return [c?.item, id].filter((x) => x && E.kit.get(x)).slice(0, 1);
   }
   if (S.li === 0) return [S.last?.vars?.got || S.last?.vars?.want || R.target(S)].filter((x) => E.kit.get(x));
@@ -713,7 +715,7 @@ function resultView(E, S, real) {
     const grown = ids.flatMap((id) => { const it = E.kit.get(id); if (it?.kind !== 'sapling') return []; const k = 1.85 / it.o.scale.x; return E.kit.corners(id).map((p) => p.clone().sub(it.pos).multiplyScalar(k).add(it.pos).toArray()); });
     const box = show.around(E, ids, grown); if (!box) return;
     const from = S.li === 3 && scene.from ? new THREE.Vector3(...scene.from) : E.player.eye.clone();
-    show.frameAbove(E, box.mid, box.radius, from.sub(box.mid), { except: ids[0], ...(S.li === 3 && R.variant(S) === 'stumps' ? { max: 3.6, lift: .62 } : {}), min: S.li === 3 ? (R.variant(S) === 'stumps' ? 2.7 : 1.9) : E.who === 'jay' ? 2.6 : R.level(S).n === 9 && S.stage !== 'wrong' ? .34 : E.who === 'squirrel' ? .45 : 1.2 });
+    show.frameAbove(E, box.mid, box.radius, from.sub(box.mid), { except: ids[0], ...(S.li === 3 && R.variant(S) === 'stumps' ? { max: 3.6, lift: .62 } : {}), ...(E.kit.get('seen-me') ? { max: .95, lift: .4 } : {}), min: S.li === 3 ? (R.variant(S) === 'stumps' ? 2.7 : 1.9) : E.who === 'jay' ? 2.6 : R.level(S).n === 9 && S.stage !== 'wrong' ? .62 : E.kit.get('seen-me') ? .8 : E.who === 'squirrel' ? .45 : 1.2 });
     scene.framed = { key, pos: focus.pos.clone(), at: focus.at.clone() };
   }
   focus.pos.copy(scene.framed.pos); focus.at.copy(scene.framed.at); focus.on = 'cut'; focus.k = 1;
@@ -915,7 +917,7 @@ function seenByHawk(E, S, real) {
   if (!E.kit.get('seen-me')) { E.kit.add('seen-me', R.level(S).n === 9 ? 'chickHurt' : 'squirrel', [x, y, groundZ(x, y)], Math.atan2(-u[0], u[1]), { scale: 1.25, blob: false }); E.kit.add('hawk-seen', 'hawk', [x, y, groundZ(x, y) + .6], 0, { gloss: .25, blob: false }); chime(R.level(S).n === 7 ? [330, 262] : [1200, 880]); }
   scene.swoop = Math.min(1, (scene.swoop || 0) + real / 1.6);
   const k = 1 - scene.swoop, side = [-u[1], u[0]];
-  E.kit.pose('hawk-seen', [x + side[0] * (.1 + k * .5), y + side[1] * (.1 + k * .5), groundZ(x, y) + .34 + k * .35], Math.atan2(-side[1], -side[0]), .55);
+  E.kit.pose('hawk-seen', [x + side[0] * (.22 + k * .35) + u[0] * -.14, y + side[1] * (.22 + k * .35) + u[1] * -.14, groundZ(x, y) + .34 + k * .3], Math.atan2(-side[1], -side[0]), .85);
 }
 
 /** L9: cümle doğru kurulunca civciv gösterilen yere yürür. */
@@ -939,14 +941,15 @@ function chickWalk(E, S, real) {
 }
 
 /** Saklanınca sincap saklandığı yerden bakar: yaprağın altı, mantarın arkası, kütüğün içi. */
-const HIDE_AT = { h_under: [0, .02], h_behind: [-.3, -.12], h_between: [-.04, -.08], h_in: [.02, -.02], h_rocks: [-.55, -.1], h_saplings: [-.12, -.08], h_water: [-.45, -.2] };
+const HIDE_AT = { h_under: [0, .02], h_behind: [-.34, -.06, .17], h_between: [-.16, -.04], h_in: [.02, -.02], h_rocks: [-.55, -.1], h_saplings: [-.12, -.08], h_water: [-.45, -.2] };
 function hideView(E, S) {
   const n = R.level(S).n, key = `${S.li}.${S.vi}`;
   if (free || (n !== 6 && n !== 8) || S.stage !== 'tell' || scene.hid === key) return;
   const id = S.done_work[0], it = id && E.kit.get(id), at = it && HIDE_AT[id]; if (!at) return;
   scene.hid = key;
-  const u = heading([it.pos.x, it.pos.y], HUNT_START.at);
-  E.place(onGround(it.pos.x + u[0] * at[0], it.pos.y + u[1] * at[0], .03), u, at[1]);
+  const two = E.kit.get(`${id}-2`), cx = two ? (it.pos.x + two.pos.x) / 2 : it.pos.x, cy = two ? (it.pos.y + two.pos.y) / 2 : it.pos.y;
+  const u = heading([cx, cy], HUNT_START.at), side = at[2] || 0;
+  E.place(onGround(cx + u[0] * at[0] - u[1] * side, cy + u[1] * at[0] + u[0] * side, .03), u, at[1]);
 }
 
 // yuvarlanma sürerken yapraklar savrulur; yere varınca önce yer görülür, sonra pano altta açılır

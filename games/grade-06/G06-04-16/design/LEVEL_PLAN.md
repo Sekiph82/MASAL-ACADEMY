@@ -42,3 +42,24 @@ Zayıf yan: sözcük listesi ve İngilizce cümleler öğretmenle doğrulanmalı
 - Her bölüm: dünyada seçim (4 seçenek) + İngilizce cümle kurma (çeldiricili); yanlışta seri sıfırlanır, iki temiz tur gerekir.
 - Kayıt sürümü 4: L06 ve sonrasındaki eski kayıtlar o bölümün başından açılır; L01–L05 kayıtları aynen sürer.
 - L11–L20 hâlâ eski görevler; sonraki adımda her dörtlü/beşli blok kendi yeni eylemiyle yeniden kurulacak (ör. rüzgârla süzülme, gece sesleri, dere geçişi).
+
+## 2027-01-02 — ikinci tur: tahmin kapatma, L11–L20 hareket ve baskı
+
+- **L1, L3:** altı aday (L1 ip ve matara; L3 yüksek radyo ve balonlar eklendi); art arda üç ayrı ipucu. Çok yanlış yapanda dört–altı.
+- **L2:** her ağaçta iki şey (ağızdaki kovuk/kuş evi/yuva ve daldaki tüy); üç adımlık iz yanlışsız yürünür, yanlışta yeni ipucuyla baştan.
+- **L11–L20:** iş düğmeyle bitmez; elle, kanatla ya da pençeyle yapılır ve her bölümde bir şey sıkıştırır:
+
+| # | Hareket | Sıkıştıran |
+|---|---|---|
+|11|kanat çırp (sağ–sol)|gece baykuşu (uçarken yaklaşır)|
+|12|levhayı üç vuruşla çak|çiçeklere yürüyen gezgin|
+|13|musluğu çevir / basılı tutup su dök / çek|büyüyen alev ve gürültü|
+|14|atığı çekip bırak|rüzgâr (süre)|
+|15|13 gibi, sisli ormanda|büyüyen sorun|
+|16|pençeyle levhaya vur|atmaca (yürürken)|
+|17|kanatları gerip basılı tut|gün batımı (süre)|
+|18|düğmeyi çevir / kordonu çek|uyanan hayvanlar|
+|19|levhayı çak|gelen ziyaretçiler|
+|20|pençe çekişi, kanat çırpışı, cümle|atmaca ve süre; yanlışta çalışıldığı görev söylenir|
+
+Yakalanınca yalnız başlangıç yerine dönülür; doğrular silinmez.

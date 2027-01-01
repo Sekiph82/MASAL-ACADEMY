@@ -345,8 +345,8 @@
    "path": "main.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 100297,
-   "sha256": "a731f638f84d24c9ebad851342572e33ac6278f3e3d6881f26312dc1a34fba02"
+   "bytes": 100777,
+   "sha256": "9cc58e31fb94a4c16960105df5ef2b592f7a6cf2ff3356b7c818474396705d9b"
   },
   {
    "path": "map.js",
@@ -366,15 +366,15 @@
    "path": "places.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 6299,
-   "sha256": "5de6af153365dfa3fbc5a8d528e9c244923ca633d3dacbeedbc712116de9197d"
+   "bytes": 6314,
+   "sha256": "41408da32fb26fc9433b96e272a0edbff3e32575ad3c8434d844a0a3e2d98e12"
   },
   {
    "path": "props.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 64683,
-   "sha256": "274498539dd69900f1ad84aad1f32f386bedf802c1c0c436645603c1bcbf31e4"
+   "bytes": 64951,
+   "sha256": "0c7fd52827c95ae1bcbde86abfb5291bb774bc9139bc4974a4ae3f95ef866f65"
   },
   {
    "path": "rules.js",
@@ -498,8 +498,8 @@
    "path": "stages.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 17660,
-   "sha256": "2369684fdb37e772bc4ae0f3d45636294b5b8dbd26c9cc3a0ec80b232db06bbb"
+   "bytes": 17662,
+   "sha256": "80d148b934d1007a3e49719c68e0fbe9179ddef5a479fab0e0d6499e05dfbf54"
   },
   {
    "path": "style.css",
