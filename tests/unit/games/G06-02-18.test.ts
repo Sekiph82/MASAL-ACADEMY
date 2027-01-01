@@ -223,8 +223,9 @@ describe('G06-02-18 seviyeler', () => {
   it('üç turda yardım azalır: 2, 1, 0; 8. seviye baştan yardımsız ve gözlemsiz', () => {
     for (const no of TAUGHT) {
       const H = atShelter(no); expect(H.S.step).toBe('tahmin'); const helps: number[] = [];
-      for (let round = 0; round < 3; round++) { helps.push(R.help(H.S)); buildRight(H); expect(rideOut(H)).toBe(round < 2 ? 'passed' : 'done'); if (round < 2) { H.api.step('devam'); expect(H.S.step).toBe('ayar'); } }
-      expect([no, helps]).toEqual([no, [2, 1, 0]]);
+      const rounds = R.job(H.S).twice ? 4 : 3;
+      for (let round = 0; round < rounds; round++) { helps.push(R.help(H.S)); buildRight(H); expect(rideOut(H)).toBe(round < rounds - 1 ? 'passed' : 'done'); if (round < rounds - 1) { H.api.step('devam'); expect(H.S.step).toBe('ayar'); } }
+      expect([no, helps]).toEqual([no, rounds === 4 ? [2, 1, 0, 0] : [2, 1, 0]]);
     }
     const H = atShelter(8); expect(R.help(H.S)).toBe(0); expect(H.S.step).toBe('ayar'); buildRight(H); expect(rideOut(H)).toBe('passed'); expect(H.S.done[7]).toBe(false);
     H.api.step('devam'); expect(R.help(H.S)).toBe(0); buildRight(H); expect(rideOut(H)).toBe('done');
@@ -266,6 +267,62 @@ describe('G06-02-18 öğretim', () => {
       const H = atShelter(no); const miss = R.job(H.S).predict === 'uzar' ? 'kisalir' : 'uzar';
       H.api.step(`tahmin-${miss}`);
       expect(events(H, 'attempt').map((e: any) => e.payload.errorCode)).toEqual([R.LEVELS[no - 1].errors[0]]);
+    }
+  });
+  it('üretilebilen her hata kodunun ve arızanın başlığı ve açıklaması vardır', () => {
+    const codes = new Set<string>(), faults = new Set<string>();
+    for (const job of ISLER.JOBS as any[]) {
+      job.errors.forEach((e: string) => codes.add(e));
+      if (job.ask) [job.ask.code].flat().forEach((e: string) => codes.add(e));
+      for (const c of job.conds) for (const v of values(job)) {
+        if (!job.ready(v)) continue;
+        const code = job.judge(c, v);
+        if (code === null) continue;
+        codes.add(code); faults.add(job.fault(c, v));
+        expect([job.id, code, job.errors.includes(code)]).toEqual([job.id, code, true]);
+      }
+    }
+    for (const k of [...codes, ...faults]) expect([k, !!texts[`why.${k}`] || k === 'liman', !!texts[`why.${k}.title`]]).toEqual([k, true, true]);
+  });
+  it('kodda yazılı her metin anahtarı vardır ve işlerin giriş cümlesi ekrana basılır', () => {
+    const main = readFileSync(join(dir, 'main.js'), 'utf8');
+    for (const [, key] of main.matchAll(/\bt\('([A-Za-z0-9_.]+)'/g)) expect([key, !!texts[key]]).toEqual([key, true]);
+    for (const [, key] of readFileSync(join(dir, 'index.html'), 'utf8').matchAll(/data-i18n(?:-label)?="([^"]+)"/g)) expect([key, !!texts[key]]).toEqual([key, true]);
+    expect(main).toContain('`${k}.intro`');
+    for (const job of ISLER.JOBS as any[]) {
+      expect([job.id, !!texts[`job.${job.id}.intro`]]).toEqual([job.id, true]);
+      if (job.ask) {
+        const forms = job.ask.variants || 1;
+        for (let f = 0; f < forms; f++) {
+          const form = job.ask.variants ? f : '';
+          expect([job.id, f, !!texts[`job.${job.id}.ask${form}`]]).toEqual([job.id, f, true]);
+          for (let i = 0; i < job.ask.n; i++) expect([job.id, f, i, !!texts[`job.${job.id}.sor${job.ask.keys ? '' : form}${i}`]]).toEqual([job.id, f, i, true]);
+          if (job.ask.keys) expect([job.id, f, !!texts[`job.${job.id}.askWhy${f}`]]).toEqual([job.id, f, true]);
+        }
+      }
+    }
+  });
+  it('alçak ve yüksek bayrak, az ve fazla süre, değişmeyen parça ayrı gerekçe alır', () => {
+    const job = (id: string) => (ISLER.JOBS as any[]).find((j) => j.id === id);
+    const termo = job('termo'), T = { T: 30 };
+    expect([termo.judge(T, 5), termo.fault(T, 5)]).toEqual(['E_OLCEK_ALCAK', 'erken']);
+    expect([termo.judge(T, 11), termo.fault(T, 11)]).toEqual(['E_OLCEK', 'kazan']);
+    expect([termo.judge(T, 6), termo.fault(T, 6)]).toEqual(['E_OLCEK_KAYDI', 'erken']);
+    const mesale = job('mesale'), c = { items: [{ kind: 'ring', need: 2 }, { kind: 'plug', need: 2 }] };
+    const hold = (sec: number) => 1 + sec - 1;
+    expect(mesale.judge(c, ISLER.pack([hold(1), hold(2)], 13))).toBe('E_SURE');
+    expect(mesale.judge(c, ISLER.pack([hold(3), hold(2)], 13))).toBe('E_SURE_FAZLA');
+    const son = job('son'), p = { parts: [['beam', 0], ['pipe', 1], ['drum', 1], ['balloon', 1]].map(([kind, t]) => ({ kind, t })) };
+    expect(son.judge(p, ISLER.pack([1, 1, 1, 1], 4))).toBe('E_SON_AYNI');
+  });
+  it('şansla bulunabilen işlerde ustalık iki farklı yardımsız görev ister', () => {
+    for (const no of [2, 6, 19]) {
+      const H = atShelter(no); let alone = 0, cases = new Set<string>();
+      for (let i = 0; i < 8 && !H.S.done[no - 1]; i++) {
+        if (R.help(H.S) === 0) { alone++; cases.add(JSON.stringify(R.cond(H.S))); }
+        buildRight(H); rideOut(H); if (!H.S.done[no - 1]) H.api.step('devam');
+      }
+      expect([no, H.S.done[no - 1], alone, cases.size]).toEqual([no, true, 2, 2]);
     }
   });
   it('her işin metinleri tamdır', () => {

@@ -6,7 +6,7 @@
  "entry": "games/G06-02-18/game/index.html",
  "status": "in_development",
  "curriculumStatus": "partially_verified",
- "curriculumNote": "FB.6.5.1 (genleşme ve büzülme; katı, sıvı, gaz) curriculum/grade-06/outcomes/FEN.json içinde doğrulanmış kayıttır; konu kapsamı reports/curriculum-conflicts.md §3 uyarınca yalnız genleşme–büzülmedir. Zenginleştirme (ayrı): tanecik açıklaması ve uzama miktarını boyla ilişkilendirme (7. seviye; 10, 12 ve 13. seviyeler: boy ve madde farkı, boruda yer payı — bu seviyeler kazanım ustalığına sayılmaz). On dört seviye oynanır; kalan plan design/LEVEL_PLAN.md içindedir. Ölçüler gerçek katsayılara göre yuvarlanmıştır (çelik 80 m ≈ 1 cm/10 °C, benzin 200 L ≈ 2 L/10 °C, 90 cm balon ≈ 1 cm/10 °C; kapak, halka ve santimetre farkları büyüteçle gösterilir); fen öğretmeni onayı bekler. Kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı.",
+ "curriculumNote": "FB.6.5.1 (genleşme ve büzülme; katı, sıvı, gaz) curriculum/grade-06/outcomes/FEN.json içinde doğrulanmış kayıttır; konu kapsamı reports/curriculum-conflicts.md §3 uyarınca yalnız genleşme–büzülmedir. Zenginleştirme (ayrı): tanecik açıklaması ve uzama miktarını boyla ilişkilendirme (7. seviye; 10, 12 ve 13. seviyeler: boy ve madde farkı, boruda yer payı — bu seviyeler kazanım ustalığına sayılmaz). Yirmi seviye oynanır; kalan görevlerin planı design/KALAN_LEVELLER.md içindedir. Ölçüler gerçek katsayılara göre yuvarlanmıştır (çelik 80 m ≈ 1 cm/10 °C, benzin 200 L ≈ 2 L/10 °C, 90 cm balon ≈ 1 cm/10 °C; kapak, halka ve santimetre farkları büyüteçle gösterilir); fen öğretmeni onayı bekler. Kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı.",
  "outcomeIds": [
   "G6-FEN-24"
  ],
@@ -196,7 +196,8 @@
    "errorCodes": [
     "E_SIVI_INER",
     "E_OLCEK",
-    "E_OLCEK_KAYDI"
+    "E_OLCEK_KAYDI",
+    "E_OLCEK_ALCAK"
    ]
   },
   {
@@ -235,7 +236,8 @@
    "errorCodes": [
     "E_MILI_ISITTI",
     "E_DELIK_KUCULUR",
-    "E_SURE"
+    "E_SURE",
+    "E_SURE_FAZLA"
    ]
   },
   {
@@ -273,7 +275,9 @@
    "errorCodes": [
     "E_SON_ISINMA",
     "E_SON_SOGUMA",
-    "E_SIVI_AYNI"
+    "E_SIVI_AYNI",
+    "E_SON_AYNI",
+    "E_SON_MIKTAR"
    ]
   }
  ],
@@ -320,6 +324,7 @@
   "E_SIVI_INER": "G06-02-18-L14",
   "E_OLCEK": "G06-02-18-L14",
   "E_OLCEK_KAYDI": "G06-02-18-L14",
+  "E_OLCEK_ALCAK": "G06-02-18-L14",
   "E_DERZ_ACILIR": "G06-02-18-L15",
   "E_CIZIM_MIKTAR": "G06-02-18-L15",
   "E_HATAYI_BULAMADI": "G06-02-18-L16",
@@ -327,12 +332,15 @@
   "E_MILI_ISITTI": "G06-02-18-L17",
   "E_DELIK_KUCULUR": "G06-02-18-L17",
   "E_SURE": "G06-02-18-L17",
+  "E_SURE_FAZLA": "G06-02-18-L17",
   "E_TEK_DURUM": "G06-02-18-L18",
   "E_PAY_FAZLA": "G06-02-18-L18",
   "E_ALAKASIZ_KANIT": "G06-02-18-L19",
   "E_SON_ISINMA": "G06-02-18-L20",
   "E_SON_SOGUMA": "G06-02-18-L20",
-  "E_SIVI_AYNI": "G06-02-18-L20"
+  "E_SIVI_AYNI": "G06-02-18-L20",
+  "E_SON_AYNI": "G06-02-18-L20",
+  "E_SON_MIKTAR": "G06-02-18-L20"
  },
  "rulesDeps": [
   "dunya.js",

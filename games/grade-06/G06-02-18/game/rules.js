@@ -21,7 +21,7 @@
   // Üç tur: 2 = deneme kaydı ve ipucu görünür, 1 = yalnız kısa hatırlatma, 0 = tek başına. Yanlış cevap yardımı geri getirir.
   const help = (S) => (job(S).phase === 'exam' ? (S.fails >= 2 ? 1 : 0) : Math.min(2, Math.max(0, 2 - S.round) + S.fails));
   // Görev kimliği koşulu gösterir; yeniden açılan seviye kaldığı yerden sonraki koşulla başlar.
-  const SAVE_V = 6;
+  const SAVE_V = 7;
   const int = (x, lo, hi, other) => (Number.isInteger(x) && x >= lo && x <= hi ? x : other);
   const ROUNDS = 8;
   /** Kayıttaki tur bilgisi: yalnız tutarlı sayılar kabul edilir. */
@@ -114,8 +114,8 @@
     if (alone) S.stats.alone += 1;
     if (S.round === 0) emit(S, 'tutorial_completed', { levelId: level(S).id });
     S.w = null;
-    // Ustalık: yardımsız ve farklı koşullu ikinci görev de gerekir (sınavda da).
-    if (alone && (job(S).phase === 'exam' ? S.stats.alone >= 2 : S.round >= 2)) {
+    // Ustalık: yardımsız ve farklı koşullu ikinci görev de gerekir (sınavda da). Şansla bulunabilen işlerde iki yardımsız görev.
+    if (alone && (job(S).phase === 'exam' || job(S).twice ? S.stats.alone >= 2 : true) && (job(S).phase === 'exam' || S.round >= 2)) {
       S.done[S.li] = true; delete S.prog[S.li]; S.free = FREE_SECONDS; S.screen = 'done';
       emit(S, 'level_completed', { levelId: level(S).id, phase: level(S).phase, tasksTotal: S.stats.tasks, tasksCorrect: S.stats.ok, tasksIndependentCorrect: S.stats.alone });
       return;

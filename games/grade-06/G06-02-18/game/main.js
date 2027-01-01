@@ -350,7 +350,11 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       else br.userData.set(!S.built || S.built.ok, S.built?.why, bridgeHeat);
     }
     const door = world.group.userData.gate;
-    if (door) door.userData.set(S.built?.ok ? clamp((w.s - C.shelter - 1) / 9, 0, 1) : 0);
+    if (door) {
+      door.userData.set(S.built?.ok ? clamp((w.s - C.shelter - 1) / 9, 0, 1) : 0);
+      // Ormanda güvenlik kapısı yalnız alarm erken çalınca iner.
+      door.visible = courseId !== 'orman' || S.built?.why === 'erken';
+    }
     world.group.userData.wood?.userData.set(mode === 'shelter' || view ? null : w.trees);
     const broken = world.group.userData.trap;
     if (broken) broken.visible = !!S.built && !S.built.ok && ['delik', 'cikinti', 'cokme'].includes(S.built.why) && mode !== 'shelter' && hold <= 0;
@@ -364,7 +368,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     if (doll.on) {
       crashAt += dt;
       // Kapı kapalıysa yolcu ona çarpıp önünde kalır.
-      const wall = S.built && !S.built.ok && world.group.userData.gate ? world.group.userData.gate.position.z + 0.6 : -Infinity;
+      const wall = S.built && !S.built.ok && world.group.userData.gate?.visible ? world.group.userData.gate.position.z + 0.6 : -Infinity;
       doll.step(Math.min(dt, 0.033), (x, s) => D.surface(C, x, s), wall);
       const c = doll.centre;
       const deck = C.bridge && -c.z > C.bridge.a - 6 && -c.z < C.bridge.b + 6 ? D.deckY(C, clamp(-c.z, C.bridge.a, C.bridge.b)) : -Infinity;
@@ -745,6 +749,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     idle(el('h2', '', t(`${k}.title`), p));
     const at = S.step === 'tahmin' ? 0 : S.step === 'deney' ? 1 : 2;
     if (!exam) steps(p, at, J);
+    // Giriş cümlesi işin ilk ekranında durur; yeni sözcükler orada açıklanır.
+    if (S.step === 'tahmin' || (!J.predict && S.step !== 'yanlis' && S.step !== 'sor')) el('p', 'intro', t(`${k}.intro`), p);
     if (S.note === 'tasindi') el('p', 'note', t('ui.carried'), p);
     const observing = !exam && at < 2;
     if (observing && J.id === 'ray') {
@@ -810,7 +816,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       // Sorunun istediği her sayı ekranda kalır: ek yeri adları, boşluklar ve ısınma.
       if (J.id === 'ray') { facts(c, local); [0, 1, 2].forEach((i) => tag(t('job.ray.joint', { n: i + 1 }), local('joint', i), 0, 58, i === c.at ? 'hot' : 'soft')); }
     } else if (S.step === 'yanlis') {
-      el('p', 'q bad', t(`why.${S.wrong}.title`), p).dataset.gaGoal = '';
+      el('p', 'q bad', t('ui.askWrong'), p).dataset.gaGoal = '';
       el('p', '', S.wrongAsk == null ? t(`why.${S.wrong}`, c) : t(`${k}.askWhy${S.wrongAsk}`), p);
       if (PART[J.id]) particleCanvas(p, PART[J.id]);
       button(p, 'yeniden', t('why.retryBench'), 'big');
@@ -1119,11 +1125,6 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       value(t('job.bidon.val', { n: shown }), local('at', v), -200, 0);
       nudge('aralik-eksi', 'aralik-arti', local('at', v), -200, 0, { y: -70 }, ...off);
       grip(J, local('at', v), (x) => local('at', x)(), -52, '⇅');
-    } else if (J.id === 'balon') {
-      tag(t('job.balon.hole', { n: c.delik }), local('half', c.delik), 0, -8, 'hot');
-      value(t('job.balon.val', { n: shown }), local('ruler'), 0, 14);
-      nudge('aralik-eksi', 'aralik-arti', local('ruler'), 0, 14, { x: 132 }, ...off);
-      grip(J, local('edge', v), (x) => local('edge', x)(), 0);
     }
   }
   /** Testere ya da bayrak: çizgiye dokunulur ya da parmak sürüklenir. */
@@ -1286,7 +1287,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       const why = S.why, bridgeWhy = !!S.built && !S.built.ok, c = R.cond(S);
       const d = center(t(`why.${why}.title`));
       // Limanda üç iş var: hangisinin yanlış olduğu söylenir.
-      if (['karanlik', 'kapi', 'yakit', 'tasti', 'baca', 'ray_dar', 'tel_koptu', 'delik', 'cikinti', 'cokme', 'buhar', 'kazan'].includes(why) && S.built?.code) el('p', 'q bad', t(`why.${S.built.code}`, c), d);
+      if (['karanlik', 'kapi', 'yakit', 'tasti', 'baca', 'ray_dar', 'tel_koptu', 'delik', 'cikinti', 'cokme', 'buhar', 'kazan', 'erken'].includes(why) && S.built?.code) el('p', 'q bad', t(`why.${S.built.code}`, c), d);
       d.classList.add('side');
       if (why !== 'liman') el('p', '', t(bridgeWhy && why === S.built.why && SHUT.has(R.job(S).id) ? `job.${R.job(S).id}.shut` : `why.${why}`, bridgeWhy ? { need: c.dT / 10 * (c.kat || 1), built: S.built.built } : {}), d);
       if (why === 'liman' && S.built) {
@@ -1391,6 +1392,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
         return out;
       },
     } };
-  const tickLoop = (now) => { if (paused) last = now; else loop(now); requestAnimationFrame(tickLoop); };
+  // Sıradaki kare önce istenir: bir hata oyunu hiç durduramaz.
+  const tickLoop = (now) => { requestAnimationFrame(tickLoop); if (paused) last = now; else loop(now); };
   requestAnimationFrame(tickLoop);
 })();

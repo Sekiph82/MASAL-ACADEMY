@@ -56,7 +56,7 @@
       ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_YON' },
     },
     { // 2 — ray: güneşte ısınacak parçalardan hangisi ek yerinde sıkışır (gözlemden tahmin)
-      id: 'ray', phase: 'partial', course: 'ray', inRide: true,
+      id: 'ray', phase: 'partial', course: 'ray', inRide: true, twice: true,
       errors: ['E_DERZ_EKSIK', 'E_DERZ_SICAKLIK', 'E_DERZ_BOSLUK'],
       predict: 'uzar', observe: [10, 20],
       // sun: parçanın aldığı güneş (1 gölge, 2 yarı gölge, 3 tam güneş) = uzama; gap: yanındaki boşluk (1 dar, 3 geniş).
@@ -104,7 +104,7 @@
       ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_SIVI_YON' },
     },
     { // 6 — balon tıkaç: taş sıcak, soğuk ya da aynı sıcaklıkta; hangi balon sonunda deliğe tam uyar?
-      id: 'balon', phase: 'independent', course: 'yan',
+      id: 'balon', phase: 'independent', course: 'yan', twice: true,
       errors: ['E_GAZ_YON', 'E_AZ_SIS', 'E_COK_SIS'],
       predict: 'uzar', observe: [10, 20],
       // say: aynı fiziğin başka durumu (güneşte kızan taş, buz tutan taş, balonla aynı serinlik).
@@ -240,12 +240,13 @@
     },
     { // 14 — termometreni yap: iki gözlem çizgisine bakıp sıvının duracağı çizgiyi işaretle
       id: 'termo', phase: 'independent', course: 'orman',
-      errors: ['E_SIVI_INER', 'E_OLCEK', 'E_OLCEK_KAYDI'],
+      errors: ['E_SIVI_INER', 'E_OLCEK', 'E_OLCEK_KAYDI', 'E_OLCEK_ALCAK'],
       predict: 'uzar', observe: [10, 20],
       // 0 °C'de 2. çizgi, 50 °C'de 12. çizgi: her 10 °C iki çizgi.
       conds: [30, 60, 20, 70, 40, 10].map((T) => ({ T })),
-      ...spotJob(16, (c) => 2 + c.T / 5, (c, v) => (v === c.T / 5 ? 'E_OLCEK_KAYDI' : 'E_OLCEK')),
-      fault: () => 'kazan',
+      ...spotJob(16, (c) => 2 + c.T / 5, (c, v, want) => (v === c.T / 5 ? 'E_OLCEK_KAYDI' : v < want ? 'E_OLCEK_ALCAK' : 'E_OLCEK')),
+      // Alçak bayrak erken uyarır (kapı kapanır); yüksek bayrakta kazan püskürür.
+      fault: (c, v) => (v < 2 + c.T / 5 ? 'erken' : 'kazan'),
       ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_OLCEK' },
     },
     { // 15 — tramvay derzi: kışın bırakılan derzin yazdaki hâlini iki ucu sürükleyerek çiz
@@ -273,7 +274,7 @@
     },
     { // 17 — sıkışan halka ve tapa: meşaleyi ya da buz spreyini doğru parçada yeterince tut
       id: 'mesale', phase: 'transfer', course: 'yar',
-      errors: ['E_MILI_ISITTI', 'E_DELIK_KUCULUR', 'E_SURE'],
+      errors: ['E_MILI_ISITTI', 'E_DELIK_KUCULUR', 'E_SURE', 'E_SURE_FAZLA'],
       // need: kurtulması için gereken saniye; only: eldeki tek araç (0 meşale, 1 sprey).
       conds: [
         [{ kind: 'ring', need: 2 }, { kind: 'plug', need: 1, only: 1 }], [{ kind: 'plug', need: 3 }, { kind: 'ring', need: 1, only: 0 }],
@@ -288,7 +289,7 @@
         const d = digits(v, 13, 2), i = d.findIndex((o, k) => !this.good(c.items[k], o));
         if (i < 0) return null;
         const x = d[i] - 1, target = Math.floor(x / 6), tool = Math.floor(x / 3) % 2;
-        return target === 1 && tool === 0 ? 'E_MILI_ISITTI' : target === 0 && tool === 1 ? 'E_DELIK_KUCULUR' : 'E_SURE';
+        return target === 1 && tool === 0 ? 'E_MILI_ISITTI' : target === 0 && tool === 1 ? 'E_DELIK_KUCULUR' : (x % 3) + 1 > c.items[i].need ? 'E_SURE_FAZLA' : 'E_SURE';
       },
       ready: (v) => digits(v, 13, 2).every((x) => x > 0),
       fault: () => 'kapi',
@@ -305,7 +306,7 @@
       fault: (c, v) => (digits(v, 12, 2).some((x, i) => x < ((i + 1) * c.up) / 10) ? 'cikinti' : 'delik'),
     },
     { // 19 — kanıtını seç: altı gözlem kaydından savunmayı destekleyen ikisini iliştir
-      id: 'kanit', phase: 'transfer', course: 'kaptan',
+      id: 'kanit', phase: 'transfer', course: 'kaptan', twice: true,
       errors: ['E_ALAKASIZ_KANIT'],
       conds: [
         { claim: 'derz', cards: ['boya', 'rayYaz', 'balonBuz', 'uzun', 'demirBuz', 'agirlik'], right: [1, 3] },
@@ -323,7 +324,7 @@
     },
     { // 20 — son köprü (sınav): dört parçanın ucu uzar mı, kısalır mı, aynı mı kalır
       id: 'son', phase: 'exam', course: 'guverte',
-      errors: ['E_SON_ISINMA', 'E_SON_SOGUMA', 'E_SIVI_AYNI'],
+      errors: ['E_SON_ISINMA', 'E_SON_SOGUMA', 'E_SIVI_AYNI', 'E_SON_AYNI', 'E_SON_MIKTAR'],
       conds: [
         [['beam', -1], ['pipe', 1], ['drum', 1], ['balloon', -1]], [['beam', 1], ['pipe', -1], ['drum', -1], ['balloon', 1]],
         [['beam', -1], ['pipe', 0], ['drum', 1], ['balloon', 1]], [['beam', 1], ['pipe', 1], ['drum', -1], ['balloon', 0]],
@@ -335,10 +336,13 @@
       judge(c, v) {
         const d = digits(v, 4, 4), want = digits(this.right(c), 4, 4), i = d.findIndex((x, k) => x !== want[k]);
         if (i < 0) return null;
-        return c.parts[i].kind === 'drum' && d[i] === 3 ? 'E_SIVI_AYNI' : c.parts[i].t < 0 ? 'E_SON_SOGUMA' : 'E_SON_ISINMA';
+        const t = c.parts[i].t;
+        return t === 0 ? 'E_SON_AYNI' : c.parts[i].kind === 'drum' && d[i] === 3 ? 'E_SIVI_AYNI' : t < 0 ? 'E_SON_SOGUMA' : 'E_SON_ISINMA';
       },
       ready: (v) => digits(v, 4, 4).every((x) => x > 0),
       fault: () => 'buhar',
+      // Yön doğruysa bir de miktar: kaç tane 10 °C, kaç kat boy.
+      ask: { n: 4, variants: 3, code: 'E_SON_MIKTAR' },
     },
   ];
   window.ISLER = { JOBS, digits, pack };

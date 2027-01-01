@@ -414,8 +414,8 @@ function trap(C) {
 }
 
 /** Ağırlık topu halkadan düşünce açılan kapı (4. seviyenin kanıtı). */
-function gate(C) {
-  const g = new THREE.Group(), s = C.shelter + 58, x = D().centre(C, s), y = D().ground(C, x, s);
+function gate(C, off = 58) {
+  const g = new THREE.Group(), s = C.shelter + off, x = D().centre(C, s), y = D().ground(C, x, s);
   const stone = new THREE.MeshStandardMaterial({ color: 0x6a6478, roughness: 0.9 }), brass = new THREE.MeshStandardMaterial({ color: 0xd59a3c, metalness: 0.6, roughness: 0.4 });
   g.position.set(x, y, -s);
   for (const sx of [-1, 1]) g.add(box(1.2, 8, 1.4, stone, sx * 7, 3.4, 0));
@@ -644,7 +644,7 @@ export function createWorld(ERA, settings, tex, renderer, small) {
       const place = job && createSet(job, tex);
       if (place) { place.position.copy(rig.group.position); place.visible = false; course.add(place); course.userData.place = place; }
       if (id === 'ders') { const wall = abutment(C, hazardMat, mid); course.add(wall.group); course.userData.abutment = wall; }
-      if (id === 'yarik' || id === 'krater' || id === 'yar') { const door = gate(C); course.add(door); course.userData.gate = door; }
+      if (id === 'yarik' || id === 'krater' || id === 'yar' || id === 'orman') { const door = gate(C, id === 'orman' ? 79 : 58); course.add(door); course.userData.gate = door; }
       const broken = trap(C); course.add(broken); course.userData.trap = broken;
       if (id === 'yan') { const stopper = plug(C); course.add(stopper); course.userData.plug = stopper; }
     }
