@@ -314,7 +314,7 @@
       ['tidy',
         pairs('Akşam oldu. Gül Hanım’ın söylediği gibi odanı topla.', 'gul', 'Put your books on the shelf and your ball in the box.', { books: 'shelf', ball: 'box' }, ['box', 'desk', 'shelf'], '“On the shelf” rafa, “in the box” kutuya.'),
         pairs('Gül Hanım’ın söylediği gibi odanı topla.', 'gul', 'Your crayons go on the desk, and your scarf goes in the box.', { crayons: 'desk', scarf: 'box' }, ['shelf', 'box', 'desk'], '“On the desk” sıranın üstüne, “in the box” kutuya.'),
-        pairs('Gül Hanım’ın söylediği gibi odanı topla.', 'gul', 'Please put your flag in the box and your books on the desk.', { flag: 'box', books: 'desk' }, ['shelf', 'box', 'desk'], 'Her eşyanın yanındaki yer sözüne bak.')],
+        pairs('Gül Hanım’ın söylediği gibi odanı topla.', 'gul', 'Please put your globe in the box and your books on the desk.', { globe: 'box', books: 'desk' }, ['shelf', 'box', 'desk'], 'Her eşyanın yanındaki yer sözüne bak.')],
       ['night',
         order('Akşam işlerini söylenen sırayla yap: eşyalara sırayla yürü.', 'gul', 'First do your homework, then have dinner, and finally go to bed.', ['n_bed', 'n_home', 'n_dinner'], ['n_home', 'n_dinner', 'n_bed'], '“Homework” ödev, “dinner” akşam yemeği, “bed” yatak.'),
         order('Akşam işlerini söylenen sırayla yap: eşyalara sırayla yürü.', 'gul', 'Have a shower before dinner. You can read after dinner.', ['n_read', 'n_dinner', 'n_shower'], ['n_shower', 'n_dinner', 'n_read'], '“Before” önce, “after” sonra demektir.'),
