@@ -6,10 +6,12 @@
   const cl = (x, a, b) => max(a, min(b, x));
   const ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const DT = 1 / 60;
-  const START = 1500, GUST = 860, BRIDGE = { z: 1980, y: 66, tower: 170 }, MEADOW = { z: 2450, side: 300, r: 150, h: 58 };
+  const START = 1150, GUST = 520, BRIDGE = { z: 1650, y: 66, tower: 230 }, MEADOW = { z: 2300, side: 260, r: 150, h: 58 };
+  const WIND = 900; // fırtına: rüzgâr paketi bir yöne savurur; oyuncu o yöne dönmelidir
+  const CATCH = 0.9;
   const LOW = 35; // bunun altında paraşüt açmak geç kalmaktır
   const centre = (z) => 110 * sin(z / 520) + 50 * sin(z / 190 + 1);
-  const half = (z) => 175 + 55 * sin(z / 330 + 2);
+  const half = (z) => 125 + 35 * sin(z / 330 + 2);
   const noise = (x, z) => 0.5 + 0.25 * sin(x / 97 + sin(z / 131) * 2) + 0.25 * sin(z / 173 + x / 211 + 4);
   const meadow = () => ({ x: centre(MEADOW.z) - half(MEADOW.z) - MEADOW.side, z: MEADOW.z });
   /** Arazi yüksekliği; 0 deniz. */
@@ -17,24 +19,27 @@
     const off = x - centre(z), d = abs(off) - half(z);
     if (d <= 0) return 0;
     const east = off < 0 ? 1 : 0.8;
-    let h = 3 + 34 * ss(6, 46, d) + ss(50, 380, d) * (60 + 120 * noise(x, z)) * east;
+    // Dik kıyı, ardında sırtlı yüksek tepeler.
+    let h = 3 + 58 * ss(5, 38, d) + ss(40, 330, d) * (70 + 150 * noise(x, z) + 38 * abs(sin(d / 61 + z / 89))) * east;
     const m = meadow(), r = hypot(x - m.x, z - m.z);
     if (r < MEADOW.r * 2) h += (MEADOW.h - h) * (1 - ss(MEADOW.r, MEADOW.r * 2, r));
     return h;
   }
   const height = (p) => p.y - ground(p.x, p.z);
 
-  /** mode: 'paket' (doğru yer) ya da 'bos' (yanlış yer: paket yok, uçak alır). */
-  function make(mode) {
+  /** mode: 'paket' (doğru yer) ya da 'bos' (yanlış yer: paket yok, uçak alır). side: rüzgârın yönü. */
+  function make(mode, side = 'dogu') {
     return {
-      mode, t: 0, phase: 'dus', x: centre(0), y: START, z: 0, vx: 0, vy: -20, vz: 46, pose: 0, energy: 1,
-      pack: { x: centre(70) + 10, y: START - 120, z: 70 }, got: false, catchT: 0, openT: 0, openH: 0, landT: 0, hookT: 0,
+      mode, side, t: 0, phase: 'dus', x: centre(0), y: START, z: 0, vx: 0, vy: -20, vz: 52, pose: 0, energy: 1,
+      dirT: -1, x0: 0, dirOk: null, lostT: 0,
+      pack: { x: centre(60), y: START - 60, z: 60 }, got: false, catchT: 0, openT: 0, openH: 0, landT: 0, hookT: 0,
       dead: null, banked: false, near: 0, cue: '', hidden: false,
     };
   }
 
-  /** Paketin yatay yolu: 950 m'nin altında doğuya (Asya yakasına) kayar. */
-  const packX = (y, z, t) => centre(z) - ss(0, 1, (950 - y) / 260) * half(z) * 0.72 + 30 * sin(t * 0.62 + 0.4);
+  /** Paketin yatay yolu: rüzgârdan önce boğazın ortasında, sonra savrulduğu yakada. s: +1 batı, -1 doğu, 0 orta. */
+  const packX = (y, z, t, s = 0) => centre(z) + s * half(z) * 0.42 + (s ? 18 : 10) * sin(t * 0.62 + 0.4);
+  const sideSign = (w) => (w.side === 'dogu' ? -1 : 1);
 
   function die(w, why) { w.dead = why; w.phase = 'beyaz'; }
 
@@ -44,7 +49,7 @@
     w.t += DT;
     const steer = (input.left ? 1 : 0) - (input.right ? 1 : 0); // sol = +x (batı)
     if (w.mode === 'bos' && w.phase === 'dus') {
-      w.vy += (-40 - w.vy) * 0.03; w.vx += (steer * 30 - w.vx) * 0.06; w.x += w.vx * DT; w.y += w.vy * DT; w.z += w.vz * DT;
+      w.vy += (-32 - w.vy) * 0.03; w.vx += (steer * 30 - w.vx) * 0.06; w.x += w.vx * DT; w.y += w.vy * DT; w.z += w.vz * DT;
       if (w.t > 5.5) { w.phase = 'kanca'; w.hookT = 0; }
       return;
     }
@@ -86,25 +91,40 @@
     const close = h < 45 || (w.z > BRIDGE.z - 40 && w.z < BRIDGE.z + 40 && abs(w.y - BRIDGE.y) < 40) ? 1 : 0;
     w.near += (close - w.near) * 0.08;
     const boost = 1 + 0.3 * w.near;
-    const slow = w.catchT > 0 ? 0.35 : 1; // yakalama anında yarım saniyelik ağır çekim
-    const vy = dive ? -64 : flare ? -15 : -34;
+    const slow = w.catchT > 0 ? 0.3 : 1; // yakalama anında ağır çekim
+    const vy = dive ? -55 : flare ? -12 : -29;
     w.vy += (vy - w.vy) * 0.05;
-    w.vz += ((dive ? 50 : flare ? 38 : 46) * boost - w.vz) * 0.03;
+    w.vz += ((dive ? 66 : flare ? 40 : 56) * boost - w.vz) * 0.03;
     w.vx += (steer * 38 - w.vx) * 0.07;
     w.x = cl(w.x + w.vx * DT * slow, centre(w.z) - 520, centre(w.z) + 520); w.y += w.vy * DT * slow; w.z += w.vz * DT * slow;
     if (w.catchT > 0) w.catchT = max(0, w.catchT - DT);
 
+    // Rüzgâr kapısı: yön söylenir, oyuncu o yöne kayar (en az 30 m). Ters yön ya da beklemek paketi kaybettirir.
+    if (w.mode === 'paket' && !w.got && w.dirOk === null) {
+      if (w.dirT < 0 && w.y <= WIND) { w.dirT = 0; w.x0 = w.x; }
+      if (w.dirT >= 0) {
+        w.dirT += DT;
+        const moved = (w.x - w.x0) * sideSign(w);
+        if (moved >= 30 && w.dirT > 0.6) w.dirOk = true;
+        else if (w.dirT >= 4.2 || w.y <= WIND - 190) w.dirOk = false;
+      }
+    }
+    if (w.dirOk === false && (w.lostT += DT) > 1.6) return die(w, `yon_${w.side}`);
+
     if (!w.got && w.mode === 'paket') {
-      const p = w.pack, dy = w.y - p.y;
-      // Uzakta bekler, yakında kaçar; yüksekte bir rüzgâr onu elden kapar. Oyuncu bunu sayı olarak görmez.
-      const pvy = dy > 70 ? -20 : dy > 30 ? -30 : p.y > GUST ? -68 : -38;
-      const ahead = cl(dy * 0.55, -6, 46);
-      p.z += ((w.z + ahead) - p.z) * 0.12;
-      p.y = max(ground(p.x, p.z) + 22, p.y + pvy * DT);
-      p.x += (packX(p.y, p.z, w.t) - p.x) * 0.03;
-      w.cue = p.y < 960 && p.y > 640 ? 'dogu' : '';
-      w.hidden = w.y < 900 && w.y > 760 && dy > 25;
-      if (p.y <= GUST && abs(w.x - p.x) < 8 && abs(w.y - p.y) < 8 && abs(w.z - p.z) < 12) { w.got = true; w.catchT = 0.5; w.cue = ''; w.hidden = false; }
+      const p = w.pack, dy = w.y - p.y, s = w.dirOk === null ? 0 : sideSign(w);
+      if (w.dirOk === null) { // rüzgâra kadar hemen ileride durur
+        p.z += (w.z + 34 - p.z) * 0.12; p.y += (w.y - 30 - p.y) * 0.05; p.x += (packX(p.y, p.z, w.t) - p.x) * 0.03;
+      } else {
+        // Uzakta bekler, yakında kaçar; yüksekte bir rüzgâr onu elden kapar. Oyuncu bunu sayı olarak görmez.
+        const pvy = dy > 70 ? -18 : dy > 30 ? -26 : p.y > GUST ? -60 : -33;
+        const ahead = cl(dy * 0.55, -6, 46);
+        p.z += ((w.z + ahead) - p.z) * 0.12;
+        p.y = max(ground(p.x, p.z) + 22, p.y + pvy * DT);
+        p.x += (packX(p.y, p.z, w.t, s) - p.x) * (w.dirOk ? 0.025 : 0.05);
+      }
+      w.cue = w.dirOk === false ? 'kayip' : w.dirT >= 0 && w.dirOk === null ? 'yon' : w.dirOk && w.y > GUST + 60 ? 'tamam' : '';
+      if (w.dirOk && p.y <= GUST && abs(w.x - p.x) < 8 && abs(w.y - p.y) < 8 && abs(w.z - p.z) < 12) { w.got = true; w.catchT = CATCH; w.cue = ''; }
     }
     const g = ground(w.x, w.z);
     if (w.z > BRIDGE.z - 12 && w.z < BRIDGE.z + 12) {
@@ -125,13 +145,17 @@
   function pilot(w) {
     if (w.mode === 'bos') return {};
     if (!w.got) {
+      if (w.dirOk === null) {
+        if (w.dirT >= 0) return { left: w.side === 'bati', right: w.side === 'dogu' };
+        const c = centre(w.z + 40) - w.x - w.vx * 0.4; return { left: c > 6, right: c < -6 };
+      }
       const p = w.pack, dx = p.x - w.x - w.vx * 0.4, dy = w.y - p.y;
       return { left: dx > 3, right: dx < -3, dive: dy > 9, flare: dy < -5 };
     }
     if (w.phase !== 'dus') return {};
     const off = w.x - (centre(w.z + 60) - half(w.z + 60) * 0.5);
-    return { left: off < -15, right: off > 15, open: height(w) < 190, dive: height(w) > 420 };
+    return { left: off < -15, right: off > 15, open: height(w) < 185, dive: height(w) > 330 };
   }
 
-  window.UCUS = { make, tick, pilot, ground, height, centre, half, meadow, packX, START, BRIDGE, MEADOW, LOW, DT };
+  window.UCUS = { make, tick, pilot, ground, height, centre, half, meadow, packX, START, WIND, GUST, CATCH, BRIDGE, MEADOW, LOW, DT };
 })();

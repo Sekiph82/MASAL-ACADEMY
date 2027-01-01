@@ -62,6 +62,18 @@
    }
   },
   {
+   "path": "assets/polyfork/cargo-crate-9afc44.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "3bf0582f7121ba387acd54e8f0ba054e7272dcab7924cc1b1358c335db6111a3",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://polyfork.dev/asset/cargo-crate-9afc44",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
    "path": "assets/polyfork/field-sheep-6e8829.glb",
    "kind": "model",
    "source": {
@@ -165,6 +177,18 @@
     "at": "2027-01-02T00:00:00.000Z",
     "kind": "third-party",
     "url": "https://polyfork.dev/asset/sailboat-3ee283",
+    "author": "Polyfork",
+    "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/polyfork/timber-crate-ba0739.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "078a63bd2bf8d1052147716e8321809ec43272dc702818b5fb96c39f9e7fbad3",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "https://polyfork.dev/asset/timber-crate-ba0739",
     "author": "Polyfork",
     "license": "CC-BY-4.0"
    }

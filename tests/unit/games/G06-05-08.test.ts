@@ -103,16 +103,41 @@ describe('G06-05-08 atlayış yeri seçimi', () => {
 });
 
 describe('G06-05-08 atlayış', () => {
-  const fly = (input: (w: any) => any, mode = 'paket') => { const w = U.make(mode); for (let i = 0; i < 60 * 150 && !w.dead && !w.banked; i++) U.tick(w, input(w)); return w; };
-  it('doğru oyuncu paketi 600-860 m arasında yakalar, açar, çayıra iner, uçağa asılır', () => {
+  const fly = (input: (w: any) => any, mode = 'paket', side = 'dogu') => { const w = U.make(mode, side); for (let i = 0; i < 60 * 150 && !w.dead && !w.banked; i++) U.tick(w, input(w)); return w; };
+  it('doğru oyuncu fırtınada doğru yöne döner, paketi 420-525 m arasında yakalar, açar, çayıra iner, uçağa asılır', () => {
     let caughtY = 0, caughtT = 0;
     const w = fly((x) => { if (x.got && !caughtY) { caughtY = x.y; caughtT = x.t; } return U.pilot(x); });
     expect(w.dead).toBeNull(); expect(w.banked).toBe(true); expect(w.got).toBe(true);
-    expect(caughtY).toBeGreaterThan(600); expect(caughtY).toBeLessThanOrEqual(865); expect(caughtT).toBeGreaterThan(10);
+    expect(w.dirOk).toBe(true); expect(caughtY).toBeGreaterThan(420); expect(caughtY).toBeLessThanOrEqual(525); expect(caughtT).toBeGreaterThan(10);
     expect(w.openH).toBeGreaterThan(120); expect(w.openH).toBeLessThan(200);
-    expect(w.t).toBeGreaterThan(35); expect(w.t).toBeLessThan(75);
+    expect(w.t).toBeGreaterThan(33); expect(w.t).toBeLessThan(60);
   });
   it('hiç dokunmayan paketi yakalayamaz: gerilim gerçek', () => { const w = fly(() => ({})); expect(w.got).toBe(false); expect(w.dead).not.toBeNull(); });
+  it('yön iki tarafta da sayar: ters yöne dönen ve bekleyen paketi kaybeder', () => {
+    for (const side of ['dogu', 'bati']) {
+      const right = fly(U.pilot, 'paket', side); expect(right.dead, side).toBeNull(); expect(right.got).toBe(true);
+      const idle = fly(() => ({}), 'paket', side); expect(idle.dead).toBe(`yon_${side}`); expect(idle.got).toBe(false);
+      const wrong = fly((x) => (x.dirT >= 0 && x.dirOk === null ? { left: side === 'dogu', right: side === 'bati' } : U.pilot(x)), 'paket', side);
+      expect(wrong.dead).toBe(`yon_${side}`); expect(wrong.dirOk).toBe(false);
+      expect(texts).toHaveProperty([`dead.yon_${side}`]); expect(texts).toHaveProperty([`cue.wind.${side}`]);
+      // Söylenen yön ekranda taraf adıyla verilmez; çocuk pusuladan çıkarır.
+      expect(texts[`cue.wind.${side}`]).not.toMatch(/SAĞ|SOL/);
+    }
+    expect(U.packX(400, 1000, 0, -1)).toBeLessThan(U.centre(1000)); expect(U.packX(400, 1000, 0, 1)).toBeGreaterThan(U.centre(1000));
+  });
+  it('yön cevabı bir kez kaydedilir; yanlış yön bağımsız başarıyı düşürür, tekrar yön değişir', () => {
+    const H = atMap(); chooseAt(H, 35, 39); H.api.step('kapidan');
+    const first = H.S.w.side;
+    for (let i = 0; i < 400 && H.S.screen === 'ucus'; i++) H.api.step('bekle');
+    expect(H.S.screen).toBe('beyaz');
+    const a = events(H, 'attempt'); expect(a).toHaveLength(1);
+    expect(a[0].payload).toMatchObject({ stepId: 'yon', correct: false, errorCode: 'E_YON' });
+    H.api.step('yeniden'); expect(H.S.w.side).not.toBe(first);
+    playOut(H); expect(H.S.screen).toBe('kazandi');
+    const done = events(H);
+    expect(done.filter((e: any) => e.type === 'attempt')).toHaveLength(1);
+    expect(done.find((e: any) => e.type === 'level_completed').payload.tasksIndependentCorrect).toBe(0);
+  });
   it('paraşütü açmayan ve çok geç açan yere çakılır', () => {
     const noOpen = fly((x) => ({ ...U.pilot(x), open: false, dive: x.got ? true : U.pilot(x).dive }));
     expect(noOpen.dead).not.toBeNull();
@@ -131,21 +156,21 @@ describe('G06-05-08 atlayış', () => {
   it('kuzeye uçarken sağ doğudur: sağa yatınca x azalır, paket ve çayır doğu (Asya) yakasındadır', () => {
     const w = U.make('paket'); for (let i = 0; i < 60; i++) U.tick(w, { right: true });
     expect(w.x).toBeLessThan(U.centre(w.z));
-    expect(U.packX(400, 1000, 0)).toBeLessThan(U.centre(1000));
+    
     expect(U.meadow().x).toBeLessThan(U.centre(U.MEADOW.z));
   });
   it('çarpınca beyaz ekran, tek eylemle kapıdan yeni deneme; soru yeniden sorulmaz', () => {
     const H = atMap(); chooseAt(H, 35, 39); H.api.step('kapidan');
-    for (let i = 0; i < 900 && H.S.screen === 'ucus'; i++) H.api.step('dal');
+    for (let i = 0; i < 900 && H.S.screen === 'ucus'; i++) H.api.step(R.bot(H.S) === 'ac' ? 'dal' : R.bot(H.S));
     expect(H.S.screen).toBe('beyaz');
     H.api.step('yeniden'); expect(H.S.screen).toBe('ucus'); expect(H.S.w.t).toBe(0); expect(H.S.tries).toBe(1);
-    expect(events(H, 'attempt')).toHaveLength(0);
+    expect(events(H, 'attempt').filter((e: any) => e.payload.stepId === 'konum')).toHaveLength(0);
   });
   it('doğru yer + iniş seviyeyi bitirir; uçuş becerisi deneme sayılmaz', () => {
     const H = atMap(); chooseAt(H, 35, 39); playOut(H);
     expect(H.S.screen).toBe('kazandi'); expect(H.S.best).toBe(H.S.height);
     const ev = events(H);
-    expect(ev.filter((e: any) => e.type === 'attempt')).toHaveLength(0);
+    expect(ev.filter((e: any) => e.type === 'attempt').map((e: any) => [e.payload.stepId, e.payload.correct])).toEqual([['yon', true]]);
     expect(ev.find((e: any) => e.type === 'level_completed').payload).toMatchObject({ tasksTotal: 1, tasksCorrect: 1, tasksIndependentCorrect: 1 });
     H.api.step('bitir'); expect(H.api.status()).toBe('won');
   });
@@ -165,7 +190,7 @@ describe('G06-05-08 kayıt', () => {
   });
   it('bozuk kayıt reddedilir ya da sınırlanır', () => {
     expect(R.migrate(null)).toBeNull(); expect(R.migrate({ v: 99 })).toBeNull();
-    const S = R.migrate({ v: 1, screen: 'ucus', pick: { lon: 'x' }, tries: -3, right: 9, lon: 1e9, best: 'a' });
+    const S = R.migrate({ v: 2, screen: 'ucus', pick: { lon: 'x' }, tries: -3, right: 9, lon: 1e9, best: 'a' });
     expect(S.screen).toBe('title'); expect(S.tries).toBe(0); expect(S.right).toBe(0); expect(S.best).toBe(0); expect(Math.abs(S.lon)).toBeLessThanOrEqual(180);
   });
 });
@@ -183,7 +208,7 @@ describe('G06-05-08 sözleşme', () => {
       const src = readFileSync(join(dir, f), 'utf8');
       for (const [, key] of src.matchAll(/['"]((?:ui|cue|demo|task|door|lesson|done|pack)\.[A-Za-z0-9.]+)['"]/g)) if (!key.endsWith('.')) expect(texts, key).toHaveProperty([key]);
     }
-    for (const k of ['yamac', 'deniz', 'kopru', 'paketsiz', 'gec']) expect(texts).toHaveProperty([`dead.${k}`]);
+    for (const k of ['yamac', 'deniz', 'kopru', 'paketsiz', 'gec', 'yon_dogu', 'yon_bati']) expect(texts).toHaveProperty([`dead.${k}`]);
     for (const k of ['avrupa', 'asya', 'afrika', 'kuzey-amerika', 'guney-amerika', 'okyanusya', 'antarktika']) { expect(texts).toHaveProperty([`place.${k}`]); expect(texts).toHaveProperty([`globe.${k}`]); }
     for (const k of ['atlas', 'buyuk', 'hint', 'arktik', 'guney', 'karadeniz', 'akdeniz', 'hazar']) expect(texts).toHaveProperty([`place.${k}`]);
     for (const k of ['dogu', 'bati', 'kuzey', 'guney', 'kuzeydogu', 'kuzeybati', 'guneydogu', 'guneybati']) expect(texts).toHaveProperty([`dir.${k}`]);

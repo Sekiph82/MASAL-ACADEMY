@@ -9,9 +9,9 @@
  "curriculumNote": "SB.6.2.1 (ülkemizin, kıtaların ve okyanusların konum özelliklerini algılayabilme; program s. 72) curriculum/grade-06/outcomes/SB.json ve 2026 programının metniyle doğrulanmıştır. Bu oyun yalnız konumu işler; yer şekilleri Coğrafya Kâşifi'ndedir. Yapım 1. adımdadır: tek bir atlayış görevi (ülkemizi kıyı ve deniz tarifinden küre üzerinde bulma); kalan görevlerin planı design/LEVEL_PLAN.md içindedir. Kıyı çizgileri ve Türkiye sınırı Natural Earth 5.1.2 (kamu malı). Kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı. Sosyal bilgiler öğretmeni onayı bekler.",
  "outcomeIds": ["G6-SB-4"],
  "levels": [
-  { "levelId": "G06-05-08-L01", "title": "İlk atlayış: ülkemizi bul", "phase": "guided", "outcomeIds": ["G6-SB-4"], "errorCodes": ["E_OKYANUS", "E_BASKA_KITA", "E_YAKIN"] }
+  { "levelId": "G06-05-08-L01", "title": "İlk atlayış: ülkemizi bul", "phase": "guided", "outcomeIds": ["G6-SB-4"], "errorCodes": ["E_OKYANUS", "E_BASKA_KITA", "E_YAKIN", "E_YON"] }
  ],
- "errorToLevel": { "E_OKYANUS": "G06-05-08-L01", "E_BASKA_KITA": "G06-05-08-L01", "E_YAKIN": "G06-05-08-L01" },
+ "errorToLevel": { "E_OKYANUS": "G06-05-08-L01", "E_BASKA_KITA": "G06-05-08-L01", "E_YAKIN": "G06-05-08-L01", "E_YON": "G06-05-08-L01" },
  "upstream": {
   "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
   "components": ["ga-kernel.js (ga init kopyası)", "ga validate"],

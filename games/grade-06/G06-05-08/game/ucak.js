@@ -1,5 +1,6 @@
 // Uçak: içeriden kargo bölümü ve kapısı, dışarıdan kancalı uçak. Bu oyun için kodla kuruldu.
 import * as THREE from './assets/three/three.module.js';
+import { mergeGeometries } from './assets/three/addons/utils/BufferGeometryUtils.js';
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...o });
 
@@ -22,12 +23,12 @@ function hazard() {
 }
 
 /** Kargo bölümü: kapı +z yönünde, zemin y=0, pilot kapının eşiğinde. */
-export function createBay(glowTex) {
+export function createBay(glowTex, crates = []) {
   const g = new THREE.Group();
   const floorTex = plateTexture('#5b646d', '#3d444c'); floorTex.repeat.set(5, 7);
   const wallTex = plateTexture('#6d6a58', '#4b493d'); wallTex.repeat.set(4, 2);
   const floor = std('#ffffff', { map: floorTex, metalness: 0.45, roughness: 0.5 }), wall = std('#ffffff', { map: wallTex, metalness: 0.2, roughness: 0.75 }),
-    rib = std('#3d4046', { metalness: 0.55, roughness: 0.45 }), pipe = std('#8b8f6a', { metalness: 0.35, roughness: 0.5 }), crate = std('#8a6a3f'), net = std('#2c2f33');
+    rib = std('#3d4046', { metalness: 0.55, roughness: 0.45 }), pipe = std('#8b8f6a', { metalness: 0.35, roughness: 0.5 }), net = std('#c98b2b', { roughness: 0.8 });
   const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.receiveShadow = true; g.add(o); return o; };
   add(new THREE.BoxGeometry(6.4, 0.2, 9), floor, 0, -0.1, -3.9);
   add(new THREE.BoxGeometry(6.4, 0.2, 9), wall, 0, 3.9, -3.9);
@@ -64,10 +65,27 @@ export function createBay(glowTex) {
     for (const dy of [0.13, -0.13]) add(new THREE.BoxGeometry(0.22, 0.2, 0.05), lampM, s * 2.62, 2.25 + dy, 0.33);
     const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#66ff99', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0.6 }));
     glow.position.set(s * 2.6, 2.25, 0.2); glow.scale.set(1.2, 1.5, 1); g.add(glow); lamps.push(glow);
-    // Yükler
-    add(new THREE.BoxGeometry(0.9, 0.8, 0.9), crate, s * 2.45, 0.4, -1.5);
-    add(new THREE.BoxGeometry(0.7, 0.6, 0.7), crate, s * 2.5, 1.1, -1.55, 0, 0.3);
-    add(new THREE.BoxGeometry(0.95, 0.05, 0.05), net, s * 2.45, 0.62, -1.04);
+    // Yükler: hazır sandıklar, zemine kayışla bağlı.
+    for (const [i, x, y, z, turn, size] of [[0, 2.35, 0, -1.35, 0.1, 0.95], [1, 2.45, 0.93, -1.4, 0.4, 0.7], [1, 2.4, 0, -2.6, -0.2, 0.85]]) {
+      const src = crates[i]; if (!src) continue;
+      const m = src.clone(true), box = new THREE.Box3().setFromObject(m), dim = box.getSize(new THREE.Vector3()), f = size / Math.max(dim.x, dim.y, dim.z), mid = box.getCenter(new THREE.Vector3());
+      const holder = new THREE.Group(); m.scale.setScalar(f); m.position.set(-mid.x * f, -box.min.y * f, -mid.z * f); holder.add(m); holder.position.set(s * x, y, z); holder.rotation.y = turn * s; g.add(holder);
+      const top = dim.y * f;
+      for (const dz of [-0.2, 0.2]) {
+        add(new THREE.BoxGeometry(dim.x * f + 0.06, 0.03, 0.07), net, s * x, y + top + 0.01, z + dz, 0, turn * s);
+        for (const side of [-1, 1]) add(new THREE.BoxGeometry(0.035, top + 0.05, 0.07), net, s * x + side * (dim.x * f / 2 + 0.02), y + top / 2, z + dz);
+      }
+    }
+  }
+  // Aynı malzemeli parçalar tek ağ olur: çizim sayısı düşer.
+  const groups = new Map();
+  for (const o of g.children.filter((c) => c.isMesh)) { if (!groups.has(o.material)) groups.set(o.material, []); groups.get(o.material).push(o); }
+  for (const [mat, list] of groups) {
+    if (list.length < 2) continue;
+    const geos = list.map((o) => { o.updateMatrix(); const geo = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrix); geo.clearGroups(); return geo; });
+    const one = new THREE.Mesh(mergeGeometries(geos), mat); one.receiveShadow = true;
+    for (const o of list) g.remove(o);
+    g.add(one);
   }
   const fill = new THREE.PointLight('#ffd9a8', 9, 9, 1.4); fill.position.set(0, 3.2, -2.2); g.add(fill);
   return { group: g, lamps };

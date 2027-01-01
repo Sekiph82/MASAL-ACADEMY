@@ -47,19 +47,21 @@ const world = createWorld(renderer, assets);
 const scene = world.scene;
 const camera = new THREE.PerspectiveCamera(60, 1.6, 0.3, 9000);
 const glow = glowTexture(), white = glowTexture('255,255,255');
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('255,235,90'), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
+halo.visible = false; halo.renderOrder = 5;
 
 const BAY = V(U.centre(0), U.START, 0);
-const bay = createBay(glow); bay.group.position.copy(BAY); scene.add(bay.group);
+const bay = createBay(glow, [assets.models.sandik, assets.models.sandik2]); bay.group.position.copy(BAY); scene.add(bay.group);
 const plane = createPlane(); scene.add(plane.group);
 const pilot = createPilot(world.env); pilot.root.scale.setScalar(1.22); scene.add(pilot.root);
-const pack = createPack(white); scene.add(pack.group, pack.ribbon);
+const pack = createPack(white); scene.add(pack.group, pack.ribbon, halo);
 const canopy = createCanopy(); scene.add(canopy.group);
 const globe = createGlobe((k) => t(`globe.${k}`));
 globe.group.position.set(BAY.x, BAY.y + 1.75, BAY.z - 2.2); globe.group.scale.setScalar(0.9); scene.add(globe.group);
 
 // Hız çizgileri: dalışta kenarlardan akar.
 const streaks = (() => {
-  const n = 90, pos = new Float32Array(n * 6), seed = [];
+  const n = 170, pos = new Float32Array(n * 6), seed = [];
   for (let i = 0; i < n; i++) seed.push([(Math.random() - 0.5) * 26, (Math.random() - 0.5) * 18, Math.random() * 40]);
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   const m = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.25, depthWrite: false });
@@ -67,11 +69,11 @@ const streaks = (() => {
   return {
     o,
     update(center, dir, speed, dt) {
-      m.opacity = clamp((speed - 55) / 90, 0, 0.45);
+      m.opacity = clamp((speed - 35) / 70, 0, 0.6);
       const side = V().crossVectors(dir, V(0, 1, 0)).normalize(), up = V().crossVectors(side, dir);
       seed.forEach((s, i) => {
         s[2] -= speed * dt; if (s[2] < -6) s[2] += 40;
-        if (Math.abs(s[0]) < 4 && Math.abs(s[1]) < 3) s[0] += 8;
+        if (Math.abs(s[0]) < 2.6 && Math.abs(s[1]) < 2) s[0] += 6;
         const a = V().copy(center).addScaledVector(side, s[0]).addScaledVector(up, s[1]).addScaledVector(dir, s[2]);
         const b = V().copy(a).addScaledVector(dir, speed * 0.035);
         pos.set([a.x, a.y, a.z, b.x, b.y, b.z], i * 6);
@@ -83,8 +85,9 @@ const streaks = (() => {
 
 // ---------------------------------------------------------------- durum
 let nickname = '', paused = false, restored = false, saved = '', clock = 0, acc = 0, shown = '', driven = -1e9, sceneTime = 0;
-let camSnap = true, deadAt = 0, caughtAt = 0, openSeen = false, landSeen = false, hookSeen = false, gotSeen = false, cueKey = '', demoAt = 0, dragging = null, lastW = null;
+let storm = 0, camSnap = true, deadAt = 0, caughtAt = 0, openSeen = false, landSeen = false, hookSeen = false, gotSeen = false, cueKey = '', demoAt = 0, dragging = null, lastW = null;
 const held = {};
+let lastDeath = '';
 const camPos = V(), camLook = V();
 
 // ---------------------------------------------------------------- ekran parçaları
@@ -180,7 +183,8 @@ function enter(S) {
     gotSeen = openSeen = landSeen = hookSeen = false;
   } else if (s === 'beyaz') {
     $('flash').hidden = false;
-    $('flashtext').textContent = t(`dead.${lastW?.dead || 'yamac'}`);
+    lastDeath = lastW?.dead || 'yamac';
+    $('flashtext').textContent = t(`dead.${lastDeath}`);
     deadAt = sceneTime; SES.play('crash');
     let b = $('flash').querySelector('button');
     if (!b) { b = button('yeniden', '', $('flash'), 'round'); b.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border-radius:0;opacity:0'; b.setAttribute('aria-label', t('door.go')); }
@@ -260,9 +264,9 @@ function place(pos, look, fov, dt, k = 8) {
 function doorScene(S, dt) {
   const s = S.screen;
   bay.group.visible = true; plane.group.visible = false; canopy.group.visible = false; streaks.o.visible = false;
-  focus.copy(BAY);
+  focus.copy(BAY); shadows(true);
   const globeOn = s === 'ornek' || s === 'harita';
-  pilot.root.visible = !globeOn; pack.group.visible = s === 'kapi'; pack.ribbon.visible = s === 'kapi';
+  halo.visible = false; storm = 0; pilot.root.visible = !globeOn; pack.group.visible = s === 'kapi'; pack.ribbon.visible = s === 'kapi';
   if (globeOn) {
     frameShift(Math.min(440, W * 0.34) / 2);
     place(tmp.set(BAY.x, BAY.y + 1.75, BAY.z - 5.8), tmp2.set(BAY.x, BAY.y + 1.64, BAY.z - 2.2), 40, dt);
@@ -294,34 +298,46 @@ function doorScene(S, dt) {
   }
 }
 
+// Dalıcının gölgesi yalnız yere yakınken anlamlıdır; havada çizilmez (çizim sayısı düşer).
+let casters = null, casting = true;
+function shadows(on) {
+  if (on === casting) return;
+  casting = on;
+  if (!casters) { casters = []; pilot.root.traverse((o) => { if (o.isMesh && o.castShadow) casters.push(o); }); }
+  for (const o of casters) o.castShadow = on;
+}
 function flightScene(S, dt) {
   const w = S.w || lastW;
+  storm = !w || S.screen !== 'ucus' || w.phase !== 'dus' ? 0 : clamp((940 - w.y) / 50, 0, 1) * clamp((w.y - 640) / 70, 0, 1);
   const dead = S.screen === 'beyaz';
   const landed = S.screen === 'ders' || S.screen === 'kazandi';
   bay.group.visible = false; globe.group.visible = false; pilot.root.visible = true; plane.group.visible = false; canopy.group.visible = false;
   frameShift(S.screen === 'kazandi' ? -Math.min(440, W * 0.32) / 2 : 0);
   if (!w) return;
-  const high = w.y > 1228;
+  const high = w.y > 985;
   const P = tmp.set(w.x, w.y, w.z); focus.copy(P);
   const speed = Math.hypot(w.vy, w.vz);
   const bank = clamp(-w.vx / 45, -0.8, 0.8);
   const canopyOn = w.phase === 'parasut', run = w.phase === 'inis' ? clamp(1 - w.landT / 1.6, 0, 1) : 0, hook = w.phase === 'kanca';
   const grounded = w.phase === 'inis' || (hook && w.mode === 'paket');
   const catching = w.got && w.catchT > 0;
+  const late = w.got && w.phase === 'dus' && U.height(w) < 170;
   let poseName = 'ucus';
   if (canopyOn) poseName = 'parasut';
   else if (w.phase === 'inis') poseName = run > 0.15 ? 'kos' : 'dur';
   else if (hook) poseName = 'sevinc';
-  else if (catching || (!w.got && w.mode === 'paket' && Math.hypot(w.pack.x - w.x, w.pack.y - w.y, w.pack.z - w.z) < 16)) poseName = 'uzan';
+  else if (catching || (!w.got && w.mode === 'paket' && w.dirOk && Math.hypot(w.pack.x - w.x, w.pack.y - w.y, w.pack.z - w.z) < 16)) poseName = 'uzan';
   else if (w.pose > 0.35) poseName = 'dal';
   else if (w.pose < -0.35) poseName = 'kaldir';
   const upright = poseName === 'parasut' || poseName === 'kos' || poseName === 'dur' || poseName === 'sevinc';
   pilot.root.position.copy(P); pilot.root.rotation.y = 0;
+  shadows(w.phase === 'inis' || U.height(w) < 25);
   pilot.pose(poseName, dt, clock, { bank: upright ? bank * 0.3 : bank, amp: upright || reduced ? 0 : 0.008 + speed * 0.00045, run, curl: catching || w.got ? 0.6 : 0.1, snap: camSnap });
 
   // Paket
   const worn = w.got && w.catchT <= 0.18;
   pack.ribbon.visible = !w.got && w.mode === 'paket';
+  halo.visible = !w.got && w.mode === 'paket' && !dead;
   pack.group.visible = w.mode === 'paket';
   pack.lamp.visible = !w.got;
   if (worn) {
@@ -330,14 +346,15 @@ function flightScene(S, dt) {
     pilot.harness.visible = true;
   } else {
     if (pack.group.parent !== scene) scene.add(pack.group);
-    if (w.got) { const k = 1 - (w.catchT - 0.18) / 0.32; pack.group.position.set(w.pack.x, w.pack.y, w.pack.z).lerp(tmp2.set(w.x - 0.3, w.y + 0.25, w.z + 0.7), clamp(k * 1.8, 0, 1)); }
+    if (w.got) { const k = 1 - (w.catchT - 0.18) / (U.CATCH - 0.18); pack.group.position.set(w.pack.x, w.pack.y, w.pack.z).lerp(tmp2.set(w.x - 0.3, w.y + 0.25, w.z + 0.7), clamp(k * 1.4, 0, 1)); }
     else pack.group.position.set(w.pack.x, w.pack.y, w.pack.z);
     const far = pack.group.position.distanceTo(P);
     pack.group.rotation.set(-0.7 + Math.sin(clock * 2.3) * 0.5, Math.sin(clock * 1.7) * 0.9, Math.sin(clock * 3) * 0.6);
     if (w.got) pack.group.rotation.set(1.4, 0, 0);
-    pack.group.scale.setScalar(2.4 + clamp((far - 8) / 8, 0, 4.6));
+    pack.group.scale.setScalar(w.got ? 1.4 : 2.8 + clamp((far - 8) / 5.5, 0, 6.5));
+    halo.position.copy(pack.group.position); halo.scale.setScalar(3 + clamp(far / 4.5, 0, 11)); halo.material.opacity = 0.32 + 0.14 * Math.sin(clock * 5);
     pack.light(clock, far);
-    pack.trail(clock, tmp2.set(0, 0.84, -0.54), 3 + clamp(far / 8, 0, 6), 0.16);
+    pack.trail(clock, tmp2.set(0, 0.72, -0.69), 4 + clamp(far / 6, 0, 8), 0.24);
   }
 
   // Paraşüt ve uçak
@@ -359,23 +376,27 @@ function flightScene(S, dt) {
   }
   if (w.phase === 'inis') lastLandZ = w.z;
 
-  // Kamera: arkada ve biraz üstte; hızla açılır, dalışta aşağı bakar, paketi izler.
-  const dir = V(w.vx * 0.25, w.vy, w.vz).normalize();
-  let fov = 56 + clamp((speed - 40) / 50, 0, 1) * 22;
+  // Kamera: alçakta, dalıcının hemen ardında; ufuk görünür, hız arttıkça açı genişler.
+  const dir = V(w.vx * 0.22, w.vy * 0.5, w.vz).normalize(), flat = V(dir.x, 0, dir.z).normalize(), side = V(-flat.z, 0, flat.x);
+  let fov = 58 + clamp((speed - 45) / 45, 0, 1) * 24;
   const cp = V(), cl = V();
   if (w.phase === 'inis') { cp.set(w.x + 2.6, w.y + 1.9, w.z - 7.5); cl.set(w.x, w.y + 0.4, w.z + 2); fov = 55; }
-  else if (hook) { cp.set(w.x + 7, w.y - 1, w.z - 15); cl.set(w.x, w.y + 4, w.z + 2); fov = 62; }
-  else if (canopyOn) { cp.set(w.x - w.vx * 0.15, w.y + 4.2, w.z - 12.5); cl.set(w.x, w.y + 1.2, w.z + 8); fov = 62; }
+  else if (hook) { cp.set(w.x + 3.4, w.y - 1.9, w.z - 6.2); cl.set(w.x - 0.3, w.y + 4.4, w.z + 1); fov = 76; }
+  else if (canopyOn) { cp.set(w.x - w.vx * 0.15, w.y + 3.6, w.z - 10.5); cl.set(w.x, w.y + 1.2, w.z + 9); fov = 66; }
+  else if (catching) { cp.copy(P).addScaledVector(dir, -2.3).addScaledVector(side, 1.9); cp.y += 1.0; cl.copy(P).addScaledVector(dir, 1.6); cl.y += 0.1; fov = 48; }
   else {
-    cp.copy(P).addScaledVector(dir, -4.8); cp.y += 1.7;
-    cl.copy(P).addScaledVector(dir, 9); cl.y -= 0.4 + (high ? 2.5 : 0);
-    if (!w.got && w.mode === 'paket') { tmp2.set(w.pack.x, w.pack.y, w.pack.z); const far = tmp2.distanceTo(P); cl.lerp(tmp2, clamp(far / 90, 0.25, 0.55)); }
+    cp.copy(P).addScaledVector(dir, -3.25); cp.y += late ? 0.9 : 1.25;
+    cl.copy(P).addScaledVector(dir, 11); cl.y -= 0.7 + (high ? 2.2 : 0) + (late ? 1.6 : 0);
+    if (!w.got && w.mode === 'paket') { tmp2.set(w.pack.x, w.pack.y, w.pack.z); const far = tmp2.distanceTo(P); cl.lerp(tmp2, clamp(far / 80, 0.16, 0.38)); }
   }
   if (w.mode === 'paket' || !hook) cp.y = Math.max(cp.y, U.ground(cp.x, cp.z) + 2);
   if (!dead && !landed) {
-    place(cp, cl, fov, dt, w.phase === 'dus' || canopyOn ? 14 : 4);
-    if (!reduced && w.phase === 'dus') camera.rotateZ(bank * 0.22);
-    if (!reduced && w.near > 0.5) { camera.position.x += Math.sin(clock * 53) * 0.04; camera.position.y += Math.sin(clock * 47) * 0.04; }
+    place(cp, cl, fov, dt, catching ? 7 : w.phase === 'dus' || canopyOn ? 14 : 4);
+    if (!reduced && w.phase === 'dus') {
+      camera.rotateZ(bank * 0.34);
+      const shake = clamp((speed - 48) / 45, 0, 1) * 0.022 + w.near * 0.035 + (late ? 0.03 : 0) + storm * 0.018;
+      camera.position.x += Math.sin(clock * 53) * shake; camera.position.y += Math.sin(clock * 41) * shake;
+    }
   }
   if (S.screen === 'kazandi') { // uçak seni havada taşır: arkada süren son sahne
     const drift = (sceneTime % 600) * 2;
@@ -395,16 +416,22 @@ function flightScene(S, dt) {
   const freefall = w.phase === 'dus';
   $('pad').hidden = !(freefall || canopyOn); $('acts').hidden = !freefall; $('compass').hidden = false;
   $('open').hidden = !(freefall && w.got && w.catchT <= 0);
+  $('open').classList.toggle('late', late); $('cue').classList.toggle('wind', w.cue === 'yon' || late);
   $('alt').hidden = !w.got || hook;
   if (w.got) { $('altn').textContent = String(Math.max(0, Math.round(canopyOn || grounded ? w.openH : U.height(w)))); }
   let key = '';
-  if (w.mode === 'bos') key = 'cue.empty';
+  // Yön hatasından sonraki atlayışın başında neden yeniden söylenir.
+  if (String(lastDeath).startsWith('yon_') && w.t < 5) key = `dead.${lastDeath}`;
+  else if (w.mode === 'bos') key = 'cue.empty';
   else if (hook) key = 'cue.hook';
   else if (w.phase === 'inis') key = 'cue.land';
   else if (canopyOn) key = 'cue.canopy';
+  else if (late) key = 'cue.late';
   else if (w.got) key = 'cue.caught';
-  else if (w.cue === 'dogu') key = 'cue.east';
-  else if (w.y < 1230 && w.y > 960) key = 'cue.cloud';
+  else if (w.cue === 'yon') key = `cue.wind.${w.side}`;
+  else if (w.cue === 'kayip') key = 'cue.lost';
+  else if (w.cue === 'tamam') key = 'cue.windok';
+  else if (w.y < 640 && w.y > 560) key = 'cue.cloud';
   else if (Math.hypot(w.pack.x - w.x, w.pack.y - w.y) < 14) key = 'cue.near';
   else key = 'cue.start';
   cue(key);
@@ -427,6 +454,36 @@ function flightScene(S, dt) {
 }
 let lastLandZ = 0;
 
+const lens = $('lens'), lx = lens.getContext('2d'), drops = Array.from({ length: 46 }, (_, i) => ({ x: (i * 0.6180339) % 1, y: (i * 0.7548776) % 1, r: 4 + (i * 7 % 11), v: 0.02 + (i % 5) * 0.018 }));
+let lensOn = false;
+const drop = document.createElement('canvas'); drop.width = drop.height = 32;
+{ const c = drop.getContext('2d'), g = c.createRadialGradient(11, 10, 0, 16, 16, 15);
+  g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(0.45, 'rgba(190,215,245,.18)'); g.addColorStop(1, 'rgba(20,35,60,.38)');
+  c.fillStyle = g; c.beginPath(); c.arc(16, 16, 15, 0, 7); c.fill(); }
+function setOpacity(id, v) { // görünmeyen katman hiç birleştirilmez
+  const e = $(id); e.style.opacity = v.toFixed(2); e.style.visibility = v > 0.005 ? 'visible' : 'hidden';
+}
+function weather(S, dt) {
+  const w = S.screen === 'ucus' ? S.w : null;
+  // Bulut denizinden geçiş: yumuşak, sıcak bir perde.
+  setOpacity('veil', w && w.phase === 'dus' ? clamp(1 - Math.abs(w.y - 1000) / 48, 0, 1) * 0.86 : 0);
+  setOpacity('warn', w && w.got && w.phase === 'dus' && U.height(w) < 170 ? 0.55 + 0.25 * Math.sin(clock * 9) : 0);
+  lens.style.visibility = storm > 0.02 ? 'visible' : 'hidden';
+  if (storm <= 0.02) { if (lensOn) { lx.clearRect(0, 0, lens.width, lens.height); lensOn = false; } return; }
+  if (lens.width !== Math.ceil(W / 2) || lens.height !== Math.ceil(H / 2)) { lens.width = Math.ceil(W / 2); lens.height = Math.ceil(H / 2); }
+  lensOn = true; const cw = lens.width, ch = lens.height;
+  lx.clearRect(0, 0, cw, ch); lx.globalAlpha = storm;
+  lx.strokeStyle = 'rgba(205,225,255,.38)'; lx.lineWidth = 1; lx.beginPath();
+  for (let i = 0; i < 90; i++) { const x = ((i * 97.3) % cw), y = ((i * 53.7 + (reduced ? 0 : clock * 900)) % (ch + 60)) - 30, k = (x - cw / 2) / cw; lx.moveTo(x, y); lx.lineTo(x + k * 34, y + 24); }
+  lx.stroke();
+  for (const d of drops) {
+    if (!reduced) { d.y += d.v * dt * (1 + d.r / 10); if (d.y > 1.05) d.y = -0.05; }
+    const x = d.x * cw, y = d.y * ch, r = d.r / 1.6;
+    lx.drawImage(drop, x - r, y - r, r * 1.7, r * 2);
+  }
+  lx.globalAlpha = 1;
+}
+
 function tickFrame(dt) {
   resize();
   clock += dt; sceneTime += dt;
@@ -442,10 +499,11 @@ function tickFrame(dt) {
   if ((S.screen === 'ders' || S.screen === 'kazandi') && !lastW) { bay.group.visible = true; focus.copy(BAY); pilot.root.visible = true; pilot.root.position.set(BAY.x + 0.1, BAY.y + 1.12, BAY.z + 0.1); pilot.pose('dur', dt, clock); place(tmp.set(BAY.x, BAY.y + 1.85, BAY.z - 4.4), tmp2.set(BAY.x, BAY.y + 1.32, BAY.z + 1.2), 56, dt); }
   // Yüksekten görünen harita: kapıda ve düşüşün ilk bölümünde; yanlış yerde seçilen noktanın kıyıları.
   const wrong = S.pick && S.screen !== 'harita' && !R.verdict(S).ok;
-  const high = inFlight && lastW ? lastW.mode === 'bos' || lastW.y > 1228 : true;
+  const high = inFlight && lastW ? lastW.mode === 'bos' || lastW.y > 985 : true;
   world.region.draw(S.pick?.lon ?? 34, S.pick?.lat ?? 39, !wrong);
-  if (!inFlight) { world.region.mesh.position.set(BAY.x, -700, 900); world.region.mesh.scale.set(9200, 5750, 1); }
-  world.update(clock, dt, camera, { high, focus, reduced });
+  if (!inFlight) { storm = 0; world.region.mesh.position.set(BAY.x, -700, 900); world.region.mesh.scale.set(9200, 5750, 1); }
+  world.update(clock, dt, camera, { high, focus, reduced, storm: inFlight ? storm : 0 });
+  weather(S, dt);
   SES.state.flight = S.screen === 'ucus';
   SES.state.music = !(S.screen === 'ucus' && S.w?.got);
   if (S.w) {

@@ -11,6 +11,15 @@
    "misconception": "Yakın bir ülkeyi ya da denizi aradığı ülke sanır; kıta ile ülkeyi karıştırır.",
    "mechanic": "Küreyi çevirip atlayış noktasını seçer; yanlışsa o yerin üstüne düşer ve iki nokta haritada gösterilir.",
    "verification": "game/geo.js, game/rules.js; tests/unit/games/G06-05-08.test.ts"
+  },
+  {
+   "id": "K2",
+   "kind": "decision",
+   "statement": "Kuzeye dönükken doğu sağda, batı soldadır.",
+   "source": "curriculum/grade-06/outcomes/SB.json G6-SB-4 (göreceli konum, ana yönler)",
+   "misconception": "Doğu ile batıyı karıştırır.",
+   "mechanic": "Fırtınada söylenen yöne döner; ters yön paketi kaybettirir.",
+   "verification": "game/ucus.js; tests/unit/games/G06-05-08.test.ts"
   }
  ]
 }

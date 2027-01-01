@@ -196,7 +196,7 @@ export function createCanopy() {
       pos.setXYZ(k, Math.sin(a) * r, Math.cos(a) * r - R + 4.3, (v - 0.5) * 1.5 * (1 - 0.35 * Math.abs(a)));
     }
     geo.computeVertexNormals();
-    const m = new THREE.Mesh(geo, i % 2 ? white : red); m.castShadow = true; g.add(m); cells.push(m);
+    const m = new THREE.Mesh(geo, i % 2 ? white : red); g.add(m); cells.push(m);
   }
   for (let i = 0; i <= count; i += 1) {
     const a = -span / 2 + (span * i) / count, x = Math.sin(a) * R, y = Math.cos(a) * R - R + 4.3;

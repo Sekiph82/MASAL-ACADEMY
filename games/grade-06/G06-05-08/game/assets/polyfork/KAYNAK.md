@@ -11,3 +11,5 @@ Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Değişiklik y
 - Field Sheep by Polyfork (https://polyfork.dev/asset/field-sheep-6e8829), CC BY 4.0
 - Sailboat by Polyfork (https://polyfork.dev/asset/sailboat-3ee283), CC BY 4.0
 - Hagia Sophia, Istanbul by Polyfork (https://polyfork.dev/asset/hagia-sophia-istanbul-d04051), CC BY 4.0
+- Cargo Crate by Polyfork (https://polyfork.dev/asset/cargo-crate-9afc44), CC BY 4.0
+- Timber Crate by Polyfork (https://polyfork.dev/asset/timber-crate-ba0739), CC BY 4.0

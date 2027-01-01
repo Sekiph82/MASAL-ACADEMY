@@ -4,11 +4,11 @@
   'use strict';
   const ID = 'G06-05-08';
   const U = () => window.UCUS, G = () => window.GEO;
-  const SAVE_V = 1;
+  const SAVE_V = 2;
   const TICKS = 6; // doğrulayıcı/klavye için bir eylem adımı (0,1 sn)
   const LON_STEP = 15, LAT_STEP = 10;
-  const LEVELS = [{ id: `${ID}-L01`, no: 1, phase: 'guided', errors: ['E_OKYANUS', 'E_BASKA_KITA', 'E_YAKIN'] }];
-  const ERROR_TO_LEVEL = { E_OKYANUS: LEVELS[0].id, E_BASKA_KITA: LEVELS[0].id, E_YAKIN: LEVELS[0].id };
+  const LEVELS = [{ id: `${ID}-L01`, no: 1, phase: 'guided', errors: ['E_OKYANUS', 'E_BASKA_KITA', 'E_YAKIN', 'E_YON'] }];
+  const ERROR_TO_LEVEL = { E_OKYANUS: LEVELS[0].id, E_BASKA_KITA: LEVELS[0].id, E_YAKIN: LEVELS[0].id, E_YON: LEVELS[0].id };
   const CLUES = 3; // aynı yerin üç ayrı tarifi; yanlıştan sonra sıradaki gelir
   // Küre bu noktalardan birine dönük açılır: hiçbiri Türkiye'yi öne getirmez.
   const STARTS = [[-55, 9], [-100, 19], [-70, -21], [125, -11], [140, 39], [-40, -11]];
@@ -20,7 +20,7 @@
   const start = (S) => { const s = STARTS[(S.seedNo + S.tries) % STARTS.length]; S.lon = s[0]; S.lat = s[1]; };
 
   function init(seed) {
-    const S = { v: SAVE_V, screen: 'title', w: null, seedNo: seed >>> 0 || 1, lon: 0, lat: 0, pick: null, tries: 0, right: 0, alone: 0, hint: false, best: 0, height: 0, crashes: 0, jumps: 0, doorT: 0, done: false, finished: false, events: [] };
+    const S = { v: SAVE_V, screen: 'title', w: null, seedNo: seed >>> 0 || 1, lon: 0, lat: 0, pick: null, tries: 0, right: 0, alone: 0, hint: false, best: 0, height: 0, crashes: 0, jumps: 0, doorT: 0, done: false, finished: false, slip: false, events: [] };
     start(S);
     return S;
   }
@@ -32,7 +32,7 @@
     if (!snap || typeof snap !== 'object' || snap.v !== SAVE_V) return null;
     const seed = int(snap.seedNo, 1, 4294967295, 1), S = init(seed);
     S.tries = int(snap.tries, 0, 1e6, 0); S.right = int(snap.right, 0, S.tries, 0); S.alone = int(snap.alone, 0, S.right, 0);
-    S.hint = snap.hint === true; S.best = int(snap.best, 0, 2000, 0); S.height = int(snap.height, 0, 2000, 0);
+    S.hint = snap.hint === true; S.slip = snap.slip === true; S.best = int(snap.best, 0, 2000, 0); S.height = int(snap.height, 0, 2000, 0);
     S.crashes = int(snap.crashes, 0, 1e6, 0); S.jumps = int(snap.jumps, 0, 1e6, 0);
     start(S);
     S.lon = num(snap.lon, -180, 180, S.lon); S.lat = num(snap.lat, -80, 80, S.lat);
@@ -48,13 +48,20 @@
   }
 
   const verdict = (S) => G().judge(S.pick.lon, S.pick.lat);
-  function jump(S) { S.screen = 'ucus'; S.w = U().make(verdict(S).ok ? 'paket' : 'bos'); S.jumps += 1; }
+  // Rüzgârın yönü atlayıştan atlayışa değişir: ezberlenemez.
+  const windSide = (S) => ((S.seedNo + S.jumps) % 2 ? 'bati' : 'dogu');
+  function jump(S) { S.screen = 'ucus'; S.w = U().make(verdict(S).ok ? 'paket' : 'bos', windSide(S)); S.jumps += 1; }
 
   /** Yalnız uçuş ekranında çağrılır; görünüm her karede, doğrulayıcı eylem adımıyla. */
   function tik(S, input) {
     if (S.screen !== 'ucus' || !S.w) return;
     const w = S.w;
     U().tick(w, input);
+    if (w.dirOk !== null && !w.logged) {
+      w.logged = true;
+      emit(S, 'attempt', { levelId: level.id, taskId: `${level.id}-YON-${w.side}`, stepId: 'yon', correct: w.dirOk, errorCode: w.dirOk ? null : 'E_YON', hintLevel: 0, response: w.dirOk ? w.side : 'diger' });
+      if (!w.dirOk) S.slip = true;
+    }
     if (w.phase === 'parasut' && S.height !== w.openH) S.height = w.openH;
     if (w.dead) { S.screen = 'beyaz'; S.crashes += 1; return; }
     if (!w.banked) return;
@@ -64,7 +71,7 @@
     if (!S.best || S.height < S.best) S.best = S.height;
     if (!S.done) {
       S.done = true;
-      emit(S, 'level_completed', { levelId: level.id, phase: level.phase, tasksTotal: S.tries, tasksCorrect: S.right, tasksIndependentCorrect: S.alone });
+      emit(S, 'level_completed', { levelId: level.id, phase: level.phase, tasksTotal: S.tries, tasksCorrect: S.right, tasksIndependentCorrect: S.slip ? 0 : S.alone });
     }
   }
 
