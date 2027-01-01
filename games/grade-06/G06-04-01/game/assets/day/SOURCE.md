@@ -8,3 +8,5 @@ Same day, same tool: `entrance` added; `classroom`, `bedroom` and `club` repaint
 `field`, `square` and `streetside` were added the same day with the same tool, in the style of `street`: the sports field and the town square where the last lessons are used in new places, and the houses at the two sides of the street.
 
 Top edge: the upper 7-9% of each background is faded into one colour (Pillow), the same colour the scene paints above it, so no straight edge or cut cloud shows.
+
+2027-01-01: the park of `street.webp` (slide, swings, pond with ducks, bench, open gate) was painted with the same Codex built-in image tool (codex-imagegen, ChatGPT account, no paid API; prompt asked for a park entrance with no people and no text, `street.webp` as style reference) and blended over the old bare arch with Pillow.

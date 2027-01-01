@@ -40,9 +40,9 @@ const css = $('style', '', document.head);
 css.textContent = `
 #day{position:fixed;inset:0;z-index:40;background:#cfe0ee;overflow:hidden;overflow:clip;touch-action:none;user-select:none;font-family:Quicksand,sans-serif}
 #day canvas{display:block;width:100%;height:100%}
-#day .top{position:absolute;z-index:3;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 190px);display:flex;gap:12px;align-items:center;padding:8px 18px;border-radius:24px;background:#14233ff2;color:#fff;pointer-events:none}
+#day .top{position:absolute;z-index:3;top:8px;left:50%;transform:translateX(-50%);width:max-content;max-width:min(860px,calc(100% - 200px));display:flex;gap:12px;align-items:center;padding:8px 18px;border-radius:24px;background:#14233ff2;color:#fff;pointer-events:none}
 #day .where{flex:none;padding:3px 10px;border-radius:14px;background:#ffd21f;color:#14233f;font-size:18px;font-weight:700;text-align:center;line-height:1.15}
-#day .task{font-size:21px;font-weight:700;line-height:1.25;text-align:center}
+#day .task{font-size:20px;font-weight:700;line-height:1.25;text-align:center}
 #day .say{z-index:2;position:absolute;width:max-content;max-width:min(var(--say,330px),60%);padding:8px 14px;border-radius:16px;background:#fff;color:#14233f;font-size:22px;line-height:1.25;font-weight:600;box-shadow:0 4px 14px #0004;pointer-events:none}
 #day .say small{display:block;font-size:18px;font-weight:700;color:#1f5aa8}
 #day .tipcard{z-index:2;position:absolute;box-sizing:border-box;width:max-content;padding:5px 12px;border:2px dashed #b8791a;border-radius:12px;background:#fff3cd;color:#4a3200;font-size:17px;font-weight:700;line-height:1.25;pointer-events:none}
@@ -65,6 +65,11 @@ css.textContent = `
 #day .tools{z-index:3;position:absolute;left:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;width:164px}
 #day .tools button{min-height:48px;padding:4px 10px;border:2px solid #fff8;border-radius:24px;background:#14233fe6;color:#fff;font-family:inherit;font-size:18px;font-weight:700;white-space:nowrap}
 #day .why{max-width:min(900px,100%);padding:7px 14px;border-radius:14px;background:#fff3cd;color:#4a3200;font-size:19px;font-weight:600;text-align:center}
+#day .spot.point::after,#day .spot.talk::after{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;padding:3px 10px;border-radius:14px;background:#14233f;color:#fff;font:700 18px Quicksand,sans-serif;pointer-events:none;animation:nudge 1s infinite alternate}
+#day .spot.point::after{content:'👆 Dokun';bottom:-16px}
+#day .spot.talk::after{content:'💬';bottom:-22px;font-size:24px;padding:2px 9px}
+@keyframes nudge{to{margin-bottom:8px}}
+@media (prefers-reduced-motion:reduce){#day .spot::after{animation:none!important}}
 #day .sentence{min-width:260px;padding:6px 18px;border-radius:12px;background:#fffdf5;border:2px dashed #14233f;color:#14233f;font-size:24px;font-weight:700;text-align:center}
 #day .end{z-index:4;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(600px,92%);padding:22px;border-radius:24px;background:#fffdf5f5;color:#14233f;text-align:center;box-shadow:0 10px 40px #0006}
 #day .end h2{margin:0 0 10px;font-size:28px}
@@ -86,8 +91,17 @@ whyBox.setAttribute('role', 'status');
 const endBox = $('div', 'end', root); endBox.hidden = true;
 
 // ---- sound: hall noise, steps, taps, a real bell (our own files and oscillators) and a real English voice ----
+const MUTE_KEY = `${SAVE}-muted`;
+const wasMuted = () => { try { return localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; } };
 let muted = false, audio = null, hall = null;
-const play = (name, volume = 0.6) => { if (muted || !audio) return; const a = new Audio(`assets/audio/day/${name}.ogg`); a.volume = volume; a.play().catch(() => {}); };
+const players = new Map();
+const play = (name, volume = 0.6) => {
+  if (muted || !audio) return;
+  const pool = players.get(name) ?? players.set(name, []).get(name);
+  let a = pool.find((x) => x.paused || x.ended);
+  if (!a) { if (pool.length >= 3) return; a = new Audio(`assets/audio/day/${name}.ogg`); pool.push(a); }
+  a.currentTime = 0; a.volume = volume; a.play().catch(() => {});
+};
 function wake() {
   if (audio) return;
   audio = new (window.AudioContext || window.webkitAudioContext)();
@@ -100,6 +114,14 @@ function ding() {
     o.frequency.value = f; g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(0.001, at + 1.4);
     o.connect(g).connect(audio.destination); o.start(at); o.stop(at + 1.5);
   }
+}
+// A short cat call, drawn with two oscillators.
+function meow() {
+  if (muted || !audio) return;
+  const at = audio.currentTime, o = audio.createOscillator(), f = audio.createBiquadFilter(), g = audio.createGain();
+  o.type = 'sawtooth'; o.frequency.setValueAtTime(520, at); o.frequency.linearRampToValueAtTime(820, at + 0.18); o.frequency.linearRampToValueAtTime(430, at + 0.6);
+  f.type = 'lowpass'; f.frequency.value = 1500; g.gain.setValueAtTime(0.001, at); g.gain.exponentialRampToValueAtTime(0.09, at + 0.1); g.gain.exponentialRampToValueAtTime(0.001, at + 0.65);
+  o.connect(f).connect(g).connect(audio.destination); o.start(at); o.stop(at + 0.7);
 }
 // The device's own English voice (offline on Android). Without one, a listening task is read and counted as reading.
 const synth = window.speechSynthesis;
@@ -121,7 +143,7 @@ function speak(text) {
     synth.speak(u);
   } catch { voiceBroken = true; queueMicrotask(render); }
 }
-const setMuted = (value) => { muted = !!value; mute.textContent = muted ? '🔇' : '🔊'; mute.setAttribute('aria-pressed', String(muted)); if (muted) synth?.cancel(); if (hall) { if (muted) hall.pause(); else hall.play().catch(() => {}); } };
+const setMuted = (value) => { muted = !!value; try { localStorage.setItem(MUTE_KEY, muted ? '1' : '0'); } catch { /* private mode */ } mute.textContent = muted ? '🔇' : '🔊'; mute.setAttribute('aria-pressed', String(muted)); if (muted) synth?.cancel(); if (hall) { if (muted) hall.pause(); else hall.play().catch(() => {}); } };
 
 // ---- scene ----
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -316,7 +338,7 @@ function populate(t, q) {
   for (const thing of Object.values(things)) leave(thing);
   things = {}; counter = null;
   // The friend is kept from scene to scene: what they held or did in a demonstration does not go along.
-  if (friend) { for (const held of friend.held ?? []) held.removeFromParent(); friend.held = []; friend.doing = null; friend.walking = false; friend.root.removeFromParent(); }
+  if (friend) { for (const held of friend.held ?? []) disposePlace(held); friend.held = []; friend.doing = null; friend.walking = false; friend.root.removeFromParent(); }
   friend = null;
   if (!q) return;
   const where = q.place || t.place, state = R.sceneState(q.say);
@@ -565,12 +587,30 @@ function playStage(dt) {
   if (stage.t >= now.long) { now.run(1); stage.at += 1; stage.on = false; }
 }
 
-// ---- a job for the hands after a right answer: the thing itself is pulled, rubbed, pushed open ----
-const rope = (g) => { const r = g.root.userData.ring; return r; };
+// ---- a job for the hands after a right answer: the sentence is carried out, and something happens ----
+// Gestures differ: swipe along (dx), pull or push up and down (dy), rub back and forth (rub), keep a finger
+// on it (hold), or hit it a few times (tap). Tapping three times also works, for hands that cannot swipe.
 function jobFor(t, q) {
+  const last = q.good.at(-1);
   if (t.id === 'steps') return { on: 'kick', dy: 1, tr: 'Gol at: parmağını topun üstünden yukarı sürükle.' };
   if (t.id === 'pack') return { on: 'bag', dx: 1, tr: 'Fermuarı çek: parmağını çantanın üstünde sağa sürükle.' };
-  if (t.id === 'night') return { on: q.good.at(-1), dy: 1, tr: 'Günü bitir: ışığı kapatmak için parmağını aşağı çek.' };
+  if (t.id === 'night') return { on: last, dy: 1, tr: 'Günü bitir: ışığı kapatmak için parmağını aşağı çek.' };
+  if (t.id === 'sign') return { on: last, dx: 1, drive: true, tr: 'Yola çık: parmağını aracın üstünde sağa sürükle.' };
+  if (t.id === 'library' || t.id === 'two') return { on: last, dx: 1, door: true, tr: 'Kapıyı aç: parmağını kapının üstünde yana sürükle.' };
+  if (t.id === 'greet' && q.good.includes('bell')) return { on: 'bell', dy: 1, tr: 'Zili çal: parmağını zilin üstünden aşağı çek.' };
+  if (t.id === 'start' || t.id === 'finish') return { on: 'bell', dy: 1, spawn: true, tr: 'Ders zilini çal: parmağını zilin üstünden aşağı çek.' };
+  if (t.id === 'alarm') return { on: 'clock', tap: true, tr: 'Alarm çalıyor! Susturmak için saate üç kez vur.' };
+  if (t.id === 'cat') return { on: last, dy: 1, cat: true, tr: 'Kediyi yanına al: parmağını kedinin üstünde yukarı sürükle.' };
+  if (t.id === 'do' || (t.id === 'ask' && (q.good.includes('the window') || q.good.includes('some water')))) {
+    const what = t.id === 'do' ? last : q.good.includes('the window') ? 'window' : 'bottle';
+    if (what === 'bottle') return { on: 'bottle', hold: true, tr: 'Suyu iç: parmağını şişenin üstünde basılı tut.' };
+    const shut = q.good.includes('close');
+    return { on: what, dx: 1, shut, tr: what === 'door' ? 'Kapıyı aç: parmağını kapının üstünde yana sürükle.' : shut ? 'Pencereyi kapat: parmağını pencerede yana sürükle.' : 'Pencereyi aç: parmağını pencerede yana sürükle.' };
+  }
+  if (t.id === 'fix') {
+    if (q.map.sponge) return { on: 'board', rub: true, tr: 'Tahtayı sil: parmağını tahtada ileri geri sürt.' };
+    return { on: 'plants', hold: true, tr: 'Çiçekleri sula: parmağını çiçeklerin üstünde basılı tut.' };
+  }
   return null;
 }
 function startJob(t, q) {
@@ -584,32 +624,103 @@ function startJob(t, q) {
     job.ball = ball;
   }
   if (job.on === 'bag') { const zip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 0.06), new THREE.MeshStandardMaterial({ color: 0xffd21f })); things.bag.root.add(zip); job.zip = zip; zip.position.set(-0.24, 0.68, 0.2); }
+  if (job.spawn) { const bell = makeThing('bell'); bell.root.position.set(-1.25, 0.15, -1.9); bell.root.scale.setScalar(1.1); bell.x = -1.25; place.add(bell.root); things.bell = bell; framed = ''; }
+  if (job.drive) job.from = things[job.on].root.position.x;
+  if (job.cat) { const hid = things[job.on].root; job.animal = hid.userData.cat; place.attach(job.animal); job.from = job.animal.position.clone(); meow(); }
+}
+// A short word that jumps up over something and fades away.
+function pop(text, x, y, z, bg = '#ffffff') {
+  const sign = card(text, Math.max(0.5, text.length * 0.13), 0.34, bg, 0.66);
+  sign.position.set(x, y, z); place.add(sign);
+  effects.push({ t: 0, long: 1.7, run: (p) => { sign.position.y = y + p * 0.35; sign.material.opacity = p < 0.75 ? 1 : (1 - p) * 4; if (p >= 1) disposePlace(sign); } });
+}
+// What jumps out of a room: books from the library, a ball from the gym, paint from the art room, bubbles from the lab.
+function surprise(id) {
+  const [a, b] = corners(things[id]), x = (a.x + b.x) / 2, kind = { library: 'book', gym: 'ball', art: 'paint', lab: 'bubble' }[id];
+  if (!kind) return;
+  const colors = [0xd9483b, 0x3577d4, 0x3f9b52, 0xf2a02c, 0x8e4ec6];
+  for (let i = 0; i < (kind === 'ball' ? 1 : 9); i++) {
+    const geometry = kind === 'book' ? new THREE.BoxGeometry(0.28, 0.2, 0.07) : new THREE.SphereGeometry(kind === 'ball' ? 0.24 : 0.07 + (i % 3) * 0.03, 18, 12);
+    const m = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: kind === 'ball' ? 0xe8792a : kind === 'bubble' ? 0xbfe8ff : colors[i % 5], roughness: kind === 'bubble' ? 0.1 : 0.6, transparent: kind === 'bubble', opacity: kind === 'bubble' ? 0.7 : 1 }));
+    place.add(m);
+    const side = kind === 'ball' ? 0.7 : (i - 4) * 0.26;
+    effects.push({ t: -i * 0.07, long: kind === 'ball' ? 2.2 : 1.8, run: (p) => {
+      const k = Math.max(0, p);
+      m.visible = p > 0 && p < 1;
+      const y = kind === 'ball' ? 1.5 * Math.abs(Math.cos(k * Math.PI * 2.5)) * (1 - k) + 0.24 : kind === 'bubble' ? 0.7 + k * 1.8 : 0.9 + Math.sin(k * Math.PI) * 1.1 - k * 0.7;
+      m.position.set(x + side * k * (kind === 'ball' ? 1.6 : 1), y, -3.0 + k * (kind === 'ball' ? 2.2 : 0.9)); m.rotation.set(k * 5, k * 3, k * 4);
+      if (p >= 1) disposePlace(m);
+    } });
+  }
 }
 // How far the job has come, 0 to 1: the thing follows the finger.
 function jobShow(k) {
   const thing = things[job.on];
   if (job.on === 'kick') { job.ball.position.set(0.15 * Math.sin(k * Math.PI), 0.22 + Math.sin(k * Math.PI) * 0.55 + 0.25 * k, -0.4 - 0.7 * k); job.ball.rotation.x = -k * 12; return; }
-  if (thing?.painted) { job.leaf ??= openDoor(job.on); job.leaf.rotation.y = -1.25 * k; return; }
+  if (job.on === 'clock') { clockFace.rotation.z = Math.sin(k * Math.PI * 9) * 0.25 * (1 - k); return; }
+  if (job.door) { thing.leaf ??= openDoor(job.on); thing.leaf.rotation.y = -1.25 * k; return; }
+  if (job.drive) { thing.flying = true; const x = job.from + k * k * 2.6, z = thing.z + Math.min(1, k * 2.5) * 0.9; thing.root.position.x = x; thing.root.position.z = z; if (you) you.root.position.set(x, job.on === 'v_bike' ? 0.3 : 0, z - (job.on === 'v_bike' ? 0 : 0.5)); return; }
+  if (job.cat) {
+    const head = new THREE.Vector3(you.root.position.x, 1.42, you.root.position.z + 0.08);
+    job.animal.position.lerpVectors(job.from, head, k); job.animal.position.y += Math.sin(k * Math.PI) * 0.8; job.animal.rotation.y = Math.sin(k * Math.PI * 2) * 0.6; return;
+  }
   if (job.on === 'bell') { const swing = thing.root.userData.ring; swing.rotation.z = Math.sin(k * Math.PI * 6) * 0.5; return; }
   if (job.zip) { job.zip.position.x = -0.24 + 0.48 * k; return; }
   if (job.on?.startsWith('n_')) { sun.intensity = 1.5 * (1 - 0.8 * k); hemi.intensity = 1.7 * (1 - 0.6 * k); root.style.setProperty('--night', `${0.45 * k}`); night.style.display = 'block'; night.style.opacity = `${0.45 * k}`; return; }
-  thing?.root.userData.progress?.(k);
-  if (job.on === 'plants' && !job.poured) { job.poured = true; water(thing.root.position.x, thing.root.position.z + 0.3); }
+  if (job.on === 'bottle') {
+    job.from ??= thing.root.position.clone();
+    const mouth = new THREE.Vector3(you.root.position.x - 0.45, 0.8, you.root.position.z + 0.35);
+    thing.root.position.lerpVectors(job.from, mouth, Math.min(1, k * 2)); thing.lift = thing.root.position.y; thing.flying = true; thing.root.rotation.z = -Math.min(1, k * 2) * 1.0; stoolOf(thing, false); you.play('drink'); return;
+  }
+  thing.root.userData.progress?.(job.shut ? 1 - k : k);
+  if (job.on === 'plants' && k > (job.poured ?? 0)) { job.poured = k + 0.3; water(thing.root.position.x, thing.root.position.z + 0.3); }
 }
 function jobStep(amount) {
   if (!job || job.done) return;
   const before = job.k;
   job.k = Math.min(1, job.k + amount); job.idle = 0; jobShow(job.k);
   if (job.on === 'bell' && Math.floor(job.k * 3) > Math.floor(before * 3)) ding();
+  if (job.on === 'clock' && Math.floor(job.k * 3) > Math.floor(before * 3)) { play('ui-tap_v1', 0.6); pop('Tak!', 0.9, clockFace.position.y + 0.2, -2.0, '#ffd21f'); }
   if (job.k < 1) return;
   job.done = true; play('correct_v1', 0.5);
+  const thing = things[job.on];
   if (job.on === 'bell') { // The bell brings the children in.
     const guests = ['ece', 'ali'].map((id) => makePerson(id));
     guests.forEach((g, i) => { g.root.position.set(5 + i, 0, -2); place.add(g.root); extraKids.push(g); const end = new THREE.Vector3(1.0 + i * 0.75, 0, -2.1); effects.push({ t: 0, long: 1.6, run: (p) => { g.root.position.lerpVectors(new THREE.Vector3(5 + i, 0, -2), end, p); g.root.rotation.y = p < 1 ? -Math.PI / 2 : 0; g.kid.play(p < 1 ? 'walk' : 'wave'); } }); });
+    pop('Ding dong!', -0.4, 2.3, -1.6, '#ffd21f');
   }
-  if (job.on === 'kick') play('level-complete', 0.5);
-  setTimeout(() => { if (K.S.step === 'right') act('next'); }, 1800);
+  if (job.door) { surprise(job.on); play('level-complete', 0.4); }
+  if (job.drive) { pop(job.on === 'v_bike' ? 'Zır zır!' : 'Düt düt!', things[job.on].root.position.x - 0.4, 1.7, -1, '#ffd21f'); play('level-complete', 0.4); }
+  if (job.cat) { meow(); setTimeout(meow, 700); pop('Miyav!', you.root.position.x - 0.1, 2.3, you.root.position.z, '#ffd21f'); }
+  if (job.on === 'clock') { clockFace.rotation.z = 0; pop('Sustu. Günaydın!', 0, clockFace.position.y + 0.9, -2.0, '#d9f2c9'); }
+  if (job.on === 'bottle') pop('Ohh, serin!', you.root.position.x - 0.2, 2.1, you.root.position.z, '#d9f2c9');
+  if (job.on === 'window') {
+    if (job.shut) pop('Oh, sıcacık!', thing.root.position.x, 2.1, -2.4, '#d9f2c9');
+    else { pop('Vuuu! Kâğıtlar uçtu!', thing.root.position.x, 2.2, -2.4, '#d9f2c9'); flyingPapers(thing.root.position.x); }
+  }
+  if (job.on === 'door') pop('Gıcırr!', thing.root.position.x, 2.0, thing.root.position.z, '#d9f2c9');
+  if (job.on === 'board') pop('Pırıl pırıl!', thing.root.position.x, 2.1, thing.root.position.z + 0.2, '#d9f2c9');
+  if (job.on === 'plants') { bloom(thing); pop('Çiçek açtı!', thing.root.position.x, 1.7, thing.root.position.z + 0.2, '#d9f2c9'); }
+  if (job.on === 'bag') pop('Çanta hazır!', thing.root.position.x, 1.6, thing.root.position.z + 0.2, '#d9f2c9');
+  if (job.on === 'kick') { play('level-complete', 0.5); pop('GOOOL!', 0, 2.3, -1.2, '#ffd21f'); }
+  const mine = job;
+  setTimeout(() => { if (job === mine && K.S.step === 'right') act('next'); }, 2300);
   render();
+}
+function flyingPapers(from) {
+  for (let i = 0; i < 12; i++) {
+    const sheet = card('', 0.26, 0.34, '#fffdf5');
+    place.add(sheet);
+    effects.push({ t: -i * 0.08, long: 2, run: (p) => { const k = Math.max(0, p); sheet.visible = p > 0 && p < 1; sheet.position.set(from + Math.sin(k * 7 + i) * 0.5 - k * (1 + (i % 5) * 0.5), 1.4 + Math.sin(k * 9 + i * 2) * 0.4 - k * (i % 4) * 0.3, -2.9 + k * 2); sheet.rotation.set(k * 6 + i, k * 4, k * 5); if (p >= 1) disposePlace(sheet); } });
+  }
+}
+function bloom(thing) {
+  const colors = [0xe0567a, 0xffd21f, 0x8e4ec6, 0xffffff];
+  for (let i = 0; i < 7; i++) {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.06, 14, 10), new THREE.MeshStandardMaterial({ color: colors[i % 4], roughness: 0.6 }));
+    m.position.set((i % 2 ? 0.22 : -0.22) + Math.sin(i * 2.4) * 0.14, 0.86 + (i % 3) * 0.08, Math.cos(i * 2.4) * 0.1); thing.root.add(m);
+    effects.push({ t: -i * 0.06, long: 0.5, run: (p) => m.scale.setScalar(Math.max(0.01, p)) });
+  }
 }
 const extraKids = [];
 
@@ -617,7 +728,7 @@ const extraKids = [];
 let drag = null;
 function dragStart(e, id) { drag = { id, x: e.clientX, y: e.clientY, on: false, pointer: e.pointerId }; }
 addEventListener('pointermove', (e) => {
-  if (job && !job.done && job.down) { const dx = e.clientX - job.down.x, dy = e.clientY - job.down.y; job.down = { x: e.clientX, y: e.clientY }; jobStep((job.dx ? Math.abs(dx) : Math.abs(dy)) / 260); return; }
+  if (job && !job.done && job.down) { const dx = e.clientX - job.down.x, dy = e.clientY - job.down.y; job.down = { x: e.clientX, y: e.clientY }; if (!job.hold && !job.tap) jobStep((job.dx ? Math.abs(dx) : job.rub ? Math.hypot(dx, dy) * 0.6 : Math.abs(dy)) / 260); return; }
   if (turning) { turnClock(e); return; }
   if (!drag || e.pointerId !== drag.pointer || K.S.step !== 'play') return;
   if (!drag.on && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 14) return;
@@ -654,7 +765,9 @@ function save() {
   bridge.emit('save', { snapshot: data });
   if (!bridge.embedded) try { localStorage.setItem(SAVE, JSON.stringify(data)); } catch { /* private mode */ }
 }
+let job_ = null;
 function act(action) {
+  job_ = null;
   const before = { step: K.S.step, held: K.S.held }, kind = K.S.step === 'play' && !K.S.done ? R.variant(K.S).type : null;
   if (!K.api.step(action)) return;
   task.dataset.gaConfirmed = action;
@@ -672,16 +785,17 @@ function act(action) {
     if (hit && !calm) { const size = hit.scale.x; effects.push({ t: 0, long: 0.45, run: (k) => { const q = Math.sin(k * Math.PI * 3) * (1 - k) * 0.14, base = hit.scale.x || size; hit.scale.set(base, base * (1 + q), base); } }); }
     // What the child is about to do by hand has not happened yet.
     const byHand = after.step === 'right' ? jobFor(R.task(after), R.variant(after))?.on : null;
+    job_ = byHand;
     if (id !== byHand) { things[id]?.root?.userData.open?.(); things[id]?.root?.userData.water?.(); things[id]?.root?.userData.wipe?.(); }
     if (before.held === 'can') things.plants?.root.userData.water?.();
   }
   save(); render();
   // Whatever is touched does its own act, right or wrong: the sentence decides which act was wanted.
-  if (action.startsWith('t-') && (kind === 'tap' || kind === 'order')) react(id, !wrong);
-  if (right && before.held) done(before.held, id);
+  if (action.startsWith('t-') && (kind === 'tap' || kind === 'order') && id !== job_) react(id, !wrong);
+  if (action.startsWith('t-') && kind === 'tap' && !wrong && id === job_ && things[id]?.root?.userData.peek) react(id, true);
+  if (right && before.held && id !== job_) done(before.held, id);
   // A permission that was asked for is given: the window opens, the water is drunk.
-  if (right && kind === 'words' && after.step === 'right') for (const [word, what] of [['the window', 'window'], ['some water', 'bottle']]) if (R.variant(after).good.includes(word)) react(what, true);
-  if (!calm) answer(action, id, before, after, right);
+    if (!calm) answer(action, id, before, after, right);
 }
 // Small drops that fall from the can onto the plant.
 function water(x, z) {
@@ -764,11 +878,12 @@ function button(parent, action, text, onTap, cls = 'big') {
   b.addEventListener('click', () => { wake(); (onTap || (() => act(action)))(); });
   return b;
 }
+const heard = new Set();
 const mix = (list, key) => { const n = [...key].reduce((sum, c) => sum + c.charCodeAt(0), 0) % list.length; return [...list.slice(n), ...list.slice(0, n)]; };
 function tapSpot(id) {
   const s = K.api.state(), q = R.variant(s);
   // A friend who has something to say says it when nothing is being carried to them.
-  if (q.lines?.[id] && !s.held) { aside = { id, text: q.lines[id] }; spoken = ''; render(); if (!(id in (q.map ?? {}))) return; } else if (!s.held) aside = null;
+  if (q.lines?.[id] && !s.held) { aside = { id, text: q.lines[id] }; heard.add(`${placeKey}-${id}`); spoken = ''; render(); if (!(id in (q.map ?? {}))) return; } else if (!s.held) aside = null;
   // A thing is taken and given from where the child stands, outside the row: the child covers nobody.
   if (R.variant(s).type === 'pairs') { act(`t-${id}`); return; }
   walkTo(id);
@@ -778,7 +893,7 @@ function endScreen(s) {
   $('h2', '', endBox).textContent = `Aferin${childName ? `, ${childName}` : ''}! Okul günün bitti. 🌙`;
   const clean = s.records.filter((r) => r.clean).length;
   $('p', '', endBox).textContent = 'Bugün yol tarif ettin, izin istedin, eşyaları sahiplerine verdin, sınıfta yardım ettin ve evini topladın.';
-  $('p', '', endBox).textContent = `${s.records.length} işin ${clean} tanesini ilk denemede, yardım almadan yaptın.`;
+  $('p', '', endBox).textContent = `${s.records.length} işin hepsini sonunda kendi başına yaptın. ${clean ? `${clean} tanesini hiç yanlışsız ve ipucusuz bitirdin.` : 'Yanıldığın yerlerde nedenini okuyup yeniden denedin; öğrenmek böyle olur.'}`;
 }
 const PHASE = { model: 'önce izle', guided: 'birlikte', independent: 'tek başına', transfer: 'yeni yerde' };
 
@@ -789,7 +904,7 @@ function render() {
   const intro = s.step === 'intro', done = Boolean(s.done), t = intro || done ? null : R.task(s), q = t ? R.variant(s) : null;
   // A listening task without a voice (or with the sound off) is read instead, and counted as reading.
   if (q?.listen && !s.read && s.step === 'play' && !canSpeak()) { act('read'); return; }
-  const key = intro ? 'intro' : done ? 'end' : `${R.taskId(s)}-${s.tries}-${s.streak}-${s.step === 'demo' ? 'show' : 'turn'}`;
+  const key = intro ? 'intro' : done ? 'end' : `${R.taskId(s)}-${s.round}-${s.tries}-${s.step === 'demo' ? 'show' : 'turn'}`;
   if (key !== placeKey) {
     const nextPlace = intro ? 'corridor' : done ? 'bedroom' : q.place || t.place;
     if (place) { populate(null, null); disposePlace(place); }
@@ -797,9 +912,9 @@ function render() {
     populate(t, q);
     goal = friendGoal = null; aside = null; effects = []; extra = []; stage = null; job = null; drag = null;
     for (const g of extraKids.splice(0)) g.root.removeFromParent();
-    if (friend) { for (const held of friend.held ?? []) held.removeFromParent(); friend.held = []; friend.doing = null; }
-    night.style.opacity = '0'; night.style.display = 'none'; sun.intensity = 1.5; hemi.intensity = 1.7;
-    if (t?.id === 'table') { const table = card('9:00  Maths\n10:00  English\n11:00  Music', 1.7, 0.86, '#ffffff', 0.74); table.position.set(0, 2.15, -2.6); place.add(table); extra.push([new THREE.Vector3(-0.85, 2.58, -2.6), new THREE.Vector3(0.85, 1.72, -2.6)]); }
+    if (friend) { for (const held of friend.held ?? []) disposePlace(held); friend.held = []; friend.doing = null; }
+    night.style.opacity = '0'; night.style.display = 'none'; sun.intensity = 1.5; hemi.intensity = 1.7; clockFace.rotation.z = 0;
+    if (t?.id === 'table') { const table = card('9:00  Maths\n10:00  English\n11:00  Music', 2.7, 1.45, '#ffffff', 0.78); table.position.set(0, 2.25, -2.6); place.add(table); extra.push([new THREE.Vector3(-1.35, 2.97, -2.6), new THREE.Vector3(1.35, 1.53, -2.6)]); }
     const wide = Math.max(1.1, counter?.unit === 'step' ? 1.95 : 0, reach(-0.8));
     home.set(done ? 0 : Object.keys(things).length ? clearOf(-0.8, wide) : 2.2, 0, done ? -0.4 : -0.8);
     you?.root.position.copy(home); you?.root.rotation.set(0, 0, 0); framed = '';
@@ -818,12 +933,19 @@ function render() {
   if (clockFace.visible && !(s.step === 'demo' && stage?.at > 0)) drawClock(s.step === 'demo' ? { hour: 7, min: 0 } : s, t.id === 'alarm');
 
   row.replaceChildren(); spotLayer.replaceChildren(); tools.replaceChildren();
+  if (s.step !== 'right') job = null;
   endBox.hidden = true;
   top.hidden = bubble.hidden = done;
   if (done) { tipBox.hidden = whyBox.hidden = sentence.hidden = true; synth?.cancel(); endScreen(s); return; }
 
   where.hidden = intro;
-  if (t) { const n = R.DAY.findIndex((d) => d.level === t.level) + 1; where.textContent = `${n}/${R.DAY.length} · ${PHASE[t.phase]}`; }
+  if (t) {
+    const n = R.DAY.findIndex((d) => d.level === t.level), jobs = R.DAY[n].tasks, at = jobs.findIndex((x) => x.id === t.id), need = R.needed(s);
+    where.textContent = `${n + 1}/${R.DAY.length} · iş ${at + 1}/${jobs.length}`;
+    // How many right answers in a row this job still wants, and how far a pick of many has come.
+    if (need > 1) where.textContent += ` · ${'●'.repeat(Math.min(need, s.streak + (s.step === 'right' ? 1 : 0)))}${'○'.repeat(Math.max(0, need - s.streak - (s.step === 'right' ? 1 : 0)))}`;
+    if (q.type === 'pairs' && q.good.length > 1) where.textContent += ` · ${s.seq.length}/${q.good.length} yerinde`;
+  }
   // The bar says what to do now; a point of language is said by the speaker, under the sentence.
   task.textContent = intro ? `Merhaba${childName ? ` ${childName}` : ''}! Okulda bir gün geçireceksin. Bir çocuk seç, sonra güne başla.` : barText(s, t, q);
   if (t && s.tries >= 2) where.textContent = `${where.textContent.split(' · ')[0]} · birlikte`;
@@ -839,14 +961,19 @@ function render() {
       bubble.append('🔊 Dinle…');
       const b = button(bubble, 'read', 'Yazıyı göster (okuma sayılır)', null, '');
       b.lang = 'tr';
-    } else { const text = $('span', '', bubble); text.lang = 'en'; text.textContent = line; }
+    } else {
+      const text = $('span', '', bubble); text.lang = 'en'; text.textContent = line;
+      if (q?.listen && s.step === 'play' && !canSpeak()) { const note = $('small', '', bubble); note.lang = 'tr'; note.textContent = muted ? 'Ses kapalı: anonsu okuyarak çöz.' : 'Bu cihazda İngilizce ses yok: anonsu okuyarak çöz.'; }
+    }
     speak(line);
   }
   tipBox.hidden = !tip; tipBox.textContent = tip ? `💡 ${tip}` : '';
-  whyBox.hidden = !s.msg; whyBox.textContent = s.msg || '';
-  if (s.step !== 'demo') sentence.hidden = !(q && (q.type === 'words' || q.type === 'count') && s.step === 'play');
+  // After two wrong answers on a task the way to think about it is shown without being asked.
+  const advice = s.msg || (s.step === 'play' && s.tries >= 2 ? `Nasıl düşüneceksin: ${q.clue ?? q.why}` : '');
+  whyBox.hidden = !advice; whyBox.textContent = advice;
+  if (s.step !== 'demo') sentence.hidden = !(q && (q.type === 'words' || q.type === 'count') && (s.step === 'play' || s.step === 'wrong'));
   else if (!stage || stage.at === 0) sentence.hidden = true;
-  if (q?.type === 'words' && s.step !== 'demo') sentence.textContent = s.seq.join(' ') || '✍️ ………';
+  if (q?.type === 'words' && s.step !== 'demo') sentence.textContent = s.step === 'wrong' ? '✗ ………' : s.seq.join(' ') || '✍️ ………';
   if (q?.type === 'count' && s.step !== 'demo') sentence.textContent = q.unit === 'step' ? `Yürüdüğün kare: ${s.n}` : `${q.unit === 'pencil' ? 'Kutudaki kalem' : 'Masadaki kitap'}: ${s.n}`;
 
   const listen = () => { if (!(q?.listen)) aside = null; spoken = ''; if (K.S.step === 'demo') placeKey = ''; render(); };
@@ -871,11 +998,13 @@ function render() {
       const b = $('button', 'job', spotLayer); b.type = 'button'; b.dataset.job = job.on; b.textContent = '👆'; b.setAttribute('aria-label', job.tr);
       b.addEventListener('pointerdown', (e) => { wake(); job.down = { x: e.clientX, y: e.clientY }; clearTimeout(onward); onward = setTimeout(() => { if (K.S.step === 'right') act('next'); }, 12000); });
       b.addEventListener('click', () => jobStep(0.34));
+      if (job.tap) b.textContent = '✋';
     }
   }
+  if (s.step === 'wrong') { button(row, 'again', 'Yeni soruyla dene ▶', null, 'big go'); return; }
   if (s.step !== 'play') return;
   const hint = R.helped(s) ? [...R.goodActions(s)][0] : null;
-  if (q.type === 'words') for (const w of q.spots) { if (!s.seq.includes(w) && w !== s.out) button(row, `t-${w}`, w).lang = 'en'; }
+  if (q.type === 'words') for (const w of q.spots) { if (!s.seq.includes(w)) button(row, `t-${w}`, w).lang = 'en'; }
   else if (q.type === 'say') for (const line2 of mix(q.spots, key)) button(row, `t-${line2}`, line2, null, 'big line').lang = 'en';
   else if (q.type === 'clock') {
     const dial = $('button', 'spot', spotLayer); dial.type = 'button'; dial.dataset.dial = ''; dial.setAttribute('aria-label', 'İbreleri parmağınla çevir');
@@ -885,7 +1014,6 @@ function render() {
   else {
     for (const id of q.spots) {
       if (id === 'clear' || id === 'ok') continue;
-      if (id === s.out) continue;
       const thing = things[id];
       const b = button(spotLayer, `t-${id}`, '', () => (q.type === 'count' || q.type === 'multi' ? act(`t-${id}`) : tapSpot(id)), thing.painted ? 'spot painted' : 'spot'); b.dataset.spot = id; b.setAttribute('aria-label', R.NAMES[id]?.[1] ?? id);
       const fixed = s.seq.includes(id);
@@ -894,29 +1022,30 @@ function render() {
       // A place to put things is a move only while something is being carried.
       if (q.type === 'pairs' && !(id in q.map) && !s.held) delete b.dataset.gaAction;
       if (s.held === id) b.classList.add('held');
+      // A friend with something to say, and the two things to count with, say how they are used.
+      if (q.lines?.[id] && !heard.has(`${key}-${id}`) && !s.held) b.classList.add('talk');
+      if (q.type === 'count' && s.n === 0) b.classList.add('point');
       if (q.type === 'pairs' && id in q.map && !fixed) b.addEventListener('pointerdown', (e) => dragStart(e, id));
     }
     if (q.type === 'count') { button(row, 't-clear', q.unit === 'step' ? 'Başa dön ↺' : 'Boşalt ↺', null, 'big line'); button(row, 't-ok', 'Tamam ✓', null, 'big go'); }
     if (q.type === 'multi') button(row, 't-ok', 'Tamam ✓', null, 'big go');
   }
-  if (s.out && things[s.out] && !things[s.out].painted && !things[s.out].out) { const x = card('✕', 0.34, 0.34, '#8a94a3', 0.8, '#ffffff'); x.position.set(0, (things[s.out].max?.y ?? things[s.out].height) + 0.2, 0.15); things[s.out].root.add(x); things[s.out].out = true; (things[s.out].held ??= []).push(x); }
   if (hint) row.querySelector(`[data-ga-action="${CSS.escape(hint)}"]`)?.classList.add('help');
   // The friend who speaks can be touched to say it again.
   if (friend) { const b = $('button', 'spot', spotLayer); b.type = 'button'; b.dataset.friend = ''; b.setAttribute('aria-label', `${PEOPLE[q.who][0]}: tekrar söylesin`); b.addEventListener('click', () => { wake(); aside = null; spoken = ''; render(); }); }
   if (s.seq.length && (q.type === 'words' || q.type === 'order')) button(tools, 'undo', '↶ Geri al', null, '');
-  if (s.hint < 2 && t.phase !== 'transfer') button(tools, 'hint', s.hint ? '⭐ Yerini göster' : '💡 İpucu', null, '');
+  if (!s.hint && t.phase !== 'transfer') button(tools, 'hint', '💡 İpucu', null, '');
 }
 
 const DRAGGY = new Set(['card', 'globe', 'seat', 'pairs', 'groups', 'give', 'take', 'tools', 'pin', 'deliver', 'clash', 'pack', 'tidy', 'label', 'fix', 'free']);
 function barText(s, t, q) {
   if (s.step === 'demo') return q.demo.tr;
   if (s.step === 'right') return 'Harika, doğru yaptın!';
-  const heard = !canSpeak() || s.read ? q.tr.replace('Anonsu dinle', 'Anonsu oku') : q.tr;
-  if (s.tries >= 2) return `Birlikte: parlayanı izle. ${heard}`;
-  if (s.tries === 1 && ['model', 'guided'].includes(t.phase)) return q.type === 'tap' || s.out ? `Bir yanlış seçenek elendi. ${heard}` : q.type === 'clock' ? `Kısa ibre hazır. Uzun ibreyi sen ayarla.` : q.type === 'count' ? `Onluklar hazır. Kalanını sen koy.` : `İlk parça hazır, sen devam et. ${heard}`;
-  if (s.streak) return `Bir daha, yeni bir durum: ${heard}`;
+  if (s.step === 'wrong') return 'Bu olmadı. Nedenini aşağıda oku, sonra yeni soruyla dene.';
+  const text = !canSpeak() || s.read ? q.tr.replace('Anonsu dinle', 'Anonsu oku') : q.tr;
   if (R.together(s) && (R.atFirstStep(s) || q.type === 'tap')) return `Birlikte: ${q.join}`;
-  return DRAGGY.has(t.id) ? `${heard} Parmağınla sürükle.` : q.type === 'clock' ? `${heard} İbreyi çevir.` : heard;
+  const how = DRAGGY.has(t.id) ? `${text} Parmağınla sürükle.` : q.type === 'clock' ? `${text} İbreyi çevir.` : text;
+  return s.streak ? `Bir tane daha: ${how}` : s.tries ? `Yeni soru: ${how}` : how;
 }
 // One story from morning to evening, with a little surprise now and then.
 let storyTimer = 0;
@@ -982,7 +1111,7 @@ function walkTo(id) {
 
 function load(data) {
   if (!data) return;
-  if (data.v === 'day2' || data.v === 'day3' || data.v === 'day4' || data.v === 'day5' || data.v === 'day6') { const { classic: kept, ...state } = data; classic = kept || null; K.api.restore(R.repair(state)); return; }
+  if (data.v === 'day2' || data.v === 'day3' || data.v === 'day4' || data.v === 'day5' || data.v === 'day6' || data.v === 'day7') { const { classic: kept, ...state } = data; classic = kept || null; K.api.restore(R.repair(state)); return; }
   // A save of an older version is kept whole beside the new one, so that nothing the child did is lost.
   classic = data;
 }
@@ -1081,6 +1210,18 @@ function walk(who, to, dt) {
   if (clock > stepAt) { stepAt = clock + 0.32; play('step_v1', 0.35); }
   return false;
 }
+let tailAt = -1, meowAt = 0;
+function hidingCat() {
+  if (!things.h_on?.root.userData.tail || K.S.done) return;
+  const playing = K.S.step === 'play', turn = Math.floor(clock / 1.1) % 3;
+  ['h_on', 'h_under', 'h_in'].forEach((id, i) => {
+    const tail = things[id]?.root.userData.tail;
+    if (!tail) return;
+    tail.visible = playing && (calm || i === turn);
+    tail.children[0].rotation.z = calm ? 0 : Math.sin(clock * 9) * 0.25;
+  });
+  if (playing && turn !== tailAt) { tailAt = turn; if (clock > meowAt) { meowAt = clock + 5; meow(); pop('Miyav…', 0, 1.9, -2.4); } }
+}
 function loop(now) {
   requestAnimationFrame(loop);
   // A device that cannot keep up draws fewer pixels and no shadows, so taps stay quick.
@@ -1100,6 +1241,8 @@ function loop(now) {
   }
   you?.update(dt);
   playStage(dt);
+  if (job?.hold && job.down && !job.done) jobStep(dt / 1.6);
+  hidingCat();
   if (friend) {
     friend.kid.play(friend.walking ? 'walk' : friend.doing ?? (K.S.step === 'right' && !job ? 'cheer' : job?.done ? 'cheer' : 'idle'));
     friend.kid.update(dt); friend.tag.visible = false;
@@ -1130,7 +1273,7 @@ function loop(now) {
     if (b.dataset.look !== undefined) { const x = (b.dataset.look - 2.5) * 1.0; box2 = [new THREE.Vector3(x - 0.45, 1.6, -0.9), new THREE.Vector3(x + 0.45, 0, -0.9)]; }
     else if (b.dataset.friend !== undefined) { if (!friend) continue; const p = friend.root.position; box2 = [new THREE.Vector3(p.x - 0.35, friend.height - 0.45, p.z), new THREE.Vector3(p.x + 0.35, 0, p.z)]; }
     else if (b.dataset.dial !== undefined) box2 = [new THREE.Vector3(-0.72, clockFace.position.y + 0.72, -2.2), new THREE.Vector3(0.72, clockFace.position.y - 0.72, -2.2)];
-    else if (b.dataset.job !== undefined) { const t = things[b.dataset.job]; box2 = !t ? [new THREE.Vector3(-0.4, 0.5, -0.4), new THREE.Vector3(0.4, -0.05, -0.4)] : corners(t); }
+    else if (b.dataset.job !== undefined) { const t = things[b.dataset.job]; box2 = b.dataset.job === 'clock' ? [new THREE.Vector3(-0.72, clockFace.position.y + 0.72, -2.2), new THREE.Vector3(0.72, clockFace.position.y - 0.72, -2.2)] : !t ? [new THREE.Vector3(-0.4, 0.5, -0.4), new THREE.Vector3(0.4, -0.05, -0.4)] : corners(t); }
     else box2 = corners(things[b.dataset.spot]);
     // Width is read at mid height and height at the middle, so perspective does not widen boxes into each other.
     const [a, z] = box2, mid = a.clone().lerp(z, 0.5);
@@ -1147,7 +1290,7 @@ function loop(now) {
 K.on((event) => { if (event === 'restore' || event === 'reset') { placeKey = ''; spoken = ''; queueMicrotask(() => { if (running) render(); }); } });
 K.api.structureWitness = () => { const H = window.GAKernel(R); H.api.reset(1); return { version: 1, fill: 'G06-04-01', routes: [{ seed: 1, actions: R.solve(H.S) }] }; };
 K.api.reset(Number(new URLSearchParams(location.search).get('seed')) || 1);
-bridge.on('init', (p) => { childName = typeof p.profile?.nickname === 'string' ? p.profile.nickname.trim().slice(0, 24) : ''; setMuted(p.muted); load(p.savedSnapshot); spoken = ''; if (running) render(); });
+bridge.on('init', (p) => { childName = typeof p.profile?.nickname === 'string' ? p.profile.nickname.trim().slice(0, 24) : ''; setMuted(p.muted || wasMuted()); load(p.savedSnapshot); spoken = ''; if (running) render(); });
 bridge.on('set_muted', (p) => { setMuted(p.muted); spoken = ''; if (running) render(); });
 bridge.on('pause', () => { save(); hall?.pause(); synth?.cancel(); });
 bridge.on('resume', () => { if (hall && !muted) hall.play().catch(() => {}); });
@@ -1176,6 +1319,7 @@ const boot = document.getElementById('boot'), fill = boot?.querySelector('.boot-
 const pause = () => new Promise((done) => requestAnimationFrame(() => setTimeout(done, 0)));
 const progress = async (part) => { performance.mark(`boot ${part.toFixed(2)}`); if (fill) fill.style.width = `${Math.round(part * 100)}%`; await pause(); };
 async function open() {
+  if (wasMuted()) { setMuted(true); const b = document.getElementById('boot-mute'); if (b) b.textContent = '🔇'; }
   const resume = K.S.step !== 'intro';
   const first = K.S.done ? 'bedroom' : resume ? R.variant(K.S).place || R.task(K.S).place : 'corridor';
   const wall = Promise.all([first, ...({ street: ['streetside'], square: ['streetside'], corridor: ['side:corridor'] }[first] ?? [])].map(preload));

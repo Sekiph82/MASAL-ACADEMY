@@ -240,7 +240,7 @@ for (let ti = 0; ti < to; ti++) {
   await page.evaluate(() => document.querySelector('[data-ga-action="listen"]')?.click());
   const n = String(ti).padStart(2, '0');
   const first = await page.evaluate(() => structuredClone(window.__GA__.state()));
-  for (const round of (process.env.ROUND ? [Number(process.env.ROUND)] : [0, 1])) {
+  for (const round of (process.env.ROUND ? [Number(process.env.ROUND)] : [0, 1, 2])) {
     await page.evaluate(([first, round]) => window.__GA__.restore({ ...first, round, step: 'play', seq: [], held: null, n: 0, hour: 7, min: 0, msg: null, events: [] }), [first, round]);
     await page.evaluate(() => document.querySelector('[data-ga-action="listen"]')?.click());
     await report(`${n} v${round + 1}`);

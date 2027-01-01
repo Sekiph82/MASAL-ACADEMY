@@ -160,36 +160,63 @@ function football(g, r, x, y, z) {
   const mesh = put(g, new THREE.Mesh(new THREE.SphereGeometry(r, 40, 28), new THREE.MeshStandardMaterial({ map, roughness: 0.45 })), x, y, z);
   mesh.rotation.set(0.35, 0.5, 0);
 }
-// Three places the cat can hide in, each closed by the same purple cloth, so that none gives itself away.
-function hiding(g, cover, prize, lift) {
-  const found = group(g, ...prize), cat = group(found), toy = group(found);
-  const fur = 0xd9883a;
-  ball(cat, 0.15, fur, 0, 0.15, 0).scale.set(1.2, 1, 1); ball(cat, 0.12, fur, 0.14, 0.31, 0.06);
-  for (const x of [0.08, 0.2]) tube(cat, 0.001, 0.042, 0.09, fur, x, 0.44, 0.06);
-  for (const x of [0.1, 0.18]) ball(cat, 0.021, 0x14233f, x, 0.33, 0.17);
+// Three places the cat can hide in: a sun hat on a desk, a school bag under a desk, and the one box in the room.
+// The same cat's tail peeks out of each of them in turn (main.js), so it is seen to be near without giving away where.
+const FUR = 0xe08a34, STRIPE = 0xb8601c;
+export function makeCat() {
+  const cat = new THREE.Group();
+  ball(cat, 0.17, FUR, 0, 0.17, 0).scale.set(1.15, 1, 0.95);
+  ball(cat, 0.15, FUR, 0.04, 0.4, 0.06);
+  for (const x of [-0.05, 0.13]) { const ear = tube(cat, 0.001, 0.055, 0.11, FUR, x, 0.56, 0.06); ear.rotation.z = (0.04 - x) * 2.2; tube(cat, 0.001, 0.028, 0.06, 0xf2a0b0, x, 0.548, 0.1); }
+  for (const x of [-0.015, 0.095]) { ball(cat, 0.036, 0xffffff, x, 0.43, 0.185); ball(cat, 0.022, 0x14233f, x, 0.43, 0.212); }
+  ball(cat, 0.022, 0xe0567a, 0.04, 0.37, 0.205);
+  for (const s of [-1, 1]) for (const dy of [0, 0.028]) box(cat, 0.12, 0.006, 0.006, 0xffffff, 0.04 + s * 0.11, 0.34 + dy, 0.2);
+  for (const y of [0.22, 0.28]) box(cat, 0.14, 0.022, 0.02, STRIPE, -0.06, y + 0.04, 0.15);
+  for (const x of [-0.07, 0.09]) ball(cat, 0.05, 0xffe0bb, x, 0.035, 0.14).scale.set(1, 0.7, 1.2);
+  const tail = ring(cat, 0.13, 0.032, FUR, -0.24, 0.2, -0.04, Math.PI * 1.1); tail.rotation.z = 0.6;
+  return cat;
+}
+// A tail on its own: a striped, curled end that sticks out of a hiding place.
+function tailTip(parent, x, y, z, turn) {
+  const t = group(parent, x, y, z); t.rotation.z = turn; t.scale.setScalar(1.5);
+  const sway = group(t);
+  tube(sway, 0.035, 0.045, 0.22, FUR, 0, 0.11, 0); ball(sway, 0.045, FUR, -0.01, 0.23, 0); tube(sway, 0.032, 0.036, 0.1, FUR, -0.06, 0.27, 0).rotation.z = 1.0; ball(sway, 0.034, 0xfff6e0, -0.115, 0.3, 0);
+  tube(sway, 0.047, 0.047, 0.03, STRIPE, 0, 0.09, 0);
+  return t;
+}
+function hiding(g, prize, move, tail) {
+  const found = group(g, ...prize), cat = makeCat(), toy = group(found);
+  found.add(cat);
   ball(toy, 0.14, 0xe8792a, 0, 0.14, 0, 0.85); ring(toy, 0.142, 0.007, 0x2a1a12, 0, 0.14, 0);
   found.visible = false;
-  const home = cover.position.y;
-  g.userData.peek = (k, what) => { cover.position.y = home + k * lift; cover.rotation.z = k * 0.5; found.visible = Boolean(what) && k > 0.08; cat.visible = what === 'cat'; toy.visible = what === 'ball'; };
+  g.userData.tail = tail; g.userData.cat = cat;
+  g.userData.peek = (k, what) => { move(k); found.visible = Boolean(what) && k > 0.08; cat.visible = what === 'cat'; toy.visible = what === 'ball'; if (k > 0.05) tail.visible = false; };
 }
-const CLOTH = 0x8e4ec6;
 const wheel = (g, r, x, y, z) => { ring(g, r, 0.035, 0x1b1f27, x, y, z); ring(g, r * 0.3, 0.02, 0xc7ced9, x, y, z); };
 
 export const PROPS = {
   h_on: (g) => {
     table(0xc47f45, 1.0)(g);
-    const cover = group(g, 0, 0.66, 0); box(cover, 0.66, 0.46, 0.4, CLOTH, 0, 0.23, 0, 0.9);
-    hiding(g, cover, [0, 0.67, 0], 0.66);
+    // A wide straw sun hat with a red ribbon, lying on the desk.
+    const hat = group(g, 0, 0.66, 0.02);
+    tube(hat, 0.42, 0.44, 0.04, 0xf0d27a, 0, 0.02, 0, 0.9); tube(hat, 0.2, 0.26, 0.24, 0xf0d27a, 0, 0.16, 0, 0.9); ball(hat, 0.2, 0xf0d27a, 0, 0.27, 0, 0.9).scale.y = 0.45; tube(hat, 0.245, 0.262, 0.08, 0xd9483b, 0, 0.09, 0);
+    const tail = tailTip(g, 0.36, 0.68, 0.16, -1.0);
+    hiding(g, [0, 0.67, 0], (k) => { hat.position.set(-k * 0.5, 0.66 + Math.sin(k * Math.PI * 0.6) * 0.55, 0.02); hat.rotation.z = k * 0.9; }, tail);
   },
   h_under: (g) => {
     table(0xc47f45, 1.0)(g);
-    const cover = group(g, 0, 0, 0.14); box(cover, 0.66, 0.5, 0.1, CLOTH, 0, 0.27, 0.16, 0.9);
-    hiding(g, cover, [0, 0.02, 0.1], 0.72);
+    // A school bag stands under the desk.
+    const bag = group(g, 0, 0, 0.12); bag.scale.setScalar(0.8); backpack(bag, 0x3577d4, false);
+    const tail = tailTip(g, 0.24, 0.08, 0.3, -1.25);
+    hiding(g, [0, 0.01, 0.16], (k) => { bag.position.x = -k * 0.72; bag.rotation.z = Math.sin(k * Math.PI) * 0.25; }, tail);
   },
   h_in: (g) => {
-    for (const [w, d, x, z] of [[0.84, 0.05, 0, 0.27], [0.84, 0.05, 0, -0.27], [0.05, 0.56, -0.4, 0], [0.05, 0.56, 0.4, 0]]) box(g, w, 0.4, d, 0xd9a96a, x, 0.2, z);
-    const cover = group(g, 0, 0.4, 0); box(cover, 0.9, 0.1, 0.62, CLOTH, 0, 0.05, 0, 0.9);
-    hiding(g, cover, [0, 0.26, 0], 0.62);
+    // The one cardboard box: four walls, brown tape, two flaps that close it.
+    for (const [w, d, x, z] of [[0.86, 0.05, 0, 0.3], [0.86, 0.05, 0, -0.3], [0.05, 0.62, -0.41, 0], [0.05, 0.62, 0.41, 0]]) box(g, w, 0.44, d, 0xc99a5c, x, 0.22, z, 0.95);
+    box(g, 0.16, 0.44, 0.012, 0x9a6a34, 0, 0.22, 0.332);
+    const flaps = [-1, 1].map((side) => { const f = group(g, side * 0.43, 0.445, 0); box(f, 0.43, 0.035, 0.64, 0xe0b878, -side * 0.215, 0, 0, 0.95); return f; });
+    const tail = tailTip(g, -0.16, 0.44, 0.24, 0.25);
+    hiding(g, [0, 0.16, 0], (k) => { flaps[0].rotation.z = k * 2.2; flaps[1].rotation.z = -k * 2.2; }, tail);
   },
   v_bus: (g) => {
     box(g, 1.5, 0.72, 0.5, 0xffc21f, 0, 0.62, 0); box(g, 1.52, 0.09, 0.52, 0x14233f, 0, 0.47, 0);
@@ -288,7 +315,7 @@ export const PROPS = {
     g.userData.progress = (k) => { leaf.rotation.y = -1.1 * k; };
     g.userData.open = () => g.userData.progress(1);
   },
-  window: (g) => {
+  window: (g, state) => {
     face(g, drawn(0.92, 0.9, (c, W, H) => { const sky = c.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#6db8ef'); sky.addColorStop(1, '#dff1fb'); c.fillStyle = sky; c.fillRect(0, 0, W, H); c.fillStyle = '#ffd21f'; c.beginPath(); c.arc(W * 0.72, H * 0.26, W * 0.11, 0, 7); c.fill(); c.fillStyle = '#4f9b4a'; for (const [x, r] of [[0.15, 0.22], [0.42, 0.17], [0.8, 0.25]]) { c.beginPath(); c.arc(W * x, H * 0.98, W * r, Math.PI, 0); c.fill(); } }), 0, 1.02, -0.05);
     const white = 0xfff6e0; for (const y of [0.55, 1.49]) box(g, 1.02, 0.09, 0.1, white, 0, y, 0); for (const x of [-0.48, 0.48]) box(g, 0.09, 0.96, 0.1, white, x, 1.02, 0); box(g, 1.12, 0.06, 0.2, 0xc47f45, 0, 0.5, 0.05);
     const pane = group(g, -0.44, 1.02, 0.02); const glass = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.86), new THREE.MeshStandardMaterial({ color: 0xcfe8ff, transparent: true, opacity: 0.28, roughness: 0.05 })); glass.position.x = 0.44; pane.add(glass);
@@ -298,13 +325,26 @@ export const PROPS = {
     // How far it is open, from 0 to 1: the pane swings, the curtains are drawn aside and move in the air.
     g.userData.progress = (k) => { pane.rotation.y = -1.15 * k; curtains.forEach((c, i) => { c.scale.x = 1 - 0.45 * k; c.position.x = (i ? 1 : -1) * (0.6 + 0.1 * k); c.rotation.z = (i ? 1 : -1) * 0.09 * k; }); };
     g.userData.open = () => g.userData.progress(1);
+    if (state === 'open') g.userData.progress(1);
   },
   bottle: (g) => { stool(g, 0.42); tube(g, 0.13, 0.13, 0.44, 0x2f9bd6, 0, 0.64, 0, 0.15); tube(g, 0.06, 0.12, 0.1, 0x2f9bd6, 0, 0.91, 0, 0.15); tube(g, 0.07, 0.07, 0.08, 0xd9483b, 0, 0.99, 0); tube(g, 0.133, 0.133, 0.16, 0xffffff, 0, 0.62, 0); },
   red: table(0xd9483b), blue: table(0x3577d4),
   group: (g) => { tube(g, 0.72, 0.72, 0.08, 0xf2a02c, 0, 0.55, 0, 0.5); tube(g, 0.08, 0.08, 0.52, 0x58667a, 0, 0.27, 0); tube(g, 0.34, 0.34, 0.04, 0x58667a, 0, 0.02, 0); },
   single: table(0x3f9b52, 0.62),
-  n14: numberBox(14, 0x3577d4), n40: numberBox(40, 0xd9483b), n13: numberBox(13, 0x3f9b52), n50: numberBox(50, 0x8e4ec6), n15: numberBox(15, 0xf2a02c), n30: numberBox(30, 0x2f9e8f),
-  notebook: (g) => { stool(g, 0.42); const b = group(g, 0, 0.71, 0); b.rotation.x = -0.12; box(b, 0.46, 0.56, 0.07, 0x3f9b52, 0, 0, 0, 0.6); box(b, 0.42, 0.52, 0.05, 0xfff6e0, 0.035, 0, -0.012); face(b, drawn(0.34, 0.34, (c, W) => star(c, W / 2, W / 2, W * 0.46, '#ffd21f')), 0, 0.02, 0.05); for (let i = 0; i < 6; i++) ring(b, 0.03, 0.008, 0xb8c4cf, -0.23, -0.21 + i * 0.085, 0).rotation.x = Math.PI / 2; },
+  n114: numberBox(114, 0x3577d4), n140: numberBox(140, 0xd9483b), n113: numberBox(113, 0x3f9b52), n150: numberBox(150, 0x8e4ec6), n115: numberBox(115, 0xf2a02c), n130: numberBox(130, 0x2f9e8f), n312: numberBox(312, 0x3577d4), n320: numberBox(320, 0xd9483b), n302: numberBox(302, 0x3f9b52),
+  // An open notebook: two lined pages, a wire spiral down the middle, a yellow star sticker, a pencil beside it.
+  notebook: (g) => {
+    stool(g, 0.42); const b = group(g, 0, 0.7, 0); b.rotation.x = -0.2;
+    box(b, 0.72, 0.5, 0.04, 0x3f9b52, 0, 0, -0.025, 0.6);
+    face(b, drawn(0.68, 0.46, (c, W, H) => {
+      c.fillStyle = '#fffdf5'; c.fillRect(0, 0, W, H); c.strokeStyle = '#6a93c0'; c.lineWidth = 3;
+      for (let y = 0.22; y < 0.94; y += 0.13) { c.beginPath(); c.moveTo(W * 0.04, H * y); c.lineTo(W * 0.46, H * y); c.moveTo(W * 0.54, H * y); c.lineTo(W * 0.96, H * y); c.stroke(); }
+      c.fillStyle = '#14233f'; c.fillRect(W * 0.495, 0, W * 0.01, H);
+      star(c, W * 0.75, H * 0.52, H * 0.27, '#ffc400');
+    }), 0, 0, 0.002);
+    for (let i = 0; i < 7; i++) ring(b, 0.028, 0.008, 0x8a94a3, 0, -0.2 + i * 0.067, 0.012).rotation.x = Math.PI / 2;
+    const p = tube(g, 0.022, 0.022, 0.4, 0xffd21f, 0.34, 0.46, 0.18); p.rotation.z = Math.PI / 2 - 0.35;
+  },
   artcase: (g) => { stool(g, 0.42); box(g, 0.62, 0.34, 0.2, 0x8e4ec6, 0, 0.6, 0, 0.5); box(g, 0.64, 0.05, 0.22, 0x6a3796, 0, 0.66, 0); ring(g, 0.1, 0.022, 0x6a3796, 0, 0.77, 0, Math.PI); for (const [x, c] of [[-0.18, 0xd9483b], [0, 0xffd21f], [0.18, 0x3577d4]]) ball(g, 0.05, c, x, 0.55, 0.11).scale.z = 0.4; },
   lunch: (g) => { stool(g, 0.42); face(g, drawn(0.62, 0.42, (c, W, H) => { c.fillStyle = '#ffd21f'; c.beginPath(); c.roundRect(2, 2, W - 4, H - 4, 18); c.fill(); c.strokeStyle = '#14233f'; c.lineWidth = 5; c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.arc(W * 0.3, H * 0.6, H * 0.27, 0, 7); c.fill(); c.stroke(); c.lineCap = 'round'; c.beginPath(); c.moveTo(W * 0.1, H * 0.38); c.lineTo(W * 0.1, H * 0.85); c.moveTo(W * 0.5, H * 0.38); c.lineTo(W * 0.5, H * 0.85); c.stroke(); c.fillStyle = '#14233f'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `800 ${H * 0.2}px Quicksand, sans-serif`; c.fillText('LUNCH', W * 0.75, H * 0.55, W * 0.4); }), 0, 0.65, 0.02); },
   scarf: (g) => { stool(g, 0.42); box(g, 0.5, 0.1, 0.34, 0xd9483b, 0, 0.47, 0, 0.95); for (const [x, len] of [[-0.14, 0.4], [0.12, 0.32]]) { box(g, 0.19, len, 0.07, 0xd9483b, x, 0.46 - len / 2 + 0.02, 0.24, 0.95); for (let i = 0; i < 4; i++) box(g, 0.022, 0.07, 0.03, 0xa82f26, x - 0.07 + i * 0.047, 0.46 - len - 0.015, 0.24); box(g, 0.19, 0.05, 0.075, 0xffffff, x, 0.46 - len + 0.1, 0.24); } ring(g, 0.14, 0.055, 0xd9483b, 0, 0.57, -0.02).rotation.x = Math.PI / 2; },
@@ -341,7 +381,7 @@ export const PROPS = {
   ruler: (g) => { stool(g, 0.3); const r = group(g, 0, 0.55, 0); r.rotation.z = 0.5; face(r, drawn(0.86, 0.16, (c, W, H) => { c.fillStyle = '#ffe08a'; c.fillRect(0, 0, W, H); c.strokeStyle = '#14233f'; c.lineWidth = 3; c.strokeRect(1, 1, W - 2, H - 2); for (let i = 1; i < 30; i++) { c.beginPath(); c.moveTo(i * W / 30, 0); c.lineTo(i * W / 30, H * (i % 5 ? 0.28 : 0.52)); c.stroke(); } }, 384), 0, 0, 0); },
   flag: (g) => { stool(g, 0.3); tube(g, 0.02, 0.02, 0.9, 0xb8c4cf, -0.3, 0.75, 0, 0.3, 0.7); ball(g, 0.035, 0xe8b23a, -0.3, 1.21, 0, 0.3); face(g, drawn(0.6, 0.4, (c, W, H) => ICON.flag(c, W / 2, H / 2, W / 3)), 0.01, 0.98, 0); },
   mon: dayBoard('Monday'), tue: dayBoard('Tuesday'), wed: dayBoard('Wednesday'), thu: dayBoard('Thursday'), fri: dayBoard('Friday'),
-  a_library: strip('in the\nlibrary'), a_two: strip('at two\no’clock'), a_gym: strip('in the\ngym'), a_half: strip('at half\npast four'),
+  a_library: strip('in the\nlibrary'), a_two: strip('at two\no’clock'), a_gym: strip('in the\ngym'), a_half: strip('at half\npast four'), a_art: strip('in the\nart room'), a_ten: strip('at ten\no’clock'),
   slot_where: textBoard('WHERE?', '#d9f2c9', 0.34), slot_when: textBoard('WHEN?', '#ffe3b0', 0.34),
   // Three real stops on the sports field: a blanket with an open book, an easel with a picture, a stage with a microphone.
   st_read: (g) => {
@@ -378,19 +418,19 @@ export const PROPS = {
   n_shower: shower,
   n_read: (g) => { box(g, 0.7, 0.26, 0.6, 0xe0567a, 0, 0.18, 0, 0.9); box(g, 0.7, 0.62, 0.16, 0xc9486a, 0, 0.56, -0.26, 0.9); for (const x of [-0.39, 0.39]) box(g, 0.13, 0.42, 0.62, 0xc9486a, x, 0.28, 0, 0.9); for (const s of [-1, 1]) { const page = group(g, s * 0.13, 0.48, 0.1); page.rotation.z = s * 0.25; page.rotation.x = 0.7; box(page, 0.26, 0.025, 0.32, 0xfff6e0, 0, 0, 0); box(page, 0.28, 0.018, 0.34, 0x3f9b52, 0, -0.02, 0); } },
   // The things to count with: a tied bundle of ten and a single one.
-  pencil_one: (g) => { stool(g, 0.34); pencil(g, 0, 0.34); }, pencil_ten: (g) => { stool(g, 0.34); bundle(g, 0.34, 'pencil'); },
-  book_one: (g) => { stool(g, 0.34); books(g, 0, 0.34, 0, 1); }, book_ten: (g) => { stool(g, 0.34); bundle(g, 0.34, 'book'); },
+  pencil_one: (g) => { stool(g, 0.34); pencil(g, 0, 0.34); face(g, card('+1', 0.34, 0.2, '#ffd21f', 0.75), 0, 0.24, 0.32); }, pencil_ten: (g) => { stool(g, 0.34); bundle(g, 0.34, 'pencil', true); },
+  book_one: (g) => { stool(g, 0.34); books(g, 0, 0.34, 0, 1); face(g, card('+1', 0.34, 0.2, '#ffd21f', 0.75), 0, 0.24, 0.32); }, book_ten: (g) => { stool(g, 0.34); bundle(g, 0.34, 'book', true); },
   // One square back: a blue sign with the arrow turned round.
   step_back: (g) => { face(g, drawn(0.95, 0.95, (c, W) => { c.fillStyle = '#9ad1f5'; c.beginPath(); c.roundRect(4, 4, W - 8, W - 8, 40); c.fill(); c.strokeStyle = '#14233f'; c.lineWidth = 8; c.stroke(); c.lineWidth = 26; c.lineCap = 'round'; c.beginPath(); c.moveTo(W * 0.74, W * 0.72); c.quadraticCurveTo(W * 0.78, W * 0.34, W * 0.36, W * 0.36); c.stroke(); c.fillStyle = '#14233f'; c.beginPath(); c.moveTo(W * 0.16, W * 0.37); c.lineTo(W * 0.4, W * 0.2); c.lineTo(W * 0.4, W * 0.54); c.fill(); }), 0, 0.55, 0); box(g, 0.1, 0.5, 0.1, 0x8a5228, 0, 0.2, -0.08); },
   step_one: (g) => { face(g, drawn(0.95, 0.95, (c, W) => { c.fillStyle = '#ffd21f'; c.beginPath(); c.roundRect(4, 4, W - 8, W - 8, 40); c.fill(); c.strokeStyle = '#14233f'; c.lineWidth = 8; c.stroke(); c.fillStyle = '#14233f'; for (const [x, y, a] of [[0.38, 0.62, -0.15], [0.63, 0.36, 0.15]]) { c.save(); c.translate(W * x, W * y); c.rotate(a); c.beginPath(); c.ellipse(0, 0, W * 0.1, W * 0.18, 0, 0, 7); c.fill(); c.restore(); } }), 0, 0.55, 0); box(g, 0.1, 0.5, 0.1, 0x8a5228, 0, 0.2, -0.08); },
 };
 function pencil(g, x, y) { tube(g, 0.046, 0.046, 0.48, 0xffd21f, x, y + 0.24, 0); tube(g, 0.012, 0.046, 0.11, 0xe8c59a, x, y + 0.535, 0); tube(g, 0.001, 0.013, 0.035, 0x2a2a2a, x, y + 0.6, 0); tube(g, 0.048, 0.048, 0.065, 0xe0567a, x, y + 0.03, 0); }
-function bundle(g, y, unit) {
+function bundle(g, y, unit, label = false) {
   // All ten are seen: five in front, five behind them and higher, so that every point stands in a gap.
   if (unit === 'pencil') { for (let i = 0; i < 10; i++) { const back = i > 4, p = group(g, -0.23 + (i % 5) * 0.11 + (back ? 0.055 : 0), back ? 0.15 : 0, back ? -0.08 : 0.03); pencil(p, 0, y); } box(g, 0.6, 0.08, 0.2, 0xd9483b, 0, y + 0.17, 0); }
   // Ten books with a gap between them, each one a little to the side, with its white pages showing.
   else for (let i = 0; i < 10; i++) { const x = i % 2 ? 0.05 : -0.05, at = y + 0.022 + i * 0.066; box(g, 0.42, 0.044, 0.3, [0xd9483b, 0x3577d4, 0x3f9b52, 0xf2a02c, 0x8e4ec6][i % 5], x, at, 0, 0.6); box(g, 0.34, 0.024, 0.01, 0xfff6e0, x + 0.02, at, 0.152); }
-  face(g, card('10', 0.24, 0.16, '#ffffff', 0.75), 0, y - 0.09, 0.32);
+  if (label) face(g, card('+10', 0.42, 0.2, '#ffd21f', 0.75), 0, y - 0.1, 0.32); else face(g, card('10', 0.24, 0.16, '#ffffff', 0.75), 0, y - 0.09, 0.32);
 }
 // What has been counted so far, standing on the counting table.
 export function pile(g, unit, n) {
@@ -509,9 +549,18 @@ const fadeEdge = () => once('fade', 256, 4, (g) => { const f = g.createLinearGra
 const overhead = (wall) => once(wall ?? 'sky', 1024, 192, (g) => {
   if (!wall) {
     const f = g.createLinearGradient(0, 192, 0, 0); f.addColorStop(0, '#86bfe8'); f.addColorStop(1, '#5da3da'); g.fillStyle = f; g.fillRect(0, 0, 1024, 192);
-    g.fillStyle = '#ffffffd8'; for (const [x, y, r] of [[90, 120, 20], [118, 112, 28], [150, 122, 19], [420, 70, 17], [446, 62, 24], [640, 130, 22], [668, 122, 31], [702, 133, 20], [920, 80, 18], [944, 72, 26]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    let seed = 11; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 44; i++) {
+      const cx = (i * 157) % 1024 + rand() * 40, cy = 176 - (i % 5) * 36 - rand() * 14, size = 9 + rand() * 12;
+      for (let k = 0; k < 6; k++) {
+        const x = cx + (k - 2.5) * size * 0.9, y = cy - (k % 2) * size * 0.5, r = size * (0.8 + rand() * 0.6);
+        const puff = g.createRadialGradient(x, y, 1, x, y, r); puff.addColorStop(0, 'rgba(255,255,255,.75)'); puff.addColorStop(0.6, 'rgba(255,255,255,.45)'); puff.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = puff; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      }
+    }
     return;
   }
+
   g.fillStyle = wall; g.fillRect(0, 0, 1024, 192);
   // The moulding and the ceiling sit far above the painting: the room's upper edge stays out of the picture.
   g.fillStyle = '#fff6e2'; g.fillRect(0, 24, 1024, 14); g.fillStyle = '#d9b98a'; g.fillRect(0, 38, 1024, 4); g.fillRect(0, 21, 1024, 3);
@@ -532,6 +581,8 @@ export function buildPlace(name) {
     const over = houses ? 0.34 : 0.01;
     if (houses) { side.material.alphaMap = fadeEdge(); side.material.transparent = true; side.material.depthWrite = false; }
     side.position.set(x * (wide / 2 + beside.w / 2 - over), beside.bottom + beside.h / 2, WALL.z + 0.012); side.scale.x = x; g.add(side);
+    // A second stretch, for a screen that has to look from further back (a long explanation below).
+    const further = side.clone(); further.position.x += x * (beside.w - over * 2); further.position.z += 0.002; further.scale.x = -x; g.add(further);
   }
   // Above the painting, for screens that look higher: sky with clouds outdoors, a moulding and ceiling indoors.
   const open = ['street', 'field', 'square'].includes(name), wall = { corridor: '#fec572', entrance: '#fdc649', classroom: '#fbd393', canteen: '#e1aa81', club: '#c4e3ae', bedroom: '#f8aa82' }[name];

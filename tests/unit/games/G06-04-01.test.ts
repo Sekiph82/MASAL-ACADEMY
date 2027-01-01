@@ -51,7 +51,7 @@ describe('My Daily Adventure screen', () => {
   it('shows the named thing also in word-card tasks', () => {
     const says = rules.TASKS.flatMap((t: any) => t.v).filter((q: any) => q.type === 'words').map((q: any) => q.say);
     const listed = Object.keys(rules.SCENERY);
-    expect(listed).toHaveLength(6);
+    expect(listed).toHaveLength(9);
     expect(listed.filter((say) => !says.includes(say))).toEqual([]);
   });
 
@@ -64,6 +64,7 @@ describe('My Daily Adventure screen', () => {
     const main = read('day/main.js');
     expect(main).toContain('const { classic: kept, ...state } = data');
     expect(main).toContain('classic = data;');
+    expect(main).toContain("data.v === 'day7'");
   });
 });
 
@@ -75,12 +76,13 @@ describe('My Daily Adventure school day (shared kernel)', () => {
   };
   const begin = (R: any) => { const s = R.init(); R.apply(s, { id: 'start' }); return s; };
 
-  it('has twenty levels of different tasks, each with a different second version, and few pick-a-line tasks', () => {
+  it('has twenty levels of different tasks, each with three different versions, and few pick-a-line tasks', () => {
     const R = load();
-    const all = R.TASKS.flatMap((t: any) => t.v.map((q: any) => JSON.stringify([q.say, q.good, q.map, q.target, q.time])));
+    const all = R.TASKS.flatMap((t: any) => t.v.map((q: any) => q.say));
     expect(R.DAY).toHaveLength(20);
     expect(R.TASKS).toHaveLength(45);
-    expect(new Set(all).size).toBe(90);
+    expect(new Set(all).size).toBe(135);
+    expect(R.TASKS.filter((t: any) => t.v.length !== 3)).toEqual([]);
     expect(R.TASKS.flatMap((t: any) => t.v).filter((q: any) => q.type !== 'count' && q.type !== 'clock' && q.spots.length < 3)).toEqual([]);
     expect(R.TASKS.filter((t: any) => t.v[0].type === 'say')).toEqual([]);
     expect(new Set(R.TASKS.map((t: any) => t.v[0].type)).size).toBe(7);
@@ -104,19 +106,92 @@ describe('My Daily Adventure school day (shared kernel)', () => {
     for (const action of ['t-notebook', 't-maya', 't-artcase', 't-leo']) R.apply(s, { id: action });
     expect(s.seq).toEqual(['notebook']);
     expect(s.events[0].payload).toMatchObject({ correct: false, errorCode: 'E_EX_OWNER_PRONOUN' });
+    expect(s.step).toBe('wrong');
   });
 
-  it('counts a task as independent only without a mistake or a hint, then gives a new one', () => {
+  it('ends the try on a wrong answer, explains it and brings a different version', () => {
     const R = load();
     const s = begin(R);
     R.apply(s, { id: 'go' });
     R.apply(s, { id: 't-park' });
     expect(s.events[0].payload).toMatchObject({ correct: false, errorCode: 'E_EX_ROUTE_EVIDENCE' });
-    for (const action of ['t-busstop', 't-bakery', 'next']) R.apply(s, { id: action });
-    expect(R.taskId(s)).toBe('G06-04-01-L149-walk-1');
-    for (const action of R.solve(s)) { R.apply(s, { id: action }); if (s.events.some((e: any) => e.type === 'level_completed')) break; }
-    expect(s.events.find((e: any) => e.type === 'level_completed').payload).toMatchObject({ tasksTotal: 3, tasksIndependentCorrect: 1 });
-    // A first step made together and a task with a slip do not count as done alone; the third task does.
+    expect(s.step).toBe('wrong');
+    expect(s.msg).toMatch(/Park/);
+    expect(R.actions(s).map((a: any) => a.id)).toEqual(['again', 'listen']);
+    // Nothing else can be tried on the same version.
+    const before = JSON.stringify({ ...s, events: 0 });
+    R.apply(s, { id: 't-busstop' });
+    expect(JSON.stringify({ ...s, events: 0 })).toBe(before);
+    const first = R.variant(s).say;
+    R.apply(s, { id: 'again' });
+    expect(R.variant(s).say).not.toBe(first);
+    expect([s.step, s.seq, s.msg]).toEqual(['play', [], null]);
+    expect(R.helped(s)).toBe(false);
+  });
+
+  it('leaves a task only after it is done alone, twice in a row after a slip or where a touch could be lucky', () => {
+    const R = load();
+    const s = begin(R);
+    const level: any[] = [];
+    R.apply(s, { id: 'go' });
+    R.apply(s, { id: 't-park' });
+    R.apply(s, { id: 'again' });
+    let right = 0;
+    while (R.task(s).id === 'walk') {
+      const id = R.solve(structuredClone(s))[0];
+      R.apply(s, { id });
+      if (id === 'next') right += 1;
+    }
+    expect(right).toBe(2);
+    expect(s.records[0]).toMatchObject({ task: 'walk', clean: false });
+    for (let i = 0; i < 200 && !level.length; i++) { R.apply(s, { id: R.solve(structuredClone(s))[0] }); level.push(...s.events.filter((e: any) => e.type === 'level_completed')); }
+    expect(level[0].payload).toMatchObject({ tasksTotal: 3, tasksIndependentCorrect: 2 });
+    for (const t of R.TASKS) if (R.chance(t.v[0]) > 0.2) expect(R.need(t), t.id).toBeGreaterThanOrEqual(2);
+  });
+
+  it('starts no task already solved, whatever the help level or an old save', () => {
+    const R = load();
+    for (let ti = 0; ti < R.TASKS.length; ti += 1) for (let round = 0; round < 6; round += 1) for (const tries of [0, 1, 2, 3]) {
+      const s = R.init();
+      Object.assign(s, { ti, round, tries });
+      R.startTask(s);
+      if (s.step === 'demo') R.apply(s, { id: 'go' });
+      const q = R.variant(s), where = R.taskId(s);
+      expect([s.step, s.seq, s.n, s.held], where).toEqual(['play', [], 0, null]);
+      if (q.type === 'clock') expect(`${s.hour}:${String(s.min).padStart(2, '0')}`, where).not.toBe(q.time);
+      if (q.type === 'clock' || q.type === 'count' || q.type === 'multi') {
+        R.apply(s, { id: 't-ok' });
+        expect(s.step, where).toBe('wrong');
+      }
+    }
+  });
+
+  it('does not keep a clock that an earlier build had set to the answer', () => {
+    const R = load();
+    const ti = R.TASKS.findIndex((t: any) => t.id === 'start');
+    const s = R.repair({ v: 'day6', step: 'play', ti, round: 1, tries: 1, hour: 9, min: 0 });
+    expect([s.v, s.hour, s.min]).toEqual(['day7', 7, 0]);
+    R.apply(s, { id: 't-ok' });
+    expect(s.step).toBe('wrong');
+  });
+
+  it('is not finished by blind touches, and what is guessed is rarely counted as learnt', () => {
+    const R = load();
+    let seed = 1;
+    const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    let finished = 0, clean = 0, tasks = 0;
+    for (let run = 0; run < 20; run += 1) {
+      const s = R.init();
+      for (let i = 0; i < 1500 && !s.done; i += 1) {
+        const open = R.actions(s).filter((a: any) => !['listen', 'hint', 'read', 'undo'].includes(a.id));
+        R.apply(s, { id: open[Math.floor(rand() * open.length)].id });
+      }
+      finished += s.done ? 1 : 0;
+      clean += s.records.filter((r: any) => r.clean).length;
+      tasks += R.TASKS.length;
+    }
+    expect(finished).toBe(0);
+    expect(clean / tasks).toBeLessThan(0.05);
   });
 
   it('reaches the end of the school day from every look', () => {
@@ -208,7 +283,7 @@ describe('My Daily Adventure: every sentence is about what is on screen', () => 
     [/\bschool gate\b|\bdemir kapı/i, 'gate'], [/\bart room\b|\bresim oda/i, 'art'], [/\bthe library\b|\bkütüphane/i, 'library books shelf'],
     [/\bthe gym\b|\bspor salon/i, 'gym'], [/\bthe lab\b|\blaboratuvar/i, 'lab'],
     [/\bschool map\b|\bharita/i, 'map'], [/\bbell\b|\bzil/i, 'bell'], [/\bbooks?\b|\bkitap(?!lık)|\bkitab/i, 'books reading book one shelf library'],
-    [/\bdesk\b|\bsıra(nın üstü|ya git)/i, 'desk bluedesk reddesk greendesk yellowdesk single pairdesk group h_on h_under'], [/\bbox\b|\bkutu/i, 'box bin slot_where slot_when n23 n32 n13 n30 n14 n40 n15 n50 n31 n16 n60 h_in'],
+    [/\bdesk\b|\bsıra(nın üstü|ya git)/i, 'desk bluedesk reddesk greendesk yellowdesk single pairdesk group h_on h_under'], [/\bbox\b|\bkutu/i, 'box bin slot_where slot_when n114 n140 n113 n150 n115 n130 n312 n320 n302 h_in'],
     [/\bball\b|\btop(u|a|un)?\b(?!la)/i, 'ball goalball gym h_in'], [/\bchair\b|\bsandalye/i, 'chair'], [/\bdoor\b|\bkapı(yı|nın|ya)?\b/i, 'door art library gym lab gate'],
     [/\bwindow\b|\bpencere/i, 'window'], [/\bboard\b|\btahta/i, 'board'], [/\bplants?\b|\bçiçek/i, 'plants'], [/\bcar\b|\baraba/i, 'how_car v_car'],
     [/\bsponge\b|\bsünger/i, 'sponge'], [/\bruler\b|\bcetvel/i, 'ruler'], [/\bdrum\b|\bdavul/i, 'drum'], [/\bbottle\b|\bmatara|\bşişe/i, 'bottle'],
