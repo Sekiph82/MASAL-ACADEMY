@@ -672,12 +672,12 @@
         p.x += p.vx * DT; p.z += p.vz * DT;
         hold(p);
       }
-      if (w.mode === 'gol' && !w.drill) { // top fileden aşağı düşer, sonra ağır ağır dışarı yuvarlanır
+      if (w.mode === 'gol') { // top fileden aşağı düşer; maçta sonra ağır ağır dışarı yuvarlanır
         const b = w.ball, side = Math.sign(b.x) || 1;
         if (b.y > 0 || b.vy > 0) {
           b.vy -= G * DT; b.y = Math.max(0, b.y + b.vy * DT);
           if (b.y === 0) { if (b.vy < -2) { b.vy *= -0.4; w.fx.push({ k: 'bounce', x: b.x, z: b.z }); } else b.vy = 0; }
-        } else if (w.modeT < 1.2) b.vx = Math.abs(b.x) > L - 1.6 ? -side * 1.5 * Math.min(1, w.modeT) : 0;
+        } else if (!w.drill && w.modeT < 1.2) b.vx = Math.abs(b.x) > L - 1.6 ? -side * 1.5 * Math.min(1, w.modeT) : 0;
         b.x += b.vx * DT;
       }
       if (w.drill) judge(w);

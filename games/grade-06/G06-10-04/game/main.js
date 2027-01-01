@@ -690,12 +690,12 @@ import * as ERA from './era-graphics.js';
     if (Math.abs(p.fx) > 0.25) a.face = p.fx > 0 ? 1 : -1;
     const act = (n, o = {}) => ({ sheet: 'act', n, flip: a.face < 0, ...o });
     const kid = (n, o = {}) => ({ sheet: 'kid', n, flip: false, ...o });
-    if (p.act === 'joy') return act(15, { flip: false, hop: Math.abs(Math.sin(w.t * 9 + p.id)) * 0.35 });
+    if (p.act === 'joy' && !p.keeper) return act(15, { flip: false, hop: Math.abs(Math.sin(w.t * 9 + p.id)) * 0.35 });
     if (p.act === 'slide' || p.act === 'down') return act(14);
     if (p.act === 'rovasata') return act(p.t > 0.45 ? 12 : 13, { hop: Math.sin(Math.min(1, (0.7 - p.t) / 0.7) * Math.PI) * 1.1 });
     if (p.act === 'kafa') return act(9, { hop: Math.sin(Math.min(1, (0.45 - p.t) / 0.45) * Math.PI) * 0.6 });
     if (p.act === 'vole') return act(10, { hop: 0.15 });
-    if (p.act === 'kick') return { sheet: 'kid', n: p.t > 0.15 ? 5 : 6, flip: a.face < 0 };
+    if (p.act === 'kick' && !p.keeper) return { sheet: 'kid', n: p.t > 0.15 ? 5 : 6, flip: a.face < 0 };
     if (p.keeper) return keeperFrame(p, w, v, a.phase);
     if (p.act === 'pass') return act(11);
     if (p.act === 'receive') return act(8);
@@ -714,7 +714,11 @@ import * as ERA from './era-graphics.js';
   // Dalışlar derinliğe doğru boyandı (kısaltımlı): resim döndürülmez. Uzak direk = z azalan yön.
   function keeperFrame(p, w, v, phase) {
     const flip = p.x > 0, d = p.dv, age = d ? w.t - d.at : 99, beaten = p.act === 'beaten';
-    const gk = (n, mode = 'stand') => ({ sheet: 'gk', n, flip, mode });
+    // golden sonra doğrulurken ve diz üstündeyken arkasına, filedeki topa bakar
+    const back = beaten && Math.abs(w.ball.x) > L - 0.2;
+    const gk = (n, mode = 'stand') => ({ sheet: 'gk', n, flip: back && (n === 11 || n === 13) ? !flip : flip, mode });
+    // takımı gol atınca kalede eldivenleriyle zıplar
+    if (p.act === 'joy') return { ...gk(7), hop: Math.abs(Math.sin(w.t * 9 + p.id)) * 0.3 };
     if (d && (age < 1.6 || beaten)) {
       const away = d.side < 0, land = away ? 8 : 9;
       if (age < 0.08) return gk(1);
@@ -724,7 +728,7 @@ import * as ERA from './era-graphics.js';
       else { if (age < 0.9) return gk(land, 'ground'); if (age < 1.2) return gk(11, 'ground'); if (age < 1.4) return gk(12); }
     }
     if (beaten) return gk(13);
-    if (p.act === 'kick') return { sheet: 'kid', n: p.t > 0.15 ? 5 : 6, flip };
+    if (p.act === 'kick' || p.act === 'pass') return gk(12); // topu eliyle yerden yuvarlar (eldiven hiç kaybolmaz)
     if (w.ball.owner === p.id) return gk(p.met !== undefined && w.t - p.met < 0.4 && d === null && w.ball.y > 1.2 ? 7 : 6);
     if (v > 0.9) return gk(Math.floor(phase) % 2);
     return gk(0); // hazır duruş: dizler bükük, sahaya bakar
