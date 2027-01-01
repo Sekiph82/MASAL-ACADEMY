@@ -172,10 +172,12 @@
   function L06(n, phase) {
     const own = phase === 'independent';
     const at = [[[285, 160], [640, 390]], [[610, 165], [240, 405]]][(n + (own ? 1 : 0)) % 2];
-    const off = [[450, 600], [250, 598], [650, 600]][n % 3]; // beyond the sideline
+    const off = [[450, 545], [320, 545], [580, 545]][n % 3]; // beyond the sideline
     const court = {
       players: team([[250, 250], [450, 280], [650, 250]]), rivals: [], ball: null,
-      things: [{ id: 'bag', x: at[0][0], y: at[0][1] }, { id: 'water', x: at[1][0], y: at[1][1] }, { id: own ? 'bottle' : 'line', x: off[0], y: off[1] }, { id: 'teacher', x: 414, y: 16 }],
+      things: [{ id: 'bag', x: at[0][0], y: at[0][1] }, { id: 'water', x: at[1][0], y: at[1][1] }, { id: own ? 'bottle' : 'line', x: off[0], y: off[1] }, { id: 'teacher', x: 414, y: 30 }],
+      cam: { type: 'near', x: 445, y: 330, d: 24 },
+      fixed: true, // the coach stands on one sideline: this hall is never turned over
     };
     const RIGHT = { bag: 'move', water: 'close' };
     const find = (c) => {
@@ -520,7 +522,9 @@
   function L12(n) {
     const court = { players: team([[430, 280], [620, 80], [500, 120], [625, 505], [330, 380]]).map((p) => (p.id === 'p3' ? { ...p, x: 520, y: 130 } : p)), rivals: rivals([[560, 200], [540, 330], [725, 140], [722, 282], [720, 425]]), ball: 'p1' };
     const spots = [{ id: 'a', x: 575, y: 215 }, { id: 'b', x: 642, y: 240 }, { id: 'c', x: 706, y: 300 }];
-    if (n % 2) spots.reverse();
+    if (n % 2) { // the other wing: the whole zone is turned over, not only the order of the spots
+      for (const p of [...court.players, ...court.rivals, ...spots]) p.y = 560 - p.y;
+    }
     const collapse = (first) => (c) => ({
       say: first ? '12 numara topu aldı, savunma ona kapanıyor. Adım atan İKİ rakibe sırayla dokun.' : 'Bir rakip daha geldi. O kim?',
       kind: 'collapse', options: c.rivals.map((r) => `r-${r.id}`).filter((id) => !(c.tapped || []).includes(id)), good: ['r-r1', 'r-r4'].filter((id) => !(c.tapped || []).includes(id)),
@@ -1035,7 +1039,9 @@
     const play = plays(si, v)[t];
     if (!play) return '';
     const court = replay(play, []), move = play.moves[0](court), m = (p) => [p.id, Math.round(p.x), Math.round(play.mirror ? 560 - p.y : p.y), p.pose || ''].join();
-    return JSON.stringify([court.players.map(m), court.rivals.map(m), (court.things || []).map(m), (move.spots || []).map((q) => m(q)), court.ball, court.sport || '']);
+    // what is seen: where people, places and things stand, not in which order or under which id they are listed
+    const place = (p) => [Math.round(p.x), Math.round(play.mirror ? 560 - p.y : p.y), p.label || ''].join();
+    return JSON.stringify([court.players.map(m), court.rivals.map(m), (court.things || []).map(place).sort(), (move.spots || []).map(place).sort(), court.ball, court.sport || '']);
   }
   function freshV(st, si, v, t) {
     let next = v;

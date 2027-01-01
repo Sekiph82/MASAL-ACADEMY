@@ -254,7 +254,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
     const g = new THREE.Group(); g.position.set(x, 0, z); marks.add(g);
     const solid = (geo, color, px, py, pz) => add(geo, mat(color), px, py, pz, g);
     if (id === 'teacher') return; // the coach already stands there
-    g.scale.setScalar({ bag: 1.8, water: 1.4, bottle: 2.4, line: 1.4 }[id] ?? 1); // big enough to see from the coach's seat on a tablet
+    g.scale.setScalar({ bag: 2.1, water: 1.5, bottle: 3, line: 1.6 }[id] ?? 1); // big enough to see from the coach's seat on a tablet
     if (id === 'bag') { const bag = solid(new THREE.CapsuleGeometry(0.34, 0.8, 4, 14), 0x2e9e57, 0, 0.34, 0); bag.rotation.z = Math.PI / 2; solid(new THREE.TorusGeometry(0.24, 0.05, 8, 20, Math.PI), 0x14213d, 0, 0.66, 0); }
     else if (id === 'water') { for (const [px, pz, r] of [[0, 0, 0.75], [0.6, 0.25, 0.4], [-0.55, -0.2, 0.35]]) { const m = add(new THREE.CircleGeometry(r, 28), new THREE.MeshStandardMaterial({ color: 0x4fb6ff, roughness: 0.05, metalness: 0.5, transparent: true, opacity: 0.85 }), px, 0.015 + r * 0.004, pz, g); m.rotation.x = -Math.PI / 2; } }
     else if (id === 'bottle') { solid(new THREE.CylinderGeometry(0.14, 0.14, 0.62, 14), 0x35b6c9, 0, 0.31, 0); solid(new THREE.CylinderGeometry(0.07, 0.07, 0.14, 10), 0xffffff, 0, 0.69, 0); }
@@ -297,7 +297,7 @@ export function createHall(canvas, { reducedMotion = false } = {}) {
   const fromCoach = (x, z, d, pos, look) => { pos.set(x, d * 0.72, z + d * 0.7); look.set(x, 1, z - 0.6); };
   function frameCamera() {
     if (pose?.type === 'hoop') { cam.wantPos.set(attack * 9.2, 4.0, 2.3); cam.wantLook.set(attack * 12.7, 3.05, 0); return; }
-    if (pose?.type === 'near') { const w = toWorld(pose); fromCoach(w.x, w.z, pose.wide ? 16 : 11, cam.wantPos, cam.wantLook); return; }
+    if (pose?.type === 'near') { const w = toWorld(pose); fromCoach(w.x, w.z, pose.d ?? (pose.wide ? 16 : 11), cam.wantPos, cam.wantLook); return; }
     const points = [...players.values()].filter((p) => p.root.visible).map((p) => p.goal ?? p.root.position).concat(extra).map((p) => ({ x: p.x, z: p.z }));
     if (!points.length) return;
     const tall = points.flatMap((p) => [V(p.x - 0.7, 0, p.z + 0.4), V(p.x + 0.7, 0, p.z + 0.4), V(p.x, 1.6 * KID + 0.6, p.z)]);

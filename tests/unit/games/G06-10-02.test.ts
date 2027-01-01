@@ -67,7 +67,7 @@ function createSolver() {
         const side = P('p2').y < 280 ? -1 : 1;
         return pick([spots.filter((s) => Math.sign(s.y - 280) === side).reduce((a, b) => (a.h > b.h ? a : b))]);
       }
-      case 'hazard': return view.things.filter((t: any) => t.y >= 0 && t.y <= 560 && t.id !== 'teacher').map((t: any) => `h-${t.id}`);
+      case 'hazard': return view.things.filter((t: any) => t.y > 46 && t.y < 514 && t.id !== 'teacher').map((t: any) => `h-${t.id}`);
       case 'tell': return ['h-teacher'];
       case 'button': {
         if (view.focus) return [view.focus === 'bag' ? 'b-move' : 'b-close'];
@@ -387,7 +387,8 @@ describe('Basketbol Koçu', () => {
   });
 
   it('the next task never opens on the picture just played, through fifty runs of every level', () => {
-    const picture = (s: any) => { const v = R.view(s); return JSON.stringify([v.players, v.rivals, v.spots, v.things, v.ball]); };
+    // what is drawn: places of people, spots and things, whatever order or id they are listed in
+    const picture = (s: any) => { const v = R.view(s), place = (p: any) => [Math.round(p.x), Math.round(p.y), p.label || '', p.pose || ''].join(); return JSON.stringify([v.players.map(place), v.rivals.map(place), v.spots.map(place).sort(), v.things.map(place).sort(), v.ball]); };
     for (let li = 0; li < R.LEVELS.length; li += 1) {
       const s = R.init(1 + li);
       Object.assign(s, { started: true });
