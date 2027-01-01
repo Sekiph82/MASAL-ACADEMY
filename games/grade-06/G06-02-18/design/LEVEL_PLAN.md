@@ -4,7 +4,7 @@ Kazanım: **FB.6.5.1** "Isının maddeleri genleştirip büzdüğüne dair gözl
 
 Her seviye: sürüş parçası → sığınak (saat yok, kül bekler) → tahmin → gözlem → kurma → kurduğunun üstünden geçme. Yanlışın sonucu dünyada görülür, ardından tanecik açıklaması gelir: tanecikler büyümez, sayısı artmaz; aralarındaki uzaklık değişir. Yeniden kurarken koşul değişir. Sürüş becerisi ustalığı belirlemez: doğru kurulumla üç düşüşte ders sayılır.
 
-**Seviye 1–14 oynanır** (14 farklı iş; hedef 20, kalan 6 plandır). Seviye içi yeni koşullu turlar tekrar sayılır, 20’ye eklenmez. 1–7’de üç tur: 1. tur deneme kaydı ve ipucuyla, 2. tur yalnız hatırlatmayla, 3. tur tek başına; ustalık ancak 3. tur yardımsız geçilince. Yanlış cevap yardımı geri getirir. Seviye 10 ve 13 dışında her turda ikinci bir soru vardır: 2. seviyede sayılı, ötekilerde ders nesnesi olmayan yazılı yeni bir durum (köprü ek yeri, bahçe kapısı, yüzük, su şişesi, balon, elektrik teli, çit, menteşe, kavanoz kapağı, ince borulu termometre). 8. seviye baştan yardımsız ve gözlemsiz.
+**Seviye 1–20 oynanır** (20 farklı iş). Seviye içi yeni koşullu turlar tekrar sayılır, 20’ye eklenmez. 1–7’de üç tur: 1. tur deneme kaydı ve ipucuyla, 2. tur yalnız hatırlatmayla, 3. tur tek başına; ustalık ancak 3. tur yardımsız geçilince. Yanlış cevap yardımı geri getirir. Seviye 10 ve 13 dışında her turda ikinci bir soru vardır: 2. seviyede sayılı, ötekilerde ders nesnesi olmayan yazılı yeni bir durum (köprü ek yeri, bahçe kapısı, yüzük, su şişesi, balon, elektrik teli, çit, menteşe, kavanoz kapağı, ince borulu termometre). 8. seviye baştan yardımsız ve gözlemsiz.
 
 | # | Yer | Seviye | Çocuğun yaptığı | Örnek görev | Doğru ölçüt | Hata kodları | Tekrarda ne değişir | Aşama |
 |---:|---|---|---|---|---|---|---|---|
@@ -22,12 +22,12 @@ Her seviye: sürüş parçası → sığınak (saat yok, kül bekler) → tahmin
 | 12 | Krater kenarı | Krater mandalı (oynanır) | İki yuvaya birer çubuk koyar, ortak ocak sayısını seçer; iki sürgü de çentiğe gelmelidir. | Sol 2 mm, sağ 1 mm. | Alüminyum ve çelik, bir ocak (zenginleştirme: madde farkı). | E_MADDE_AYNI, E_ISI_AZ, E_ISI_COK | İki çentik değişir; yazılı yeni durum. | independent |
 | 13 | Buhar mağarası | Dirsekli boru (oynanır) | İki boruda sekiz yuvaya dokunarak düz parça, küçük (1 cm) ya da büyük (3 cm) dirsek döşer. | Üst boru 40 °C, alt boru 10 °C ısınacak. | 4 cm ve 1 cm yer veren dirsekler (zenginleştirme: genleşmeye yer payı). | E_BORU_YON, E_DUZ_BORU, E_FAZLA_DIRSEK | İki boru sıcaklığı değişir. | independent |
 | 14 | Ak orman | Termometreni yap (oynanır) | 0 ve 50 °C gözlem çizgilerine bakıp bayrağı sıvının duracağı çizgiye diker; suya koyup izler. | Kazan 30 °C olunca sıvı hangi çizgide? | 8. çizgi (0 °C 2. çizgide, her 10 °C iki çizgi). | E_SIVI_INER, E_OLCEK, E_OLCEK_KAYDI | Sıcaklık değişir; yazılı yeni durum: ince ve kalın boru. | independent |
-| 15 | Ak orman | Tramvay derzi | Kışın döşenmiş rayın yaz günündeki hâlini sürükleyip çizer. | Soğukta 3 cm olan derz. | Boşluk daralır, ray uzar. | E_DERZ_ACILIR | Yazın döşeyip kışı çizmek. | independent |
-| 16 | Ak orman | Yanlış onarım | Ustanın üç onarımından genleşmeye yer bırakmayanı bulup düzeltir. | Derzi taşla doldurulmuş köprü. | Taşı söküp boşluğu açmak. | E_HATAYI_BULAMADI | Gergin tel, dolu bidon; hata yeri değişir. | diagnostic |
-| 17 | Deniz yarı | Mile sıkışan halka | Meşaleyi halkaya ya da mile sürükler; önce hangisinin açacağını söyler. | Mile sıkışmış halka kapıyı tutuyor. | Yalnız halkayı ısıtmak: delik büyür. | E_MILI_ISITTI, E_DELIK_KUCULUR | Halka yerine yuva; soğutma spreyiyle mil. | transfer |
-| 18 | Deniz yarı | Gündüz ve gece | Hem öğleni hem geceyi karşılayan tek aralığı seçer; iki geçişte de sınanır. | +30 ve −10 °C arasında kiriş. | Öğlen kapanacak, gece açılacak pay. | E_TEK_DURUM | Sıcaklık uçları değişir. | advanced |
-| 19 | Deniz yarı | Kanıtını seç | Kurduğu rampayı kaptana savunur: üç gözlem kaydından tahminini destekleyeni iliştirir. | Rampadaki boşluğun nedeni. | Aynı maddeden, ısınmayla uzama gözlemi. | E_ALAKASIZ_KANIT | Büzülme ve sıvı için kanıt. | transfer |
-| 20 | Güverte | Son köprü | Yeni bir yapıda neyin uzayıp neyin kısalacağını tahmin edip kurar. | Akşam soğuyan iskele ve güneşte ısınan boru. | Her parçada doğru yön ve yer. | E_YON, E_SOGUMA_YON, E_SIVI_AYNI | Yapıların sırası ve koşulları değişir. | exam |
+| 15 | Ak orman | Tramvay derzi (oynanır) | İki ray ucunu parmağıyla yazın duracağı yere sürükleyip çizer. | Kışın derz 4 cm; iki 80 m ray 10 °C ısınacak. | Her uç 1 cm ilerler (zenginleştirme: boy etkisi). | E_DERZ_ACILIR, E_CIZIM_MIKTAR | Derz, ray boyları ve ısınma değişir. | independent |
+| 16 | Ak orman | Yanlış onarım (oynanır) | Altı onarımdan genleşmeye yer bırakmayanları bulup söker, gevşetir, boşaltır. | Taş dolu derz, dümdüz gergin tel, ağzına kadar dolu bidon. | Yalnız kusurlu yerlerin hepsi. | E_HATAYI_BULAMADI, E_SAGLAMA_DOKUNDU | Kusurlu yerler ve sayısı değişir. | diagnostic |
+| 17 | Deniz yarı | Sıkışanı kurtar (oynanır) | Meşaleyi ya da buz spreyini alır, halka/tapada saniye saniye basılı tutar. | Sıkışan halka 2 sn, tapa 1 sn yalnız sprey. | Dıştakini ısıtmak ya da içtekini soğutmak, gereken süre. | E_MILI_ISITTI, E_DELIK_KUCULUR, E_SURE | Halka/tapa, süre ve eldeki araç değişir. | transfer |
+| 18 | Deniz yarı | Gece ve gündüz (oynanır) | İki kirişin kayasını sürer; güneş ve ay düğmesiyle iki durumu da dener. | 80 ve 160 m kiriş, öğlen +30 °C, gece −10 °C. | Öğlenki uzama kadar aralık (3 ve 6 cm); gece boşluk levhayı aşmaz. | E_TEK_DURUM, E_PAY_FAZLA | İki sıcaklık ucu değişir. | advanced |
+| 19 | Deniz yarı | Kanıtını iliştir (oynanır) | Panodaki altı gözlem kâğıdından savunmayı destekleyen ikisini iliştirir. | “Rayın derzi yazın daralır.” | Aynı tür maddede aynı yöndeki iki gözlem. | E_ALAKASIZ_KANIT | Savunma (katı, sıvı, gaz) ve kâğıtlar değişir. | transfer |
+| 20 | Güverte | Son köprü (oynanır) | Dört parçanın her birine uzar / kısalır / aynı (sıvıda yükselir, gazda büyür) der; yardım yok. | Soğuyan kiriş, buharla ısınan boru, ısınan yakıt, buz gibi sudaki balon. | Dört parçada doğru yön. | E_SON_ISINMA, E_SON_SOGUMA, E_SIVI_AYNI | Parçaların sıcaklık yönleri değişir. | exam |
 
 MEB soruları: seviye aralarındaki durakta (ortak köprü); bu konu için soru uydurulmadı, izinli kaynak doğrulanmadan eklenmez.
 
@@ -43,9 +43,20 @@ MEB soruları: seviye aralarındaki durakta (ortak köprü); bu konu için soru 
 - 13: tek boru yerine iki boru (tahmin tur başına %2’nin altında).
 - 10, 12, 13 zenginleştirmedir: `masal.json`’da `enrichment: true`, `masteryCounted: false`. Genleşme katsayısı sayısı yoktur.
 
-## Yeni iniş parçaları (seviye 9–14)
+## Yeni iniş parçaları (seviye 9–20)
+
+15 tramvay yolu (yarıklar üstünde yalnız ray) · 16 onarım yolu (devrilen ağaçlar) · 17 deniz yarı (dalgalar yolu süpürür) · 18 fener yolu (dalga, halat, yarık) · 19 kaptan yolu (sık dalga, yandan kül) · 20 güverte (lav salı, dalga, ray, yarık bir arada).
 
 Boş köy (ev sıraları, çatı rayları, düşmüş kirişler) · köy boğazı (yol boşluğa açılır, yalnız ray ya da sıçrama) · atölye sırtı (soldan kül) · krater kenarı (lav gölü, yalnız kaya salları güvenli) · buhar mağarası (karanlık, alçak boru ve yarık) · ak orman (beyaz gövdeler, yola devrilen ağaçlar).
+
+## Plandan sapmalar (seviye 15–20)
+
+- 16: “üç onarımdan birini seç” istenmedi; altı yerin her biri ayrı karar (tahmin 1/63).
+- 17: 3. seviyeden (araç taşıma) ayrılsın diye basılı tutma süresi eklendi.
+- 18: tek kiriş 1/11 tahmin verirdi; iki kiriş (1/121) ve iki deneme düğmesi.
+- 19: tek kayıt yerine iki kâğıt (1/15; ustalık üç turda %0,1 altı). Tur başına %5 hedefinin üstünde kalır.
+- 20: kurma yerine yön belirtme (1/81): sınav ölçtüğü şey tahmindir.
+- 15 ve 18 boy etkisi içerir: zenginleştirme.
 
 ## Ortak ekranlar (seviye 9–20 de bunları kullanır)
 

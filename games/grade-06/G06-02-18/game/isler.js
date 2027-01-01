@@ -248,6 +248,98 @@
       fault: () => 'kazan',
       ask: { n: 3, variants: 3, keys: [1, 0, 2], code: 'E_OLCEK' },
     },
+    { // 15 — tramvay derzi: kışın bırakılan derzin yazdaki hâlini iki ucu sürükleyerek çiz
+      id: 'derz', phase: 'independent', course: 'tramvay', enrich: true,
+      errors: ['E_DERZ_ACILIR', 'E_CIZIM_MIKTAR'],
+      // g: kışın derz (cm); len: sol ve sağ rayın boyu (m). Her 80 m, 10 °C ısınınca 1 cm uzar.
+      conds: [[4, [80, 80], 10], [6, [80, 160], 10], [6, [80, 80], 20], [8, [160, 80], 20], [5, [40, 80], 20], [7, [80, 160], 20]].map(([g, len, dT]) => ({ g, len, dT })),
+      // v: [sol ucun ilerlediği cm + 4, sağ ucun + 4], taban 16.
+      type: 'ciz', max: 255, lo: -3, hi: 5, start: () => pack([4, 4], 16),
+      right: (c) => pack(c.len.map((m) => (m / 80) * (c.dT / 10) + 4), 16),
+      judge(c, v) { const d = digits(v, 16, 2).map((x) => x - 4); if (d.some((x) => x < 0)) return 'E_DERZ_ACILIR'; return v === this.right(c) ? null : 'E_CIZIM_MIKTAR'; },
+      ready: (v) => digits(v, 16, 2).every((x) => x !== 4),
+      fault: () => 'cikinti',
+    },
+    { // 16 — yanlış onarım: altı yerden genleşmeye yer bırakmayanları bul ve boşalt
+      id: 'onar', phase: 'diagnostic', course: 'onarim',
+      errors: ['E_HATAYI_BULAMADI', 'E_SAGLAMA_DOKUNDU'],
+      // 0, 1 yol derzi; 2, 3 tel; 4, 5 bidon.
+      conds: [[0, 2], [1, 5], [3, 4], [0, 5], [1, 2, 4], [3]].map((bad) => ({ bad })),
+      type: 'onar', max: 63, start: () => 0,
+      right: (c) => c.bad.reduce((a, i) => a | (1 << i), 0),
+      judge(c, v) { const want = this.right(c); return v === want ? null : want & ~v ? 'E_HATAYI_BULAMADI' : 'E_SAGLAMA_DOKUNDU'; },
+      ready: (v) => v > 0,
+      fault: () => 'cokme',
+    },
+    { // 17 — sıkışan halka ve tapa: meşaleyi ya da buz spreyini doğru parçada yeterince tut
+      id: 'mesale', phase: 'transfer', course: 'yar',
+      errors: ['E_MILI_ISITTI', 'E_DELIK_KUCULUR', 'E_SURE'],
+      // need: kurtulması için gereken saniye; only: eldeki tek araç (0 meşale, 1 sprey).
+      conds: [
+        [{ kind: 'ring', need: 2 }, { kind: 'plug', need: 1, only: 1 }], [{ kind: 'plug', need: 3 }, { kind: 'ring', need: 1, only: 0 }],
+        [{ kind: 'ring', need: 1, only: 1 }, { kind: 'plug', need: 2, only: 0 }], [{ kind: 'ring', need: 3, only: 0 }, { kind: 'ring', need: 2, only: 1 }],
+        [{ kind: 'plug', need: 2, only: 1 }, { kind: 'plug', need: 3, only: 0 }],
+      ].map((items) => ({ items })),
+      // v: iki parça; her biri 0 (dokunulmadı) ya da 1 + hedef*6 + araç*3 + (saniye-1). hedef: 0 dıştaki, 1 içteki.
+      type: 'mesale', max: 168, start: () => 0,
+      good(c, o) { if (!o) return false; const x = o - 1, target = Math.floor(x / 6), tool = Math.floor(x / 3) % 2; return target === tool && (c.only === undefined || tool === c.only) && (x % 3) + 1 === c.need; },
+      right: (c) => pack(c.items.map((x) => { const k = x.only ?? 0; return 1 + k * 6 + k * 3 + x.need - 1; }), 13),
+      judge(c, v) {
+        const d = digits(v, 13, 2), i = d.findIndex((o, k) => !this.good(c.items[k], o));
+        if (i < 0) return null;
+        const x = d[i] - 1, target = Math.floor(x / 6), tool = Math.floor(x / 3) % 2;
+        return target === 1 && tool === 0 ? 'E_MILI_ISITTI' : target === 0 && tool === 1 ? 'E_DELIK_KUCULUR' : 'E_SURE';
+      },
+      ready: (v) => digits(v, 13, 2).every((x) => x > 0),
+      fault: () => 'kapi',
+    },
+    { // 18 — gece ve gündüz: iki kirişe de öğle ve gece için tek aralık bırak
+      id: 'tek', phase: 'advanced', course: 'fener', enrich: true,
+      errors: ['E_TEK_DURUM', 'E_PAY_FAZLA'],
+      // up: öğlen ısınma, down: gece soğuma (°C). 80 m kiriş her 10 °C’de 1 cm değişir; 160 m iki katı.
+      conds: [[30, 10], [20, 20], [40, 10], [20, 30], [50, 20], [10, 40]].map(([up, down]) => ({ up, down })),
+      type: 'tek', max: 143, hi: 11, start: () => 0,
+      right: (c) => pack([c.up / 10, (2 * c.up) / 10], 12),
+      judge(c, v) { const d = digits(v, 12, 2), want = digits(this.right(c), 12, 2); return v === this.right(c) ? null : d.some((x, i) => x < want[i]) ? 'E_TEK_DURUM' : 'E_PAY_FAZLA'; },
+      ready: (v) => digits(v, 12, 2).every((x) => x > 0),
+      fault: (c, v) => (digits(v, 12, 2).some((x, i) => x < ((i + 1) * c.up) / 10) ? 'cikinti' : 'delik'),
+    },
+    { // 19 — kanıtını seç: altı gözlem kaydından savunmayı destekleyen ikisini iliştir
+      id: 'kanit', phase: 'transfer', course: 'kaptan',
+      errors: ['E_ALAKASIZ_KANIT'],
+      conds: [
+        { claim: 'derz', cards: ['boya', 'rayYaz', 'balonBuz', 'uzun', 'demirBuz', 'agirlik'], right: [1, 3] },
+        { claim: 'bidon', cards: ['benzinGunes', 'tasSert', 'rayYaz', 'suSise', 'renk', 'balonBuz'], right: [0, 3] },
+        { claim: 'balon', cards: ['uzun', 'balonBuz', 'benzinGunes', 'siseBalon', 'boya', 'demirBuz'], right: [1, 3] },
+        { claim: 'tel', cards: ['telKis', 'agirlik', 'suSise', 'tasSert', 'demirBuz', 'renk'], right: [0, 4] },
+        { claim: 'termo', cards: ['renk', 'demirBuz', 'suSise', 'balonBuz', 'uzun', 'benzinGunes'], right: [2, 5] },
+        { claim: 'kapak', cards: ['kapakSu', 'boya', 'siseBalon', 'rayYaz', 'tasSert', 'agirlik'], right: [0, 3] },
+      ],
+      type: 'kanit', max: 63, start: () => 0,
+      right: (c) => c.right.reduce((a, i) => a | (1 << i), 0),
+      judge(c, v) { return v === this.right(c) ? null : 'E_ALAKASIZ_KANIT'; },
+      ready: (v) => digits(v, 2, 6).reduce((a, b) => a + b, 0) === 2,
+      fault: () => 'cokme',
+    },
+    { // 20 — son köprü (sınav): dört parçanın ucu uzar mı, kısalır mı, aynı mı kalır
+      id: 'son', phase: 'exam', course: 'guverte',
+      errors: ['E_SON_ISINMA', 'E_SON_SOGUMA', 'E_SIVI_AYNI'],
+      conds: [
+        [['beam', -1], ['pipe', 1], ['drum', 1], ['balloon', -1]], [['beam', 1], ['pipe', -1], ['drum', -1], ['balloon', 1]],
+        [['beam', -1], ['pipe', 0], ['drum', 1], ['balloon', 1]], [['beam', 1], ['pipe', 1], ['drum', -1], ['balloon', 0]],
+        [['beam', 0], ['pipe', -1], ['drum', 1], ['balloon', -1]], [['beam', -1], ['pipe', 1], ['drum', 0], ['balloon', 1]],
+      ].map((p) => ({ parts: p.map(([kind, t]) => ({ kind, t })) })),
+      // v: dört parça, taban 4: 0 seçilmedi, 1 uzar/yükselir/büyür, 2 kısalır/alçalır/küçülür, 3 aynı kalır.
+      type: 'son', max: 255, start: () => 0,
+      right: (c) => pack(c.parts.map((x) => (x.t > 0 ? 1 : x.t < 0 ? 2 : 3)), 4),
+      judge(c, v) {
+        const d = digits(v, 4, 4), want = digits(this.right(c), 4, 4), i = d.findIndex((x, k) => x !== want[k]);
+        if (i < 0) return null;
+        return c.parts[i].kind === 'drum' && d[i] === 3 ? 'E_SIVI_AYNI' : c.parts[i].t < 0 ? 'E_SON_SOGUMA' : 'E_SON_ISINMA';
+      },
+      ready: (v) => digits(v, 4, 4).every((x) => x > 0),
+      fault: () => 'buhar',
+    },
   ];
   window.ISLER = { JOBS, digits, pack };
 })();

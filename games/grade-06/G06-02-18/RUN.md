@@ -10,3 +10,7 @@ Yapım notları: Prompt and build notes by wood (@woodxbt).
 30 tekniğin kullanıldı / N/A listesi: `design/ERA_GRAFIK.md`.
 
 Yazılımla çizimde (ekran kartı yok; yalnız otomatik denetim) çözünürlük, gölge ve ayna kapanır, sahne seyrek çizilir.
+
+## Seviye 15–20 (2027-01-01)
+
+Tezgâhlar `game/tezgah3.js`, yerler `game/set.js`, iniş parçaları `game/dunya.js` (dalga: `C.waves`, kural devrilen ağaçla aynı). Kayıt sürümü 6. Kalan planlar `design/KALAN_LEVELLER.md`.

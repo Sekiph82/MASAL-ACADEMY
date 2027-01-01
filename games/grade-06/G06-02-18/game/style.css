@@ -149,3 +149,10 @@ button.mark.tick2.rows{height:56px;min-height:56px;width:66px;min-width:66px}
 .lens{position:fixed;box-sizing:border-box;border:4px solid #d9a54a;border-radius:12px;box-shadow:0 0 0 2px #140c18,0 6px 18px #0008;pointer-events:none;z-index:1}
 .lens[hidden]{display:none}
 .lens span{position:absolute;left:6px;top:4px;padding:1px 8px;border-radius:8px;background:#140c18cc;color:#ffe2a0;font-weight:700;font-size:15px}
+button.mark.card { width: min(218px, 25vh); min-width: 0; height: min(158px, 17.5vh); padding: 4px 8px; font-size: clamp(12px, 1.9vh, 16px); line-height: 1.25; white-space: normal; background: #f6ecd2; color: #221a14; border: 3px solid #8a6a44; }
+button.mark.card.on { background: #ffd34a; border-color: #a85a10; }
+button.mark.card:disabled { opacity: 0.75; }
+
+.tag.paper { white-space: pre-line; width: min(190px, 23vh); text-align: center; background: #f6ecd2; color: #221a14; line-height: 1.2; border: 4px solid #8a6a44; }
+.tag.paper.good { border-color: #1e9e5a; }
+.tag.paper.bad { border-color: #d2362a; }

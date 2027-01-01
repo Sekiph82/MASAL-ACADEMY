@@ -121,6 +121,48 @@
       rocks: rocks([[44, 3, 1.2], [78, -6, 1.4], [114, -5, 1.3], [210, -7, 1.5], [266, 5, 1.3], [340, -2, 1.2]]),
       ramps: [], bombs: [],
     },
+    // 15: tramvay yolu — yarıkların üstünden yalnız raylar geçer.
+    tramvay: {
+      id: 'tramvay', len: 360, shelter: 150, theme: 'orman',
+      bridge: null, deck: null, lava: [], rails: [{ s0: 44, s1: 92, x: -3 }, { s0: 62, s1: 112, x: 3 }, { s0: 212, s1: 262, x: 0 }, { s0: 282, s1: 326, x: -3 }],
+      rocks: rocks([[36, 4, 1.2], [120, -4, 1.4], [202, 5, 1.3], [334, 3, 1.2]]),
+      ramps: [], bombs: [], low: [132, 270], holes: [[70, 82], [232, 246], [300, 313]],
+    },
+    // 16: onarım yolu — devrilen ağaçlar ve yarım döşemeler art arda.
+    onarim: {
+      id: 'onarim', len: 350, shelter: 150, theme: 'orman',
+      bridge: null, deck: null, lava: [[208, 244, 7, 4]], rails: [{ s0: 254, s1: 286, x: -2 }],
+      trees: [58, 104, 196, 300], rocks: rocks([[42, -4, 1.3], [84, 5, 1.4], [120, 5, 1.2], [226, -5, 1.4], [322, 2, 1.3]]),
+      ramps: [], bombs: [], low: [146], holes: [[264, 269]],
+    },
+    // 17: deniz yarı — dalgalar yolu süpürür; üstünden zıplanır.
+    yar: {
+      id: 'yar', len: 350, shelter: 150, theme: 'deniz', narrow: 10,
+      bridge: null, deck: null, lava: [], rails: [{ s0: 112, s1: 138, x: -3 }], sides: [{ s0: 214, s1: 262, dir: -1 }],
+      waves: [56, 92, 200, 248, 288, 322], rocks: rocks([[40, 4, 1.2], [74, -4, 1.3], [124, 3, 1.4], [270, -3, 1.2]]),
+      ramps: [], bombs: [], holes: [[300, 306]],
+    },
+    // 18: fener yolu — gece sisinde alçak halatlar, yarıklar ve dalgalar.
+    fener: {
+      id: 'fener', len: 350, shelter: 150, theme: 'deniz', narrow: 10,
+      bridge: null, deck: null, lava: [], rails: [{ s0: 212, s1: 248, x: 3 }], low: [60, 262],
+      waves: [110, 302], rocks: rocks([[46, -3, 1.3], [124, 4, 1.2], [208, -4, 1.4], [318, 3, 1.3]]),
+      ramps: [{ s: 176, x: 0, len: 6, h: 1.4, hw: 3 }], bombs: [], holes: [[78, 84], [228, 240], [282, 288]],
+    },
+    // 19: kaptan yolu — dalgalar sıklaşır, kül yandan bastırır.
+    kaptan: {
+      id: 'kaptan', len: 360, shelter: 150, theme: 'deniz', narrow: 10,
+      bridge: null, deck: null, lava: [], rails: [{ s0: 98, s1: 126, x: 2 }, { s0: 258, s1: 288, x: -3 }], sides: [{ s0: 42, s1: 96, dir: 1 }, { s0: 300, s1: 340, dir: -1 }],
+      waves: [70, 136, 206, 238, 310], rocks: rocks([[40, -4, 1.2], [108, -3, 1.4], [214, 4, 1.3], [332, 3, 1.2]]),
+      ramps: [], bombs: [{ s: 176, x: 2 }], holes: [[272, 278]],
+    },
+    // 20: gemiye son iniş — her tehlike bir arada.
+    guverte: {
+      id: 'guverte', len: 380, shelter: 150, theme: 'deniz', narrow: 10,
+      bridge: null, deck: null, lava: [[102, 130, 0, 18]], rafts: [[108, -2, 4.5], [120, 3, 4.5]].map(([s, x, r]) => ({ s, x, r })),
+      ramps: [{ s: 101, x: -2, len: 7, h: 1.6, hw: 4 }], rails: [{ s0: 228, s1: 262, x: -2 }], low: [82], holes: [[240, 250], [332, 338]],
+      waves: [56, 210, 280, 356], rocks: rocks([[40, 4, 1.3], [142, -3, 1.2], [318, -4, 1.4]]), bombs: [{ s: 180, x: 3 }],
+    },
     // İlk inişten önceki alıştırma yamacı: düz, engelsiz; hareket engellerini sürüş kendisi koyar.
     okul: { id: 'okul', straight: true, len: 3000, shelter: null, bridge: null, deck: null, lava: [], rails: [], rocks: [], ramps: [], bombs: [] },
     serbest: {

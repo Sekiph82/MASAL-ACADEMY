@@ -23,9 +23,9 @@ const buildRight = (H: any) => { predict(H); for (let i = 0; i < 90 && H.S.scree
 const build = (H: any, cm: number) => { predict(H); setGap(H, cm); H.api.step('yola-cik'); if (H.S.step === 'sor') H.api.step(R.solve(H.S)); };
 /** Sürüş bitene kadar (düşüş ya da karşıya geçiş). */
 const rideOut = (H: any) => { for (let i = 0; i < 1500 && H.S.screen === 'ride'; i++) H.api.step(R.bot(H.S)); return H.S.screen; };
-const NOS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+const NOS = Array.from({ length: 20 }, (_, i) => i + 1);
 /** Yardımlı seviyeler (8. seviye sınavdır). */
-const TAUGHT = NOS.filter((n) => n !== 8);
+const TAUGHT = NOS.filter((n) => n !== 8 && n <= 14);
 const manifest = JSON.parse(readFileSync(join(gamesDir, 'G06-02-18', 'masal.json'), 'utf8'));
 const texts = JSON.parse(readFileSync(join(dir, 'i18n', 'tr.json'), 'utf8'));
 
@@ -59,6 +59,22 @@ const truth: Record<string, (c: any, v: number) => boolean> = {
   boru: (c, v) => { const d = ISLER.digits(v, 3, 8); return [0, 4].every((o, r) => d.slice(o, o + 4).reduce((a: number, p: number) => a + [0, 1, 3][p], 0) * 10 === c.dT[r]); },
   // 0 °C 2. çizgi, 50 °C 12. çizgi: aradaki her derece eşit yükseltir.
   termo: (c, v) => v === 2 + (c.T * (12 - 2)) / 50,
+  // Her ray kendi boyu kadar uzar (80 m, 10 °C: 1 cm); uçlar o kadar ileri çizilir.
+  derz: (c, v) => ISLER.digits(v, 16, 2).every((x: number, i: number) => (x - 4) * 800 === c.len[i] * c.dT),
+  // Genleşmeye yer bırakmayan yerlerin hepsi onarılır, sağlam yere dokunulmaz.
+  onar: (c, v) => ISLER.digits(v, 2, 6).every((x: number, i: number) => !!x === c.bad.includes(i)),
+  // Dıştaki ısıtılır (büyür) ya da içteki soğutulur (küçülür); gereken saniye kadar.
+  mesale: (c, v) => ISLER.digits(v, 13, 2).every((o: number, i: number) => { if (!o) return false; const x = o - 1, outer = x < 6, torch = Math.floor(x / 3) % 2 === 0, it = c.items[i]; return outer === torch && (it.only === undefined || it.only === (torch ? 0 : 1)) && (x % 3) + 1 === it.need; }),
+  // Aralık öğlenki uzama kadardır: azı sıkışır, fazlası gece levhayı aşar.
+  tek: (c, v) => ISLER.digits(v, 12, 2).every((g: number, i: number) => g * 10 >= (i + 1) * c.up && g * 10 + (i + 1) * c.down <= (i + 1) * (c.up + c.down)),
+  // Kanıt kartları: savunmadaki maddede aynı yöndeki değişimi gösterenler.
+  kanit: (c, v) => {
+    const proof: any = { derz: ['uzun', 'rayYaz'], bidon: ['benzinGunes', 'suSise'], balon: ['balonBuz', 'siseBalon'], tel: ['telKis', 'demirBuz'], termo: ['suSise', 'benzinGunes'], kapak: ['kapakSu', 'rayYaz'] };
+    const picked = ISLER.digits(v, 2, 6).flatMap((x: number, i: number) => (x ? [c.cards[i]] : []));
+    return picked.length === 2 && picked.every((p: string) => proof[c.claim].includes(p));
+  },
+  // Isınan uzar (1), soğuyan kısalır (2), sıcaklığı değişmeyen aynı kalır (3).
+  son: (c, v) => ISLER.digits(v, 4, 4).every((d: number, i: number) => d === (c.parts[i].t === 1 ? 1 : c.parts[i].t === -1 ? 2 : 3)),
   liman: (c, v) => { const [cover, fill, air] = ISLER.digits(v, 32, 3); return cover * 10 === c.t[0] && 176 + 2 * fill - (2 * c.t[1]) / 10 === 186 && 70 + air - c.t[2] / 10 === 90 && 176 + 2 * fill <= 196; },
 };
 const values = (job: any): number[] => {
@@ -66,7 +82,7 @@ const values = (job: any): number[] => {
   if (job.type === 'pick') return [0, 1, 2];
   if (job.type === 'order') return [1, 2, 3].flatMap((a) => [1, 2, 3].flatMap((b) => [1, 2, 3].map((c) => ISLER.pack([a, b, c], 4)))).filter((v) => new Set(ISLER.digits(v, 4, 3)).size === 3);
   if (job.type === 'sec') return Array.from({ length: 25 }, (_, i) => i);
-  if (['nokta', 'esle', 'istasyon', 'ocak', 'boru'].includes(job.type)) return Array.from({ length: job.max + 1 }, (_, i) => i);
+  if (['nokta', 'esle', 'istasyon', 'ocak', 'boru', 'ciz', 'onar', 'mesale', 'tek', 'kanit', 'son'].includes(job.type)) return Array.from({ length: job.max + 1 }, (_, i) => i);
   const [a, b, c] = job.limits.map(([lo, hi]: number[]) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i));
   return a.flatMap((x: number) => b.flatMap((y: number) => c.map((z: number) => ISLER.pack([x, y, z], 32))));
 };
@@ -141,8 +157,8 @@ describe('G06-02-18 seviyeler', () => {
     for (const job of ISLER.JOBS) for (const c of job.conds) {
       const right = values(job).filter((v) => job.judge(c, v) === null);
       // İki parçalı işlerde her parça için iki doğru yol vardır (ısıtmak ya da soğutmak); öbür işlerde tek cevap.
-      if (job.type === 'boru') expect(right.length).toBeGreaterThan(0); else expect([job.id, right.length]).toEqual([job.id, job.type === 'sec' ? (c.only === undefined ? 4 : 1) : 1]); expect(right).toContain(job.right(c));
-      for (const v of values(job)) expect(truth[job.id](c, v)).toBe(job.judge(c, v) === null);
+      if (job.type === 'boru') expect(right.length).toBeGreaterThan(0); else expect([job.id, right.length]).toEqual([job.id, job.type === 'sec' ? (c.only === undefined ? 4 : 1) : job.type === 'mesale' ? c.items.reduce((a: number, x: any) => a * (x.only === undefined ? 2 : 1), 1) : 1]); expect(right).toContain(job.right(c));
+      for (const v of values(job)) expect([job.id, v, truth[job.id](c, v)]).toEqual([job.id, v, job.judge(c, v) === null]);
       for (const v of values(job)) { const code = job.judge(c, v); if (code) expect(job.errors).toContain(code); }
     }
   });
@@ -175,11 +191,11 @@ describe('G06-02-18 seviyeler', () => {
     for (const no of NOS) {
       const H = atShelter(no); predict(H);
       const job = R.job(H.S), c = R.cond(H.S);
-      H.S.gap = values(job).find((v) => job.ready(v) && job.judge(c, v) !== null)!; H.S.set = 7; H.api.step('yola-cik');
+      H.S.gap = values(job).find((v) => job.ready(v) && job.judge(c, v) !== null)!; H.S.set = 7; H.S.tried = 3; H.api.step('yola-cik');
       if (H.S.step === 'sor') H.api.step(`sor-${[...Array(job.ask.n).keys()].find((i) => R.askText(H.S, i) === R.askRight(H.S))}`);
       expect([job.id, H.S.screen]).toEqual([job.id, 'ride']);
       expect([job.id, rideOut(H)]).toEqual([job.id, 'crash']); expect(texts[`why.${H.S.why}`] ?? texts[`why.${H.S.why}.which`]).toBeTruthy(); H.api.step('devam');
-      expect(H.S.screen).toBe('shelter'); expect(R.cond(H.S)).not.toEqual(c); expect(R.help(H.S) > 0).toBe(no !== 8); expect(H.S.done[no - 1]).toBe(false);
+      expect([job.id, H.S.screen]).toEqual([job.id, 'shelter']); expect([job.id, JSON.stringify(R.cond(H.S)) !== JSON.stringify(c)]).toEqual([job.id, true]); expect([job.id, R.help(H.S) > 0]).toEqual([job.id, job.phase !== 'exam']); expect(H.S.done[no - 1]).toBe(false);
     }
   });
   it('her turda "neden" sorusu sorulur; yanlış yanıt tur saydırmaz', () => {
@@ -242,7 +258,8 @@ describe('G06-02-18 öğretim', () => {
   it('hata kodları manifestle aynı ve her seviyede tahmin hatası ayrı kodlanır', () => {
     expect(manifest.levels.map((l: any) => l.errorCodes)).toEqual(R.LEVELS.map((l: any) => l.errors));
     expect(manifest.errorToLevel).toEqual(R.ERROR_TO_LEVEL);
-    expect(Object.keys(R.ERROR_TO_LEVEL)).toHaveLength(ISLER.JOBS.length * 3);
+    // Her hata kodu tek seviyeye aittir.
+    expect(Object.keys(R.ERROR_TO_LEVEL)).toHaveLength(ISLER.JOBS.reduce((a: number, j: any) => a + j.errors.length, 0));
     for (const no of TAUGHT) {
       const H = atShelter(no); const miss = R.job(H.S).predict === 'uzar' ? 'kisalir' : 'uzar';
       H.api.step(`tahmin-${miss}`);
@@ -251,7 +268,7 @@ describe('G06-02-18 öğretim', () => {
   });
   it('her işin metinleri tamdır', () => {
     for (const job of ISLER.JOBS) {
-      const keys = ['name', 'title', ...(job.id === 'halka' ? ['task10', 'task01', 'task11', 'task00'] : job.id === 'liman' ? ['at0', 'at1', 'at2'] : job.id === 'balon' ? ['task_hot', 'task_cold', 'task_same'] : job.id === 'kablo' ? ['task_azalan', 'task_artan'] : ['task']), ...(job.phase === 'exam' ? [] : ['hint']), 'help', 'go', 'goal', 'done', 'pass', 'passTitle'];
+      const keys = ['name', 'title', ...(job.id === 'halka' ? ['task10', 'task01', 'task11', 'task00'] : job.id === 'liman' ? ['at0', 'at1', 'at2'] : job.id === 'balon' ? ['task_hot', 'task_cold', 'task_same'] : job.id === 'kablo' ? ['task_azalan', 'task_artan'] : job.id === 'kanit' ? job.conds.map((c: any) => `task_${c.claim}`) : ['task']), ...(job.phase === 'exam' ? [] : ['hint']), 'help', 'go', 'goal', 'done', 'pass', 'passTitle'];
       if (job.observe) keys.push('intro', 'predict', 'opt.uzar', 'opt.kisalir', 'opt.ayni', 'test', 'heat', 'obs10', 'obs20');
       if (job.inRide) keys.push('ride');
       if (job.ask) keys.push(job.ask.variants ? 'ask0' : 'ask');

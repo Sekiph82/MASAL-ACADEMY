@@ -12,7 +12,7 @@
       c: courseId, t: 0, s, x, y: D().surface(C, x, s), v: opts.v || 16, head: 0, steer: 0, crouch: 0, vy: 0, air: false,
       airT: 0, spin: 0, flip: 0, takeVy: -0.36 * (opts.v || 16), grab: 0, grabbed: false, jumpBuf: 0, coyote: 0, hold: 0, heat: opts.heat || 0, burn: 0, boost: 0,
       wobble: 0, rail: -1, railT: 0, ash: s - (opts.gap ?? 32), ashT: 0, inAsh: 0, escaped: 0, mult: 1, score: 0, near: [], bombs: C.bombs.map((b) => ({ s: b.s, x: b.x, t: -1, done: false })),
-      trees: (C.trees || []).map((at) => ({ s: at, t: -1, fall: 0 })), coach: opts.coach ? { i: 0, at: s + 55, miss: 0 } : null, ease: !!opts.ease, bridge: opts.bridge || null, built: !!opts.built, cheered: false, fault: opts.fault || null, ventT: 0, dry: false, sideT: 0, crash: null, end: false, ev: [], jumpHeld: false, onLava: 0,
+      trees: (C.waves || C.trees || []).map((at) => ({ s: at, t: -1, fall: 0 })), coach: opts.coach ? { i: 0, at: s + 55, miss: 0 } : null, ease: !!opts.ease, bridge: opts.bridge || null, built: !!opts.built, cheered: false, fault: opts.fault || null, ventT: 0, dry: false, sideT: 0, crash: null, end: false, ev: [], jumpHeld: false, onLava: 0,
     };
   }
   const note = (w, e) => { w.ev.push(e); if (w.ev.length > 12) w.ev.shift(); };
@@ -130,10 +130,10 @@
     if (!w.air && w.rail < 0 && D().holeAt(C, w.s)) crash(w, w.dry ? w.fault : 'yarik');
     // Devrilen ağaç: yaklaşınca çatırdar, yola uzanır; üstünden zıplanır.
     for (const tr of w.trees) {
-      if (tr.t < 0 && tr.s - w.s < w.v * 2 && tr.s > w.s) { tr.t = 1.2; note(w, { k: 'treeWarn' }); }
-      if (tr.t > 0) { tr.t = Math.max(0, tr.t - DT); if (tr.t === 0) note(w, { k: 'treeDown', s: tr.s }); }
+      if (tr.t < 0 && tr.s - w.s < w.v * 2 && tr.s > w.s) { tr.t = 1.2; note(w, { k: C.waves ? 'waveWarn' : 'treeWarn' }); }
+      if (tr.t > 0) { tr.t = Math.max(0, tr.t - DT); if (tr.t === 0) note(w, { k: C.waves ? 'waveDown' : 'treeDown', s: tr.s }); }
       tr.fall = tr.t < 0 ? 0 : 1 - tr.t / 1.2;
-      if (prevS < tr.s && w.s >= tr.s && tr.fall > 0.85 && (!w.air || w.y < D().surface(C, w.x, w.s) + 0.5)) crash(w, 'agac');
+      if (prevS < tr.s && w.s >= tr.s && tr.fall > 0.85 && (!w.air || w.y < D().surface(C, w.x, w.s) + 0.5)) crash(w, C.waves ? 'dalga' : 'agac');
     }
     // Alçak kiriş: altından eğilerek geçilir.
     for (const at of C.low || []) if (prevS < at && w.s >= at) { if (w.air || w.crouch < (w.ease ? 0.2 : 0.5)) crash(w, 'tavan'); else bonus(w, 0.3, 'near'); }
@@ -159,7 +159,7 @@
     if (w.built && !w.fault && !w.cheered && C.shelter != null && w.s >= crossAt(C)) {
       w.cheered = true; note(w, { k: 'crossed' });
       const ahead = (s) => s > w.s && s < w.s + 60;
-      if (!C.rocks.some((r) => ahead(r.s)) && !(C.low || []).some(ahead) && !(C.holes || []).some(([a]) => ahead(a)) && !(C.trees || []).some(ahead)) w.boost = Math.max(w.boost, 0.7);
+      if (!C.rocks.some((r) => ahead(r.s)) && !(C.low || []).some(ahead) && !(C.holes || []).some(([a]) => ahead(a)) && !(C.waves || C.trees || []).some(ahead)) w.boost = Math.max(w.boost, 0.7);
     }
 
     // Kayalar
@@ -224,7 +224,7 @@
     }
   }
   /** Yapının ve son engelin geride kaldığı yer. */
-  const crossAt = (C) => Math.min(C.len - 20, Math.max(C.bridge ? C.bridge.b + 1 : C.shelter + 84, ...(C.trees || []).map((s) => s + 4), ...(C.low || []).map((s) => s + 4), ...(C.holes || []).map(([, b]) => b + 4)));
+  const crossAt = (C) => Math.min(C.len - 20, Math.max(C.bridge ? C.bridge.b + 1 : C.shelter + 84, ...(C.waves || C.trees || []).map((s) => s + 4), ...(C.low || []).map((s) => s + 4), ...(C.holes || []).map(([, b]) => b + 4)));
   const bridgeFault = (C, br) => (br.under ? (C.bridge.a + C.bridge.b) / 2 : C.bridge.b - 1.2);
 
   function land(w, C, groundY, groundVy) {
@@ -296,7 +296,7 @@
     if (w.air) x = 0;
     const lavaAhead = D().lavaAt(C, w.x, w.s + 5) === 2 && w.burn > 1.2;
     const duck = !w.air && (C.low || []).some((at) => at > w.s && at - w.s < 14) || (!!q && q.i === 2 && q.at > w.s && q.at - w.s < 14);
-    const hop = (C.trees || []).some((a) => a > w.s && a - w.s < 2 + w.v * 0.2) || (C.holes || []).some(([a]) => a > w.s && a - w.s < 2 + w.v * 0.2) || (!!q && q.i === 1 && q.at > w.s && q.at - w.s < w.v * 0.2);
+    const hop = (C.waves || C.trees || []).some((a) => a > w.s && a - w.s < 2 + w.v * 0.2) || (C.holes || []).some(([a]) => a > w.s && a - w.s < 2 + w.v * 0.2) || (!!q && q.i === 1 && q.at > w.s && q.at - w.s < w.v * 0.2);
     return { x, duck, egil: duck || (!w.air && Math.abs(x) < 0.35), zipla: (lavaAhead || hop) && !w.air && !w.dry, hiz: !hop && !duck && w.heat >= 1 && w.s - w.ash < (C.shelter != null ? 12 : 30) };
   }
 

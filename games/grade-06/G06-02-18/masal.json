@@ -198,6 +198,83 @@
     "E_OLCEK",
     "E_OLCEK_KAYDI"
    ]
+  },
+  {
+   "levelId": "G06-02-18-L15",
+   "title": "Yazdaki derzi çiz",
+   "phase": "independent",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_DERZ_ACILIR",
+    "E_CIZIM_MIKTAR"
+   ],
+   "enrichment": true,
+   "masteryCounted": false
+  },
+  {
+   "levelId": "G06-02-18-L16",
+   "title": "Yanlış onarımı bul",
+   "phase": "diagnostic",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_HATAYI_BULAMADI",
+    "E_SAGLAMA_DOKUNDU"
+   ]
+  },
+  {
+   "levelId": "G06-02-18-L17",
+   "title": "Sıkışanı kurtar",
+   "phase": "transfer",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_MILI_ISITTI",
+    "E_DELIK_KUCULUR",
+    "E_SURE"
+   ]
+  },
+  {
+   "levelId": "G06-02-18-L18",
+   "title": "Gece ve gündüz",
+   "phase": "advanced",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_TEK_DURUM",
+    "E_PAY_FAZLA"
+   ],
+   "enrichment": true,
+   "masteryCounted": false
+  },
+  {
+   "levelId": "G06-02-18-L19",
+   "title": "Kanıtını iliştir",
+   "phase": "transfer",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_ALAKASIZ_KANIT"
+   ]
+  },
+  {
+   "levelId": "G06-02-18-L20",
+   "title": "Son köprü",
+   "phase": "exam",
+   "outcomeIds": [
+    "G6-FEN-24"
+   ],
+   "errorCodes": [
+    "E_SON_ISINMA",
+    "E_SON_SOGUMA",
+    "E_SIVI_AYNI"
+   ]
   }
  ],
  "errorToLevel": {
@@ -242,7 +319,20 @@
   "E_FAZLA_DIRSEK": "G06-02-18-L13",
   "E_SIVI_INER": "G06-02-18-L14",
   "E_OLCEK": "G06-02-18-L14",
-  "E_OLCEK_KAYDI": "G06-02-18-L14"
+  "E_OLCEK_KAYDI": "G06-02-18-L14",
+  "E_DERZ_ACILIR": "G06-02-18-L15",
+  "E_CIZIM_MIKTAR": "G06-02-18-L15",
+  "E_HATAYI_BULAMADI": "G06-02-18-L16",
+  "E_SAGLAMA_DOKUNDU": "G06-02-18-L16",
+  "E_MILI_ISITTI": "G06-02-18-L17",
+  "E_DELIK_KUCULUR": "G06-02-18-L17",
+  "E_SURE": "G06-02-18-L17",
+  "E_TEK_DURUM": "G06-02-18-L18",
+  "E_PAY_FAZLA": "G06-02-18-L18",
+  "E_ALAKASIZ_KANIT": "G06-02-18-L19",
+  "E_SON_ISINMA": "G06-02-18-L20",
+  "E_SON_SOGUMA": "G06-02-18-L20",
+  "E_SIVI_AYNI": "G06-02-18-L20"
  },
  "rulesDeps": [
   "dunya.js",

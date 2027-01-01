@@ -8,7 +8,7 @@ const { chromium } = require('@playwright/test');
 
 const dir = resolve(__dirname, '..', 'game');
 const out = process.argv[2] ? resolve(process.argv[2]) : null;
-const levels = process.argv.slice(3).length ? process.argv.slice(3).map(Number) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+const levels = process.argv.slice(3).length ? process.argv.slice(3).map(Number) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png' };
 
 (async () => {

@@ -122,7 +122,76 @@ function stoneRoom(K) {
   lamp(-5.1, 1.7); lamp(5.1, 1.7);
 }
 
-const PLACES = { kopru: stoneRoom, levha: lane, kiris: gorge, percin: workshop, mandal: crater, boru: cave, termo: forestHouse, kavanoz: stoneRoom, halka: stoneRoom, bidon: stoneRoom, balon: stoneRoom };
+/** Ormandaki tramvay durağı: saçaklı ahşap durak, tabela, beyaz gövdeler, ileri giden tel. */
+function tramStop(K) {
+  const { mat, box, cyl, floor, wall, lamp, glow } = K, wood = mat('plank', 0xa87a52, 3, 0.5), white = mat('bark', 0xf2eee6, 1, 4);
+  floor(mat('rock', 0xcfcdd6, 5, 1.2));
+  for (let i = 0; i < 16; i++) { const x = -7.4 + i * 0.98 + Math.sin(i * 5.3) * 0.25; cyl(0.14 + (i % 3) * 0.05, 9, white, x, FLOOR + 4.5, BACK - 1.4 - (i % 4) * 0.5, 10); }
+  wall(-6.2, -4.4, 2.6, mat('plank', 0x9a6a44, 1.4, 2)); wall(4.4, 6.2, 2.6, mat('plank', 0x9a6a44, 1.4, 2));
+  box(13, 0.35, 1.2, wood, 0, 3.05, BACK + 0.2); box(12.4, 0.12, 0.06, glow(0xffd28a), 0, 2.84, BACK + 0.75);
+  box(2.6, 0.6, 0.1, mat('plank', 0x2f6f6a, 1, 0.3), 5.3, 1.9, BACK + 0.25);
+  lamp(-5.3, 1.7, BACK + 0.35); lamp(5.3, 0.9, BACK + 0.35);
+}
+
+/** Usta tezgâhlarının köprü avlusu: taş yığını, ahşap iskele, halatlar. */
+function yard(K) {
+  const { mat, box, add, tor, floor, lamp } = K, wood = mat('plank', 0xb08458, 4, 0.4), stone = mat('rock', 0xb9aca4, 0.5, 0.5);
+  floor(mat('rock', 0xb4a89a, 5, 1.2));
+  for (const x of [-6, -3, 0, 3, 6]) { box(0.28, 5.4, 0.28, wood, x, FLOOR + 2.7, BACK - 0.2); const b = box(3.7, 0.16, 0.12, wood, x + 1.5, 1.3, BACK - 0.25); b.rotation.z = 0.5; }
+  box(13, 0.28, 0.5, wood, 0, 3.0, BACK - 0.1); box(13, 0.16, 0.3, wood, 0, -0.05, BACK - 0.35);
+  for (let i = 0; i < 16; i++) { const r = 0.2 + Math.abs(Math.sin(i * 3.1)) * 0.22, o = add(new THREE.DodecahedronGeometry(r), stone, (i % 2 ? 5.2 : -5.3) + Math.sin(i * 7) * 0.9, FLOOR + r * 0.6 + (i % 4) * 0.12, -0.6); o.rotation.set(i, i * 2, 0); }
+  tor(0.4, 0.09, mat(null, 0xb58a54), -4.5, 2.2, BACK + 0.1); lamp(4.6, 2.1);
+}
+
+/** Deniz ufku: geniş su, köpük çizgileri, uzak ada. */
+function sea(K, water = 0x2a6f86) {
+  const { mat, box, add, glow } = K;
+  box(60, 0.1, 16, mat(null, water, 1, 1, { roughness: 0.25, metalness: 0.35 }), 0, FLOOR - 0.5, -10);
+  for (let i = 0; i < 14; i++) box(0.8 + (i % 3) * 0.6, 0.03, 0.08, glow(0xbfe6f0), Math.sin(i * 12.7) * 12, FLOOR - 0.42, -3 - (i % 7) * 1.7);
+  add(new THREE.ConeGeometry(3, 2.2, 7), mat('rock', 0x8a6a78, 2, 1), -9, FLOOR + 0.5, -16);
+}
+
+/** Deniz yarı: taş rıhtım, baba, halatlı korkuluk, ardında açık deniz. */
+function quay(K) {
+  const { mat, box, cyl, floor, lamp, tor } = K, iron = mat(null, 0x6a6672, 1, 1, { metalness: 0.5, roughness: 0.4 });
+  sea(K); floor(mat('rock', 0xc2b2a4, 5, 1.2));
+  for (const x of [-6.2, -4.9, 4.9, 6.2]) { cyl(0.18, 2.4, mat('bark', 0x9a744e), x, FLOOR + 1.2, BACK - 0.1); tor(0.2, 0.05, iron, x, FLOOR + 1.9, BACK - 0.1).rotation.x = Math.PI / 2; }
+  for (const x of [-5.55, 5.55]) { const r = box(1.4, 0.07, 0.07, mat(null, 0xb58a54), x, FLOOR + 2.1, BACK - 0.1); r.rotation.z = -0.03; }
+  lamp(-5.5, 1.5, BACK); lamp(5.5, 1.5, BACK);
+}
+
+/** Aynı rıhtımın fenerli ucu: fener kulesi ve gece-gündüz direkleri. */
+function lighthouse(K) {
+  const { mat, box, cyl, add, glow } = K;
+  quay(K);
+  cyl(0.65, 4.6, mat('plaster', 0xf0e6d8, 2, 2), -5.6, FLOOR + 2.3, BACK - 1.2, 20);
+  for (const y of [0.1, 1.5]) cyl(0.68, 0.5, mat(null, 0xb0463c), -5.6, y, BACK - 1.2, 20);
+  box(0.9, 0.6, 0.9, glow(0xffd28a), -5.6, 2.55, BACK - 1.2); add(new THREE.ConeGeometry(0.8, 0.6, 12), mat(null, 0x7a3a34), -5.6, 3.15, BACK - 1.2);
+}
+
+/** Kaptan köşkü: tahta duvar, yuvarlak pencerelerden deniz, dümen. */
+function cabin(K) {
+  const { mat, box, cyl, tor, wall, floor, lamp, glow } = K, brass = mat('brass', 0xd8a860, 1, 1, { metalness: 0.5, roughness: 0.4 });
+  floor(mat('plank', 0x9a744e, 5, 1.2));
+  wall(-7, 7, 4.2, mat('plank', 0xa86f48, 6, 3));
+  box(14, 0.4, 0.5, mat('plank', 0x6e4430, 6, 0.4), 0, 3.05, BACK + 0.3);
+  for (const x of [-5.5, 5.5]) { const d = cyl(0.72, 0.06, glow(0x6fb4c8), x, 1.5, BACK + 0.18, 28); d.rotation.x = Math.PI / 2; box(1.42, 0.05, 0.02, glow(0x2a6f86), x, 1.2, BACK + 0.22); tor(0.75, 0.1, brass, x, 1.5, BACK + 0.22); }
+  tor(0.6, 0.07, brass, -5.5, -0.7, BACK + 0.3); for (let i = 0; i < 4; i++) { const s = box(1.6, 0.07, 0.07, brass, -5.5, -0.7, BACK + 0.3); s.rotation.z = (i * Math.PI) / 4; }
+  lamp(-2.6, 2.4, BACK + 0.5); lamp(3.4, 2.4, BACK + 0.5);
+}
+
+/** Güverte: tahta döşeme, küpeşte, direk ve yelken, ardında deniz. */
+function deck(K) {
+  const { mat, box, cyl, floor, lamp } = K, wood = mat('plank', 0xb08458, 5, 0.4);
+  sea(K, 0x236178); floor(mat('plank', 0xc09468, 6, 1.4));
+  box(13.4, 0.16, 0.18, wood, 0, FLOOR + 1.35, BACK - 0.1);
+  for (let x = -6.4; x <= 6.5; x += 0.8) cyl(0.06, 1.3, wood, x, FLOOR + 0.68, BACK - 0.1, 8);
+  cyl(0.24, 9, mat('bark', 0xa87a52, 1, 4), -5.6, FLOOR + 4.5, BACK - 0.4, 14);
+  box(3.2, 2.6, 0.05, mat(null, 0xf0e4c8), -4.0, 2.4, BACK - 0.7); box(3.6, 0.12, 0.12, wood, -4.2, 3.8, BACK - 0.5);
+  lamp(5.6, 0.7, BACK);
+}
+
+const PLACES = { derz: tramStop, onar: yard, mesale: quay, tek: lighthouse, kanit: cabin, son: deck, kopru: stoneRoom, levha: lane, kiris: gorge, percin: workshop, mandal: crater, boru: cave, termo: forestHouse, kavanoz: stoneRoom, halka: stoneRoom, bidon: stoneRoom, balon: stoneRoom };
 
 /** İşin durduğu yer; açık arazide kurulan işlerde (ray, kablo, köprü, liman) yer yoktur. */
 export function createSet(id, tex) {

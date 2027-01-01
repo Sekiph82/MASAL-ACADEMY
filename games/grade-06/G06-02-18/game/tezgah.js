@@ -4,6 +4,7 @@ import * as THREE from './assets/three/three.module.js';
 import { flames } from './efekt.js';
 import { rockGeometry } from './manzara.js';
 import { EXTRA } from './tezgah2.js';
+import { EXTRA3 } from './tezgah3.js';
 
 const V = (x, y, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -568,7 +569,7 @@ function wireBench(K) {
 
 export function createBench(id, tex) {
   const K = kit(tex);
-  const make = { ray: rayBench, kavanoz: jarBench, halka: ringBench, bidon: fuelBench, balon: balloonBench, kablo: wireBench, liman: harbourBench, ...EXTRA }[id];
+  const make = { ray: rayBench, kavanoz: jarBench, halka: ringBench, bidon: fuelBench, balon: balloonBench, kablo: wireBench, liman: harbourBench, ...EXTRA, ...EXTRA3 }[id];
   if (!make) return null;
   const b = make(K);
   return b;

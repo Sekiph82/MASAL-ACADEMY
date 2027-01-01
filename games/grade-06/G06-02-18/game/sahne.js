@@ -48,6 +48,8 @@ function chunk(C, s0, s1, mat, mounds) {
       for (const m of mounds) { const dx = x - m.x, dz = s - m.s; if (Math.abs(dz) < m.r && Math.abs(dx) < m.r && Math.abs(off) > D().halfWidth(C, s)) { const q = 1 - (dx * dx + dz * dz) / (m.r * m.r); if (q > 0) y += q * q * m.h; } }
       if (C.bridge && s > C.bridge.a && s < C.bridge.b) { y = -0.36 * s - 16 + (D().noise(x / 6, s / 6) - 0.5) * 2 + Math.max(0, Math.abs(off) - 24) * 0.9; deep = true; }
       if (C.deck && s > C.deck.lip) { y = -0.36 * C.deck.lip - 60; deep = true; }
+      // Deniz yarında sol yan uçurumdur: setin ötesinde su görünür.
+      if (C.theme === 'deniz') { const over = D().centre(C, s) - x - D().halfWidth(C, s) - 2.5; if (over > 0) y -= Math.min(20, over * 2.4); }
       // Yarık duvarında doku çizgi çizgi uzamasın: dipte doku koordinatı derinlik kadar kayar.
       pos.set([x, y, -s], k * 3); uv.set([x / 3.2, (s + (deep ? 11 : 0)) / 3.2], k * 2);
       // Lav ışığı: kıyıya yakın köşeler turuncuya boyanır.
@@ -359,6 +361,45 @@ function forest(C, tex) {
   return g;
 }
 
+/** Deniz yarı: solda ve altta açık deniz; dalga yolu yandan süpürür. */
+function ocean(C) {
+  const g = new THREE.Group();
+  const water = new THREE.MeshStandardMaterial({ color: 0x1f6a82, roughness: 0.22, metalness: 0.4, emissive: 0x06222c });
+  const foam = new THREE.MeshStandardMaterial({ color: 0xe6fbff, roughness: 0.6, emissive: 0x3a5a66 });
+  const curl = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.25, metalness: 0.15, side: THREE.DoubleSide, transparent: true, opacity: 0.9, emissive: 0x052630 });
+  const len = C.len + 400, mid = C.len / 2;
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(420, len * 1.1), water);
+  sheet.rotation.set(-Math.PI / 2 - Math.atan(0.36), 0, 0); sheet.position.set(0, -0.36 * mid - 9, -mid); g.add(sheet);
+  const walls = (C.waves || []).map((s, i) => {
+    const side = i % 2 ? 1 : -1, hw = D().halfWidth(C, s), cx = D().centre(C, s);
+    const wave = new THREE.Group(); wave.position.set(cx, D().ground(C, cx, s), -s); g.add(wave);
+    // Kıvrılan dalga: dipten tepeye kalkar, tepesi öne devrilir; tepe boyunca küçük köpükler.
+    const wide = hw * 2 + 2.5, geo = new THREE.PlaneGeometry(wide, 1, 48, 12), p = geo.attributes.position, col = new Float32Array(p.count * 3);
+    const crest = (u) => 1 + Math.sin(u * 2.3 + i) * 0.16 + Math.sin(u * 5.7) * 0.08;
+    for (let k = 0; k < p.count; k++) {
+      const u = p.getX(k), t = p.getY(k) + 0.5, h = crest(u) * Math.min(1, (wide / 2 - Math.abs(u)) * 0.8 + 0.15);
+      const a = t * Math.PI * 1.25;
+      p.setXYZ(k, u, Math.sin(Math.min(a, Math.PI * 0.62)) * h - Math.max(0, a - Math.PI * 0.62) * 0.12 * h, -0.9 + t * 1.15 + Math.sin(Math.max(0, a - 1.9)) * 0.45);
+      const w = Math.max(0, t - 0.5) / 0.5, streak = Math.max(0, Math.sin(u * 9 + t * 7)) * 0.05; col.set([0.015 + w * 0.4 + streak, 0.09 + w * 0.5 + streak, 0.15 + w * 0.5 + streak], k * 3);
+    }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
+    const body = new THREE.Mesh(geo, curl); wave.add(body);
+    // Köpük: tepe çizgisi boyunca sık ve küçük damlalar (tek çizim çağrısı), üstünde serpinti.
+    const beads = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), foam, 260), m = new THREE.Object3D();
+    for (let k = 0; k < 260; k++) {
+      const u = (((k * 0.6180339) % 1) - 0.5) * (wide - 0.5), spray = k % 9 === 0, r = spray ? 0.018 : 0.028 + ((k * 7) % 5) * 0.008;
+      const y = crest(u) * Math.min(1, (wide / 2 - Math.abs(u)) * 0.8 + 0.15);
+      m.position.set(u, spray ? y * (1.02 + (k % 7) * 0.05) : y * (0.9 + (k % 4) * 0.028), 0.02 + ((k * 13) % 9) * 0.04);
+      m.scale.set(r * 1.5, r * 0.7, r); m.updateMatrix(); beads.setMatrixAt(k, m.matrix);
+    }
+    beads.computeBoundingSphere(); wave.add(beads);
+    return { wave, side, hw, cx };
+  });
+  g.userData.set = (waves) => walls.forEach((w, i) => { const k = waves?.[i]?.fall ?? 0; w.wave.position.x = w.cx + w.side * (1 - k * k) * (w.hw * 2 + 4); w.wave.scale.y = 0.55 + 0.45 * k; });
+  g.userData.set();
+  return g;
+}
+
 /** Yanlış kurulan şeyin yoldaki hali: kırık, kırmızı uçlu parçalar yolu keser. */
 function trap(C) {
   const g = new THREE.Group(), s = C.shelter + 56, x = D().centre(C, s), y = D().ground(C, x, s), hw = D().halfWidth(C, s);
@@ -516,6 +557,8 @@ export function createWorld(ERA, settings, tex, renderer, small) {
     if (town) key.color.setHex(0xffc890);
     if (town) course.add(village(C, tex));
     if (white) { const wood = forest(C, tex); course.add(wood); course.userData.wood = wood; }
+    // Dalga, devrilen ağaçla aynı sayaçla gelir.
+    if (C.theme === 'deniz') { const sea = ocean(C); course.add(sea); course.userData.wood = sea; scene.backgroundIntensity = 0.9; key.color.setHex(0xffd2a8); hemi.intensity = 2.0; fogColor.setHex(0x6f93a8); }
     // Yüzen kaya salları lavın hemen üstünde durur.
     for (const [i, r] of (C.rafts || []).entries()) {
       const x = D().centre(C, r.s) + r.x, m = new THREE.Mesh(mid[i % mid.length], hazardMat);
@@ -537,7 +580,7 @@ export function createWorld(ERA, settings, tex, renderer, small) {
       let b = bins.get(key); if (!b) bins.set(key, (b = { geo, mat, shadow, list: [] }));
       dummy.position.set(x, y, -s); dummy.scale.set(sx, sy, sz); dummy.rotation.set(rx, ry, rz); dummy.updateMatrix(); b.list.push(dummy.matrix.clone());
     };
-    const blocked = (x, s, pad) => (C.bridge && s > C.bridge.a - 4 - pad && s < C.bridge.b + 4 + pad) || (C.deck && s > C.deck.lip - 6 - pad)
+    const blocked = (x, s, pad) => (C.theme === 'deniz' && x < D().centre(C, s) - D().halfWidth(C, s) - 2 + pad * 0.2) || (C.bridge && s > C.bridge.a - 4 - pad && s < C.bridge.b + 4 + pad) || (C.deck && s > C.deck.lip - 6 - pad)
       || C.lava.some((l) => s > l[0] - 2 && s < l[1] + 2 && Math.abs(x - D().lavaX(C, l, s)) < l[3] + 1 + pad)
       || (C.shelter && Math.abs(s - C.shelter - 36) < 9 + pad && Math.abs(x - D().centre(C, s) + 9) < 7 + pad);
     let n = 0;
@@ -601,7 +644,7 @@ export function createWorld(ERA, settings, tex, renderer, small) {
       const place = job && createSet(job, tex);
       if (place) { place.position.copy(rig.group.position); place.visible = false; course.add(place); course.userData.place = place; }
       if (id === 'ders') { const wall = abutment(C, hazardMat, mid); course.add(wall.group); course.userData.abutment = wall; }
-      if (id === 'yarik' || id === 'krater') { const door = gate(C); course.add(door); course.userData.gate = door; }
+      if (id === 'yarik' || id === 'krater' || id === 'yar') { const door = gate(C); course.add(door); course.userData.gate = door; }
       const broken = trap(C); course.add(broken); course.userData.trap = broken;
       if (id === 'yan') { const stopper = plug(C); course.add(stopper); course.userData.plug = stopper; }
     }

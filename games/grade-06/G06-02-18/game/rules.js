@@ -21,7 +21,7 @@
   // Üç tur: 2 = deneme kaydı ve ipucu görünür, 1 = yalnız kısa hatırlatma, 0 = tek başına. Yanlış cevap yardımı geri getirir.
   const help = (S) => (job(S).phase === 'exam' ? (S.fails >= 2 ? 1 : 0) : Math.min(2, Math.max(0, 2 - S.round) + S.fails));
   // Görev kimliği koşulu gösterir; yeniden açılan seviye kaldığı yerden sonraki koşulla başlar.
-  const SAVE_V = 5;
+  const SAVE_V = 6;
   const int = (x, lo, hi, other) => (Number.isInteger(x) && x >= lo && x <= hi ? x : other);
   const ROUNDS = 8;
   /** Kayıttaki tur bilgisi: yalnız tutarlı sayılar kabul edilir. */
@@ -60,6 +60,11 @@
     if (j.type === 'istasyon') return I().digits(v, 4, 2).join('-');
     if (j.type === 'ocak') return I().digits(v, 4, 3).join('-');
     if (j.type === 'boru') return I().digits(v, 3, 8).join('');
+    if (j.type === 'ciz') return I().digits(v, 16, 2).map((x) => x - 4).join('-');
+    if (j.type === 'onar' || j.type === 'kanit') return I().digits(v, 2, 6).join('');
+    if (j.type === 'mesale') return I().digits(v, 13, 2).join('-');
+    if (j.type === 'tek') return I().digits(v, 12, 2).join('-');
+    if (j.type === 'son') return I().digits(v, 4, 4).join('');
     return String(v);
   };
 
@@ -77,7 +82,7 @@
     const j = job(S);
     S.used[S.li] = S.q + 1;
     if (S.round) S.prog[S.li] = { round: S.round, stats: { ...S.stats } };
-    S.screen = 'shelter'; S.w = null; S.built = null; S.rideFails = 0; S.gap = j.start(); S.asked = false; S.place = 0; S.tried = 0; S.hand = -1; S.guess = null; S.note = null; S.wrong = null; S.wrongAsk = null;
+    S.screen = 'shelter'; S.w = null; S.built = null; S.rideFails = 0; S.gap = j.start(); S.look = 0; S.tried = 0; S.asked = false; S.place = 0; S.tried = 0; S.hand = -1; S.guess = null; S.note = null; S.wrong = null; S.wrongAsk = null;
     S.set = 0; S.miss = false;
     S.step = S.round === 0 && j.predict && S.sample < j.observe[j.observe.length - 1] ? 'tahmin' : 'ayar';
     // Art arda yanlışta önce küçük yönlendirmeli adım.
@@ -85,7 +90,7 @@
   }
   const guideCase = (S) => job(S).guide.cases[S.g % job(S).guide.cases.length];
   /** Kurulanlar hazır mı: limanda üç işin üçü de ayarlanmış olmalı. */
-  const ready = (S) => job(S).ready(S.gap) && (job(S).type !== 'uc' || S.set === 7) && (job(S).type !== 'istasyon' || S.set >= job(S).hits);
+  const ready = (S) => job(S).ready(S.gap) && (job(S).type !== 'tek' || S.tried === 3) && (job(S).type !== 'uc' || S.set === 7) && (job(S).type !== 'istasyon' || S.set >= job(S).hits);
   function build(S) {
     const j = job(S), c = cond(S), code = j.judge(c, S.gap), ok = code === null;
     emit(S, 'attempt', { levelId: level(S).id, taskId: taskId(S), stepId: 'kur', correct: ok, errorCode: code, hintLevel: help(S), response: answer(S) });
@@ -212,15 +217,29 @@
     if (j.type === 'istasyon') return ['al-0', 'al-1', ...(S.hand < 0 ? [] : [0, 1, 2].map((k) => `koy-${k}`)), ...(j.ready(v) && S.set < j.hits ? ['cak'] : [])];
     if (j.type === 'ocak') return ['al-0', 'al-1', 'al-2', ...(S.hand < 0 ? [] : ['koy-0', 'koy-1']), 'ocak-1', 'ocak-2', 'ocak-3'];
     if (j.type === 'boru') return Array.from({ length: 8 }, (_, i) => `parca-${i}`);
+    if (j.type === 'ciz') return I().digits(v, 16, 2).flatMap((x, i) => [...(x - 4 < j.hi ? [`uz-${i}-arti`] : []), ...(x - 4 > j.lo ? [`uz-${i}-eksi`] : [])]);
+    if (j.type === 'onar') return Array.from({ length: 6 }, (_, i) => `onar-${i}`);
+    if (j.type === 'kanit') return Array.from({ length: 6 }, (_, i) => i).filter((i) => v & (1 << i) || I().digits(v, 2, 6).reduce((a, b) => a + b, 0) < 2).map((i) => `kart-${i}`);
+    // Önce araç ele alınır, sonra bir parçada basılı tutulur: her saniye bir adım.
+    if (j.type === 'mesale') return [...mTools(S).map((k) => `al-${k}`), ...(S.hand < 0 ? [] : [0, 1].flatMap((i) => (cond(S).items[i].only === undefined || cond(S).items[i].only === S.hand ? [`isla-${i}-0`, `isla-${i}-1`] : [])))];
+    if (j.type === 'tek') return [...I().digits(v, 12, 2).flatMap((x, i) => [...(x < j.hi ? [`ara-${i}-arti`] : []), ...(x > 0 ? [`ara-${i}-eksi`] : [])]), 'bak-0', 'bak-1'];
+    if (j.type === 'son') return [0, 1, 2, 3].flatMap((i) => [1, 2, 3].map((d) => `yon-${i}-${d}`));
     if (j.type === 'sec') return [...tools(S).map((k) => `al-${k}`), ...(S.hand < 0 ? [] : [0, 1].flatMap((i) => [0, 1].map((p) => `sec-${i}-${p + 2 * S.hand}`)))];
     // Liman: üç ayrı yer; yalnız yanında durulan nesne ayarlanır ve denenir.
     const d = I().digits(v, 32, 3), i = S.place, [lo, hi] = j.limits[i];
     return [...(d[i] < hi ? [`uc-${i}-arti`] : []), ...(d[i] > lo ? [`uc-${i}-eksi`] : []), ...[0, 1, 2].filter((p) => p !== i).map((p) => `git-${p}`), ...(S.tried >> i & 1 ? [] : ['dene'])];
   }
+  const mTools = (S) => [0, 1].filter((k) => cond(S).items.some((x) => x.only === undefined || x.only === k));
   /** Bir kurma eyleminden sonraki cevap değeri. */
   function change(S, id) {
     const j = job(S), [kind, a, b] = id.split('-'), n = Number(a);
     if (kind === 'yer') return n;
+    if (kind === 'uz') { const d = I().digits(S.gap, 16, 2); d[n] = Math.max(j.lo + 4, Math.min(j.hi + 4, d[n] + (b === 'arti' ? 1 : -1))); return I().pack(d, 16); }
+    if (kind === 'onar' || kind === 'kart') return S.gap ^ (1 << n);
+    // Aynı parçada aynı araçla tutmayı sürdürmek saniyeyi artırır; üçten sonra baştan.
+    if (kind === 'isla') { const d = I().digits(S.gap, 13, 2), base = 1 + Number(b) * 6 + S.hand * 3; d[n] = d[n] >= base && d[n] < base + 2 ? d[n] + 1 : base; return I().pack(d, 13); }
+    if (kind === 'ara') { const d = I().digits(S.gap, 12, 2); d[n] = Math.max(0, Math.min(j.hi, d[n] + (b === 'arti' ? 1 : -1))); return I().pack(d, 12); }
+    if (kind === 'yon') { const d = I().digits(S.gap, 4, 4); d[n] = Number(b); return I().pack(d, 4); }
     // Elde tutulan kiriş, parça ya da çubuk yerine konur.
     if (kind === 'koy') {
       if (j.type === 'esle') { const d = I().digits(S.gap, 5, 3); d.forEach((x, i) => { if (x === n) d[i] = 4; }); d[S.hand] = n; return I().pack(d, 5); }
@@ -279,6 +298,7 @@
     if (id.startsWith('al-')) { S.hand = Number(id.slice(3)); return; }
     if (id.startsWith('git-')) { S.place = Number(id.slice(4)); return; }
     if (id === 'dene') { S.tried |= 1 << S.place; return; }
+    if (id.startsWith('bak-')) { S.look = Number(id.slice(4)) + 1; S.tried |= S.look; return; }
     if (id === 'cak') { S.set += 1; return; }
     if (id.startsWith('sor-')) return answerWhy(S, Number(id.slice(4)));
     if (id.startsWith('uc-')) S.set |= 1 << Number(id.split('-')[1]);
@@ -294,6 +314,13 @@
     if (S.step === 'rehber') return `rehber-${j.guide.right(guideCase(S))}`;
     if (S.gap === want && ready(S)) return 'yola-cik';
     // Limanda doğru değerde olsa bile her iş bir kez ayarlanmış sayılmalı.
+    const apart = (base, n) => { const d = D(S.gap, base, n), w = D(want, base, n), i = d.findIndex((x, k) => x !== w[k]); return { i, d: d[i], w: w[i] }; };
+    if (j.type === 'ciz') { const a = apart(16, 2); return `uz-${a.i}-${a.d < a.w ? 'arti' : 'eksi'}`; }
+    if (j.type === 'onar') return `onar-${apart(2, 6).i}`;
+    if (j.type === 'kanit') { const d = D(S.gap, 2, 6), w = D(want, 2, 6), drop = d.findIndex((x, k) => x && !w[k]); return `kart-${drop >= 0 ? drop : d.findIndex((x, k) => !x && w[k])}`; }
+    if (j.type === 'mesale') { const a = apart(13, 2), tool = Math.floor((a.w - 1) / 3) % 2; return S.hand === tool ? `isla-${a.i}-${Math.floor((a.w - 1) / 6)}` : `al-${tool}`; }
+    if (j.type === 'tek') { if (S.gap === want) return S.tried & 1 ? 'bak-1' : 'bak-0'; const a = apart(12, 2); return `ara-${a.i}-${a.d < a.w ? 'arti' : 'eksi'}`; }
+    if (j.type === 'son') { const a = apart(4, 4); return `yon-${a.i}-${a.w}`; }
     if (j.type === 'mark') return S.gap < want ? 'aralik-arti' : 'aralik-eksi';
     if (j.type === 'pick') return `pick-${want}`;
     if (j.type === 'nokta') return `yer-${want}`;
