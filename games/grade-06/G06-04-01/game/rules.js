@@ -403,7 +403,7 @@
     s.ti += 1; s.round = 0; s.tries = 0; s.streak = 0; startTask(s); startLevel(s);
   }
 
-  function init() { return { v: 'day3', step: 'intro', look: 0, ti: 0, round: 0, tries: 0, streak: 0, out: '', held: null, n: 0, seq: [], hour: 7, min: 0, dirty: false, hint: 0, read: false, msg: null, done: false, records: [], events: [] }; }
+  function init() { return { v: 'day4', step: 'intro', look: 0, ti: 0, round: 0, tries: 0, streak: 0, out: '', held: null, n: 0, seq: [], hour: 7, min: 0, dirty: false, hint: 0, read: false, msg: null, done: false, records: [], events: [] }; }
   // A save with missing or impossible parts is mended with fresh values; what is sound is kept.
   function repair(saved) {
     const s = init(), from = saved && typeof saved === 'object' ? saved : {};

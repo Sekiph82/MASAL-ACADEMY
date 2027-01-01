@@ -14,6 +14,7 @@ const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 't
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
 const page = await (await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true })).newPage();
+const DRAGGY = ['card', 'globe', 'seat', 'pairs', 'groups', 'give', 'take', 'tools', 'pin', 'deliver', 'clash', 'pack', 'tidy'];
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.route('http://mda.test/**', (route) => {
@@ -123,8 +124,13 @@ for (let ti = 0; ti < to; ti++) {
     await page.evaluate(([first, round]) => window.__GA__.restore({ ...first, round, step: 'play', seq: [], held: null, n: 0, hour: 7, min: 0, msg: null, events: [] }), [first, round]);
     await page.evaluate(() => document.querySelector('[data-ga-action="listen"]')?.click());
     await report(`${n} v${round + 1}`);
-    const pair = await page.evaluate(() => (window.GAME_RULES.variant(window.__GA__.state()).type === 'pairs' ? [...window.GAME_RULES.goodActions(window.__GA__.state())][0] : null));
-    if (pair) { await page.locator(`[data-ga-action="${pair}"]`).first().tap(); await page.waitForFunction(() => !window.__day__.busy()); await report(`${n} v${round + 1}-carry`, 3200); }
+    // Anything that is carried is measured again while it is in the child's hands.
+    for (let tries = 0; tries < 3; tries++) {
+      const next = await page.evaluate(() => { const s = window.__GA__.state(); if (s.held || s.step !== 'play' || !window.__GA__.legalActions) return null; const good = [...window.GAME_RULES.goodActions(s)][0]; return good?.startsWith('t-') && good !== 't-ok' ? good : null; });
+      if (!next || !DRAGGY.includes(await page.evaluate(() => window.GAME_RULES.variant(window.__GA__.state()).type))) break;
+      await page.locator(`[data-ga-action="${next}"]`).first().tap(); await page.waitForFunction(() => !window.__day__.busy());
+      if (await page.evaluate(() => !!window.__GA__.state().held)) { await report(`${n} v${round + 1}-carry`, 3200); break; }
+    }
   }
   await page.evaluate((first) => window.__GA__.restore(first), first);
 }

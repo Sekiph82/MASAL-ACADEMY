@@ -507,7 +507,7 @@ function startJob(t, q) {
   if (job.on === 'kick') {
     if (things.one) things.one.root.visible = false;
     const net = new THREE.Group(); PROPS.goal(net); net.position.set(0, 0, -0.9); net.scale.setScalar(1.15); place.add(net);
-    const ball = net.children.at(-1); place.attach(ball); ball.position.set(0, 0.22, 0.35);
+    const ball = net.children.at(-1); place.attach(ball); ball.position.set(0, 0.22, -0.4);
     job.ball = ball;
   }
   if (job.on === 'bag') { const zip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 0.06), new THREE.MeshStandardMaterial({ color: 0xffd21f })); things.bag.root.add(zip); job.zip = zip; zip.position.set(-0.24, 0.68, 0.2); }
@@ -516,7 +516,7 @@ function startJob(t, q) {
 // How far the job has come, 0 to 1: the thing follows the finger.
 function jobShow(k) {
   const thing = things[job.on];
-  if (job.on === 'kick') { job.ball.position.set(0.15 * Math.sin(k * Math.PI), 0.22 + Math.sin(k * Math.PI) * 0.55 + 0.25 * k, 0.35 - 1.3 * k); job.ball.rotation.x = -k * 12; return; }
+  if (job.on === 'kick') { job.ball.position.set(0.15 * Math.sin(k * Math.PI), 0.22 + Math.sin(k * Math.PI) * 0.55 + 0.25 * k, -0.4 - 0.7 * k); job.ball.rotation.x = -k * 12; return; }
   if (thing?.painted) { job.leaf ??= openDoor(job.on); job.leaf.rotation.y = -1.25 * k; return; }
   if (job.on === 'bell') { const swing = thing.root.userData.ring; swing.rotation.z = Math.sin(k * Math.PI * 6) * 0.5; return; }
   if (job.lid) { job.lid.rotation.x = -1.9 * k; job.inside.visible = k > 0.5; return; }
@@ -873,7 +873,7 @@ function walkTo(id) {
 
 function load(data) {
   if (!data) return;
-  if (data.v === 'day2' || data.v === 'day3') { const { classic: kept, ...state } = data; classic = kept || null; K.api.restore(R.repair(state)); return; }
+  if (data.v === 'day2' || data.v === 'day3' || data.v === 'day4') { const { classic: kept, ...state } = data; classic = kept || null; K.api.restore(R.repair(state)); return; }
   // A save of an older version is kept whole beside the new one, so that nothing the child did is lost.
   classic = data;
 }
@@ -1007,7 +1007,7 @@ function loop(now) {
     if (b.dataset.look !== undefined) { const x = (b.dataset.look - 2.5) * 1.0; box2 = [new THREE.Vector3(x - 0.45, 1.6, -0.9), new THREE.Vector3(x + 0.45, 0, -0.9)]; }
     else if (b.dataset.friend !== undefined) { if (!friend) continue; const p = friend.root.position; box2 = [new THREE.Vector3(p.x - 0.35, friend.height - 0.45, p.z), new THREE.Vector3(p.x + 0.35, 0, p.z)]; }
     else if (b.dataset.dial !== undefined) box2 = [new THREE.Vector3(-0.72, clockFace.position.y + 0.72, -2.2), new THREE.Vector3(0.72, clockFace.position.y - 0.72, -2.2)];
-    else if (b.dataset.job !== undefined) { const t = things[b.dataset.job]; box2 = !t ? [new THREE.Vector3(-0.4, 0.6, 0.35), new THREE.Vector3(0.4, -0.05, 0.35)] : corners(t); }
+    else if (b.dataset.job !== undefined) { const t = things[b.dataset.job]; box2 = !t ? [new THREE.Vector3(-0.4, 0.5, -0.4), new THREE.Vector3(0.4, -0.05, -0.4)] : corners(t); }
     else box2 = corners(things[b.dataset.spot]);
     // Width is read at mid height and height at the middle, so perspective does not widen boxes into each other.
     const [a, z] = box2, mid = a.clone().lerp(z, 0.5);
