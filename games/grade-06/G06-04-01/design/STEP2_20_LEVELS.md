@@ -24,3 +24,10 @@ Gün akışı. Leveller okul dünyasında bu sırayla oynanır: önce gösterili
 | Eve dönüş | L166 | Çakışan programı düzelt | yeni yerde |
 | Eve dönüş | L006 | Duyuruyu dinle, hazırlan | yeni yerde |
 | Ev | L165 | Çalışma masasını topla | yeni yerde |
+
+## 2027-01-02 düzeltmesi (bağımsız inceleme sonrası)
+
+- Her görevin üç sürümü var. Yanlış cevap denemeyi bitirir, nedenini söyler ve başka bir sürüm getirir.
+- Görev yalnız yardımsız çözülünce geçilir; yanlıştan sonra ya da tek dokunuşla tutabilecek işlerde art arda iki kez. Yanlışsız ve ipucusuz bitirilen "öğrenildi" sayılır.
+- Hiçbir saat, sayaç ya da cümle hazır gelmez (birim testiyle denetleniyor).
+- Doğru cevaptan sonra el hareketiyle yapılan işler: araç sürme, kapı açma, zil çalma, kediyi kucağa alma, su içme, pencere açıp kapama, tahta silme, çiçek sulama, gol, çanta fermuarı, alarm susturma, ışık söndürme.
