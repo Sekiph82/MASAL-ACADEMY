@@ -123,5 +123,7 @@ On dokuz oyun incelendi; ayrıntı ve on üç eşleştirme önerisi: [X_OYUNLARI
 |---|---|---|---|
 | [emollick/ai-portals](https://github.com/emollick/ai-portals) | Kodla üretilen 471 3D dünya; oyun değil, kamera kendisi uçar | Sahne kaynağı: Kültür Yolculuğu (ebru, uçurtma), İpek Yolu, Medeniyet Kurucusu, Desen Fabrikası, Harita Kaptanı; kesinleşmedi | CC BY-NC-SA 4.0: ticari olmayan kullanım, kaynak adı, uyarlama aynı lisansla paylaşılır. İçindeki bazı parçaların kendi lisansı var (THIRD-PARTY-NOTICES.txt) |
 | [emollick/historical_fun](https://github.com/emollick/historical_fun) | 18 tarih gizeminin kanıt ve olasılık raporu; oyun yok, İngilizce | Zaman Makinesi için yalnız "kanıtı tart, kararını söyle" yöntemi | MIT (içindeki alıntı kaynakların hakları ayrı) |
-| [nischal93-xyz/ek-din-kathmandu-ma](https://github.com/nischal93-xyz/ek-din-kathmandu-ma) | Eski Katmandu'da bayram günü, 7 görev ve 14 küçük oyun | Kültür Yolculuğu adayı (sahip kararı bekliyor) | Lisans yok; yalnız fikir |
-| [gokayfem/waldo-stripes-soft](https://github.com/gokayfem/waldo-stripes-soft) | Kalabalık şenlik kasabası | Kültür Yolculuğu, kalabalık sahnesi adayı | MIT |
+| [nischal93-xyz/ek-din-kathmandu-ma](https://github.com/nischal93-xyz/ek-din-kathmandu-ma) | Eski Katmandu'da bayram günü, 7 görev ve 14 küçük oyun | Kültür Yolculuğu oynanış kaynağı (sahip kararı 2027-01-01) | Lisans yok; yalnız fikir |
+| [gokayfem/waldo-stripes-soft](https://github.com/gokayfem/waldo-stripes-soft) | Kalabalık şenlik kasabası | Kültür Yolculuğu, kalabalık meydan (sahip kararı 2027-01-01) | MIT |
+
+**Sahip kararı 2027-01-01:** Kültür Yolculuğu "Şenlik Günü" olarak bu üç kaynağın birleşimiyle yapılır; OpenMuseum yalnız küçük kasaba müzesi için yedek kalır. Yönerge: [KULTUR_YOLCULUGU_PLANI.md](game-plans/KULTUR_YOLCULUGU_PLANI.md).

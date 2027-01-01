@@ -9,8 +9,8 @@
 | 🟢 Oynanıyor, geliştiriliyor | 27 |
 | 🟠 Yapılıyor | 6 |
 | 📝 Görevleri yazıldı | 10 |
-| 💡 Fikri seçildi | 46 |
-| ⚪ Başlanmadı | 58 |
+| 💡 Fikri seçildi | 47 |
+| ⚪ Başlanmadı | 57 |
 | **Toplam** | **150** |
 
 Öğrenci sayfası: https://era-academy.eraacademy.workers.dev/giris/ogrenci-oyunlar.html
@@ -129,7 +129,7 @@
 |---|---|---|---|
 | Toplum Mimarı | Gruplar, roller ve toplumsal sorunlar | 💡 Fikri seçildi | Örnek oyun seçildi: Evolution of Trust. Tasarımı ve yapımı başlamadı. |
 | Adalet Merkezi | Haklar, sorumluluklar ve dijital vatandaşlık | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Kültür Yolculuğu | Kültürel bağlar ve millî değerler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
+| Kültür Yolculuğu | Kültürel bağlar ve millî değerler | 💡 Fikri seçildi | Şenlik Günü: kasabayı şenliğe hazırlayan farklı küçük oyunlar. Kaynaklar seçildi (1 Ocak 2027), yapımı başlamadı. |
 | Zaman Makinesi | Türk tarihi ve Anadolu'nun Türkleşmesi | 💡 Fikri seçildi | Örnek oyun seçildi: Life Restart. Tasarımı ve yapımı başlamadı. |
 | Bozkır Macerası | İlk Türk devletleri ve Türkistan | 💡 Fikri seçildi | Örnek oyun seçildi: BrowserQuest. Tasarımı ve yapımı başlamadı. |
 | İpek Yolu | Ticaret yolları ve kültürel etkileşim | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
