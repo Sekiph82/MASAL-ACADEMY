@@ -794,7 +794,7 @@ function frame(E, real) {
   if (R.level(S).n === 2 && ['right', 'wrong'].includes(S.stage)) { const id = subjects(E, S)[0], it = id && E.kit.get(id); if (it) want('seen', it.pos.toArray(), t(`name.at_${id.split('-')[1]}`), .3); }
   for (const [key, el] of labelEls) if (!used.has(key)) el.hidden = true;
   markPick(E);
-  if (scene.grow?.length) for (const w of scene.grow.slice()) { const it = E.kit.get(w); if (!it) { scene.grow.splice(scene.grow.indexOf(w), 1); continue; } const s = Math.min(2.3, it.o.scale.x + real * 2); it.o.scale.setScalar(s); it.s.scale.setScalar(s); if (s >= 2.3) scene.grow.splice(scene.grow.indexOf(w), 1); }
+  if (scene.grow?.length) for (const w of scene.grow.slice()) { const it = E.kit.get(w); if (!it) { scene.grow.splice(scene.grow.indexOf(w), 1); continue; } const s = Math.min(1.85, it.o.scale.x + real * 2); it.o.scale.setScalar(s); it.s.scale.setScalar(s); if (s >= 1.85) scene.grow.splice(scene.grow.indexOf(w), 1); }
   // kaynaktaki kural: yüksekten düşen sincap yuvadan yeniden başlar (görev durumu korunur)
   $('whirl').hidden = !(E.live && E.who === 'squirrel' && E.player.tumble > 0);
   if (downed) return;
