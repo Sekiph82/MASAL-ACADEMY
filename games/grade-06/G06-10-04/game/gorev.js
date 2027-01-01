@@ -672,7 +672,7 @@
   G[16] = {
     codes: ['BES.6.5.1'], sides: true, close: true, btn: { pas: 'throwin', ara: 'cornerkick', sut: 'goalkick' },
     variants: [
-      { me: [9, 4], mates: [[6, 1]], foes: [[9, 8]], out: [11, 11], last: 1, type: 'tac', who: 0, keepers: true },
+      { me: [9, 4], mates: [[6, 1]], foes: [[9, 8]], out: [11, 11], last: 2, type: 'tac', who: 0, keepers: true },
       { me: [13, -1], mates: [[11, -3]], foes: [[17, -5]], out: [20, -7], last: 2, type: 'korner', who: 0, keepers: true },
       { me: [12, 2], mates: [[13, 4]], foes: [[17, 1]], out: [20, 7], last: 0, type: 'kale', who: 1, keepers: true },
       { me: [-13, 1], mates: [[-16, -2]], foes: [[-11, 3]], out: [-20, 7], last: 0, type: 'korner', who: 1, keepers: true },

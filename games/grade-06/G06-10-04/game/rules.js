@@ -31,8 +31,8 @@
   const level = (S) => LEVELS[S.li];
   /** Bu denemedeki yardım: ilk tur gösterilerek oynanır; yanlıştan sonra ipucu artar. Son seviye hep yardımsız. */
   const help = (S) => (level(S).no === 20 ? 0 : Math.min(2, (S.round === 0 ? 1 : 0) + S.fails));
-  /** Seviyenin bitmesi için yardımsız art arda gereken doğru sayısı: çok yanlış yapıldıkça artar (deneme yanılma yetmez). */
-  const need = (S) => (S.w?.drill?.need || S.base || 2) + Math.min(8, Math.floor((S.miss || 0) / 2));
+  /** Seviyenin bitmesi için yardımsız art arda gereken doğru sayısı: çok yanlış yapıldıkça en çok iki artar (deneme yanılma yetmez, zorlanan çocuk da takılıp kalmaz). */
+  const need = (S) => (S.w?.drill?.need || S.base || 2) + Math.min(2, Math.floor((S.miss || 0) / 2));
 
   const VERSION = 4; // kayıt sürümü: görevlerin yapısı değişince artar
   function init(seed) {

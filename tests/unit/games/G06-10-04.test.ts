@@ -203,6 +203,21 @@ function doAct(w: any, a: string) {
 const NOS = Object.keys(GOREV.levels).map(Number);
 
 describe('G06-10-04 karar görevleri', () => {
+  it('16. bölümde topu dışarı çıkaran görünen oyuncu, atışı kullanan takımın rakibidir', () => {
+    for (let r = 0; r < 8; r++) {
+      const w = GOREV.build(16, r), V = w.drill.V, kicker = w.players[w.ball.last];
+      expect(kicker.act, `tur ${r}`).toBe('kick'); expect(kicker.keeper).toBe(false);
+      expect(kicker.team, `tur ${r}`).toBe(1 - V.who);
+      expect(V.last === 0, `tur ${r}: kartta yazan takım`).toBe(kicker.team === 0);
+    }
+  });
+  it('zorlanan çocuktan en çok iki doğru fazla istenir', () => {
+    for (const miss of [0, 3, 40]) {
+      const H = fresh(); R.jumpTo(H.S, 4); H.S.miss = miss; H.S.round = 9; let n = 0;
+      while (H.S.screen === 'drill' && n < 30) { H.S.fails = 0; H.S.w.drill.result = 'ok'; H.S.w.drill.seen = true; H.S.streak = ++n; H.S.last = { ok: true, hint: 0 }; R.apply ? R.apply(H.S, { id: 'devam' }) : 0; if (H.S.screen !== 'drill') break; }
+      expect(n).toBeLessThanOrEqual(5);
+    }
+  });
   it('her seviyenin her durumu (çevrilmiş tekrarlar dahil) çözülebilir', () => {
     const bad: string[] = [];
     for (const no of NOS) for (let round = 0; round < 8; round++) {
