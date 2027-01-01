@@ -117,7 +117,7 @@
 | Magic Library | İngilizce okuduğunu anlama | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Save the Planet | Çevre sorunları ve çözümleri | 💡 Fikri seçildi | Örnek oyun seçildi: Save The Forest. Tasarımı ve yapımı başlamadı. |
 | Shopping Challenge | Mahallede alışveriş ve iletişim senaryoları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Wildlife Explorer | Doğal yaşam ve doğadaki etkinlikler | 🟠 Yapılıyor | Yayında değil. Orman Kâşifi: Out on a limb (MIT) üstünde 20 level oynanıyor (f669156e); ilk beş level yenilendi (63628a24), erken inceleme 63/100 (önce 44). Yapılan işin sonucu, harita ve hata açıklamaları düzeltiliyor; 70'i geçince 6–20. leveller. |
+| Wildlife Explorer | Doğal yaşam ve doğadaki etkinlikler | 🟠 Yapılıyor | Yayında değil. İlk 5 level oynanıyor (6edbe24c); üçüncü inceleme 57/100 (önce 63). Bir ağır hata: 5. levelde yanlıştan sonra ipucu olmayan bir yeri söylüyor. Düzeltiliyor; 6–20. leveller 70 puandan sonra. |
 | Word Factory | Tema bazlı kelime bilgisi | 💡 Fikri seçildi | Örnek oyun seçildi: Wordle ve kelime avı. Tasarımı ve yapımı başlamadı. |
 | Secret Agent | Dinleme ve dinlediğini anlama | 💡 Fikri seçildi | Örnek oyun seçildi: gizlilik oyunu. Tasarımı ve yapımı başlamadı. |
 | English Traveller | Konuşma ve iletişim | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
