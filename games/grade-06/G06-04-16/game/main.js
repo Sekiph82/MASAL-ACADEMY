@@ -58,7 +58,7 @@ function profileFor(renderer) {
   // yazılımla çizen tarayıcı (GPU yok): küçük görüntü, gölge çizimi yok; düğmeler yine hemen yanıt verir
   const p = software
     ? { name: 'yazilim', leaf: .03, litter: .03, tufts: 0, lodNear: 3, width: 320, samples: 0, shafts: false, canopy: 256, near: 256, noShadow: true }
-    : { name: 'hafif', leaf: .25, litter: .35, tufts: .45, lodNear: 8, width: 900, samples: 0, shafts: true, canopy: 2048, near: 1024 };
+    : { name: 'hafif', leaf: .25, litter: .35, tufts: .45, lodNear: 8, width: 1050, samples: 0, shafts: true, canopy: 2048, near: 1024 };
   // ölçüm için: ?q=yaprak,döküntü,genişlik,msaa,ışınlar,gölge,yakınGölge
   const q = (params.get('q') || '').split(',').filter((x) => x !== '').map(Number);
   if (q.length === 7) Object.assign(p, { name: 'olcum', leaf: q[0], litter: q[1], width: q[2], samples: q[3], shafts: !!q[4], canopy: q[5], near: q[6] });
@@ -246,6 +246,7 @@ function arrange(first) {
   if (R.level(S).task && S.stage !== 'done') return arrangeTask(E, S, key, sameScene);
   if (sameScene) { scene.key = key; updateWorld(); return; }
   if (S.stage === 'done') { updateWorld(); return; }
+  const again = scene.key.startsWith('0:') && S.li === 0; // birinci bölümün sonraki turu
   scene = { key, cands: [], labels: [], guide: [], fxList: [], newRound };
   E.kit.clear(); E.fx.clear(); near = null;
   E.setPaths(true);
@@ -264,7 +265,8 @@ function arrange(first) {
       E.kit.add(thing, thing, pos, thing === 'rod' ? along + 1.15 : along + 1.3, { gloss: .5, scale: (thing === 'rod' ? .44 : .15) / E.kit.size(thing), blob: false });
       scene.cands.push({ id: thing, item: thing, at: [pos[0], pos[1], pos[2] + .03] });
     });
-    E.place(null); E.player.pitch = -.28;
+    // sonraki turlar sincabın durduğu yerden başlar: yuvadan aynı yürüyüş yinelenmez
+    if (!again) { E.place(null); E.player.pitch = -.28; }
     scene.guide = [TREES[FIRST_SPOTS[lay.log.indexOf(v)][0]].at];
   } else if (S.li === 2) {
     E.become('jay');
@@ -317,7 +319,7 @@ function arrangeTask(E, S, key, sameScene) {
   if (scene.group !== group) {
     E.kit.clear(); E.fx.clear(); E.water.clear(); E.water.setDirty(0); scene.fxList = []; near = null;
     E.become(who);
-    if (who === 'squirrel' && /^(at_|note_|camp_)/.test(built0?.opts?.[0] || '')) courseProps(E);
+    if (who === 'squirrel' && /^(at_|note_|camp_)/.test(built0?.opts?.[0] || '')) courseProps(E, n === 2 ? 1.9 : 1);
     const built = buildStep(E, { n, who, opts: built0?.opts ? R.layout(S).opts[built0.opts.join()] : null, variantIndex: S.vi, steps: R.steps(S), layout: R.layout(S).opts, fx: scene.fxList });
     // dal yolunda görev ilerlerken sincap yuvaya ışınlanmaz: gittiği yerden devam eder
     const goOn = who === 'squirrel' && S.step > 0 && scene.who === 'squirrel';
@@ -542,7 +544,7 @@ function markPick(E) {
 const focus = { k: 0, on: null, f0: new THREE.Vector3(), pitch0: 0, clear: false, pos: new THREE.Vector3(), at: new THREE.Vector3(), seen: new THREE.Vector3(), pitch: 0, rest: 0, shun: null, until: 0, cut: null };
 const LOOK = new THREE.Matrix4(), LOOKQ = new THREE.Quaternion(), camUp = new THREE.Vector3(0, 0, 1);
 const STAY = { squirrel: .8, human: 2.2 };
-function unfocus() { focus.on = null; focus.k = 0; focus.clear = false; focus.shun = null; focus.cut = null; if (engine) engine.hover = false; }
+function unfocus() { focus.roll = 0; focus.on = null; focus.k = 0; focus.clear = false; focus.shun = null; focus.cut = null; if (engine) engine.hover = false; }
 /** Yeni dokunuş: asılı kuş yoluna devam eder, aynı yer birkaç saniye geri çağırmaz. */
 function release() {
   if (!engine?.hover) return;
@@ -631,11 +633,12 @@ function chooseFocus(E, real) {
 function lens(camera, real) {
   focus.k += ((focus.on ? 1 : 0) - focus.k) * Math.min(1, real * 6);
   // gözcü bakışında uzaktaki ağaç yaklaşır
-  const base = camera.userData.fov || camera.fov, fov = focus.zoom ? base + (60 - base) * focus.k : base;
+  const base = camera.userData.fov || camera.fov, fov = focus.zoom ? base + (56 - base) * focus.k : base;
   if (Math.abs(camera.fov - fov) > .05) { camera.fov = fov; camera.updateProjectionMatrix(); }
   if (focus.k < .002) return;
   camera.position.lerp(focus.pos, focus.k);
   camera.quaternion.slerp(LOOKQ.setFromRotationMatrix(LOOK.lookAt(focus.pos, focus.at, camera.up)), focus.k);
+  if (focus.roll) camera.rotateZ(focus.roll);
 }
 
 // ------------------------------------------------------------ haber: kampçı notu okur, söyleneni yapar
@@ -702,7 +705,9 @@ const animate = (dur, run) => (scene.anims ||= []).push({ t: 0, dur, run });
 // ------------------------------------------------------------ süzülme (ikinci bölüm)
 /** Gözcü bakışı: süzülmeden önce konulacak ağaç ve yanındaki belirti (dere, çadır, yaşlı meşe) yukarıdan görünür.
  *  Yapraklar yalnız o bakış çizgilerinden açılır. İşaret her ağaçta aynıdır: doğrusunu söylemez. */
-const LAND = new THREE.Vector3(), MARKS = { river: () => [8.0, riverY(8.0), .1], tent: () => [...LITTER_AT.tent, .7], oak: () => [0, 0, 6.8] };
+/** Gözcü kameraları: ağacın ağzına göre yer; `mix` bakış noktasını belirtiye doğru kaydırır. */
+const SCOUT = { river: { from: [-2.2, 5.6, 9.3], mix: .34, oy: .05 }, tent: { from: [-2.7, -3.7, 8.7], mix: .34, oy: .05 }, oak: { at: [3.6, 3.4, 9.0], mix: .45, oy: 0 } };
+const LAND = new THREE.Vector3(), MARKS = { river: () => [8.0, riverY(8.0), .1], tent: () => [...LITTER_AT.tent, .7], oak: () => [0, 0, 6.2] };
 function glideView(E, S) {
   const on = R.level(S).n === 2 && S.stage === 'find' && E.live && E.who === 'squirrel';
   const from = E.player.c, seen = E.U.uSight.value, mark = $('landing');
@@ -714,21 +719,15 @@ function glideView(E, S) {
     if (on) Object.keys(TREES).forEach((k, i) => { const at = onPath(k, .95); seen[i].set(at[0], at[1], at[2] + .2); });
     mark.hidden = true; return;
   }
-  const at = onPath(key, .95), dir = new THREE.Vector3(at[0] - from.x, at[1] - from.y, 0).normalize(), side = new THREE.Vector3(-dir.y, dir.x, 0), lm = MARKS[key]();
-  LAND.set(at[0], at[1], at[2] + .1);
-  if (key === 'oak') {
-    // yaşlı meşenin gövdesi kadrajın kıyısında, ağaç onun arkasında
-    if (side.x * from.x + side.y * from.y < 0) side.negate();
-    const past = from.x * dir.x + from.y * dir.y < 0;
-    focus.pos.copy(from).addScaledVector(dir, past ? -1.2 : 2.2).addScaledVector(side, past ? 1.5 : .8); focus.pos.z = from.z + 2.2;
-    TOP.set(at[0], at[1], 5.2);
-  } else {
-    focus.pos.set(at[0] - dir.x * 7, at[1] - dir.y * 7, 10.6);
-    TOP.set((at[0] + lm[0]) / 2, (at[1] + lm[1]) / 2, 2.6);
-  }
-  aim(E, TOP, .16, 0); focus.on = 'cut';
-  E.U.uSightFrom.value.set(focus.pos.x, focus.pos.y, focus.pos.z, 2.4);
-  seen[0].copy(LAND); seen[1].set(lm[0], lm[1], lm[2]); seen[2].set(at[0], at[1], 1.2);
+  // yakından gözcü bakışı: ağacın ağzındaki şey (kuş evi, kovuk, yuva) büyük, yanındaki belirti aynı karede
+  const m = mouth(key), at = onPath(key, .95), lm = MARKS[key](), view = SCOUT[key];
+  LAND.set(m.at[0] + m.dir[0] * .15, m.at[1] + m.dir[1] * .15, m.at[2] + .12);
+  if (view.at) focus.pos.set(...view.at); else focus.pos.set(m.at[0] + view.from[0], m.at[1] + view.from[1], view.from[2]); // meşe: kamera yaşlı meşenin ardında
+  TOP.set(LAND.x + (lm[0] - LAND.x) * view.mix, LAND.y + (lm[1] - LAND.y) * view.mix, LAND.z + (lm[2] - LAND.z) * view.mix);
+  aim(E, TOP, .2, view.oy); focus.on = 'cut';
+  E.U.uSightFrom.value.set(focus.pos.x, focus.pos.y, focus.pos.z, 2.6);
+  seen[0].copy(LAND); seen[1].set(lm[0], lm[1], lm[2]); seen[2].set(at[0], at[1], key === 'oak' ? 6.0 : 3.5);
+  foldCard(false); // İngilizce ipucu nişan alırken açık kalır
   V3.copy(LAND).project(E.camera);
   const x = (V3.x + 1) / 2 * innerWidth, y = (1 - V3.y) / 2 * innerHeight;
   mark.hidden = !(focus.k > .9 && V3.z < 1 && x > 0 && x < innerWidth && y > 0 && y < innerHeight);
@@ -740,13 +739,27 @@ function beginGlide() {
   scene.glide = show.startGlide(E, key); scene.glide.steer = 0; E.cine = true; E.letGo(); near = null; E.kit.rim(null);
   E.sound.play('rustle', .6); $('do').replaceChildren(); $('balance').hidden = false; $('balance').querySelector('span').textContent = t('glide.balance');
 }
+/** Kaçan süzülüş: sincap takla atarak yaprakların arasından düşer, kart yere inince gelir. */
+function tumble(E, g, real) {
+  const f = g.fall; f.t += real;
+  const a = f.t * 6, ground = show.groundZ(f.p.x, f.p.y) + .25;
+  focus.pos.set(f.p.x + f.dir.x * f.t * .8, f.p.y + f.dir.y * f.t * .8, Math.max(ground + .7, f.p.z - 4.2 * f.t * f.t));
+  focus.at.set(focus.pos.x + Math.cos(a) * 1.5, focus.pos.y + Math.sin(a) * 1.5, focus.pos.z - .6 - .9 * Math.sin(a * .7));
+  focus.roll = Math.sin(a * 1.1) * 1.7; focus.on = 'cut'; focus.k = 1;
+  if (f.t < 1.5) return;
+  // kart, düz duran bir orman tabanı karesinin üstüne gelir (görüntü kartla donar)
+  if (!f.flat) { f.flat = true; focus.roll = 0; focus.at.set(focus.pos.x + f.dir.x * 2, focus.pos.y + f.dir.y * 2, focus.pos.z - .5); return; }
+  focus.roll = 0; endGlide(E); E.sound.play('land', .9, .7);
+  showFell(E, { text: 'fell.glide', button: 'fell.glideGo', go: () => {} });
+}
 function glideFrame(E, real) {
+  if (scene.glide.fall) return tumble(E, scene.glide, real);
   const g = scene.glide, state = show.glide(E, g, real, -E.input.x * real * 1.4 - g.steer); g.steer = 0;
   $('balance').querySelector('b').style.left = `${50 - Math.max(-1, Math.min(1, g.off)) * 46}%`;
   $('balance').classList.toggle('danger', Math.abs(g.off) > .6);
   if (state === 'fly') return;
+  if (state === 'fall') { g.fall = { t: 0, p: focus.pos.clone(), dir: g.to.clone().sub(g.from).setZ(0).normalize() }; $('balance').hidden = true; E.sound.play('rustle', .9); chime([196, 147]); return; }
   endGlide(E);
-  if (state === 'fall') { E.sound.play('land', .9, .7); chime([196, 147]); return showFell(E, { text: 'fell.glide', button: 'fell.glideGo', go: () => {} }); }
   E.place(g.land.at, g.land.face, -.12); E.sound.play('land', .6); render();
 }
 function endGlide(E) { scene.glide = null; scene.aim = null; E.cine = false; unfocus(); $('balance').hidden = true; }
@@ -813,6 +826,8 @@ function frame(E, real) {
     const pos = E.kit.get(`bin-${b}`).pos;
     if (Math.hypot(E.player.c.x - pos.x, E.player.c.y - pos.y) < 9) want(`bin-${b}`, pos.toArray(), t(`en.bin.${b}`), .72);
   }
+  // meşeye nişan alırken yaşlı meşe belirtisi gövdesinden tanınır (hedef, arkasındaki ağaçtır)
+  if (R.level(S).n === 2 && S.stage === 'find' && scene.aim === 'oak' && !scene.glide) want('old-oak', [0, 0, 8.4], 'the old oak', 0);
   // bakıldıktan sonra yerin İngilizce adı görünür (önce değil)
   if (R.level(S).n === 2 && ['right', 'wrong'].includes(S.stage)) { const id = subjects(E, S)[0], it = id && E.kit.get(id); if (it) want('seen', it.pos.toArray(), t(`name.at_${id.split('-')[1]}`), .3); }
   for (const [key, el] of labelEls) if (!used.has(key)) el.hidden = true;
@@ -987,7 +1002,7 @@ function render() {
   $('clue-kind').hidden = !clueOn; $('clue-kind').textContent = clueOn ? t(secret ? 'hud.announcement' : 'hud.clue') : '';
   progress(S, lv, !free && ['find', 'tool', 'do', 'bin', 'tell'].includes(stage));
   const now = $('now'), step = lv.task && !free && stage === 'find' ? R.step(S) : null;
-  now.hidden = !step || lv.n === 20; now.textContent = now.hidden ? '' : lv.n === 2 ? t('now.glide') : t(`now.${step.verb ? step.verb.slice(3) : eye === 'jay' ? 'report' : eye === 'squirrel' ? 'take' : 'this'}`);
+  now.hidden = !step || lv.n === 20; now.textContent = now.hidden ? '' : lv.n === 2 ? t(landed() ? 'now.landed' : 'now.glide') : t(`now.${step.verb ? step.verb.slice(3) : eye === 'jay' ? 'report' : eye === 'squirrel' ? 'take' : 'this'}`);
   const plan = $('plan'); plan.replaceChildren(); plan.hidden = !(lv.n === 20 && clueOn);
   if (!plan.hidden) [0, 1, 2].forEach((i) => { const li = document.createElement('li'); li.textContent = t(`plan.L20.${i}`); li.className = i < S.step ? 'full' : i === S.step ? 'now' : ''; plan.append(li); });
   const help = $('help-text');
@@ -1022,7 +1037,7 @@ function render() {
     p(t(lv.task ? `tell.L${lv.n}` : S.alt ? 'tell.alt' : `tell.${R.variant(S)}`));
     p(sentenceFor(S), 'said-clue').lang = 'en';
     if (!lv.task && S.li === 3 && R.variant(S) === 'litter') p(t('hud.litter', { done: R.LITTER.length, total: R.LITTER.length }));
-    else { let done = 0, total = 1; if (lv.task) { total = R.steps(S).length; done = S.step; } else { const w = R.FIX[R.variant(S)].works.length, bin = R.variant(S) === 'litter' ? R.LITTER.length : 0; total = 2 + w + bin; done = total - 1; } p(t('hud.steps', { done, left: total - done })); }
+    else { let done = 0, total = 1; if (lv.task) { total = R.steps(S).length; done = S.step; } else if (S.li === 0) { total = R.need(S); done = Math.min(total, S.clean); } else { const w = R.FIX[R.variant(S)].works.length, bin = R.variant(S) === 'litter' ? R.LITTER.length : 0; total = 2 + w + bin; done = total - 1; } p(t('hud.steps', { done, left: total - done })); }
     const words = R.sentence(S).words;
     const line = document.createElement('div'); line.className = 'line'; line.lang = 'en';
     line.textContent = S.said.length ? `${R.sentenceText(words, S.said)}${S.said.length === R.sentence(S).answer.length ? '.' : ' …'}` : '…'; panel.append(line);
@@ -1048,11 +1063,15 @@ function render() {
   renderActions();
 }
 
+/** Sincap süzülüp bir ağaca kondu mu (hangisi olduğu sorulmaz: yönerge cevabı söylemez). */
+const landed = () => { const c = engine?.player.c; return !!c && Object.keys(TREES).some((k) => { const m = mouth(k).at; return Math.hypot(m[0] - c.x, m[1] - c.y, m[2] - c.z) < 1.6; }); };
+
 // ------------------------------------------------------------ yapılan / kalan
 function progress(S, lv, on) {
   const box = $('steps'); box.hidden = !on; box.replaceChildren(); if (!on) return;
   let done = 0, total = 1;
   if (lv.task) { total = R.steps(S).length; done = S.step; }
+  else if (S.li === 0) { total = R.need(S); done = Math.min(total, S.clean); } // yardımsız doğru turlar
   else if (S.li === 3) { const v = R.variant(S), w = R.FIX[v].works.length, bin = v === 'litter' ? R.LITTER.length : 0; total = 2 + w + bin; done = S.stage === 'tool' ? 0 : S.stage === 'do' ? 1 + S.done_work.length : S.stage === 'bin' ? 1 + w + S.sorted : total - 1; }
   // çöp işinde sayaç parçaları sayar: önce kaç çöp toplandı, sonra kaçı kutuda
   let key = 'hud.steps', left = total - done;

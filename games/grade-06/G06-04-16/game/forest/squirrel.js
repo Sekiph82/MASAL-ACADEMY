@@ -159,7 +159,9 @@ export class Squirrel {
     this.dipV += (-this.dip * 260 - this.dipV * 26) * real; this.dip += this.dipV * real; this.dip = Math.max(-.014, Math.min(.014, this.dip));
     const sp = Math.min(1, this.speed / 2.2) * (this.grounded ? 1 : 0), ph = this.stride / this.strideLen() * Math.PI * 2, bob = this.calm ? 0 : sp * .0030 * Math.sin(ph) * (this.den ? .4 : 1), nod = this.calm ? 0 : sp * .0035 * Math.cos(ph);
     // the eye rides above the body, rounding off its corners
-    this.nose.lerp(this.grounded ? this.up : this.view, 1 - Math.exp(-real * 11)).normalize(); const p = new THREE.Vector3().copy(this.c).addScaledVector(this.nose, .034 + this.dip * .8).addScaledVector(this.rf, this.den ? -.004 : .012);
+    this.nose.lerp(this.grounded ? this.up : this.view, 1 - Math.exp(-real * 11)).normalize(); // MASAL: kalın gövdenin dik yüzünde göz kabuktan açılır; ekran yalnız kabukla dolmaz
+    const thick = this.grounded && !this.den && this.r > .3 && Math.abs(this.nose.z) < .6 ? .17 : 0; this.off = (this.off || 0) + (thick - (this.off || 0)) * (1 - Math.exp(-real * 5));
+    const p = new THREE.Vector3().copy(this.c).addScaledVector(this.nose, .034 + this.dip * .8 + this.off).addScaledVector(this.rf, this.den ? -.004 : .012);
     if (!this.at || this.eye.distanceTo(p) > .5) { this.at = p.clone(); this.vs.copy(this.v); }
     this.vs.lerp(this.a.copy(this.v).multiplyScalar(this.slow), 1 - Math.exp(-real * 11)); this.at.addScaledVector(this.vs, Math.min(real, .05)); this.at.lerp(p, 1 - Math.exp(-real * 13));
     this.eye.copy(this.at).addScaledVector(this.nose, bob); { const h = this.w.query(this.eye, .02); if (h.d < .020) { this.eye.addScaledVector(h.n, .020 - h.d); this.at.addScaledVector(h.n, .020 - h.d); } }

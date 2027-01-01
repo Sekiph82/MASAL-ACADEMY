@@ -96,6 +96,10 @@ void main(){
   float sway = sin(uTime*(1.1 + h*1.3) + h2*30. + p.x*.7)*.05 + sin(uTime*.45 + aT.x + p.z*.3)*.04;
   vec3 q = a*X + b*Y + n*(abs(Y)*fold - curl*X*X + sway*X);
   if (uSightFrom.w > 0.) { vec3 c = aT.xyz + p*aT.w; for (int i = 0; i < 3; i++) { vec3 d = uSight[i] - uSightFrom.xyz; float u = clamp(dot(c - uSightFrom.xyz, d)/dot(d, d), 0., 1.); s *= smoothstep(uSightFrom.w*.6, uSightFrom.w, distance(c, uSightFrom.xyz + d*u)); } }
+  // MASAL: gözün dibindeki yaprak küçülür; ekranı kocaman yaprak kartı kaplamaz
+  #if !defined(DEPTH) && !defined(INSIDE)
+  s *= smoothstep(.08, .46, distance(aT.xyz + p*aT.w, uEye));
+  #endif
   vP = aT.xyz + p*aT.w + q*s; vN = normalize(n - b*y*fold*.8 + a*curl*X*1.4);
   float cell = floor(B.w + .5); vUv = vec2((mod(cell, 4.) + clamp(x, .004, .996))/4., (floor(cell/4.) + clamp(y*.5+.5, .004, .996))/2.);
   vTint = C.w; vAo = uShade*(.55 + .45*smoothstep(.2, 2.6, length(p.xy)));
@@ -152,7 +156,15 @@ void main(){ gl_FragColor = vec4(1.); }
 #else
 ${LIGHT}
 ${HASH}
+#ifdef TREE
+// MASAL: süzülmeden önce bakış çizgisindeki ince dallar da açılır (yalnız hedefin önündekiler)
+uniform vec4 uSightFrom; uniform vec3 uSight[3];
+bool sightCut(vec3 p){ if (uSightFrom.w <= 0.) return false; for (int i = 0; i < 3; i++) { vec3 d = uSight[i] - uSightFrom.xyz; float u = dot(p - uSightFrom.xyz, d)/dot(d, d); if (u > 0. && u < .96 && distance(p, uSightFrom.xyz + d*u) < uSightFrom.w*.6) return true; } return false; }
+#endif
 void main(){
+  #ifdef TREE
+  if (sightCut(vP)) discard;
+  #endif
   vec3 N = normalize(vN);
   #ifdef HOLLOW
   vec3 n = texture2D(uBarkN, vUv*vec2(1.3,.35)).xyz; float g = vnoise(vec2(vUv.x*60., vUv.y*7.)), g2 = vnoise(vec2(vUv.x*14., vUv.y*3.));
@@ -284,7 +296,15 @@ void main(){ gl_FragColor = vec4(1.); }
 #else
 ${LIGHT}
 ${HASH}
+#ifdef PATCH
+// MASAL: süzülmeden önce bakış çizgisindeki ince dallar da açılır (yalnız hedefin önündekiler)
+uniform vec4 uSightFrom; uniform vec3 uSight[3];
+bool sightCut(vec3 p){ if (uSightFrom.w <= 0.) return false; for (int i = 0; i < 3; i++) { vec3 d = uSight[i] - uSightFrom.xyz; float u = dot(p - uSightFrom.xyz, d)/dot(d, d); if (u > 0. && u < .96 && distance(p, uSightFrom.xyz + d*u) < uSightFrom.w*.6) return true; } return false; }
+#endif
 void main(){
+  #ifdef PATCH
+  if (sightCut(vP)) discard;
+  #endif
   vec3 N = normalize(vN)*(gl_FrontFacing ? 1. : -1.);
   float g = vnoise(vUv*vec2(40., 9.))*.6 + vnoise(vUv*vec2(170., 30.))*.4;
   vec3 alb = mix(uA, uB, clamp(vC*.8 + (vH - .5)*.5 + (g - .5)*uGrain, 0., 1.))*(.8 + .4*vH);

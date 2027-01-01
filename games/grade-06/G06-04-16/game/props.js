@@ -322,11 +322,20 @@ const birdbox = () => merge([
   [cyl(.045, .045, .006, 18), '#140d06', at(0, -.129, .16, Math.PI / 2, 0, 0), 0], [cyl(.045, .045, .006, 18), '#140d06', at(0, .129, .16, Math.PI / 2, 0, 0), 0],
 ]);
 // gövdedeki gerçek kovuk: kabuğa gömülü koyu oyuk, kalın düzensiz kabuk dudağı, içte soluk halka; arkası gövdenin içinde
-const knot = () => merge([
-  [cyl(.102, .102, .05, 26), '#070402', at(-.004, 0, .14, 0, Math.PI / 2, 0), 0],
-  [ring(.108, .018, 30), '#3c2814', at(.014, 0, .14, 0, Math.PI / 2, 0), 1],
-  ...Array.from({ length: 16 }, (_, i) => { const a = i / 16 * Math.PI * 2, r = .132 + .012 * Math.sin(i * 5); return [ball(.022, 10, 8), i % 2 ? '#4a3420' : '#5e442a', at(-.006, Math.cos(a) * r, .14 + Math.sin(a) * r * 1.12, a, 0, 0, .75, 1, 1.35), 1]; }),
-]);
+const knot = () => {
+  // profil (yarıçap, dışarı taşma): kabarık kabuk dudağı, içeri doğru kararan oyuk
+  const bowl = (pts) => {
+    const g = new THREE.LatheGeometry(pts.map(([r, x]) => new THREE.Vector2(r, x)), 30), q = g.attributes.position;
+    for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i), a = Math.atan2(z, x), k = 1 + .07 * Math.sin(a * 3 + 1) + .04 * Math.sin(a * 11); q.setXYZ(i, x * k, q.getY(i), z * k * 1.12); }
+    g.computeVertexNormals(); g.rotateZ(-Math.PI / 2); return g;
+  };
+  return merge([
+    [bowl([[.175, -.035], [.165, .025], [.142, .062]]), '#4a3420', at(0, 0, .14), 1],
+    [bowl([[.142, .062], [.122, .070], [.103, .056]]), '#8a6a42', at(0, 0, .14), 1],
+    [bowl([[.103, .056], [.090, .028], [.078, .010]]), '#3a2412', at(0, 0, .14), 0],
+    [bowl([[.078, .010], [.050, .002], [.001, 0]]), '#050302', at(0, 0, .14), 0],
+  ]);
+};
 // çalı çırpıdan yuva: üst üste geçen ince dallar ve içinde üç benekli yumurta
 const nest = () => merge([
   [cyl(.085, .055, .02, 22), '#4a3018', at(0, 0, .012), 6],
