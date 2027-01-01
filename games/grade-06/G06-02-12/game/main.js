@@ -411,6 +411,38 @@ function lensOn(S, now) {
   if (key !== stageSeen) { stageSeen = key; stageAt = now; }
   return S.stage === 'explained' || S.stage === 'exam' || (S.stage === 'evidence' && (reduced.matches || now - stageAt > 1600 || S.ev !== 'normal' || S.normal !== null || drag !== null));
 }
+/** Pürüzlü çizimde k. ışının çarptığı nokta. */
+const roughPivot = (k) => { const { x, y, R: r } = lens(); return { x: x + (k - 1) * r * 0.66, y: y + r * 0.34 }; };
+/** Kâğıtta pürüzlü yüzey: üç paralel ışın, üç normal; yansıyan ışınları çocuk sırayla çizer. */
+function drawRough(S, p, write, say, seg, head) {
+  const { x, y, R: r } = lens(), rad = Math.PI / 180;
+  const from = O.norm(p.in + 180), at = (q, a, len) => [q.x + Math.cos(a * rad) * len, q.y - Math.sin(a * rad) * len];
+  const ends = p.rough.map((q, k) => { const c = roughPivot(k); return [at(c, q.normal + 90, r * 0.17), at(c, q.normal - 90, r * 0.17)]; });
+  const line2 = [[x - r * 1.2, roughPivot(0).y], ...ends.flat(), [x + r * 1.2, roughPivot(2).y]];
+  g.beginPath(); line2.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.strokeStyle = '#3b3846'; g.lineWidth = 4; g.stroke();
+  for (let i = 1; i < line2.length; i++) for (let d = 0.2; d < 1; d += 0.34) { const q = [line2[i - 1][0] + (line2[i][0] - line2[i - 1][0]) * d, line2[i - 1][1] + (line2[i][1] - line2[i - 1][1]) * d]; line(q[0], q[1] + 4, q[0] - 10, q[1] + 16, 'rgba(59, 56, 70, 0.55)', 2); }
+  const done = S.ev === 'reason' ? 3 : p.k;
+  p.rough.forEach((q, k) => {
+    const c = roughPivot(k), here = k === p.k && S.ev !== 'reason', tail = at(c, from, r * 0.86);
+    seg(tail, [c.x, c.y], '#8a5a12', 5); head(at(c, from, r * 0.44), from + 180, '#8a5a12');
+    seg([c.x, c.y], at(c, q.normal, r * 0.52), '#1b1440', 3, [8, 7]);
+    const back = O.norm(2 * q.normal - from);
+    if (k < done) { seg([c.x, c.y], at(c, back, r * 0.5), '#0c7a6e', 5); head(at(c, back, r * 0.5), back, '#0c7a6e'); }
+    if (here) {
+      for (let d = -90; d <= 90; d += 10) seg(at(c, q.normal + d, r * 0.25 - (d % 30 ? 5 : 10)), at(c, q.normal + d, r * 0.25), '#4a4160', d % 30 ? 1.5 : 3);
+      for (const d of [-60, -30, 30, 60]) { const w = at(c, q.normal + d, r * 0.33); say(`${Math.abs(d)}°`, w[0], w[1]); }
+      const a = drag?.kind === 'evray' && drag.angle !== null ? drag.angle : S.evRay;
+      if (a !== null) { seg([c.x, c.y], at(c, a, r * 0.52), '#a8146f', 5, [12, 8]); head(at(c, a, r * 0.52), a, '#a8146f'); const w = at(c, a, r * 0.6); say(t('ui.yours'), w[0], w[1]); }
+    }
+    g.fillStyle = here ? '#a8146f' : '#1b1440'; g.beginPath(); g.arc(c.x, c.y, here ? 9 : 6, 0, 7); g.fill();
+    const num = at(c, from, r * 0.94); say(`${k + 1}`, num[0], num[1]);
+  });
+  const nm = at(roughPivot(p.rough.length - 1), p.rough[2].normal, r * 0.6); say(t('ui.normal'), nm[0], nm[1]);
+  say(t('lens.exam'), x - r * 0.98, y - r * 0.92);
+  say(t('lens.in'), x - r * 0.1, y - r * 0.92);
+  say(t('lens.paperRough'), x, y + r * 0.9);
+  write();
+}
 function drawLens(S) {
   const paper = S.stage === 'exam';
   const p = R.proof(S), { x, y, R: r } = lens(), rad = Math.PI / 180;
@@ -449,6 +481,11 @@ function drawLens(S) {
   const sheet = () => { g.beginPath(); if (paper) g.roundRect(x - r * 1.28, y - r * 1.04, r * 2.56, r * 2.08, 8); else g.arc(x, y, r, 0, 7); };
   sheet(); g.fillStyle = paper ? '#f6f0dc' : '#16204a'; g.fill(); g.save(); g.clip();
   if (paper) { g.strokeStyle = 'rgba(90, 120, 170, 0.18)'; g.lineWidth = 1; g.beginPath(); for (let k = y - r; k < y + r; k += 26) { g.moveTo(x - r * 1.28, k); g.lineTo(x + r * 1.28, k); } g.stroke(); }
+  if (paper && p.rough) {
+    g.restore(); sheet(); g.strokeStyle = '#8a7f63'; g.lineWidth = 2; g.stroke();
+    drawRough(S, p, write, say, seg, head); g.restore();
+    return;
+  }
   if (paper) {
     // Kurşun kalemle yüzey çizgisi ve altında tarama.
     const at3 = (k, d) => [x + u.x * k + n.x * d, y + u.y * k + n.y * d];
@@ -478,7 +515,7 @@ function drawLens(S) {
   if (step === 'angle' || step === 'ray') {
     const rr = r * 0.56;
     for (let d = -90; d <= 90; d += 5) seg(at(p.normal + d, rr - (d % 10 ? 6 : 12)), at(p.normal + d, rr), paper ? '#4a4160' : 'rgba(240, 232, 200, 0.85)', d % 30 ? 1.5 : 3);
-    for (let d = -90; d <= 90; d += 30) { if (!d) continue; const q = at(p.normal + d, rr + 20); say(`${Math.abs(d)}°`, q[0], q[1]); }
+    for (let d = -60; d <= 60; d += 30) { if (!d) continue; const q = at(p.normal + d, rr + 20); say(`${Math.abs(d)}°`, q[0], q[1]); }
   }
   // Gelen ışın: noktaya doğru.
   seg(at(from, r * 0.92), [x, y], paper ? '#8a5a12' : '#ffd27a', 7); { const m = at(from, r * 0.42); head(m, from + 180, paper ? '#8a5a12' : '#ffd27a'); }
@@ -504,7 +541,8 @@ function drawLens(S) {
   }
   g.fillStyle = paper ? '#1b1440' : '#ffffff'; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
   say(t(paper ? 'lens.exam' : 'lens.title'), x - r * 0.98, y - r * 0.9);
-  say(t(paper ? 'lens.paper' : p.mat?.rough ? 'lens.rough' : 'lens.smooth'), x, y + r - 24);
+  // Yüzeyin adı yüzeyin arkasında durur: ışınların ve açı yazılarının olduğu yana karışmaz.
+  { const q = paper ? [x, y + r - 24] : at(p.normal + 180, r * 0.55); say(t(paper ? 'lens.paper' : p.mat?.rough ? 'lens.rough' : 'lens.smooth'), q[0], q[1]); }
   write();
   g.restore();
 }
@@ -810,7 +848,8 @@ function move(e) {
     return;
   }
   // Kayan parmak hata sayılmaz: aynanın dibindeki kısa dokunuş çizgi çizmez.
-  const L = K.S.stage === 'evidence' || K.S.stage === 'exam' ? lens() : { x: sx(H.x), y: sy(H.y) };
+  const rough = K.S.stage === 'exam' ? R.proof(K.S).rough : null;
+  const L = rough ? roughPivot(R.proof(K.S).k) : K.S.stage === 'evidence' || K.S.stage === 'exam' ? lens() : { x: sx(H.x), y: sy(H.y) };
   if (Math.hypot(px - L.x, py - L.y) < view.c * 0.55) return;
   const a = snap(O.angleOf(px - L.x, py - L.y), R.RAY_STEP);
   if (a !== drag.angle) { drag.angle = a; A.chalk(); }
@@ -880,10 +919,11 @@ function speaker(S) {
   const r = R.round(S), k = r.k, cs = R.caseOf(S);
   if (S.stage === 'done') return ['reis', 'reis_smile', 'say.done'];
   if (S.stage === 'shown' && S.level === 9 && S.last?.ok) return ['komur', 'cat_startled', 'say.catMirror'];
+  if (S.stage === 'intro') return ['reis', 'reis_surprised', `say.intro.${S.intro}`];
   if (S.stage === 'level-done') return ['lodos', 'lodos_joy', S.sus?.open ? 'say.see' : 'say.levelDone'];
   if (S.stage === 'free') return ['reis', 'reis_smile', 'say.free'];
   if (S.stage === 'verdict') return ['reis', 'reis_surprised', `say.verdict.${S.vstep}`];
-  if (S.stage === 'exam') return ['reis', 'reis_smile', `say.exam.${S.ev}`];
+  if (S.stage === 'exam') return ['reis', 'reis_smile', R.proof(S).rough && S.ev === 'ray' ? 'say.exam.rough' : S.ev === 'reason' && R.proof(S).rough ? 'say.exam.spread' : `say.exam.${S.ev}`];
   if (S.stage === 'evidence') return ['lodos', 'lodos_think', `say.ev.${S.ev}`];
   if (S.stage === 'shown') return S.last.ok ? ['lodos', 'lodos_joy', `say.ok.${k}`] : ['lodos', 'lodos_puzzled', 'say.why'];
   if (S.stage === 'explained') return ['reis', 'reis_smile', 'say.explained'];
@@ -891,7 +931,13 @@ function speaker(S) {
   if (S.stage === 'ex-lit') return ['lodos', 'lodos_think', 'say.ex.lit'];
   return [...SPEAKER[k], cs ? `say.${k}.${R.variant(S).sit}` : `say.${k}`];
 }
+// Parmak bir düğmenin üstündeyken panel yeniden kurulursa dokunuş kaybolur: kurma parmak kalkınca yapılır.
+let pressed = false, waitingPanel = false;
+addEventListener('pointerdown', (e) => { pressed = !!e.target.closest?.('button'); }, true);
+const release = () => { if (!pressed) return; pressed = false; if (waitingPanel) { waitingPanel = false; setTimeout(renderPanel, 0); } };
+addEventListener('pointerup', release, true); addEventListener('pointercancel', release, true);
 function renderPanel() {
+  if (pressed) { waitingPanel = true; return; }
   window.ISIK_STORY.sync(K.S);
   const S = K.S, legal = K.api.legalActions(), ids = new Set(legal.map((a) => a.id));
   const k = R.round(S).k;
@@ -940,10 +986,22 @@ function renderPanel() {
   if (S.stage === 'case') {
     if (ids.has('hint')) button('hint', 'btn', t('ui.hint'), acts);
     const sc = anim.scene;
-    const b = button('light', 'btn go', t(sc.alwaysOn ? 'ui.checkMine' : sc.lamps.filter((l) => !l.off).length > 1 ? 'ui.lightAll' : 'ui.light'), acts);
+    const b = button('light', 'btn go', t(sc.alwaysOn || k === 'back' ? 'ui.checkMine' : sc.lamps.filter((l) => !l.off).length > 1 ? 'ui.lightAll' : 'ui.light'), acts);
     b.disabled = !ids.has('light'); b.dataset.gaPrompt = 'light';
   }
-  if (S.stage === 'exam' && S.ev === 'reason') for (const n of S.exam.order) button(`reason-${n}`, 'btn reason', t(`exam.reason${n}`), acts);
+  if (S.stage === 'exam' && S.ev === 'reason') for (const n of S.exam.order) button(`reason-${n}`, 'btn reason', t(R.proof(S).rough ? `exam.rough${n}` : `exam.reason${n}`), acts);
+  if (S.stage === 'intro') primary('intro-next', S.intro < 2 ? 'ui.continue' : 'ui.startCase');
+  // Söz sınaması: ışını çevir ve gönder, sonra sözün ışığa uyup uymadığını söyle.
+  if (S.sus?.open && (S.stage === 'level-done' || S.stage === 'verdict')) {
+    if (S.sus.step === 'say') for (const id of ['stmt-yes', 'stmt-no']) button(id, 'btn reason', t(`ui.${id}`), acts);
+    else {
+      const row = document.createElement('div'); row.className = 'turnrow'; acts.append(row);
+      for (const [id, icon, dir] of [['sray-l', '↺', 'ui.ccw'], ['sray-r', '↻', 'ui.cw']]) button(id, 'btn round', icon, row).setAttribute('aria-label', t('ui.turnLabel', { what: t('ui.tool.ray'), dir: t(dir) }));
+      if (ids.has('send')) primary('send', 'ui.send');
+    }
+  }
+  if (ids.has('to-pins')) primary('to-pins', 'ui.toPins');
+  if (ids.has('mend')) primary('mend', 'ui.mend');
   if ((S.stage === 'shown' && S.last.ok) || S.stage === 'explained') primary('next', 'ui.next');
   else if (S.stage === 'level-done') {
     if (S.level === R.LEVELS.length - 1) S.made.forEach((_, n) => button(`open-${n}`, 'btn reason', t('ui.openPuzzle', { n: n + 1 }), acts));
@@ -959,7 +1017,7 @@ function renderPanel() {
   window.ISIK_STORY.render(S, story());
 
   $('level').textContent = t('hud.level', { n: S.level + 1, name: t(`level.${S.level + 1}`) });
-  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'level-done' ? (S.sus?.open ? 'see' : 'level') : S.stage === 'free' ? 'free' : S.stage === 'verdict' ? 'verdict' : S.stage === 'exam' ? `exam.${S.ev}` : S.stage === 'evidence' ? `ev.${S.ev}` : S.stage === 'explained' ? 'ev.done' : k === 'foil' && R.variant(S).mode === 'flat' ? 'foilFlat' : k}`);
+  $('goal').textContent = t(`goal.${S.stage === 'done' ? 'done' : S.stage === 'intro' ? 'intro' : S.stage === 'level-done' ? (S.sus?.open ? 'see' : 'level') : S.stage === 'free' ? 'free' : S.stage === 'verdict' ? (S.vstep === 'check' && S.sus.open ? 'see' : 'verdict') : S.stage === 'exam' ? `exam.${S.ev}` : S.stage === 'evidence' ? `ev.${S.ev}` : S.stage === 'explained' ? 'ev.done' : k === 'foil' && R.variant(S).mode === 'flat' ? 'foilFlat' : k}`);
   $('progress').textContent = t('hud.task', { i: S.level + 1, n: R.LEVELS.length });
   const places = $('places'); places.replaceChildren();
   for (const p of S.level === 0 ? ['firin', 'tekne', 'saat', 'kediler'] : []) {
@@ -973,6 +1031,13 @@ function renderPanel() {
 const story = () => ({
   box: $('board'), t, button: (id, cls, text, parent) => button(id, cls, text, parent),
   redraw: () => renderPanel(),
+  // Söz sınamasında sürüklenen yön, ok düğmeleriyle aynı yoldan kaydedilir.
+  aim: (goal) => {
+    batch = true;
+    if (K.S.sus.ray === null) K.api.step('sray-l');
+    for (let n = 0; n < 80 && K.S.sus.ray !== goal; n++) if (!K.api.step(`sray-${O.norm(goal - K.S.sus.ray) <= 180 ? 'l' : 'r'}`)) break;
+    batch = false; A.chalk();
+  },
   // Harita, dosya kapandıktan sonra açılır: biten oyundan tek tek izlere dönülür.
   toMap: () => { const s = K.api.snapshot(); Object.assign(s, { done: false, stage: 'free', feedback: { key: 'fb.free', tone: 'info' } }); K.api.restore(s); render(); },
 });
@@ -987,6 +1052,7 @@ function checklist(S) {
   else if (S.stage === 'build') list = [{ key: 'mirror', done: S.turns > 0 }];
   else if (S.stage === 'ex-lit') list = [{ key: 'measure', done: S.records.length >= 3, n: `${Math.min(S.records.length, 3)}/3` }];
   else if (S.stage === 'evidence') list = ['normal', 'angle', 'reflect'].map((key, i) => ({ key, done: ['normal', 'angle', 'ray'].indexOf(S.ev) > i }));
+  else if (S.stage === 'exam' && R.proof(S).rough) list = [{ key: 'reflect', done: S.ev === 'reason', n: `${S.ev === 'reason' ? 3 : R.proof(S).k}/3` }, { key: 'reason', done: false }];
   else if (S.stage === 'exam') list = ['normal', 'reflect', 'reason'].map((key, i) => ({ key, done: ['normal', 'ray', 'reason'].indexOf(S.ev) > i }));
   if (!list.length) return;
   if (['case', 'aim', 'build'].includes(S.stage)) list = [...list, { key: anim.scene.alwaysOn ? 'check' : 'light', done: false }];
@@ -1144,7 +1210,7 @@ function restoreSafe(snap) {
 bridge.on('init', (p) => {
   muted = !!p.muted; syncMute();
   nickname = typeof p.profile?.nickname === 'string' ? p.profile.nickname.trim().slice(0, 24) : '';
-  if (p.savedSnapshot?.v === 6) restoreSafe(p.savedSnapshot);
+  if (p.savedSnapshot?.v === 7) restoreSafe(p.savedSnapshot);
   render();
 });
 bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });
@@ -1194,7 +1260,7 @@ window.__GA__ = K.api;
 const frames = [];
 window.__ID__ = {
   /** Test yardımcısı: son karedeki etiket ve nesne kutuları, denetimin nesnesi. */
-  finish: () => { anim.start = -1e9; }, lens: () => { const r = canvas.getBoundingClientRect(), l = lens(); return { x: r.left + l.x, y: r.top + l.y, r: l.R }; }, boxes: () => boxes, thingOf: (id) => caseControls(K.S).find((q) => q.id === id)?.thing ?? null, render: () => { anim.key = ''; anim.level = -1; render(); },
+  finish: () => { anim.start = -1e9; }, lens: () => { const r = canvas.getBoundingClientRect(), l = lens(), q = K.S.stage === 'exam' && R.proof(K.S).rough ? roughPivot(R.proof(K.S).k) : l; return { x: r.left + q.x, y: r.top + q.y, r: l.R * (q === l ? 1 : 0.6) }; }, boxes: () => boxes, thingOf: (id) => caseControls(K.S).find((q) => q.id === id)?.thing ?? null, render: () => { anim.key = ''; anim.level = -1; render(); },
   resetFrames: () => { frames.length = 0; }, frames: () => ERA.summarizeFrameTimes(frames),
   /** Test yardımcısı: bir tahta noktasının sayfa koordinatı. */
   point: (x, y) => { const r = canvas.getBoundingClientRect(); return { x: r.left + sx(x), y: r.top + sy(y) }; },

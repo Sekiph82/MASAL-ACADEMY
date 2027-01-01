@@ -12,6 +12,7 @@ SHEETS = {
     'surfaces.png': (4, 3, ['sf_metal', 'sf_water', 'sf_marble', 'sf_lacquer', 'sf_stoneP', 'sf_foilP', 'sf_brick', 'sf_paper', 'sf_foilC', 'sf_frost', 'sf_stoneR', 'sf_cloth'], 256),
     'suspects.png': (4, 2, ['sus_cirak', 'sus_camci', 'sus_saatci', 'sus_balikci', 'cirak_mirror', 'cirak_joy', 'reis_row', 'cat_push'], 320),
     'clues.png': (4, 3, [f'ic_{i}' for i in range(12)], 192),
+    'clues2.png': (2, 1, ['ic_12', 'ic_13'], 192),
     'cast.png': (4, 2, ['lodos_smile', 'lodos_think', 'lodos_joy', 'lodos_puzzled', 'reis_smile', 'reis_surprised', 'cat_smug', 'cat_startled'], 256),
 }
 

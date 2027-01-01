@@ -360,6 +360,28 @@
       }
     },
     {
+      "path": "art/ic_12.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "810495053df8b552616c7e1138612eed9bc4b1b5fb2e42605df8113953d9e580",
+        "at": "2026-12-31"
+      }
+    },
+    {
+      "path": "art/ic_13.png",
+      "kind": "sprite",
+      "source": {
+        "kind": "generated",
+        "author": "MASAL Academy (Codex ImageGen, art/imagegen-*.json)",
+        "license": "project-original",
+        "sha256": "be5d68740395cab57eb1caf612390711d6a74b15748ea269ee2ccec8c442f3c1",
+        "at": "2026-12-31"
+      }
+    },
+    {
       "path": "art/ic_2.png",
       "kind": "sprite",
       "source": {

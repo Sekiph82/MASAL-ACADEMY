@@ -1,0 +1,15 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-02-12/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "clues2.png",
+   "prompt": "One image 1536x1024: an exact grid of 2 equal columns and 1 row, each cell one single bold readable detective clue object: left: an old brass lighthouse door key on a small ring; right: a folded blue-checked cleaning cloth with a few tiny mirror glints caught in its fold. The whole background is one perfectly flat uniform pure magenta #FF00FF with no gradient, no shadows and no texture; never use magenta or pink-purple inside the objects. Every object is fully inside its own grid cell with a clear magenta margin and touches nothing else. No grid lines, no frames.  Art style: polished hand-painted 2D game illustration (gouache and soft digital paint), chunky readable shapes, rich night palette of deep indigo and teal with warm amber lamp light and brass details, gentle rim light from upper left, cosy seaside-mystery mood for age 11-12, not babyish. Original designs only. No text, no letters, no numbers, no logos, no flags, no religious symbols, no watermark, no UI.",
+   "references": [
+    "games/grade-06/G06-02-12/art/drafts/clues.png"
+   ]
+  }
+ ]
+}

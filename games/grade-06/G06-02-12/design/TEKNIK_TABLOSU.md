@@ -32,5 +32,5 @@ Oyun 2B Canvas, kuşbakışı: açıların doğru okunması için 3B’ye taşı
 | 26 | Decals | Kısmen: tebeşir çizgisi ve işaret halkaları canvas çizimi |
 | 27 | GPU Instancing | N/A: tek 2B canvas |
 | 28 | Vertex Wind | N/A: 2B |
-| 29 | Gerstner Waves | N/A: dalga yüzeyi öğretim için basit sinüs çizgisi; ışın eğimleri kuraldan gelir |
+| 29 | Gerstner Waves | N/A: gölet boyanmış durgun/dalgalı su şeridi (st_calm, st_wave) ile gösterilir; üstünde ince bir hesaplanmış çizgi ve kurala göre eğimi gelen kısa yüzey parçaları vardır. Gerstner dalgası ışın eğimlerini okunmaz yapardı |
 | 30 | Secondary Motion | N/A: tek parça karakter resmi |

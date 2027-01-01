@@ -10,3 +10,5 @@ Codex ImageGen: art/job-harbourmap.json, job-suspects.json, job-clues.json. Özg
 
 ## 2026-12-31, yüzeyler (inceleme öncesi tur)
 Codex ImageGen: art/job-surfaces.json (12 gerçek nesne: tepsi, su kabı, mermer, cilalı ahşap, parlak taş, gergin folyo, tuğla, buruşuk kâğıt, buruşuk folyo, buzlu cam, ham taş, kumaş) ve art/job-strips.json (buruşuk folyo şeridi, durgun su, dalgalı su, mantar pano). Özgün; yazı ve logo yok. Kesim: art/cut.py.
+
+Codex ImageGen: art/job-clues2.json (pirinç anahtar, temizlik bezi). Özgün; yazı ve logo yok. Kesim: art/cut.py.

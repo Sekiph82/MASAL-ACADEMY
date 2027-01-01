@@ -107,7 +107,7 @@ describe(`${ID} öğrenme akışı`, () => {
       const attempts = events.filter((e) => e.type === 'attempt');
       expect(attempts.every((e) => e.payload.correct && e.payload.errorCode === null)).toBe(true);
       // 1. izde üç, sonraki on dokuz izde yardımlı durum ile değişen durum.
-      expect(new Set(attempts.map((e) => e.payload.taskId)).size).toBe(3 + 19 * 2 + 2 + 3); // + dosya sonunda iki çizim + üç şüpheli sorusu
+      expect(new Set(attempts.map((e) => e.payload.taskId)).size).toBe(3 + 19 * 2 + 3 + 4); // + dosya sonunda üç çizim + dört söz sınaması
     }
   });
 
@@ -191,16 +191,27 @@ describe(`${ID} öğrenme akışı`, () => {
     expect([S.level, S.round, S.hint]).toEqual([0, 1, 1]);
   });
 
-  it('dosya sonu: yanlış şüpheli ve yanlış kanıt açıklanır; kâğıt görevi yardımsızdır, yanlışta yeni açıyla gelir', () => {
+  it('açılışta olay üç resimle anlatılır', () => {
+    const S = fresh(2);
+    expect([S.stage, S.intro, R.goodAction(S)]).toEqual(['intro', 0, 'intro-next']);
+    act(S, 'intro-next'); act(S, 'intro-next');
+    expect([S.stage, S.intro]).toEqual(['intro', 2]);
+    act(S, 'intro-next');
+    expect(S.stage).toBe('ex-dark');
+  });
+
+  it('dosya sonu: çırağın sözü ışıkla sınanır, yanlış iğne açıklanır ve çocuk değiştirir; pürüzlü çizim üç ışındır', () => {
     const S = fresh(9);
     play(S, (x) => x.stage === 'verdict');
-    act(S, 'who-2');
-    expect([S.vstep, S.feedback.key]).toEqual(['who', 'fb.who.saatci']);
-    act(S, 'who-0');
-    act(S, 'pin-10'); act(S, 'pin-4'); act(S, 'pin-18');
+    expect([S.vstep, S.sus.who, S.sus.open]).toEqual(['check', 'cirak', true]);
+    play(S, (x) => x.vstep === 'pins');
+    expect(S.cleared).toEqual(['saatci', 'balikci', 'camci']);
+    act(S, 'pin-3'); act(S, 'pin-0'); act(S, 'pin-1');
     act(S, 'accuse');
-    expect([S.stage, S.feedback.key, S.pins]).toEqual(['verdict', 'fb.pin.10', [4, 18]]);
-    act(S, 'pin-19'); act(S, 'accuse');
+    expect([S.stage, S.vstep, S.feedback.key, S.pins]).toEqual(['verdict', 'pins', 'fb.pin.3', [3, 0, 1]]);
+    act(S, 'pin-3'); act(S, 'pin-2'); act(S, 'accuse');
+    expect(S.vstep).toBe('words');
+    act(S, 'mend');
     expect([S.stage, S.ev]).toEqual(['exam', 'normal']);
     expect(R.actions(S).some((a: any) => a.id === 'hint')).toBe(false);
     const first = JSON.stringify(R.proof(S));
@@ -209,10 +220,25 @@ describe(`${ID} öğrenme akışı`, () => {
     expect(S.events[0].payload).toMatchObject({ stepId: 'sinav-normal', correct: false, errorCode: 'E_NORMAL', hintLevel: 0 });
     expect(JSON.stringify(R.proof(S))).not.toBe(first);
     play(S, (x) => x.stage === 'exam' && x.ev === 'reason');
+    const held = [S.exam.n, S.exam.v];
     act(S, 'reason-1');
-    expect([S.ev, S.exam.n]).toEqual(['normal', 0]);
+    // Yalnız neden sorusu yinelenir; çizim durur.
+    expect([S.ev, S.exam.n, S.exam.v]).toEqual(['reason', ...held]);
+    play(S, (x) => x.stage === 'exam' && x.exam.n === 2);
+    expect(S.ev).toBe('ray');
+    expect(R.proof(S).rough).toHaveLength(3);
+    expect(new Set(R.proof(S).rough.map((q: any) => q.normal)).size).toBe(3);
+    play(S, (x) => x.stage === 'exam' && x.ev === 'reason');
+    expect(S.exam.k).toBe(2);
     play(S, (x) => x.done);
     expect(S.stage).toBe('done');
+  });
+
+  it('kâğıt çizimlerinde 45° gelme açısı yoktur', () => {
+    for (const list of R.EXAM) for (const v of list) {
+      const back = (v.in + 180) % 360;
+      for (const normal of v.normals ?? [O.facingNormal(v.in, v.theta)]) expect(Math.round(O.diff(back, normal))).not.toBe(45);
+    }
   });
 
   it('son izde kaydedilen bulmaca yeniden açılır; aynalar sıfırlanır, çözülünce pano geri gelir', () => {
@@ -225,21 +251,51 @@ describe(`${ID} öğrenme akışı`, () => {
     expect(S.replay).toBe(false);
   });
 
-  it('şüpheliyi çocuk eler: yalnız yansıyan ışının üstündeki yer parıltıyı görür; yanlışta nedeni söylenir ve açı değişir', () => {
+  it('dört söz ışıkla sınanır: yön ve uyum bağımsız hesapla aynıdır', () => {
+    const rad = Math.PI / 180;
+    for (const who of R.SUSPECTS) for (let v = 0; v < 4; v++) {
+      const q = R.susOf({ sus: { who, v }, order: { lay: 0 } });
+      // Fenerden aynaya gelen ışını aynanın kendi çizgisinde yansıt.
+      const dx = q.m[0] - q.lamp[0], dy = q.lamp[1] - q.m[1], len = Math.hypot(dx, dy);
+      const t = [Math.cos(q.theta * rad), Math.sin(q.theta * rad)], d = [dx / len, dy / len];
+      const dot = d[0] * t[0] + d[1] * t[1], r = [2 * dot * t[0] - d[0], 2 * dot * t[1] - d[1]];
+      const w = [q.spot[0] - q.m[0], q.m[1] - q.spot[1]], along = w[0] * r[0] + w[1] * r[1], off = Math.abs(w[0] * r[1] - w[1] * r[0]);
+      const reaches = along > 0 && off < 45;
+      expect(reaches, `${who} ${v}`).toBe(q.reaches);
+      expect(q.fits).toBe(who !== 'cirak');
+      expect(Math.cos((q.out * rad)) * r[0] + Math.sin(q.out * rad) * r[1]).toBeCloseTo(1, 5);
+      expect(q.i).not.toBe(45);
+      for (const [x, y] of [q.lamp, q.spot]) { expect(x).toBeGreaterThan(40); expect(x).toBeLessThan(1500); expect(y).toBeGreaterThan(40); expect(y).toBeLessThan(990); }
+    }
+  });
+
+  it('sözü çocuk sınar: yanlış çizginin nedeni söylenir ve fener yer değiştirir', () => {
     for (const seed of [1, 4, 9]) {
       const S = fresh(seed);
       play(S, (x) => x.level === 5 && x.stage === 'level-done');
-      expect([S.sus.who, S.sus.open]).toEqual(['saatci', true]);
-      expect(R.actions(S).map((a: any) => a.id)).not.toContain('next-level');
+      expect([S.sus.who, S.sus.open, S.sus.step]).toEqual(['saatci', true, 'ray']);
+      const ids = R.actions(S).map((a: any) => a.id);
+      expect(ids).not.toContain('next-level');
+      expect(ids).not.toContain('send');
       const q = R.susOf(S);
-      expect(q.spots.filter((x: any) => x.angle === q.i)).toHaveLength(1);
-      expect(q.spots[q.at].kind).not.toBe('out');
-      const wrong = q.spots.findIndex((x: any) => x.kind === 'surface');
-      act(S, `see-${wrong}`);
-      expect([S.cleared, S.feedback.key, S.sus.v]).toEqual([[], 'fb.see.surface', 1]);
-      act(S, `see-${R.susOf(S).spots.findIndex((x: any) => x.kind === 'out')}`);
-      expect([S.cleared, S.sus.open]).toEqual([['saatci'], false]);
-      expect(S.events[0].payload).toMatchObject({ stepId: 'supheli', correct: true });
+      // Gelen ışının üstüne çizmek yanlıştır.
+      act(S, 'sray-l');
+      for (let n = 0; n < 80 && S.sus.ray !== q.back; n++) act(S, 'sray-l');
+      act(S, 'send');
+      expect([S.feedback.key, S.sus.v, S.sus.ray, S.cleared]).toEqual(['fb.see.back', 1, null, []]);
+      expect(S.events[0].payload).toMatchObject({ stepId: 'soz-isin', correct: false });
+      // Beş derece yanlış çizgi de geçmez.
+      const near = R.susOf(S).out + 5;
+      act(S, 'sray-l');
+      for (let n = 0; n < 80 && S.sus.ray !== near; n++) act(S, 'sray-l');
+      act(S, 'send');
+      expect([S.sus.step, S.cleared]).toEqual(['ray', []]);
+      play(S, (x) => x.sus?.step === 'say');
+      act(S, 'stmt-no');
+      expect([S.sus.step, S.sus.v, S.cleared]).toEqual(['ray', 3, []]);
+      play(S, (x) => x.sus?.open === false);
+      expect(S.cleared).toEqual(['saatci']);
+      expect(R.actions(S).map((a: any) => a.id)).toContain('next-level');
     }
   });
 
