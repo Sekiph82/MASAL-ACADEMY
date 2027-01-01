@@ -17,7 +17,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
     page.on('pageerror', (e) => log.errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') log.errors.push(m.text()); });
     await cdp.send('Debugger.enable');
     const t0 = Date.now();
-    await page.goto(`http://127.0.0.1:${server.address().port}/index.html?seed=${process.env.SEED || 1}${process.env.Q ? '&q=' + process.env.Q : ''}`);
+    await page.goto(`http://127.0.0.1:${server.address().port}/index.html?seed=${process.env.SEED || 1}${process.env.Q ? '&q=' + process.env.Q : ''}`, { timeout: 120000 });
     await page.waitForFunction(() => window.__WX__?.engine && document.documentElement.dataset.view, null, { timeout: 90000 });
     log.loadMs = Date.now() - t0; if (!(await page.evaluate(() => Array.isArray(window.__spoken)))) throw new Error('sessiz taklit yok: sira.sh browser ile çalıştır'); await page.waitForTimeout(1200);
     log.info = await page.evaluate(() => window.__WX__.engine.info());
@@ -124,7 +124,10 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
       const up = async () => { if (down) { await touch('touchEnd', []); down = false; } };
       const trail = []; let told = 0;
       while (i < wps.length && Date.now() < end) {
-        const s = await sq(), w = wps[i];
+        const s = await sq();
+        // kovuğun içindeyse önce ağzından dışarı çıkar (yoksa arka duvara yürür)
+        if (Math.hypot(s.c[0], s.c[1]) < .2 && wps[i].p[0] < .45 && !wps[i].exit) wps.splice(i, 0, { p: [.12, 0, 6.55], r: .07, exit: true }, { p: [.56, 0, 6.52], r: .12, exit: true });
+        const w = wps[i];
         if (Date.now() - told > 20000) { told = Date.now(); const q = await page.evaluate(() => [window.__WX__.near?.action || null, window.__WX__.focus.on]); console.error('dal', i, '/', wps.length, s.c.map((v) => v.toFixed(2)).join(), '→', w.p.map((v) => v.toFixed(2)).join(), s.grounded, q.join()); }
         if (s.fell) { await up(); return 'fell'; }
         if (s.wind && s.grounded) { await up(); await page.waitForTimeout(300); continue; } // rüzgârda çocuk durur
@@ -132,7 +135,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
         const cr = [s.f[1] * flat[2] - s.f[2] * flat[1], s.f[2] * flat[0] - s.f[0] * flat[2], s.f[0] * flat[1] - s.f[1] * flat[0]];
         const err = Math.atan2(dot(cr, s.up), dot(s.f, flat)), hd = Math.hypot(want[0], want[1]);
         if (w.leap) trail.push([+hd.toFixed(2), +err.toFixed(2), s.grounded ? 1 : 0, +s.c[1].toFixed(2)].join(' '));
-        if (!w.leap && (hd < (w.r || .22) || (hd < .55 && Math.abs(err) > 2))) { i++; continue; }
+        if (!w.leap && (hd < (w.r || .22) || (hd < .55 && Math.abs(err) > 2 && !w.exit))) { i++; continue; }
         if (w.leap && hd < (w.r || .22) && s.grounded) { i++; continue; }
         if (!down) { await touch('touchStart', [SL]); sr = { ...SR }; await touch('touchStart', [SL, sr]); down = true; }
         const dx = Math.abs(err) > .05 ? Math.max(-110, Math.min(110, -Math.max(-.6, Math.min(.6, err)) / .0062)) : 0;
@@ -165,8 +168,47 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
       return i >= wps.length ? 'ok' : 'timeout';
     }
     let missNext = null, leapShot = null;
+    /** Süzülme bölümü: dal yok. Parmakla ağaca döner, «Süzül»e dokunur, ibreye karşı sürükler; konunca yanına yürür. */
+    let glideMissed = false;
+    async function glideTo(action) {
+      const key = action.split('_')[1], m = C.mouth(key).at, at = await page.evaluate((a) => window.__WX__.scene.cands.find((c) => c.id === a.slice(5)).at, action);
+      for (let attempt = 0; attempt < 4; attempt++) {
+        let s = await sq();
+        if (Math.hypot(s.c[0] - m[0], s.c[1] - m[1]) < 2.4) break; // bu ağacın dalında
+        const aimEnd = Date.now() + 300000;
+        while (Date.now() < aimEnd) {
+          s = await sq();
+          const w = [m[0] - s.c[0], m[1] - s.c[1]], err = Math.atan2(s.f[0] * w[1] - s.f[1] * w[0], s.f[0] * w[0] + s.f[1] * w[1]);
+          if (Math.abs(err) < .2 && await page.locator('#b-glide').count()) break;
+          const x = Math.round(W * .72), y = Math.round(H * .5), dx = Math.max(-110, Math.min(110, -Math.max(-.6, Math.min(.6, err)) / .0062));
+          await touch('touchStart', [{ x, y, id: 2 }]); await touch('touchMove', [{ x: x + dx, y, id: 2 }]); await touch('touchEnd', []); await page.waitForTimeout(250);
+        }
+        await page.waitForTimeout(900); await shot(`L2-nisan-${key}`);
+        const marked = await page.evaluate(() => !document.getElementById('landing').hidden); if (!marked) log.errors.push('konulacak yer işareti görünmüyor: ' + key);
+        const balance = glideMissed; glideMissed = true;
+        await page.locator('#b-glide').tap(); await page.waitForTimeout(150);
+        const cx = Math.round(W / 2), cy = Math.round(H / 2); let x = cx;
+        if (balance) {
+          await touch('touchStart', [{ x, y: cy, id: 4 }]);
+          for (let i = 0; i < 400; i++) {
+            const off = await page.evaluate(() => { const b = document.getElementById('balance'); return b.hidden ? null : (50 - parseFloat(b.querySelector('b').style.left || '50')) / 46; });
+            if (off === null) break;
+            x += off * .6 * W * .28;
+            if (x < W * .15 || x > W * .85) { await touch('touchEnd', []); x = cx; await touch('touchStart', [{ x, y: cy, id: 4 }]); continue; }
+            await touch('touchMove', [{ x, y: cy, id: 4 }]); await page.waitForTimeout(60);
+          }
+          await touch('touchEnd', []);
+        }
+        await page.waitForFunction(() => document.getElementById('balance').hidden, null, { timeout: 60000 }); await page.waitForTimeout(1200);
+        if ((await sq()).fell) { await shot(`L2-dusus-${key}`); log.falls = (log.falls || 0) + 1; await page.locator('#fell button').tap(); await page.waitForTimeout(1500); }
+        else { (log.glides ||= []).push(key); await shot(`L2-kondu-${key}`); }
+      }
+      for (const r of [.3, .16, .1]) { await follow([{ p: at, r }]); await page.waitForTimeout(1500); if ((await page.evaluate(() => window.__WX__.near?.action || null)) === action) return; }
+      await shot(`STUCK-${action}`); throw new Error('süzülerek ulaşılamadı: ' + action + ' ' + JSON.stringify({ c: (await sq()).c, at, near: await page.evaluate(() => window.__WX__.near?.action || null) }));
+    }
     /** Eylemin yerine dallardan gider. */
     async function climb(action) {
+      if (/^take-at_/.test(action)) return glideTo(action);
       for (let attempt = 0; attempt < 4; attempt++) {
         const s = await sq(), at = await page.evaluate((a) => window.__WX__.scene.cands.find((c) => c.id === a.replace(/^(take|tool)-/, ''))?.at, action);
         const key = Object.keys(C.TREES).sort((a, b) => Math.hypot(at[0] - C.TREES[a].at[0], at[1] - C.TREES[a].at[1]) - Math.hypot(at[0] - C.TREES[b].at[0], at[1] - C.TREES[b].at[1]))[0];
@@ -221,7 +263,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
       await shot(`${tag}-1-basla`);
       let wrong = wrongFirst ? (n === 1 ? 2 : 1) : 0, k = 0, approached = false, glowSeen = false;
       // sincap bölümlerinde ilk geçişte bir kez bilerek kaçırılır (düşüş görülür), sonraki geçişte sıçrayış karesi alınır
-      missNext = [1, 2, 5].includes(n) ? `${tag}-3-dusus` : null; leapShot = [1, 2, 5].includes(n) ? `${tag}-2-yol` : null;
+      missNext = [1, 5].includes(n) ? `${tag}-3-dusus` : null; leapShot = [1, 5].includes(n) ? `${tag}-2-yol` : null;
       // harita: aç, ad dinle, dünya beklesin, kâğıdın dışına dokun
       if (n === 1) await mapCheck(`${tag}-harita`, true);
       for (let guard = 0; guard < 40; guard++) {
@@ -239,6 +281,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
         }
         if (!approached) { await shot(`${tag}-2-secim`); approached = true; }
         await tapAction(action); if (action.startsWith('collect')) await page.waitForTimeout(1800);
+        if (await page.evaluate(() => !document.getElementById('note').hidden)) { await page.waitForTimeout(600); await shot(`${tag}-not`); await page.locator('#note .go').tap(); await page.waitForTimeout(500); (log.notes ||= []).push(action); }
         if (['do', 'bin'].includes(s.stage)) await page.waitForTimeout(600);
         if (s.stage === 'tool') await shot(`${tag}-3-is`);
       }

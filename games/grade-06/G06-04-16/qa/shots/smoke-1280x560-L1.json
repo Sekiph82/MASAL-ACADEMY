@@ -62,78 +62,78 @@
  "frames": {
   "L1": {
    "count": 600,
-   "meanMs": 16.66583333333333,
-   "p95Ms": 16.80000000000291,
-   "worstMs": 16.80000000000291,
-   "over60Budget": 356,
+   "meanMs": 21.99899999999999,
+   "p95Ms": 33.40000000000873,
+   "worstMs": 100,
+   "over60Budget": 430,
    "profile": "hafif",
    "scale": 1,
    "width": 900,
    "height": 394,
-   "tris": 3517092,
+   "tris": 3508104,
    "calls": 150
   },
   "L2": {
    "count": 600,
-   "meanMs": 17.16583333333333,
-   "p95Ms": 16.79999999998836,
-   "worstMs": 50.10000000000582,
-   "over60Budget": 364,
+   "meanMs": 20.49899999999999,
+   "p95Ms": 33.39999999999418,
+   "worstMs": 100,
+   "over60Budget": 417,
    "profile": "hafif",
    "scale": 1,
    "width": 900,
    "height": 394,
    "tris": 3305610,
-   "calls": 168
+   "calls": 170
   },
   "L3": {
    "count": 600,
-   "meanMs": 17.443666666666687,
+   "meanMs": 18.554833333333374,
    "p95Ms": 16.800000000017462,
-   "worstMs": 249.90000000002328,
-   "over60Budget": 364,
+   "worstMs": 816.5,
+   "over60Budget": 371,
    "profile": "hafif",
    "scale": 1,
    "width": 900,
    "height": 394,
    "tris": 2970300,
-   "calls": 208
+   "calls": 210
   },
   "L4": {
    "count": 600,
-   "meanMs": 16.721499999999942,
-   "p95Ms": 16.70000000001164,
-   "worstMs": 33.29999999998836,
-   "over60Budget": 380,
+   "meanMs": 18.221333333333313,
+   "p95Ms": 33.300000000046566,
+   "worstMs": 66.70000000001164,
+   "over60Budget": 377,
    "profile": "hafif",
-   "scale": 1,
-   "width": 900,
-   "height": 394,
+   "scale": 0.9032601600000001,
+   "width": 813,
+   "height": 356,
    "tris": 3694268,
-   "calls": 155
+   "calls": 157
   },
   "L5": {
    "count": 600,
-   "meanMs": 16.77700000000002,
-   "p95Ms": 16.79999999998836,
-   "worstMs": 33.399999999965075,
-   "over60Budget": 372,
+   "meanMs": 20.638000000000076,
+   "p95Ms": 33.40000000002328,
+   "worstMs": 116.59999999997672,
+   "over60Budget": 421,
    "profile": "hafif",
-   "scale": 1,
-   "width": 900,
-   "height": 394,
+   "scale": 0.72,
+   "width": 648,
+   "height": 284,
    "tris": 3692162,
-   "calls": 154
+   "calls": 156
   }
  },
- "loadMs": 4430,
+ "loadMs": 11347,
  "info": {
   "profile": "hafif",
   "scale": 1,
   "width": 900,
   "height": 394,
   "tris": 3701312,
-  "calls": 157
+  "calls": 159
  },
  "map": [
   {
@@ -233,7 +233,15 @@
    ]
   }
  ],
- "falls": 3,
+ "falls": 4,
+ "glides": [
+  "river",
+  "tent",
+  "oak"
+ ],
+ "notes": [
+  "take-note_river"
+ ],
  "end": {
   "li": 5,
   "stage": "intro",
@@ -266,6 +274,7 @@
   "rubbish bag",
   "Well done. The forest is clean.",
   "My note is in the bird box by the river.",
+  "The camper must not feed the animals.",
   "OK! I won’t feed the animals."
  ]
 }

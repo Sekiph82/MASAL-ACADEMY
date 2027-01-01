@@ -125,13 +125,13 @@ const torch = () => merge([
 const rod = () => {
   const P = (u) => [-.30 + u * .84, 0, .040 + .20 * u * u], line = '#f4f6fa', p = [];
   const seg = (a, b, r0, r1, col, mat) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), d = B.clone().sub(A); const g = new THREE.CylinderGeometry(r1, r0, d.length(), 9).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize())); p.push([g, col, at(...A.clone().add(B).multiplyScalar(.5).toArray()), mat]); };
-  seg(P(0), P(.14), .032, .030, '#f0c98c', 5); seg(P(.14), P(.19), .028, .026, '#2a2a30', 3);
-  for (let i = 0; i < 9; i++) { const u = .19 + i * .09; seg(P(u), P(u + .09), .021 - i * .0017, .019 - i * .0017, '#e4572e', 0); }
+  seg(P(0), P(.14), .050, .046, '#f0c98c', 5); seg(P(.14), P(.19), .042, .040, '#2a2a30', 3);
+  for (let i = 0; i < 9; i++) { const u = .19 + i * .09; seg(P(u), P(u + .09), .038 - i * .0022, .036 - i * .0022, '#e4572e', 0); }
   for (const u of [.34, .55, .74, .90, 1]) { const q = P(u); p.push([ring(.012, .0028, 12), '#d9dde4', at(q[0], q[1], q[2] - .014, 0, Math.PI / 2, 0), 3]); }
   const r = P(.17); p.push([cyl(.062, .062, .034, 20), '#c4ccd4', at(r[0], 0, r[2] - .048, Math.PI / 2, 0, 0), 3], [ring(.062, .009), '#d9b25a', at(r[0], .016, r[2] - .048, Math.PI / 2, 0, 0), 3], [ball(.012, 8, 6), '#c0392b', at(r[0] + .028, .034, r[2] - .048), 0]);
   seg(r.map((v, k) => v - [0, 0, .01][k]), [r[0] + .02, 0, r[2] - .04], .006, .006, '#c4ccd4', 3); seg([r[0], .02, r[2] - .048], [r[0] + .028, .032, r[2] - .048], .004, .004, '#2a2a30', 3);
-  const tip = P(1); seg(tip, [tip[0] + .05, .09, .040], .0022, .0022, line, 0);
-  const b = [tip[0] + .05, .09, .040]; p.push([ball(.034), '#e0301f', at(...b), 0], [ball(.0345), '#f8f4e8', at(b[0], b[1], b[2] + .010, 0, 0, 0, 1, 1, .6), 0], [cyl(.005, .005, .04, 8), '#e0301f', at(b[0], b[1], b[2] + .045), 0]);
+  const tip = P(1); seg(tip, [tip[0] + .05, .09, .070], .004, .004, line, 0);
+  const b = [tip[0] + .05, .09, .070]; p.push([ball(.072), '#e0301f', at(...b), 0], [ball(.073), '#f8f4e8', at(b[0], b[1], b[2] + .022, 0, 0, 0, 1, 1, .6), 0], [cyl(.010, .010, .08, 8), '#e0301f', at(b[0], b[1], b[2] + .09), 0]);
   p.push([ring(.018, .0035, 12), '#c4ccd4', at(b[0] - .07, b[1] + .01, .012), 3]);
   return merge(p);
 };
@@ -198,7 +198,7 @@ const stumps = () => {
 };
 const sapling = () => merge([
   [cyl(.010, .018, .55, 8), '#9a7a55', at(0, 0, .30), 1],
-  ...Array.from({ length: 16 }, (_, i) => { const a = i * 2.4, z = .28 + i * .022, r = .12 - i * .004; return [ball(.055, 10, 6), i % 3 ? '#4f9a2f' : '#7cbf3c', at(Math.cos(a) * r, Math.sin(a) * r, z, .5 * Math.sin(i), .5 * Math.cos(i), a, 1.3, .7, .22), 7]; }),
+  ...Array.from({ length: 16 }, (_, i) => { const a = i * 2.4, z = .28 + i * .022, r = .12 - i * .004; return [ball(.066, 10, 6), i % 3 ? '#5fc22e' : '#a6e443', at(Math.cos(a) * r, Math.sin(a) * r, z, .5 * Math.sin(i), .5 * Math.cos(i), a, 1.3, .7, .22), 7]; }),
 ]);
 const soil = () => merge([
   [ball(.19, 16, 8), '#5a3d28', at(0, 0, -.01, 0, 0, 0, 1, 1, .45), 6],
@@ -285,19 +285,19 @@ const tent = () => {
   for (const s of [-1, 1]) {
     for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) {
       const a = skin(s, i / N, j / M), b = skin(s, (i + 1) / N, j / M), c = skin(s, (i + 1) / N, (j + 1) / M), d = skin(s, i / N, (j + 1) / M);
-      const col = j === 0 ? '#2c5238' : j >= 4 ? '#d98a3a' : (i === 2 || i === 7) ? '#356846' : i % 2 ? '#467f57' : '#4c8a5e';
+      const col = j === 0 ? '#9c4a14' : j >= 4 ? '#f6c56a' : (i === 2 || i === 7) ? '#b85c1a' : i % 2 ? '#d97a2a' : '#e88a36';
       parts.push([tri(a, b, c), col, null, 5], [tri(a, c, d), col, null, 5]);
     }
     // yan pencere: açık renk tül ve çerçevesi
     const w0 = skin(s, .40, .22), w1 = skin(s, .62, .22), w2 = skin(s, .51, .55), out = (p) => [p[0], p[1] + s * .004, p[2] + .002];
-    parts.push([tri(out(w0), out(w1), out(w2)), '#8fae9c', null, 5], ...[[w0, w1], [w1, w2], [w2, w0]].map(([p, q]) => limb(out(p), out(q), .0025, .0025, '#2c5238')));
+    parts.push([tri(out(w0), out(w1), out(w2)), '#f4d9a8', null, 5], ...[[w0, w1], [w1, w2], [w2, w0]].map(([p, q]) => limb(out(p), out(q), .0025, .0025, '#9c4a14')));
     // yan ipler ve kazıklar
     for (const u of [.12, .88]) { const p = skin(s, u, .6), q = [p[0] + (u - .5) * .16, s * (W + .14), .02]; parts.push(limb(p, q, .002, .002, '#e8dcc0'), limb([q[0], q[1], .05], [q[0], q[1] + s * .012, -.01], .007, .003, '#7a5a3a', 2)); }
     parts.push(limb([L + .02, 0, H], [L + .19, s * .06, .01], .002, .002, '#e8dcc0'));
     // ön yüzde iki yana toplanmış kapı bezleri
-    parts.push([tri([L, s * W, .005], [L + .015, s * .12, .005], [L, 0, H]), '#57996a', null, 5], limb([L + .012, s * .125, .01], [L, 0, H], .007, .005, '#2c5238', 5));
+    parts.push([tri([L, s * W, .005], [L + .015, s * .12, .005], [L, 0, H]), '#f09a46', null, 5], limb([L + .012, s * .125, .01], [L, 0, H], .007, .005, '#9c4a14', 5));
   }
-  parts.push([tri([-L, -W, .005], [-L, 0, H], [-L, W, .005]), '#356846', null, 5]);
+  parts.push([tri([-L, -W, .005], [-L, 0, H], [-L, W, .005]), '#b85c1a', null, 5]);
   parts.push([tri([L - .045, -.15, .006], [L - .045, .15, .006], [L - .045, 0, H * .94]), '#1a1410', null, 5]);
   // içeride görünen uyku tulumu, önde paspas
   parts.push([ball(.06, 14, 8), '#b8442c', at(L - .07, .01, .03, 0, 0, 0, 1.4, 1.5, .45), 5], [box(.09, .18, .006), '#a85a3a', at(L + .05, 0, .008), 5]);

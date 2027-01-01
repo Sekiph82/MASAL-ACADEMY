@@ -79,6 +79,7 @@ const leafSet = (D, n, map) => ({ pos: D[n + '.lp'], ax: D[n + '.la'], nr: D[n +
 const LEAF_VS = /* glsl */`
 #include <common>
 uniform sampler2D uLeaves; uniform float uCount, uTime, uShade; uniform vec3 uEye;
+uniform vec4 uSightFrom; uniform vec3 uSight[3]; // MASAL: süzülmeden önce ağaçlara giden bakış çizgilerinden yapraklar açılır
 attribute vec4 aT; attribute vec3 aR;
 varying vec3 vP, vN; varying vec2 vUv; varying float vTint, vAo;
 ${KEEP}
@@ -94,6 +95,7 @@ void main(){
   float X = mix(-.14, 1.04, x), Y = y*.36, fold = .30 + .5*h, curl = (h2 - .35)*.55;
   float sway = sin(uTime*(1.1 + h*1.3) + h2*30. + p.x*.7)*.05 + sin(uTime*.45 + aT.x + p.z*.3)*.04;
   vec3 q = a*X + b*Y + n*(abs(Y)*fold - curl*X*X + sway*X);
+  if (uSightFrom.w > 0.) { vec3 c = aT.xyz + p*aT.w; for (int i = 0; i < 3; i++) { vec3 d = uSight[i] - uSightFrom.xyz; float u = clamp(dot(c - uSightFrom.xyz, d)/dot(d, d), 0., 1.); s *= smoothstep(uSightFrom.w*.6, uSightFrom.w, distance(c, uSightFrom.xyz + d*u)); } }
   vP = aT.xyz + p*aT.w + q*s; vN = normalize(n - b*y*fold*.8 + a*curl*X*1.4);
   float cell = floor(B.w + .5); vUv = vec2((mod(cell, 4.) + clamp(x, .004, .996))/4., (floor(cell/4.) + clamp(y*.5+.5, .004, .996))/2.);
   vTint = C.w; vAo = uShade*(.55 + .45*smoothstep(.2, 2.6, length(p.xy)));
@@ -413,18 +415,22 @@ export function build(D, IMG, U, opts = {}) {
   for (const k in placed) { const m = /^(sp|la|br)(\d+)$/.exec(k); if (!m) continue; const [mesh, a] = placed[k], n = mesh.startsWith('br') ? mesh.slice(0, 3) : 'spray' + mesh.slice(-1), X = mat4(a), i = +m[2]; sets.push(leafSet(D, n, X)); limbs(D, n).forEach((w, j) => { if (m[1] === 'br' && j === 0) { const q = X.getMaxScaleOnAxis(), b = rooted(line(w.p, X), Array.from(w.r, (v) => v * q), .2, i < 4 ? homeCore : i < 9 ? nextCore : limbCore); tube(wood, b.p, b.r, 10); if (i < 9) boughs.push({ ...b, next: i > 3 }); } else tube(wood, w.p, w.r, w.sides >= 8 ? 8 : 4, 1, X); }); }
   { const P = [], R = []; for (let s = 3.2; s <= 3.39; s += .06) { P.push(new THREE.Vector3(...landAxis(s))); R.push(.0615); } const E = P[P.length - 1], A = atZ(nextLine, E.z - .06); for (let i = 1; i <= 6; i++) { P.push(E.clone().lerp(A, i / 6)); R.push(.0615 + .045 * (i / 6) ** .6); } const b = { p: P.flatMap((v) => v.toArray()), r: R, next: true, root: true }; tube(wood, b.p, b.r, 14); boughs.push(b); }
   // MASAL: sincabın dal yolu ve gövdeleri; dalların yanlarında yaprak demetleri
+  const pathWood = empty(), pathSets = [], paths = [];
   { const sprays = Object.keys(placed).filter((k) => /^sp\d+$/.test(k));
-    course().forEach((w, n) => { tube(wood, w.p, w.r, w.part === 'trunk' ? 18 : 10);
+    course().forEach((w, n) => { const near = w.part === 'near', stem = near ? pathWood : wood, leaves = near ? pathSets : sets; tube(stem, w.p, w.r, w.part === 'trunk' ? 18 : 10);
       if (w.part === 'trunk') { for (let k = 0; k < 2; k++) tube(wood, [w.p[0], w.p[1], 3.4 + k * 2.6, w.p[0] + (k ? -1.1 : 1.0), w.p[1] + (n % 2 ? .7 : -.7), 4.4 + k * 2.9], [.07, .015], 6); }
       const count = w.r.length, [mesh, a] = placed[sprays[n % sprays.length]], src = mat4(a), name = 'spray' + mesh.slice(-1), from = new THREE.Vector3().setFromMatrixPosition(src);
       for (let i = 14 + (n % 3) * 4; i < count - 6; i += w.part === 'trunk' ? 26 : 34) {
         const to = new THREE.Vector3(w.p[i * 3] + (i % 2 ? .34 : -.34), w.p[i * 3 + 1] + (i % 3 ? .30 : -.30), w.p[i * 3 + 2] + (w.part === 'trunk' && i * .06 > 7 ? .5 : -.34)), X = new THREE.Matrix4().makeTranslation(to.x, to.y, to.z).multiply(new THREE.Matrix4().makeRotationZ(i * 2.4 + n)).multiply(new THREE.Matrix4().makeTranslation(-from.x, -from.y, -from.z)).multiply(src);
-        sets.push(leafSet(D, name, X)); limbs(D, name).forEach((t) => tube(wood, t.p, t.r, 4, 2, X));
-        tube(wood, [w.p[i * 3], w.p[i * 3 + 1], w.p[i * 3 + 2], to.x, to.y, to.z], [w.r[i] * .45, .006], 5);
+        leaves.push(leafSet(D, name, X)); limbs(D, name).forEach((t) => tube(stem, t.p, t.r, 4, 2, X));
+        tube(stem, [w.p[i * 3], w.p[i * 3 + 1], w.p[i * 3 + 2], to.x, to.y, to.z], [w.r[i] * .45, .006], 5);
       } });
   }
   { const g = geom(wood); g.setAttribute('c', new THREE.BufferAttribute(new Float32Array(wood.p.length / 3), 1)); add(g, heroWood, 'cn');
     const L = leafTexture(sets), q = instanced(quadIndex(L.count, true), 1), m = material(U, LEAF_VS.replace('uLod > 0. ? uLod : length(e)', '1.'), LEAF_FS, { uniforms: { uAtlas: T.leaf, uLeaves: L.tex, uCount: L.count, uShade: 1.6 }, cut: true, defines: { NEAR: 1 } }); fill(q, { x: 0, y: 0, z: 0, s: 1, cos: 1, sin: 0, base: 0 }); add(q, m, 'cn'); }
+  // yaşlı meşeden çıkan dallar ve yaprakları ayrı çizilir: süzülme bölümünde gizlenir
+  { const g = geom(pathWood); g.setAttribute('c', new THREE.BufferAttribute(new Float32Array(pathWood.p.length / 3), 1)); paths.push(add(g, heroWood, 'cn'));
+    const L = leafTexture(pathSets), q = instanced(quadIndex(L.count, true), 1), m = material(U, LEAF_VS.replace('uLod > 0. ? uLod : length(e)', '1.'), LEAF_FS, { uniforms: { uAtlas: T.leaf, uLeaves: L.tex, uCount: L.count, uShade: 1.6 }, cut: true, defines: { NEAR: 1 } }); fill(q, { x: 0, y: 0, z: 0, s: 1, cos: 1, sin: 0, base: 0 }); paths.push(add(q, m, 'cn')); }
 
   // --- ground
   { const rings = 150, sect = 128, p = [], f = []; for (let i = 0; i <= rings; i++) { const r = i === 0 ? 0 : .03 * Math.pow(200 / .03, (i - 1) / (rings - 1)); for (let j = 0; j < sect; j++) { const a = (j + (i % 2) * .5) / sect * 2 * Math.PI; p.push(r * Math.cos(a), r * Math.sin(a), 0); } }
@@ -505,5 +511,5 @@ export function build(D, IMG, U, opts = {}) {
   { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); const o = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: skyU, vertexShader: SKY_VS, fragmentShader: SKY_FS, depthWrite: false, depthFunc: THREE.LessEqualDepth })); o.frustumCulled = false; o.renderOrder = 10; scene.add(o); }
 
   const cull = () => { const e = U.uEye.value; for (const t of tufts) { const v = e.distanceTo(t.c) < t.r + 4; t.o.visible = v; for (const s of t.o.userData.twins) s.visible = e.distanceTo(t.c) < t.r + 2; } };
-  return { floorFor, scene, canopy, near, trees, protos, log, selectTrees, selectForShadow, skyU, motes, acorns, hoard, cull, sortFerns, material, geo, stem, boughs, next, homeM, groundZ, many, fungus, SOLID_VS };
+  return { paths, floorFor, scene, canopy, near, trees, protos, log, selectTrees, selectForShadow, skyU, motes, acorns, hoard, cull, sortFerns, material, geo, stem, boughs, next, homeM, groundZ, many, fungus, SOLID_VS };
 }

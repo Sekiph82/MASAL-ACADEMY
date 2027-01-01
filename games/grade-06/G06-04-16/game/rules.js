@@ -150,6 +150,9 @@
   const whoOf = (S) => (level(S).task && step(S).who) || level(S).who;
   const sentence = (S) => (level(S).task ? step(S) : S.alt ? FIX[variant(S)].alt : FIX[variant(S)]);
   const drills = (S) => !!(level(S).task && TASKS[level(S).n].drill);
+  /** Haber görevi (not → kampçı → cümle) tek bir iştir: not ile kampçı aynı ipucuna aittir, yarısı değiştirilemez. */
+  const errand = (S) => level(S).n === 5;
+  const newErrand = (S, hint) => { S.vi += 1; S.step = 0; S.done_work = []; S.said = []; S.last = null; S.back = null; S.hint = hint; S.asked = 0; S.round += 1; S.stage = stageFor(S); };
   const stageFor = (S) => (step(S).words ? 'tell' : 'find');
 
   /** Bu turda nesnelerin hangi yerde durduğu (yer sırası her denemede değişir). */
@@ -231,13 +234,19 @@
       const order = LEVELS.map((_, i) => (good(snap.order[i], i) ? snap.order[i].slice() : fresh.order[i]));
       const num = (x) => Number.isInteger(x) && x >= 0;
       const STAGES = ['intro', 'find', 'tool', 'do', 'bin', 'tell', 'right', 'wrong', 'done'];
-      const whole = snap.ver === 2 && good(snap.order[snap.li], snap.li) && STAGES.includes(snap.stage) && num(snap.vi) && num(snap.step) && num(snap.clean) && num(snap.sorted) && num(snap.round) && num(snap.hint)
+      const whole = (snap.ver === 2 || snap.ver === 3) && good(snap.order[snap.li], snap.li) && STAGES.includes(snap.stage) && num(snap.vi) && num(snap.step) && num(snap.clean) && num(snap.sorted) && num(snap.round) && num(snap.hint)
         && list(snap.done_work) && list(snap.said) && list(snap.events) && list(snap.solved) && ((snap.stage !== 'right' && snap.stage !== 'wrong') || typeof snap.last?.key === 'string');
       const keep = { order, shuffleSeed: num(snap.shuffleSeed) ? snap.shuffleSeed : fresh.shuffleSeed, tried: obj(snap.tried), missed: obj(snap.missed), wrongs: obj(snap.wrongs), errors: obj(snap.errors),
         solved: list(snap.solved) ? snap.solved.filter((x) => typeof x === 'string') : [], done: snap.done === true && snap.stage === 'done', reading: snap.reading === true };
       if (whole) {
-        const S = { ...fresh, ...snap, ...keep, events: [] };
-        try { const s = level(S).task ? step(S) : null; if (level(S).task && !s) return null; layout(S); RULES.actions(S); return S; } catch { /* aşağıda bölüm başından */ }
+        const S = { ...fresh, ...snap, ...keep, ver: 3, events: [] };
+        try {
+          // eski kayıtta haber görevinin yarısı başka ipucuna geçmiş olabilir: görev notundan yeniden kurulur
+          if (errand(S) && !['intro', 'done'].includes(S.stage)) {
+            const all = steps(S);
+            if (S.more === 'step') S.more = S.step >= all.length - 1 ? null : 'task';
+            if (S.done_work.some((w, i) => !all[i]?.ans.includes(w)) || (S.more === 'task' && S.stage !== 'right')) { S.more = null; S.step = 0; S.done_work = []; S.said = []; S.back = null; S.last = null; S.stage = stageFor(S); }
+          } const s = level(S).task ? step(S) : null; if (level(S).task && !s) return null; layout(S); RULES.actions(S); return S; } catch { /* aşağıda bölüm başından */ }
       }
       const S = { ...fresh, ...keep, events: [] };
       startLevel(S, snap.li); S.events = [];
@@ -247,7 +256,7 @@
       const S = {
         order: LEVELS.map((l) => shuffle(t, l.variants)), shuffleSeed: Math.floor(t.rand() * 1e9),
         li: 0, vi: 0, step: 0, stage: 'intro', hint: 0, done_work: [], said: [], last: null, round: 0,
-        clean: 0, sorted: 0, back: null, asked: 0, drill: 0, more: null, alt: false, ver: 2, reading: false, tried: {}, missed: {}, wrongs: {}, glow: false, errors: {}, solved: [], events: [], done: false,
+        clean: 0, sorted: 0, back: null, asked: 0, drill: 0, more: null, alt: false, ver: 3, reading: false, tried: {}, missed: {}, wrongs: {}, glow: false, errors: {}, solved: [], events: [], done: false,
       };
       startLevel(S, 0);
       return S;
@@ -297,8 +306,11 @@
       if (level(S).task && (id.startsWith('take-') || id === 'say')) {
         const s = step(S), code = s.code;
         const advance = (key, vars) => {
-          if (S.drill > 1) { S.drill -= 1; S.more = 'step'; S.stage = 'right'; S.last = { ok: true, key: 'fb.ok.again', vars, code: null }; return; }
-          S.drill = 0;
+          const last = S.step + 1 >= steps(S).length;
+          // yanlıştan sonra haber görevi bir kez yardımla, bir kez de yeni notla yardımsız tamamlanır
+          if (errand(S) && last && S.drill > 1) { S.drill = 1; S.more = 'task'; S.stage = 'right'; S.last = { ok: true, key, vars, code: null }; return; }
+          if (!errand(S) && S.drill > 1) { S.drill -= 1; S.more = 'step'; S.stage = 'right'; S.last = { ok: true, key: 'fb.ok.again', vars, code: null }; return; }
+          if (!errand(S) || last) S.drill = 0;
           if (S.step + 1 < steps(S).length) { S.step += 1; S.said = []; S.hint = 0; S.asked = 0; S.stage = stageFor(S); }
           else { S.stage = 'right'; S.last = { ok: true, key, vars, code: null }; }
         };
@@ -350,7 +362,10 @@
         else { judge(S, ok, 'sentence', 'E_SENTENCE', text, ok ? `fb.ok.say.${S.alt ? 'alt' : v}` : `fb.miss.${d.kind}`, { text, bad: d?.bad, good: d?.good }); if (!ok) S.drill = 2; }
       } else if (id === 'again') {
         // iz sürme ve not görevinde yalnız kaçırılan adım, yeni bir ipucuyla yinelenir
-        if (drills(S) && S.back) {
+        if (errand(S) && S.back === 'find') {
+          newErrand(S, 1);
+          emit(S, 'hint_used', { levelId: level(S).id, taskId: taskId(S), hintLevel: 1 });
+        } else if (drills(S) && !errand(S) && S.back) {
           S.vi += 1; S.stage = stageFor(S); S.back = null; S.said = []; S.done_work = S.done_work.slice(0, S.step); S.last = null; S.hint = 1; S.asked = 0; S.round += 1;
           emit(S, 'hint_used', { levelId: level(S).id, taskId: taskId(S), hintLevel: 1 });
         } else
@@ -360,6 +375,7 @@
           emit(S, 'hint_used', { levelId: level(S).id, taskId: taskId(S), hintLevel: 1 });
         } else { S.vi += 1; setup(S, true); }
       } else if (id === 'next') {
+        if (S.more === 'task') { S.more = null; newErrand(S, 0); return; }
         if (S.more === 'step') { S.more = null; S.vi += 1; S.said = []; S.done_work = S.done_work.slice(0, S.step); S.hint = 0; S.asked = 0; S.last = null; S.round += 1; S.stage = stageFor(S); return; }
         if (S.more === 'alt') { S.more = null; S.alt = true; S.said = []; S.hint = 0; S.asked = 0; S.last = null; S.stage = 'tell'; return; }
         if (!drills(S) && S.clean < need(S)) { S.vi += 1; const keep = S.clean; setup(S, false); S.clean = choices(S) < 3 ? keep : 0; return; } // yeterince yardımsız doğru yok: yeni ipucu

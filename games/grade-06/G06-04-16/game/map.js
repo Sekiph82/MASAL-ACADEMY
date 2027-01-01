@@ -66,9 +66,10 @@ export function mapView({ el, trees, log, say, t }) {
     tri([[-1.1, .35], [0, -1.15], [1.1, .35]], '#d9772f'); tri([[-.34, .35], [0, -.55], [.34, .35]], '#5a3314');
     // sincabın dal yolları: kahverengi çizgi, boşluk olan yerde kesik; uçlarında büyük ağaçlar
     for (const key of Object.keys(PATHS)) {
-      line(PATHS[key].near, unit * .34, '#7a5a34'); line(PATHS[key].far, unit * .34, '#7a5a34');
+      if (!state.gaps) line(PATHS[key].near, unit * .34, '#7a5a34');
+      line(PATHS[key].far, unit * .34, '#7a5a34');
       const [a, b] = [route(key)[PATHS[key].near.length - 1], route(key)[PATHS[key].near.length]];
-      c.setLineDash([3, 5]); line([a, b], 3, '#8f2414'); c.setLineDash([]);
+      if (!state.gaps) { c.setLineDash([3, 5]); line([a, b], 3, '#8f2414'); c.setLineDash([]); }
     }
     for (const tree of Object.values(TREES)) { const [x, y] = P(tree.at); sprite('oak', x, y - unit * .5, unit * 2.6); c.fillStyle = INK; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
     // uzun dal ve devrik kütük: gerçek doğrultularında

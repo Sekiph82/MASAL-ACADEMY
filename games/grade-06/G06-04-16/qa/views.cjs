@@ -25,6 +25,8 @@ const W = Number(process.argv[2] || 1400), H = Number(process.argv[3] || 876), S
         const tick = (k) => { const draw = E.renderer.render; E.renderer.render = () => {}; for (let i = 0; i < k - 1; i++) E.tick(.05); E.renderer.render = draw; E.tick(.05); };
         const st = () => A.state();
         let S = st(); const level = S.li + 1; if (level > 5) return { end: true };
+        // ipucunun hedefi sahnede seçilebilir olarak var mı
+        if (S.stage === 'find') { const want = `take-${R.target(S)}`; window.__finds = (window.__finds || 0) + 1; if (!X.pickables().some((p) => p.action === want)) (window.__missing ||= []).push(`${level}.${R.variant(S)}.${S.step}.${want}`); }
         const acts = A.legalActions().map((a) => a.id).filter((a) => !['listen', 'slow', 'help', 'nosound', 'undo'].includes(a));
         if (!acts.length) return { end: true };
         window.__rnd = (window.__rnd * 48271) % 2147483647;
@@ -85,7 +87,8 @@ const W = Number(process.argv[2] || 1400), H = Number(process.argv[3] || 876), S
       }
     }
   }
-  const result = { viewport: `${W}x${H}`, seeds: SEEDS, screens: checked, reports, seen, bad: bad.slice(0, 40), badCount: bad.length, errors: errors.slice(0, 5) };
+  const targets = await page.evaluate(() => ({ findScreens: window.__finds || 0, missing: (window.__missing || []).slice(0, 10) }));
+  const result = { viewport: `${W}x${H}`, seeds: SEEDS, targets, screens: checked, reports, seen, bad: bad.slice(0, 40), badCount: bad.length, errors: errors.slice(0, 5) };
   console.log(JSON.stringify(result));
   await browser.close(); server.close();
 })().catch((e) => { console.error(e); process.exit(1); });

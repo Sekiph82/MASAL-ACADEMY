@@ -5,7 +5,7 @@ import { loadAll } from './forest/load.js';
 import { makeShared, build } from './forest/build.js';
 import { World, groundZ, limbAxis, landAxis } from './forest/world.js';
 import { Squirrel } from './forest/squirrel.js';
-import { TREES, mouth, route, line, PATHS } from './course.js';
+import { TREES, mouth, route, line, PATHS, onPath } from './course.js';
 import { Jay } from './forest/jay.js';
 import { Human } from './forest/human.js';
 import { Paws } from './forest/paws.js';
@@ -71,10 +71,17 @@ async function boot() {
   const Q = profileFor(renderer);
   const assets = await loadAll((p) => { $('bar').style.transform = `scaleX(${p})`; });
   THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
-  const { data: D, img, steps } = assets, U = Object.assign(makeShared(), { uTidy: { value: new THREE.Vector3() } }), B = build(D, img, U, { litter: Q.litter, tufts: Q.tufts, lodNear: Q.lodNear, clear: CLEAR }), world = new World(D, B);
+  const { data: D, img, steps } = assets, U = Object.assign(makeShared(), { uTidy: { value: new THREE.Vector3() }, uSightFrom: { value: new THREE.Vector4() }, uSight: { value: [0, 1, 2].map(() => new THREE.Vector3()) } }), B = build(D, img, U, { litter: Q.litter, tufts: Q.tufts, lodNear: Q.lodNear, clear: CLEAR }), world = new World(D, B);
   const animals = { squirrel: new Squirrel(world, calm), jay: new Jay(world, calm), human: new Human(world, calm) };
   // çatalda sıkışan sincap en yakın dal yoluna alınır
-  animals.squirrel.trails = Object.values(PATHS).flatMap((p) => [...line(p.near, .06, .06).p, ...line(p.far, .06, .06).p]);
+  const trailsOf = (parts) => Object.values(PATHS).flatMap((p) => parts.flatMap((k) => line(p[k], .06, .06).p)), allTrails = trailsOf(['near', 'far']), farTrails = trailsOf(['far']);
+  animals.squirrel.trails = allTrails;
+  /** Süzülme bölümünde yaşlı meşeden ağaçlara giden dallar yoktur: boşluk gerçektir, yürüyerek geçilmez. */
+  function setPaths(on) {
+    if (!world.noPaths === on) return;
+    world.noPaths = !on; for (const o of B.paths) { o.visible = on; for (const s of o.userData.twins || []) s.visible = on; }
+    animals.squirrel.trails = on ? allTrails : farTrails; drawCanopy();
+  }
   Object.assign(animals.jay, { max: 4.5, edge: 19 }); // bütün sorun yerleri (en uzağı yuvadan ~16 m) sınırın içinde
   const paws = new Paws(D, U, B.scene, world, calm), wings = new Wings(U, B.scene), post = new Post(renderer, U, { samples: Q.samples, shafts: Q.shafts }), sound = new Sound(steps);
   const camera = new THREE.PerspectiveCamera(74, 1, .006, 420);
@@ -116,7 +123,7 @@ async function boot() {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     const r = Math.min(devicePixelRatio || 1, 1.5, Q.width / w) * scale;
     renderer.setPixelRatio(1); renderer.setSize(Math.round(w * r), Math.round(h * r), false); camera.aspect = w / h;
-    lens = w / h < 1 ? me.fov + 14 : me.fov; camera.fov = lens; camera.near = me.near; camera.updateProjectionMatrix(); post.size(w * r, h * r);
+    lens = w / h < 1 ? me.fov + 14 : me.fov; camera.fov = lens; camera.userData.fov = lens; camera.near = me.near; camera.updateProjectionMatrix(); post.size(w * r, h * r);
     const s = h * r / (2 * Math.tan(camera.fov * Math.PI / 360)); B.motes.material.uniforms.uScale.value = s; paws.px.value = .42 / s;
   }
   addEventListener('resize', resize);
@@ -196,7 +203,7 @@ async function boot() {
   const map = mapView({ el: $('map'), trees: B.trees, log: D.placed.log[1], say, t });
   $('map').querySelector('h2').textContent = t('map.title'); $('map').querySelector('.map-clue button').textContent = t('ui.listen'); $('map').querySelector('.name-card button').textContent = t('ui.slow');
   engine = { map, mapOpen: false, THREE, renderer, camera, U, B, D, world, animals, kit, fx, pick, guide, sound, paws, input, Q, live: false, cine: false, hold: false, frame: null, picked: null,
-    become, place, tick, letGo, setMode, unfocus, release, hover: false, water, get mode() { return modeName; }, get who() { return who; }, get player() { return player; },
+    become, place, tick, letGo, setMode, setPaths, unfocus, release, hover: false, water, get mode() { return modeName; }, get who() { return who; }, get player() { return player; },
     frames: () => ERA.summarizeFrameTimes(frames), resetFrames: () => { frames.length = 0; }, info: () => ({ profile: Q.name, scale, width: canvas.width, height: canvas.height, tris: renderer.info.render.triangles, calls: renderer.info.render.calls }) };
   become('squirrel'); place(null); resize();
   $('loading').hidden = true;
@@ -239,6 +246,7 @@ function arrange(first) {
   if (S.stage === 'done') { updateWorld(); return; }
   scene = { key, cands: [], labels: [], guide: [], fxList: [], newRound };
   E.kit.clear(); E.fx.clear(); near = null;
+  E.setPaths(true);
   E.water.clear(); E.water.setDirty(0); E.setMode(R.level(S).mode);
   // çevre sorunları her bölümde ormanda durur (kuş ve insan bölümlerinde görev yeri)
   const site = (name) => SITES[name];
@@ -251,7 +259,7 @@ function arrange(first) {
     lay.log.forEach((thing, i) => {
       const [tree, inside] = FIRST_SPOTS[i], pos = treeSpot(tree, inside), m = mouth(tree), along = Math.atan2(m.dir[1], m.dir[0]);
       // olta dal boyunca yatar; öteki eşyalar dala yan durur ki yüzleri gelene görünsün
-      E.kit.add(thing, thing, pos, thing === 'rod' ? along : along + 1.3, { gloss: .5, scale: (thing === 'rod' ? .36 : .15) / E.kit.size(thing), blob: false });
+      E.kit.add(thing, thing, pos, thing === 'rod' ? along + 1.15 : along + 1.3, { gloss: .5, scale: (thing === 'rod' ? .44 : .15) / E.kit.size(thing), blob: false });
       scene.cands.push({ id: thing, item: thing, at: [pos[0], pos[1], pos[2] + .03] });
     });
     E.place(null); E.player.pitch = -.28;
@@ -297,6 +305,7 @@ function buildProblem(E, name, at) { problem(E, scene.fxList, name, at); }
 /** L05+: her adımın seçenekleri ve kimin gözünden oynandığı kuraldan gelir. */
 function arrangeTask(E, S, key, sameScene) {
   const step = R.step(S), who = R.whoOf(S), n = R.level(S).n;
+  E.setPaths(n !== 2);
   if (!sameScene || S.stage === 'intro') { scene = { key, cands: [], fxList: [], group: '' }; E.kit.clear(); E.fx.clear(); near = null; E.water.clear(); E.water.setDirty(0); E.setMode(R.level(S).mode); }
   scene.key = key;
   E.U.uTidy.value.set(2.3, -.55, R.whoOf(S) === 'squirrel' ? 1.9 : 0);
@@ -387,7 +396,7 @@ function updateWorld() {
     for (const f of scene.fxList.slice()) if (f.id === 'flame' || f.id === 'smoke') { E.fx.remove(f.e); scene.fxList.splice(scene.fxList.indexOf(f), 1); }
     const it = E.kit.get('p-fire'); if (it && it.kind !== 'fireOut') { const at = it.pos.toArray(), scale = it.o.scale.x; E.kit.remove('p-fire'); E.kit.add('p-fire', 'fireOut', at, 0, { scale, gloss: .85 }); }
   }
-  if (v === 'stumps') for (const w of S.done_work) { const spot = E.kit.get(w); if (spot && spot.kind === 'soil') { const p = spot.pos.toArray(); E.kit.add(w, 'sapling', p, 0, { scale: .25 }); scene.grow = (scene.grow || []).concat(w); } }
+  if (v === 'stumps') for (const w of S.done_work) { const spot = E.kit.get(w); if (spot && spot.kind === 'soil') { const p = spot.pos.toArray(); E.kit.add(w, 'sapling', p, 0, { scale: .4 }); scene.grow = (scene.grow || []).concat(w); } }
 }
 
 // ------------------------------------------------------------ her kare: yakınlık, etiketler, yol gösterici
@@ -463,31 +472,54 @@ function screenBox(x) {
   return { w, x0, y0, x1, y1, off: Math.abs((x0 + x1) / W - 1) + .3 * Math.abs((y0 + y1) / H - 1) };
 }
 const FAR = { squirrel: .8, human: 5, jay: 4.2 };
+// yanındaki şeyden bu kadar daha uzaktaki şey seçilemez: bakış biraz kaydı diye düğme başka eşyaya geçmez
+const BESIDE = { squirrel: .15, human: .22, jay: 9 };
 function reachTarget() {
   const E = engine; if (!E.live || E.hold) return null;
   // kovuğun içinden seçilmez: sincap dala çıkar
   if (E.who === 'squirrel' && E.player.den) return null;
   const c = E.player.c;
-  let best = null;
+  const within = [];
   for (const x of pickables()) {
     const flat = Math.hypot(c.x - x.at[0], c.y - x.at[1]), d = E.who === 'squirrel' ? c.distanceTo(V3.fromArray(x.at)) : flat;
     if (d > FAR[E.who]) continue;
     // kuş alçakta ve yüzü o yere dönükse bildirebilir: gördüğünü bildirir
     if (E.who === 'jay' && focus.on !== x.action && !(c.z - x.at[2] < (x.air ?? 3.4) && ((x.at[0] - c.x) * E.player.f.x + (x.at[1] - c.y) * E.player.f.y) / (flat || 1) > .35)) continue;
     if (x.action === focus.shun && E.who === 'jay' && performance.now() < focus.until) continue;
+    within.push([x, d]);
+  }
+  const closest = Math.min(...within.map((w) => w[1]));
+  let best = null;
+  for (const [x, d] of within) {
+    if (d > closest + BESIDE[E.who]) continue;
     // bakış nesneye döndüyse düğme onunladır
     const held = focus.on === x.action && focus.clear && focus.k > .85;
     // kampçıya not: dalın üstüne gelince düğme çıkar (kampçı aşağıda, ekranda olmayabilir)
     const over = x.look && E.who === 'squirrel' && d < .55;
     const box = screenBox(x) || (held || over ? { off: 0 } : null); if (!box) continue;
-    x.box = box; x.score = box.off + .2 * d;
+    // düğmede duran eşya, belirgin biçimde daha yakını çıkmadıkça düğmede kalır
+    x.box = box; x.score = box.off + 2 * d - (near?.action === x.action ? .6 : 0);
     if (!best || x.score < best.score) best = x;
   }
   return best;
 }
+/** Alınacak şeyin üstünde duran işaret: düğme hangisini alacağını dünyada gösterir. */
+const TOP = new THREE.Vector3();
+function markPick(E) {
+  const el = $('pick');
+  if (!near || !E.live || E.hold || E.pick.busy) { el.hidden = true; return; }
+  const pts = cornersOf(near);
+  TOP.set(0, 0, 0); let z = -1e9;
+  for (const p of pts) { TOP.add(p); z = Math.max(z, p.z); }
+  TOP.divideScalar(pts.length); TOP.z = E.who === 'jay' ? TOP.z : z;
+  TOP.project(E.camera);
+  const x = (TOP.x + 1) / 2 * innerWidth, y = (1 - TOP.y) / 2 * innerHeight;
+  el.hidden = !(TOP.z < 1 && x > 20 && x < innerWidth - 20 && y > 30 && y < innerHeight - 20);
+  if (!el.hidden) el.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+}
 
 // ------------------------------------------------------------ bakış: yanında durunca geri çekilip nesneye bakar
-const focus = { k: 0, on: null, clear: false, pos: new THREE.Vector3(), at: new THREE.Vector3(), seen: new THREE.Vector3(), pitch: 0, rest: 0, shun: null, until: 0, cut: null };
+const focus = { k: 0, on: null, f0: new THREE.Vector3(), pitch0: 0, clear: false, pos: new THREE.Vector3(), at: new THREE.Vector3(), seen: new THREE.Vector3(), pitch: 0, rest: 0, shun: null, until: 0, cut: null };
 const LOOK = new THREE.Matrix4(), LOOKQ = new THREE.Quaternion(), camUp = new THREE.Vector3(0, 0, 1);
 const STAY = { squirrel: .8, human: 2.2 };
 function unfocus() { focus.on = null; focus.k = 0; focus.clear = false; focus.shun = null; focus.cut = null; if (engine) engine.hover = false; }
@@ -546,7 +578,11 @@ function chooseFocus(E, real) {
   if (!E.live) { E.hover = false; return; }
   focus.cut = null;
   // oyuncu yürürken, zıplarken ya da bakışı çevirirken kamera karışmaz; bakışını çeviren aynı şeye geri çekilmez
-  if (focus.seen.distanceTo(f) > .02 || Math.abs(E.player.pitch - focus.pitch) > .02) { focus.rest = .35; if (focus.on && E.who !== 'jay') focus.shun = focus.on; }
+  if (focus.seen.distanceTo(f) > .02 || Math.abs(E.player.pitch - focus.pitch) > .02) {
+    // bir şeye bakarken küçük sürükleme bakışı ondan koparmaz; belirgin çevirme koparır
+    if (!focus.on || E.who === 'jay') focus.rest = .35;
+    else if (focus.f0.angleTo(f) > .4 || Math.abs(E.player.pitch - focus.pitch0) > .35) { focus.shun = focus.on; focus.on = null; focus.rest = .35; }
+  }
   focus.seen.copy(f); focus.pitch = E.player.pitch;
   focus.rest -= real;
   if (E.who === 'jay') {
@@ -560,17 +596,23 @@ function chooseFocus(E, real) {
   if (i.x || i.y || i.jump || E.player.grounded === false || focus.rest > 0 || E.pick.busy || (E.who === 'squirrel' && E.player.den)) { focus.on = null; return; }
   const reach = STAY[E.who];
   let best = null, bd = 1e9;
-  for (const x of pickables()) {
+  const all = pickables(), span = (x) => (E.who === 'squirrel' ? c.distanceTo(V3.fromArray(x.at)) : Math.hypot(x.at[0] - c.x, x.at[1] - c.y)), closest = Math.min(...all.map(span));
+  for (const x of all) {
+    if (span(x) > closest + BESIDE[E.who]) continue;
     const dx = x.at[0] - c.x, dy = x.at[1] - c.y, flat = Math.hypot(dx, dy), d = E.who === 'squirrel' ? c.distanceTo(V3.fromArray(x.at)) : flat;
     if (d > (focus.on === x.action ? reach * 1.3 : reach) || focus.shun === x.action) continue;
     // en yakın değil, bakılan yöndeki en yakın; yanından geçip gittiyse de bakış yumuşakça ona döner
     const score = d * (2 - (dx * f.x + dy * f.y) / (flat || 1));
     if (score < bd) { bd = score; best = x; }
   }
+  if (best && focus.on !== best.action) { focus.f0.copy(f); focus.pitch0 = E.player.pitch; }
   focus.on = best?.action || null; if (best) frameOn(E, best);
 }
 function lens(camera, real) {
   focus.k += ((focus.on ? 1 : 0) - focus.k) * Math.min(1, real * 6);
+  // gözcü bakışında uzaktaki ağaç yaklaşır
+  const base = camera.userData.fov || camera.fov, fov = focus.zoom ? base + (60 - base) * focus.k : base;
+  if (Math.abs(camera.fov - fov) > .05) { camera.fov = fov; camera.updateProjectionMatrix(); }
   if (focus.k < .002) return;
   camera.position.lerp(focus.pos, focus.k);
   camera.quaternion.slerp(LOOKQ.setFromRotationMatrix(LOOK.lookAt(focus.pos, focus.at, camera.up)), focus.k);
@@ -597,7 +639,7 @@ function delivery(E, S, real) {
   E.kit.pose('kept', [0, 1, 2].map((k) => cut.from[k] + (cut.to[k] - cut.from[k]) * u + (k === 2 ? Math.sin(Math.PI * u) * .75 + u * .42 : 0)), cut.yaw, 1.5 * (1 - .75 * Math.max(0, u - .7) / .3));
   // yakın çekim: kampçı sincaba (kameraya) dönük, panonun üstündeki boşlukta
   const [x, y, z] = who.ground, face = heading([x, y], who.at);
-  show.frameAbove(E, new THREE.Vector3(x, y, z + .9), .95, new THREE.Vector3(face[0], face[1], 0), { lift: .22, except: camp });
+  show.frameAbove(E, new THREE.Vector3(x, y, z + .95), 1.15, new THREE.Vector3(face[0], face[1], 0), { lift: .22, except: camp });
 }
 
 // ------------------------------------------------------------ sonuç görüntüsü: yapılan iş gözün önünde
@@ -628,7 +670,7 @@ function resultView(E, S, real) {
   if (scene.framed?.key !== key) {
     const box = show.around(E, ids); if (!box) return;
     const from = S.li === 3 && scene.from ? new THREE.Vector3(...scene.from) : E.player.eye.clone();
-    show.frameAbove(E, box.mid, box.radius, from.sub(box.mid), { except: ids[0], min: S.li === 3 ? 1.9 : E.who === 'squirrel' ? .45 : 1.2 });
+    show.frameAbove(E, box.mid, box.radius, from.sub(box.mid), { except: ids[0], ...(S.li === 3 && R.variant(S) === 'stumps' ? { max: 3.1, lift: .62 } : {}), min: S.li === 3 ? (R.variant(S) === 'stumps' ? 2.7 : 1.9) : E.who === 'squirrel' ? .45 : 1.2 });
     scene.framed = { key, pos: focus.pos.clone(), at: focus.at.clone() };
   }
   focus.pos.copy(scene.framed.pos); focus.at.copy(scene.framed.at); focus.on = 'cut'; focus.k = 1;
@@ -636,8 +678,43 @@ function resultView(E, S, real) {
 const animate = (dur, run) => (scene.anims ||= []).push({ t: 0, dur, run });
 
 // ------------------------------------------------------------ süzülme (ikinci bölüm)
+/** Gözcü bakışı: süzülmeden önce konulacak ağaç ve yanındaki belirti (dere, çadır, yaşlı meşe) yukarıdan görünür.
+ *  Yapraklar yalnız o bakış çizgilerinden açılır. İşaret her ağaçta aynıdır: doğrusunu söylemez. */
+const LAND = new THREE.Vector3(), MARKS = { river: () => [8.0, riverY(8.0), .1], tent: () => [...LITTER_AT.tent, .7], oak: () => [0, 0, 6.8] };
+function glideView(E, S) {
+  const on = R.level(S).n === 2 && S.stage === 'find' && E.live && E.who === 'squirrel';
+  const from = E.player.c, seen = E.U.uSight.value, mark = $('landing');
+  const key = on && !scene.glide ? scene.aim : null;
+  focus.zoom = !!key;
+  if (!key) {
+    // henüz bir ağaca dönmedi: üç ağaca giden çizgiler açık durur
+    E.U.uSightFrom.value.set(from.x, from.y, from.z + 1.4, on ? 2.1 : 0);
+    if (on) Object.keys(TREES).forEach((k, i) => { const at = onPath(k, .95); seen[i].set(at[0], at[1], at[2] + .2); });
+    mark.hidden = true; return;
+  }
+  const at = onPath(key, .95), dir = new THREE.Vector3(at[0] - from.x, at[1] - from.y, 0).normalize(), side = new THREE.Vector3(-dir.y, dir.x, 0), lm = MARKS[key]();
+  LAND.set(at[0], at[1], at[2] + .1);
+  if (key === 'oak') {
+    // yaşlı meşenin gövdesi kadrajın kıyısında, ağaç onun arkasında
+    if (side.x * from.x + side.y * from.y < 0) side.negate();
+    const past = from.x * dir.x + from.y * dir.y < 0;
+    focus.pos.copy(from).addScaledVector(dir, past ? -1.2 : 2.2).addScaledVector(side, past ? 1.5 : .8); focus.pos.z = from.z + 2.2;
+    TOP.set(at[0], at[1], 5.2);
+  } else {
+    focus.pos.set(at[0] - dir.x * 7, at[1] - dir.y * 7, 10.6);
+    TOP.set((at[0] + lm[0]) / 2, (at[1] + lm[1]) / 2, 2.6);
+  }
+  aim(E, TOP, .16, 0); focus.on = 'cut';
+  E.U.uSightFrom.value.set(focus.pos.x, focus.pos.y, focus.pos.z, 2.4);
+  seen[0].copy(LAND); seen[1].set(lm[0], lm[1], lm[2]); seen[2].set(at[0], at[1], 1.2);
+  V3.copy(LAND).project(E.camera);
+  const x = (V3.x + 1) / 2 * innerWidth, y = (1 - V3.y) / 2 * innerHeight;
+  mark.hidden = !(focus.k > .9 && V3.z < 1 && x > 0 && x < innerWidth && y > 0 && y < innerHeight);
+  if (!mark.hidden) { mark.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`; mark.lastElementChild.textContent = t('glide.mark'); }
+}
 function beginGlide() {
   const E = engine, key = scene.aim; if (!E || !key || scene.glide) return;
+  focus.zoom = false;
   scene.glide = show.startGlide(E, key); scene.glide.steer = 0; E.cine = true; E.letGo(); near = null; E.kit.rim(null);
   E.sound.play('rustle', .6); $('do').replaceChildren(); $('balance').hidden = false; $('balance').querySelector('span').textContent = t('glide.balance');
 }
@@ -647,7 +724,7 @@ function glideFrame(E, real) {
   $('balance').classList.toggle('danger', Math.abs(g.off) > .6);
   if (state === 'fly') return;
   endGlide(E);
-  if (state === 'fall') { E.sound.play('land', .9, .7); chime([196, 147]); return showFell(E, { text: 'fell.glide', go: () => {} }); }
+  if (state === 'fall') { E.sound.play('land', .9, .7); chime([196, 147]); return showFell(E, { text: 'fell.glide', button: 'fell.glideGo', go: () => {} }); }
   E.place(g.land.at, g.land.face, -.12); E.sound.play('land', .6); render();
 }
 function endGlide(E) { scene.glide = null; scene.aim = null; E.cine = false; unfocus(); $('balance').hidden = true; }
@@ -693,10 +770,11 @@ function frame(E, real) {
   const S = K.S;
   if (R.level(S).task && E.who === 'human') holdCarried(E);
   // sincap kovuğun dibinde ya da ormanın çok uzağında kaybolursa göreve döner
-  if (scene.glide) { glideFrame(E, real); for (const el of labelEls.values()) el.hidden = true; return; }
+  if (scene.glide) { glideFrame(E, real); for (const el of labelEls.values()) el.hidden = true; $('pick').hidden = true; $('landing').hidden = true; return; }
   chooseFocus(E, real); delivery(E, S, real); resultView(E, S, real); windFrame(E, S, real);
   const aimed = R.level(S).n === 2 && S.stage === 'find' && E.live && E.who === 'squirrel' && !E.player.den && E.player.grounded ? show.aimedTree(E) : null;
   if (aimed !== (scene.aim || null)) { scene.aim = aimed; renderActions(); }
+  glideView(E, S);
   let found = E.hover ? near : reachTarget();
   // kuş süzülürken durmaz: gördüğü yerin düğmesi birkaç saniye kalır
   if (E.who === 'jay') {
@@ -715,7 +793,8 @@ function frame(E, real) {
   // bakıldıktan sonra yerin İngilizce adı görünür (önce değil)
   if (R.level(S).n === 2 && ['right', 'wrong'].includes(S.stage)) { const id = subjects(E, S)[0], it = id && E.kit.get(id); if (it) want('seen', it.pos.toArray(), t(`name.at_${id.split('-')[1]}`), .3); }
   for (const [key, el] of labelEls) if (!used.has(key)) el.hidden = true;
-  if (scene.grow?.length) for (const w of scene.grow.slice()) { const it = E.kit.get(w); if (!it) { scene.grow.splice(scene.grow.indexOf(w), 1); continue; } const s = Math.min(1.25, it.o.scale.x + real * 1.2); it.o.scale.setScalar(s); it.s.scale.setScalar(s); if (s >= 1.25) scene.grow.splice(scene.grow.indexOf(w), 1); }
+  markPick(E);
+  if (scene.grow?.length) for (const w of scene.grow.slice()) { const it = E.kit.get(w); if (!it) { scene.grow.splice(scene.grow.indexOf(w), 1); continue; } const s = Math.min(2.3, it.o.scale.x + real * 2); it.o.scale.setScalar(s); it.s.scale.setScalar(s); if (s >= 2.3) scene.grow.splice(scene.grow.indexOf(w), 1); }
   // kaynaktaki kural: yüksekten düşen sincap yuvadan yeniden başlar (görev durumu korunur)
   $('whirl').hidden = !(E.live && E.who === 'squirrel' && E.player.tumble > 0);
   if (downed) return;
@@ -754,7 +833,7 @@ function backToNest() {
 let free = null;
 function startFree() {
   const E = engine; if (!E) return;
-  E.kit.clear(); E.fx.clear(); E.water.clear(); E.water.setDirty(0); E.U.uTidy.value.z = 0; E.setMode('day'); E.become('squirrel'); E.place(null);
+  E.kit.clear(); E.fx.clear(); E.water.clear(); E.water.setDirty(0); E.U.uTidy.value.z = 0; E.setPaths(true); E.setMode('day'); E.become('squirrel'); E.place(null);
   const g = (x, y) => [x, y, groundZ(x, y) + .014], l = limbAxis(2.95), n = landAxis(2.1), lg = new THREE.Vector3(...landAxis(1.9)).applyMatrix4(E.B.log);
   const spots = [[l[0], l[1], l[2] + .075], [n[0], n[1], n[2] + .062], g(2.78, 1.92), [lg.x, lg.y, lg.z + .055], g(1.15, -1.35), g(-2.1, 1.6), g(5.6, -2.4), g(7.9, 3.6), g(-1.2, -3.4), g(11.4, 1.5), g(3.2, 5.8)];
   const nuts = engine.nuts || (engine.nuts = E.B.acorns(spots.length));
@@ -790,6 +869,17 @@ function syncMute() {
 /** Ses yalnız ilk dokunuştan sonra başlar. */
 function wake() { if (engine && !muted && !engine.sound.ctx) engine.sound.start().catch(() => {}); }
 
+// ------------------------------------------------------------ bekçinin notu: alınca açılır, istenince yeniden açılır
+const noteText = () => t(`note.L5.${R.variant(K.S)}`);
+function openNote() {
+  const el = $('note'); el.hidden = false; if (engine) { engine.hold = true; engine.letGo(); }
+  el.querySelector('h2').textContent = t('note.title'); el.querySelector('p').textContent = noteText();
+  el.querySelector('.listen').textContent = t('ui.listen'); el.querySelector('.go').textContent = t('ui.noteClose');
+  say(noteText(), .85);
+}
+function closeNote() { const el = $('note'); if (el.hidden) return; el.hidden = true; if (engine) engine.hold = !$('fell').hidden; }
+const hasNote = (S) => R.level(S).n === 5 && ['find', 'tell'].includes(S.stage) && S.done_work.some((w) => w.startsWith('note_'));
+
 // ------------------------------------------------------------ paneller
 function sentenceFor(S) {
   const v = R.variant(S), n = S.li + 1;
@@ -823,6 +913,14 @@ function btn(action, cls, text, into) {
   into.append(b); return b;
 }
 let lastAction = null;
+/** Düğme alacağı şeyi Türkçe adıyla söyler (bildirme ve kutuya atmada ad verilmez: cevabı söylerdi). */
+const NAMED = /^take-(binoculars|compass|torch|rod|tent|bucket|paper_map|flask|rope|at_oak|at_river|at_tent)$/;
+function named(a) {
+  if (NAMED.test(a)) return `btn.${a.slice(5)}`;
+  if (/^tool-(bag|bucket|sapling|torch)$/.test(a)) return `btn.use.${a.slice(5)}`;
+  const m = /^collect-(\d)$/.exec(a);
+  return m ? `btn.collect.${R.LITTER[m[1] - 1]}` : null;
+}
 /** Ekranın altındaki iş düğmeleri: yanına gidilen şeye göre. */
 function renderActions() {
   const S = K.S; if (!t || !S) return;
@@ -834,7 +932,7 @@ function renderActions() {
   } else if (near && ['find', 'tool', 'do', 'bin'].includes(S.stage)) {
     const a = near.action;
     const key = S.stage === 'find' ? (R.level(S).task ? R.step(S).verb || (engine.who === 'jay' ? 'ui.report' : engine.who === 'squirrel' ? 'ui.take' : 'ui.this') : S.li === 2 ? 'ui.report' : 'ui.take') : S.stage === 'tool' ? 'ui.use' : S.stage === 'bin' ? 'ui.drop' : a === 'pour' ? 'ui.pour' : a.startsWith('plant') ? 'ui.plant' : 'ui.pickUp';
-    btn(a, 'btn go ga-button', t(key), box);
+    btn(a, 'btn go ga-button', t(named(a) || key), box);
   } else if (scene.aim && S.stage === 'find' && !scene.glide) { const b = btn(null, 'btn go', t('ui.glide'), box); b.id = 'b-glide'; b.addEventListener('click', beginGlide); }
 }
 // alçak ekranda ipucu kartı okunduktan sonra (çocuk yürümeye başlayınca) tek satıra iner; dokununca açılır
@@ -874,6 +972,7 @@ function render() {
   help.textContent = help.hidden ? '' : helpFor(S);
   const tools = $('tools'); tools.replaceChildren();
   if (clueOn) { btn('listen', 'tool ga-button', t('ui.listen'), tools); btn('slow', 'tool ga-button', t('ui.slow'), tools); }
+  if (hasNote(S) && stage === 'find') btn(null, 'tool', t('ui.note'), tools).dataset.note = 'open';
   if (ids.has('help') && stage !== 'tell') btn('help', 'tool ga-button', t(lv.hidden ? 'ui.showText' : S.asked ? 'ui.helpMore' : 'ui.help'), tools);
 
   const panel = $('panel'); panel.replaceChildren(); panel.hidden = true;
@@ -890,7 +989,7 @@ function render() {
     card(`middle over ${stage}`);
     const h = document.createElement('h2'); h.textContent = t(stage === 'right' ? 'fb.title.right' : 'fb.title.wrong'); panel.append(h);
     const msg = p(t(S.last.key, vars(S.last.vars))); if (lastAction) msg.dataset.gaConfirmed = lastAction;
-    if (stage === 'right' && lv.n === 5 && S.last.key.startsWith('fb.ok.L5')) p(t(`camper.done.${R.variant(S)}`), 'camper').lang = 'en';
+    if (stage === 'right' && lv.n === 5 && /^fb\.ok\.L5\./.test(S.last.key)) p(t(`camper.done.${R.variant(S)}`), 'camper').lang = 'en';
     if (stage === 'right' && !lv.task && !S.more && S.clean < R.need(S)) p(t(S.hint > 0 ? 'fb.oneMore' : 'fb.oneMoreAlone'), 'how');
   } else if (stage === 'tell') {
     card('tell');
@@ -908,6 +1007,7 @@ function render() {
     if (ids.has('undo')) btn('undo', 'btn ga-button', t('ui.undo'), row2);
     if (ids.has('say')) { const b = btn('say', 'btn go ga-button', t('ui.say'), row2); b.dataset.gaPrompt = 'say'; }
     if (ids.has('help')) btn('help', 'btn ga-button', t('ui.help'), row2);
+    if (hasNote(S)) btn(null, 'btn', t('ui.note'), row2).dataset.note = 'open';
     if (help.textContent) p(help.textContent, 'how');
   } else if (stage === 'done') {
     card('middle');
@@ -939,7 +1039,7 @@ function progress(S, lv, on) {
 // ------------------------------------------------------------ harita
 function mapState() {
   const E = engine, S = K.S, c = E.player.c, f = E.player.f;
-  return { you: [c.x, c.y], dir: [f.x, f.y],
+  return { you: [c.x, c.y], dir: [f.x, f.y], gaps: !free && R.level(S).n === 2,
     clue: !free && ['find', 'tool', 'do', 'bin'].includes(S.stage) && !(R.level(S).hidden && !S.reading && !(S.hint > 0)) ? sentenceFor(S) : '',
     glow: !free && S.stage === 'find' && !R.level(S).task ? glowArea(E.D.placed.log[1], S.li, R.target(S), S.glow) : null,
     acorns: free ? free.spots.filter((_, i) => !free.found.has(i)).map((p) => [p[0], p[1]]) : null };
@@ -967,7 +1067,7 @@ function onStep(action) {
   const took = /^(take|tool)-(.+)$/.exec(id)?.[2];
   if (took && /^(binoculars|compass|torch|rod|bag|bucket|sapling)$/.test(took)) say(t(`en.${took}`), .85);
   if (E) {
-    if (id.startsWith('collect-')) { const it = E.kit.get(id); if (it) { E.pick.stop(); scene.picking = id; it.o.matrixAutoUpdate = false; it.o.updateMatrix(); E.B.near.remove(it.s); E.pick.start(0, 'human', it.o.matrix.clone(), (_, m) => { it.o.matrix.copy(m); it.o.matrixWorldNeedsUpdate = true; }, { what: 'litter' }); E.picked = () => E.kit.remove(id); } E.sound.play('rustle', .5); }
+    if (id.startsWith('collect-')) { const it = E.kit.get(id); if (it) { E.pick.stop(); scene.picking = id; it.o.matrixAutoUpdate = false; it.o.updateMatrix(); E.B.near.remove(it.s); E.pick.start(0, 'human', it.o.matrix.clone(), (_, m) => { it.o.matrix.copy(m); it.o.matrixWorldNeedsUpdate = true; }, { what: 'litter', size: .7 }); E.picked = () => E.kit.remove(id); } E.sound.play('rustle', .5); }
     else if (id === 'pour') { E.sound.whoosh?.(.4); E.sound.play('rustle', .5, .6); }
     else if (id.startsWith('plant-')) E.sound.play('land', .5, .8);
     else if (id.startsWith('take-') || id.startsWith('tool-') || id.startsWith('bin-')) E.sound.play('nut1', .6);
@@ -979,6 +1079,7 @@ function onStep(action) {
   const piece = E && S.li === 3 && id.startsWith('bin-') && S.stage !== 'wrong' ? R.layout(S).sort[S.sorted - 1] : null;
   if (E && S.li === 3 && id === 'pour') scene.pouring = true;
   arrange(); render();
+  if (/^take-note_/.test(id) && S.done_work.includes(id.slice(5))) openNote(); else closeNote();
   if (E && S.li === 3) {
     if (id === 'pour') { const run = show.pourAnim(E, scene.fxList); if (run) animate(3.6, (x) => { run(x); if (x >= 3.6) { scene.pouring = false; for (const f of scene.fxList.slice()) if (f.id === 'steam') { E.fx.remove(f.e); scene.fxList.splice(scene.fxList.indexOf(f), 1); } } }); }
     if (piece) { const kind = { bottle: 'litterBottle', can: 'litterCan', newspaper: 'newspaper', jar: 'jar' }[piece], bin = E.kit.get(`bin-${id.slice(4)}`); if (bin) animate(.75, show.dropAnim(E, kind, bin.pos.toArray())); }
@@ -997,6 +1098,9 @@ document.addEventListener('click', (e) => {
   wake();
   if (e.target.closest('#mute')) { muted = !muted; syncMute(); if (!muted) wake(); return; }
   if (e.target.closest('#fell button')) { backToNest(); return; }
+  if (e.target.closest('#note .listen')) { say(noteText(), .75); return; }
+  if (e.target.closest('#note .go')) { closeNote(); return; }
+  if (e.target.closest('[data-note]')) { openNote(); return; }
   if (e.target.closest('#map-btn')) { showMap(!engine?.mapOpen); return; }
   if (e.target.id === 'map') { showMap(false); return; } // kâğıdın dışı
   if (e.target.closest('[data-ga-restart]')) { free = null; if (engine) engine.picked = null; scene.key = ''; K.api.reset(Number(params.get('seed')) || 1); return; }

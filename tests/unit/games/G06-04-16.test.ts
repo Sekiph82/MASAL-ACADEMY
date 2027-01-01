@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { gamesDir, loadRules, tools } from '../helpers/game-rules';
 
 // @ts-ignore oyunun saf modülleri (DOM yok)
-import { places, toMap, fromMap, MAP, SITES, LABEL_S, logPoint, taskArea, guideArea, glowArea } from '../../../games/grade-06/G06-04-16/game/places.js';
+import { places, toMap, fromMap, MAP, SITES, LABEL_S, logPoint, taskArea, guideArea, glowArea, FIRST_SPOTS as FIRST } from '../../../games/grade-06/G06-04-16/game/places.js';
 // @ts-ignore
 import { TREES } from '../../../games/grade-06/G06-04-16/game/course.js';
 
@@ -115,23 +115,47 @@ describe(`${ID} kurallar`, () => {
     for (const k of ['needNot', 'needMust', 'needShould', 'verb', 'article', 'place', 'content', 'order']) expect(tr[`fb.miss.${k}`]).toBeTruthy();
   });
 
-  it('L2 ve L5: yanlıştan sonra yalnız kaçan adım, yeni ipucuyla; iki kez doğru yapılmadan geçilmez', () => {
-    for (const li of [1, 4]) {
-      const S = fresh(3);
-      play(S, (x) => x.li === li && x.stage === 'find');
-      act(S, R.goodAction(S)); // ilk adım tamam
-      expect(S.step).toBe(1);
-      const vi = S.vi, wrong = R.actions(S).map((a: any) => a.id).find((id: string) => id.startsWith('take-') && id !== R.goodAction(S))!;
-      act(S, wrong);
-      act(S, 'again');
-      expect([S.step, S.vi, S.hint]).toEqual([1, vi + 1, 1]);
-      act(S, R.goodAction(S));
-      expect([S.stage, S.step, S.more]).toEqual(['right', 1, 'step']);
-      act(S, 'next');
-      expect([S.step, S.vi, S.hint, S.stage]).toEqual([1, vi + 2, 0, 'find']);
-      act(S, R.goodAction(S));
-      expect(S.step).toBe(2);
-    }
+  it('L2: yanlıştan sonra yalnız kaçan adım, yeni ipucuyla; iki kez doğru yapılmadan geçilmez', () => {
+    const S = fresh(3);
+    play(S, (x) => x.li === 1 && x.stage === 'find');
+    act(S, R.goodAction(S)); // ilk adım tamam
+    expect(S.step).toBe(1);
+    const vi = S.vi, wrong = R.actions(S).map((a: any) => a.id).find((id: string) => id.startsWith('take-') && id !== R.goodAction(S))!;
+    act(S, wrong);
+    act(S, 'again');
+    expect([S.step, S.vi, S.hint]).toEqual([1, vi + 1, 1]);
+    act(S, R.goodAction(S));
+    expect([S.stage, S.step, S.more]).toEqual(['right', 1, 'step']);
+    act(S, 'next');
+    expect([S.step, S.vi, S.hint, S.stage]).toEqual([1, vi + 2, 0, 'find']);
+    act(S, R.goodAction(S));
+    expect(S.step).toBe(2);
+  });
+
+  it('L5: kaçan kampçıdan sonra görev yeni notla baştan; bir yardımlı bir yardımsız tamamlanmadan geçilmez', () => {
+    const S = fresh(3);
+    play(S, (x) => x.li === 4 && x.stage === 'find');
+    act(S, R.goodAction(S));
+    const vi = S.vi, wrong = R.actions(S).map((a: any) => a.id).find((id: string) => id.startsWith('take-') && id !== R.goodAction(S))!;
+    act(S, wrong);
+    act(S, 'again');
+    expect([S.step, S.vi, S.hint, S.done_work]).toEqual([0, vi + 1, 1, []]);
+    play(S, (x) => x.stage === 'right');
+    expect([S.li, S.more]).toEqual([4, 'task']);
+    act(S, 'next');
+    expect([S.step, S.vi, S.hint, S.stage, S.done_work]).toEqual([0, vi + 2, 0, 'find', []]);
+    play(S, (x) => x.stage === 'right');
+    expect(S.more).toBeNull();
+    expect(done(act(S, 'next'))).toHaveLength(1);
+  });
+
+  it('eski kayıtta notu başka ipucundan kalan haber görevi notundan yeniden kurulur', () => {
+    const S = fresh(3);
+    play(S, (x) => x.li === 4 && x.stage === 'find');
+    act(S, R.goodAction(S));
+    const old = { ...JSON.parse(JSON.stringify(S)), ver: 2, done_work: [S.done_work[0] === 'note_oak' ? 'note_river' : 'note_oak'] };
+    const back = R.restoreState(old, fresh(3));
+    expect([back.li, back.step, back.stage, back.done_work]).toEqual([4, 0, 'find', []]);
   });
 
   it('dördüncü bölüm: yanlış sorun yeri cümleyle ayırt edilir; cümle yanlışından sonra bir de yeni cümle kurulur', () => {
@@ -418,4 +442,58 @@ describe(`${ID} L05–L20`, () => {
     expect(main.match(/startFree\b/g)!.length).toBe(2); // tanım + yalnız son ekrandaki düğme
     expect(main).toContain('feeders(U, B, world)');
   });
+});
+
+// ------------------------------------------------------------ ulaşılabilen her durum (L1–L5)
+/** İngilizce yer sözü → ağaç; nesne sözü → eşya. Sınamanın kendi okuması: kuralların cevap alanını kullanmaz. */
+const TREE_WORDS: [RegExp, string][] = [[/behind the old oak/, 'oak'], [/by the river/, 'river'], [/in front of the tent/, 'tent']];
+const treeIn = (text: string) => TREE_WORDS.filter(([re]) => re.test(text)).map(([, k]) => k);
+const THING_WORDS: [RegExp, string][] = [[/watch birds/, 'binoculars'], [/find north/, 'compass'], [/getting dark/, 'torch'], [/go fishing/, 'rod']];
+const PROBLEM_WORDS: [RegExp, string][] = [[/bottles and bags/, 'litter'], [/campfire burning/, 'fire'], [/cut down the trees/, 'stumps'], [/turn off the tap/, 'tap']];
+const words = (list: [RegExp, string][], text: string) => list.filter(([re]) => re.test(text)).map(([, k]) => k);
+
+describe(`${ID} ulaşılabilen her durum`, () => {
+  it('ipucu o durumda doğru, sunulan hedeflerden yalnız biri uyuyor, hedef sahnede var', () => {
+    const seen = new Set<string>(), hit = new Set<string>();
+    for (const seed of [1, 2, 3]) {
+      const queue = [fresh(seed)];
+      while (queue.length) {
+        const S = queue.pop()!;
+        if (S.li > 4 || S.done) continue;
+        const key = [seed, S.li, S.stage, S.step, S.vi % 12, S.done_work.join('+'), S.said.join('+'), S.drill, S.more, S.back, S.hint, Math.min(S.clean, 3), S.sorted, S.alt].join('|');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const n = S.li + 1, v = R.variant(S), acts = R.actions(S).map((a: any) => a.id);
+        const clue = n === 2 || n === 5 ? tr[`clue.L${n}.${v}.${Math.min(2, S.step)}`] : tr[`clue.L${n}.${v}`];
+        expect(clue, key).toBeTruthy();
+        expect(clue, key).not.toMatch(/\bsame\b|\bthat (tree|camper|one)\b|\b(over|go|is) there\b/i);
+        if (S.stage === 'find') {
+          const offered = acts.filter((a: string) => a.startsWith('take-')).map((a: string) => a.slice(5));
+          let fits: string[] = [];
+          if (n === 1) {
+            const where = treeIn(clue.length ? tr[`clue.at.${FIRST[R.layout(S).log.indexOf(v)][0]}`] : '');
+            fits = words(THING_WORDS, clue).filter((x) => offered.includes(x));
+            expect(where, key).toEqual([FIRST[R.layout(S).log.indexOf(fits[0])][0]]);
+          } else if (n === 2) fits = treeIn(clue).map((k) => `at_${k}`).filter((x) => offered.includes(x));
+          else if (n === 3) fits = words(PROBLEM_WORDS, clue).filter((x) => offered.includes(x));
+          else if (n === 5) {
+            const kind = S.step === 0 ? 'note' : 'camp';
+            expect(offered.every((o) => o.startsWith(`${kind}_`)), key).toBe(true);
+            fits = treeIn(clue).map((k) => `${kind}_${k}`).filter((x) => offered.includes(x));
+            // eldeki not bu ipucunun notudur
+            if (S.step > 0) expect(S.done_work[0], key).toBe(`note_${treeIn(tr[`clue.L5.${v}.0`])[0]}`);
+            expect(tr[`note.L5.${v}`], key).toBeTruthy();
+          }
+          expect(fits, `${key} ${clue}`).toHaveLength(1);
+          expect(R.goodAction(S), key).toBe(`take-${fits[0]}`);
+          hit.add(`L${n}.${v}.${S.step}`);
+        }
+        const next = S.stage === 'tell' ? [...new Set([R.goodAction(S), S.said.length < 3 ? acts.filter((a: string) => a.startsWith('word-')).at(-1) : 'say'])].filter((a) => a && acts.includes(a as string)) : acts.filter((a: string) => !['listen', 'slow', 'undo'].includes(a));
+        for (const a of next) { const copy = JSON.parse(JSON.stringify(S)); R.apply(copy, { id: a }); queue.push(copy); }
+      }
+    }
+    for (const [n, steps] of [[2, 3], [5, 2]]) for (const v of R.LEVELS[n - 1].variants) for (let s = 0; s < steps; s++) expect(hit.has(`L${n}.${v}.${s}`), `L${n}.${v}.${s}`).toBe(true);
+    for (const n of [1, 3]) for (const v of R.LEVELS[n - 1].variants) expect(hit.has(`L${n}.${v}.0`), `L${n}.${v}`).toBe(true);
+    expect(seen.size).toBeGreaterThan(300);
+  }, 120000);
 });

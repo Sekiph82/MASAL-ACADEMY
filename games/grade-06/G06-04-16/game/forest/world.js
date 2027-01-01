@@ -39,7 +39,9 @@ export class World {
     h.own = 1; put(limbAxis, limbR, .26, 4.75, .06, 0, 1); h.own = next; put(landAxis, landR, 0, 3.4, .06, 2, 0); h.own = -1; put(landAxis, landR, 0, 3.4, .06, 0, 0, B.log); for (const b of B.boughs) { h.own = b.next ? next : 1; h.chain(b.p, b.r, .012, 0, b.root ? 0 : 1); } h.own = 1;
     h.chain(B.stem.p, B.stem.r);
     // MASAL: sincabın dal yolu (course.js)
-    for (const w of wood()) { h.own = w.part === 'trunk' ? next + 1 : 1; h.chain(w.p, w.r, 0, w.first, w.last); }
+    // yaşlı meşeden çıkan yarılar ayrı tutulur: süzülme bölümünde yoktur
+    this.paths = new Segments(); this.paths.own = 1; this.noPaths = false;
+    for (const w of wood()) { if (w.part === 'near') { this.paths.chain(w.p, w.r, 0, w.first, w.last); continue; } h.own = w.part === 'trunk' ? next + 1 : 1; h.chain(w.p, w.r, 0, w.first, w.last); }
     const v = new THREE.Vector3(); for (const l of B.protos[1].limbs.slice(1)) { const P = new Float32Array(l.p.length); for (let i = 0; i < l.r.length; i++) v.fromArray(l.p, i * 3).applyMatrix4(B.homeM).toArray(P, i * 3); h.chain(P, l.r.map((r) => r * .98), .012, 0, 1); }
     // radius of the hollow trunk around and along its axis, read from its mesh so that paws meet the bark
     const A = 96, Z = 380, zmax = 7.6, S = new Float32Array(A * Z), W = new Float32Array(A * Z), p = D['trunk.v'], n = D['trunk.n'];
@@ -82,6 +84,7 @@ export class World {
     // limb, neighbour's limb, fallen log, crown
     const b = { d: .4, i: -1, t: 0, r: 0, x: 0, y: 0, z: 0 }; let a = this.segs(this.hero, x, y, z, b);
     if (a && !h.den) { n.set(b.x, b.y, b.z); const tip = (a[9] & 1 && b.t > .55) ? 1 : (a[9] & 2 && b.t < .45) ? -1 : 0; this.blend(h, b.d, n, Math.min(K, b.r), (o) => { o.kind = z > 6.2 && z < 7 && x < 5 && n.z > .3 ? 'moss' : 'claw'; o.r = b.r; o.tree = a[10]; o.ax.set(a[4], a[5], a[6]).normalize(); o.tip = tip; o.den = 0; }); }
+    if (!this.noPaths && !h.den) { b.d = .4; b.i = -1; a = this.segs(this.paths, x, y, z, b); if (a) { n.set(b.x, b.y, b.z); const tip = a[9] & 1 && b.t > .55 ? 1 : a[9] & 2 && b.t < .45 ? -1 : 0; this.blend(h, b.d, n, Math.min(K, b.r), (o) => { o.kind = z > 6.2 && z < 7 && x < 5 && n.z > .3 ? 'moss' : 'claw'; o.r = b.r; o.tree = 1; o.ax.set(a[4], a[5], a[6]).normalize(); o.tip = tip; o.den = 0; }); } }
     // every other tree, looked up in its own frame
     for (const t of this.trees) {
       const dx = x - t.x, dy = y - t.y; if (dx * dx + dy * dy > 40 * t.s) continue; const s = this.protos[t.kind], lx = (dx * t.cos + dy * t.sin) / t.s, ly = (-dx * t.sin + dy * t.cos) / t.s, lz = (z - t.z) / t.s; b.d = .4; b.i = -1; a = this.segs(s, lx, ly, lz, b); if (!a) continue;
