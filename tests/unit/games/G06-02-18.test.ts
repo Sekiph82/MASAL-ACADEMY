@@ -34,20 +34,26 @@ const loosens = (o: number) => { const [outer, inner] = sizes(o); return outer -
 const room = (o: number) => { const [ball, ring] = sizes(o); return ring - ball; };
 const truth: Record<string, (c: any, v: number) => boolean> = {
   kopru: (c, v) => v === c.dT * 0.1,
-  ray: (c, v) => ISLER.digits(v, 5, 3).every((g: number, i: number) => g * 10 === c.heat[i]),
+  // Parça güneş kadar uzar; uzaması boşluğunu aşan ek yeri sıkışır.
+  ray: (c, v) => c.sun[v] - c.gap[v] > 0,
   // Dıştakini ısıtmak (0) ya da içtekini soğutmak (3) gevşetir.
   kavanoz: (c, v) => ISLER.digits(v, 5, 2).every((o: number) => o < 4 && loosens(o) && (c.only === undefined || (o < 2 ? 0 : 1) === c.only)),
   halka: (c, v) => ISLER.digits(v, 5, 2).every((o: number, i: number) => o < 4 && (c.want[i] ? room(o) > 0 : room(o) < 0)),
   // Isındıktan sonra 196 L güvenlik çizgisinde; 200 L'lik kapalı bidonda üstte hava payı kalır.
   bidon: (c, v) => 176 + 2 * v + (2 * c.dT) / 10 === 196,
-  // "10 °C'de 1 cm" yuvarlaması ya da gaz yasasıyla (20 °C'den başlayan havanın hacmi mutlak sıcaklıkla orantılı) tam sayı sonuç.
-  balon: (c, v) => v + c.dT / 10 === c.delik || v === Math.round(c.delik * (293 / (293 + c.dT)) ** (1 / 3)),
-  kablo: (c, v) => v - (c.dT / 10) * c.kat === 0,
+  // Balon: ısınan taş büyütür, soğuk taş küçültür; sonunda delik boyunda (1) olmalı.
+  balon: (c, v) => v + ({ hot: 1, cold: -1, same: 0 } as any)[c.env] === 1,
+  // 100 °C soğumada 1 m'lik parçanın kısalması (mm): alüminyum 2,3 · bakır 1,7 · çelik 1,2 · cam 0,9.
+  kablo: (c, v) => {
+    const mm: any = { alu: 2.3, bakir: 1.7, celik: 1.2, cam: 0.9 }, order = ISLER.digits(v, 4, 3).map((d: number) => mm[c.set[d - 1]]);
+    return order.every((x: number, i: number) => x !== undefined && (i === 0 || (c.dir === 'artan' ? x > order[i - 1] : x < order[i - 1])));
+  },
   liman: (c, v) => { const [cover, fill, air] = ISLER.digits(v, 32, 3); return cover * 10 === c.t[0] && 176 + 2 * fill - (2 * c.t[1]) / 10 === 186 && 70 + air - c.t[2] / 10 === 90 && 176 + 2 * fill <= 196; },
 };
 const values = (job: any): number[] => {
   if (job.type === 'mark') return Array.from({ length: job.max - job.min + 1 }, (_, i) => job.min + i);
-  if (job.type === 'derz') return Array.from({ length: 125 }, (_, i) => i);
+  if (job.type === 'pick') return [0, 1, 2];
+  if (job.type === 'order') return [1, 2, 3].flatMap((a) => [1, 2, 3].flatMap((b) => [1, 2, 3].map((c) => ISLER.pack([a, b, c], 4)))).filter((v) => new Set(ISLER.digits(v, 4, 3)).size === 3);
   if (job.type === 'sec') return Array.from({ length: 25 }, (_, i) => i);
   const [a, b, c] = job.limits.map(([lo, hi]: number[]) => Array.from({ length: hi - lo + 1 }, (_, i) => lo + i));
   return a.flatMap((x: number) => b.flatMap((y: number) => c.map((z: number) => ISLER.pack([x, y, z], 32))));
@@ -123,17 +129,27 @@ describe('G06-02-18 sekiz seviye', () => {
     for (const job of ISLER.JOBS) for (const c of job.conds) {
       const right = values(job).filter((v) => job.judge(c, v) === null);
       // İki parçalı işlerde her parça için iki doğru yol vardır (ısıtmak ya da soğutmak); öbür işlerde tek cevap.
-      // Balonda yuvarlanmış ve tam hesap ayrışırsa ikisi de kabul edilir (60 °C: 85 ve 86).
-      expect([job.id, right.length]).toEqual([job.id, job.type === 'sec' ? (c.only === undefined ? 4 : 1) : job.id === 'balon' && c.dT === 60 ? 2 : 1]); expect(right).toContain(job.right(c));
+      expect([job.id, right.length]).toEqual([job.id, job.type === 'sec' ? (c.only === undefined ? 4 : 1) : 1]); expect(right).toContain(job.right(c));
       for (const v of values(job)) expect(truth[job.id](c, v)).toBe(job.judge(c, v) === null);
       for (const v of values(job)) { const code = job.judge(c, v); if (code) expect(job.errors).toContain(code); }
     }
   });
   it('yanlış cevabın nedeni doğrudur: az olana dar, çok olana geniş kodu', () => {
     const job = (id: string) => ISLER.JOBS.find((j: any) => j.id === id);
-    for (const [id, under, over] of [['kopru', 'E_ARALIK_DAR', 'E_ARALIK_GENIS'], ['bidon', 'E_SIVI_EKSIK', 'E_SIVI_TASTI'], ['balon', 'E_AZ_SIS', 'E_COK_SIS'], ['kablo', 'E_TEL_GERGIN', 'E_TEL_SARKIK']]) {
-      const j = job(id); for (const c of j.conds) { const r = j.right(c); expect(r).toBeGreaterThan(j.min); expect(r).toBeLessThan(j.max); expect(j.judge(c, r - 1)).toBe(under); expect(j.judge(c, id === 'balon' && c.dT === 60 ? r + 2 : r + 1)).toBe(over); }
+    for (const [id, under, over] of [['kopru', 'E_ARALIK_DAR', 'E_ARALIK_GENIS'], ['bidon', 'E_SIVI_EKSIK', 'E_SIVI_TASTI']]) {
+      const j = job(id); for (const c of j.conds) { const r = j.right(c); expect(r).toBeGreaterThan(j.min); expect(r).toBeLessThan(j.max); expect(j.judge(c, r - 1)).toBe(under); expect(j.judge(c, r + 1)).toBe(over); }
     }
+    // Balon: seçilen balon sonunda delikten küçükse sızdırır, büyükse sığmaz.
+    const bal = job('balon');
+    for (const c of bal.conds) for (const v of [0, 1, 2]) {
+      const end = v + ({ hot: 1, cold: -1, same: 0 } as any)[c.env];
+      expect(bal.judge(c, v)).toBe(end === 1 ? null : end < 1 ? 'E_AZ_SIS' : 'E_COK_SIS');
+    }
+    // Ray: güneşler aynıysa belirleyen boşluk, boşluklar aynıysa güneştir.
+    const ray = job('ray');
+    for (const c of ray.conds) for (const v of [0, 1, 2]) if (v !== ray.right(c)) expect(ray.judge(c, v)).toBe(new Set(c.sun).size === 1 ? 'E_DERZ_BOSLUK' : 'E_DERZ_SICAKLIK');
+    const wire = job('kablo');
+    for (const c of wire.conds) { const r = ISLER.digits(wire.right(c), 4, 3); expect(wire.judge(c, ISLER.pack([...r].reverse(), 4))).toBe('E_TEL_SIRA_TERS'); expect(wire.judge(c, ISLER.pack([r[1], r[0], r[2]], 4))).toBe('E_TEL_SIRA'); }
     const pair = job('kavanoz');
     expect(pair.judge({ swap: 0 }, ISLER.pack([1, 0], 5))).toBe('E_ICI_ISITTI');
     expect(pair.judge({ swap: 0 }, ISLER.pack([2, 0], 5))).toBe('E_DISI_SOGUTTU');
@@ -155,14 +171,15 @@ describe('G06-02-18 sekiz seviye', () => {
     }
   });
   it('her turda "neden" sorusu sorulur; yanlış yanıt tur saydırmaz', () => {
-    for (const no of [3, 4, 5, 6, 8]) {
+    for (const no of NOS.slice(1)) {
       const H = atShelter(no); predict(H); for (let i = 0; i < 90 && H.S.step !== 'sor'; i++) H.api.step(R.solve(H.S));
       expect([no, H.S.step]).toEqual([no, 'sor']);
       const n = R.job(H.S).ask.n, wrong = [...Array(n).keys()].find((i) => R.askText(H.S, i) !== 0)!;
       H.api.step(`sor-${wrong}`);
       expect([H.S.screen, H.S.step, H.S.round]).toEqual(['shelter', 'yanlis', 0]); expect(texts[`why.${H.S.wrong}`]).toBeTruthy();
       expect(R.LEVELS[no - 1].errors).toContain(H.S.wrong);
-      for (let i = 0; i < n; i++) expect(texts[`job.${R.job(H.S).id}.sor${i}`]).toBeTruthy();
+      const job = R.job(H.S);
+      for (let form = 0; form < (job.ask.variants || 1); form++) { const f = job.ask.variants ? form : ''; expect(texts[`job.${job.id}.ask${f}`]).toBeTruthy(); for (let i = 0; i < n; i++) expect(texts[`job.${job.id}.sor${f}${i}`]).toBeTruthy(); }
     }
   });
   it('liman: yalnız yanında durulan nesne ayarlanır ve denenir', () => {
@@ -222,10 +239,10 @@ describe('G06-02-18 öğretim', () => {
   });
   it('her işin metinleri tamdır', () => {
     for (const job of ISLER.JOBS) {
-      const keys = ['name', 'title', ...(job.id === 'halka' ? ['task10', 'task01', 'task11', 'task00'] : job.id === 'liman' ? ['at0', 'at1', 'at2'] : ['task']), ...(job.phase === 'exam' ? [] : ['hint']), 'help', 'go', 'goal', 'done', 'pass', 'passTitle'];
+      const keys = ['name', 'title', ...(job.id === 'halka' ? ['task10', 'task01', 'task11', 'task00'] : job.id === 'liman' ? ['at0', 'at1', 'at2'] : job.id === 'balon' ? ['task_hot', 'task_cold', 'task_same'] : job.id === 'kablo' ? ['task_azalan', 'task_artan'] : ['task']), ...(job.phase === 'exam' ? [] : ['hint']), 'help', 'go', 'goal', 'done', 'pass', 'passTitle'];
       if (job.observe) keys.push('intro', 'predict', 'opt.uzar', 'opt.kisalir', 'opt.ayni', 'test', 'heat', 'obs10', 'obs20');
       if (job.inRide) keys.push('ride');
-      if (job.ask) keys.push('ask');
+      if (job.ask) keys.push(job.ask.variants ? 'ask0' : 'ask');
       for (const k of keys) expect([job.id, k, !!texts[`job.${job.id}.${k}`]]).toEqual([job.id, k, true]);
     }
   });
@@ -247,6 +264,13 @@ describe('G06-02-18 öğretim', () => {
     for (let i = 0; i < 4000 && !H.S.done[0]; i++) H.api.step(R.bot(H.S));
     expect(H.S.free).toBe(600);
     H.api.step('serbest'); expect(H.S.screen).toBe('free'); H.api.step('egil'); expect(H.S.free).toBeLessThan(600);
+  });
+  it('süre bitince menü yeni 10 dakika vermez; bitiş ekranında level düğmeleri vardır', () => {
+    const H = fresh(); for (let i = 0; i < 4000 && !H.S.done[0]; i++) H.api.step(R.bot(H.S));
+    H.api.step('serbest'); H.S.free = 0.05; for (let i = 0; i < 20 && H.S.screen === 'free'; i++) H.api.step('bekle');
+    expect(H.S.screen).toBe('freeOver');
+    expect(H.api.legalActions().map((a: any) => a.id)).toEqual(['level-1', 'level-2', 'geri', 'bekle']);
+    H.api.step('geri'); expect(H.api.legalActions().map((a: any) => a.id)).not.toContain('serbest');
   });
   it('seviyeler sırayla açılır', () => {
     expect(fresh().api.legalActions().map((a: any) => a.id)).not.toContain('level-2');
@@ -317,5 +341,21 @@ describe('G06-02-18 ilk iniş alıştırması', () => {
     for (let i = 0; i < 900 && H.S.w.coach; i++) R.tik(H.S, { egil: true });
     expect(H.S.w.coach).toBe(null); expect([H.S.w.c, H.S.coached]).toEqual(['ders', true]);
     H.api.step('geri'); H.api.step('level-1'); expect(H.S.w.c).toBe('ders');
+  });
+});
+
+describe('G06-02-18 seçme ve sıralama', () => {
+  it('ray, balon ve tel işlerinde doğru cevap turdan tura değişir', () => {
+    for (const id of ['ray', 'balon', 'kablo']) {
+      const job = ISLER.JOBS.find((j: any) => j.id === id);
+      expect([id, new Set(job.conds.map((c: any) => job.right(c))).size]).toEqual([id, job.conds.length]);
+    }
+  });
+  it('tel sırası dokunarak kurulur ve silinip yeniden yapılır', () => {
+    const H = atShelter(7); predict(H);
+    const ids = () => H.api.legalActions().map((a: any) => a.id).filter((i: string) => /^(sira|sil)/.test(i));
+    expect(ids()).toEqual(['sira-0', 'sira-1', 'sira-2']);
+    H.api.step('sira-1'); expect(ids()).toEqual(['sira-0', 'sira-2', 'sil']);
+    H.api.step('sil'); expect(H.S.gap).toBe(0); expect(ids()).toEqual(['sira-0', 'sira-1', 'sira-2']);
   });
 });

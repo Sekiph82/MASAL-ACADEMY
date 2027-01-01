@@ -11,7 +11,7 @@ Kit: `game/era-graphics.js` (değiştirilmedi). Kullanılan kit işlevleri: `pro
 | 5 | Soft Directional Shadows | kullanıldı | alçak güneş, yolcuyu izleyen gölge kutusu |
 | 6 | High Poly Mesh | kullanıldı | kaynaşık köşeli kayalar üç boyda; LOD yerine 90 m'lik dilimlerle görünmeyen kayalar çizilmez |
 | 7 | Clearcoat | N/A | cilalı yüzey yok |
-| 8 | Planar Reflection | N/A | deniz uzakta, gökyüzü yansıması gölgelendiricide; ayna ikinci kamera |
+| 8 | Planar Reflection | N/A | deniz uzakta, gökyüzü yansıması gölgelendiricide; köşedeki dikiz aynası yansıma değil ikinci kameradır |
 | 9 | Volumetric Fog | kısmen | üstel uzaklık sisi; kül gerçek hacim değil, sıralı yumuşak yumaklar (tablet bütçesi) |
 | 10 | Motion Blur | N/A | hareket hassasiyeti ve okunurluk |
 | 11 | Emissive Bloom | N/A | ek tam ekran geçişi p95 bütçesini aşma riski; lav parlaklığı malzemede |
@@ -27,7 +27,7 @@ Kit: `game/era-graphics.js` (değiştirilmedi). Kullanılan kit işlevleri: `pro
 | 21 | Depth of Field | N/A | soru nesnesi ve cetvel bulanmamalı |
 | 22 | Camera Damping | kullanıldı | kare hızından bağımsız izleme |
 | 23 | Squash and Stretch | kullanıldı | inişte diz yayı; ölçülen kirişe uygulanmaz |
-| 24 | Coyote Time | kullanıldı | `surus.js` 0,1 s ve zıplama belleği |
+| 24 | Coyote Time | kullanıldı | `surus.js` 0,1 s ve zıplama belleği; üç düşüşten sonra 0,28 s / 0,4 s |
 | 25 | Hitstop | N/A | düşüş doğrudan gevşek gövdeye geçer, donma eklenmedi |
 | 26 | Decals | kullanıldı | tahtanın açtığı iz |
 | 27 | GPU Instancing | kullanıldı | kayalar ve kül |

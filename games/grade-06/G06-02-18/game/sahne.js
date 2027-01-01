@@ -186,9 +186,9 @@ function shelter(C) {
   for (let i = -2; i <= 2; i++) g.add(box(0.14, 2.8, 0.14, trim, 2.25, 1.5, i * 1.25));
   g.add(box(0.12, 3.4, 0.12, wall, 1.8, 4.5, -2.4), box(0.4, 0.4, 0.4, lamp, 1.8, 6.3, -2.4));
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-  const q = c.getContext('2d'); q.fillStyle = '#10222a'; q.fillRect(0, 0, 256, 64); q.fillStyle = '#ffe2a0'; q.font = '700 44px system-ui'; q.textAlign = 'center'; q.fillText('SIĞINAK', 128, 47);
+  const q = c.getContext('2d'); q.fillStyle = '#10222a'; q.fillRect(0, 0, 256, 64); q.fillStyle = '#ffe2a0'; q.font = '700 40px system-ui'; q.textAlign = 'center'; q.fillText('SIĞINAK', 128, 52);
   const face = new THREE.CanvasTexture(c); face.colorSpace = THREE.SRGBColorSpace;
-  const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({ map: face })); sign.position.set(2.34, 2.65, 0); sign.rotation.y = Math.PI / 2; g.add(sign);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.85), new THREE.MeshBasicMaterial({ map: face })); sign.position.set(2.34, 2.35, 0); sign.rotation.y = Math.PI / 2; g.add(sign);
   g.position.set(x, y - 0.2, -s); g.rotation.y = -Math.PI / 2; g.scale.setScalar(1.5);
   return g;
 }
@@ -243,10 +243,8 @@ function span(C) {
       const bend = (at) => Math.max(0, 1 - Math.abs(s - at) / 7);
       let y = D().deckY(C, s) - 0.1, x = 0, gone = false;
       if (!ok && why === 'ray_dar') { x = Math.sin((s - mid) * 0.8) * bend(mid) * 1.5 * t; y += bend(mid) * 1.1 * t; }
-      if (!ok && why === 'ray_genis') gone = Math.abs(s - B.b + 2) < 2.4 * t;
       // Aşırı gerilen tel kopmaz: karşı direkteki bağlantısı sökülür ve o uç aşağı düşer.
       if (!ok && why === 'tel_koptu' && t > 0.6) y -= u * u * 16 * (t - 0.6);
-      if (!ok && why === 'tel_sarkik') y -= Math.sin(u * Math.PI) * 5 * t;
       p.scale.setScalar(gone ? 0.001 : 1); p.rotation.set(-Math.atan(D().SLOPE), 0, 0);
       for (const l of tubes) { p.position.set(l.x + x, y, -s); p.updateMatrix(); l.im.setMatrixAt(i, p.matrix); }
       p.position.set(x, y - 0.16, -s); p.updateMatrix(); ties.setMatrixAt(i, p.matrix);
@@ -270,7 +268,7 @@ function extras(C, rockMat, geo) {
     for (let s = C.tunnel[0]; s < C.tunnel[1]; s += 3.2) for (let k = 0; k <= 10; k++) {
       // Kemer: kayalardan örülür; ortada gök yarığı kalır ki yol okunsun.
       if (k === 5 && Math.floor(s / 3.2) % 3 === 0) continue;
-      const a = (k / 10) * Math.PI, hw = D().halfWidth(C, s) + 1.6, p = at(s);
+      const a = (k / 10) * Math.PI, hw = D().halfWidth(C, s) + 2.4, p = at(s);
       const o = new THREE.Object3D(); o.position.set(p.x + Math.cos(a) * hw, p.y + 0.4 + Math.sin(a) * 6.4, p.z);
       o.scale.set(2.1, 1.7, 2.3); o.rotation.set(k, s, k * s); o.updateMatrix(); list.push(o.matrix.clone());
     }
@@ -448,7 +446,7 @@ export function createWorld(ERA, settings, tex, renderer, small) {
     // Gece ve tünel: gök kararır, ışık soğur.
     const night = C.theme === 'gece', cave = C.theme === 'tunel';
     scene.backgroundIntensity = night ? 0.16 : cave ? 0.3 : 1;
-    hemi.intensity = night ? 0.85 : cave ? 0.75 : 1.7; key.intensity = night ? 1.1 : cave ? 0.7 : 2.7; key.color.setHex(night ? 0x8fa8ff : 0xffba8a);
+    hemi.intensity = night ? 0.85 : cave ? 1.25 : 1.7; key.intensity = night ? 1.1 : cave ? 0.7 : 2.7; key.color.setHex(night ? 0x8fa8ff : 0xffba8a);
     fogColor.setHex(night ? 0x0e1430 : cave ? 0x140e16 : 0x5d6586);
     const job = window.ISLER.JOBS.find((j) => j.course === id)?.id;
     for (const l of C.lava) course.add(lavaRibbon(C, l, lava));

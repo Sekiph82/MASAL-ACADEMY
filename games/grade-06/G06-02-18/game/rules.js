@@ -21,7 +21,7 @@
   // Üç tur: 2 = deneme kaydı ve ipucu görünür, 1 = yalnız kısa hatırlatma, 0 = tek başına. Yanlış cevap yardımı geri getirir.
   const help = (S) => (job(S).phase === 'exam' ? (S.fails >= 2 ? 1 : 0) : Math.min(2, Math.max(0, 2 - S.round) + S.fails));
   // Görev kimliği koşulu gösterir; yeniden açılan seviye kaldığı yerden sonraki koşulla başlar.
-  const SAVE_V = 2;
+  const SAVE_V = 3;
   const int = (x, lo, hi, other) => (Number.isInteger(x) && x >= lo && x <= hi ? x : other);
   const ROUNDS = 8;
   /** Kayıttaki tur bilgisi: yalnız tutarlı sayılar kabul edilir. */
@@ -53,7 +53,7 @@
   const unlocked = (S) => Math.min(LEVELS.length, S.done.lastIndexOf(true) + 2);
   const answer = (S) => {
     const j = job(S), v = S.gap;
-    if (j.type === 'derz') return `${I().digits(v, 5, 3).join('-')}cm`;
+    if (j.type === 'order') return I().digits(v, 4, 3).filter(Boolean).map((d) => cond(S).set[d - 1]).join('-');
     if (j.type === 'sec') return I().digits(v, 5, 2).join('-');
     if (j.type === 'uc') return I().digits(v, 32, 3).join('-');
     return String(v);
@@ -154,7 +154,7 @@
   const seen = (S) => S.sample === job(S).observe[job(S).observe.length - 1];
   function ids(S) {
     switch (S.screen) {
-      case 'menu': return [...LEVELS.slice(0, unlocked(S)).map((l) => `level-${l.no}`), ...(S.done[0] ? ['serbest', 'bitir'] : []), 'bekle'];
+      case 'menu': return [...LEVELS.slice(0, unlocked(S)).map((l) => `level-${l.no}`), ...(S.free > 0 ? ['serbest'] : []), ...(S.done[0] ? ['bitir'] : []), 'bekle'];
       case 'ride': case 'free': return [...RIDE, 'geri', 'bekle'];
       case 'shelter': {
         if (S.step === 'tahmin') return ['tahmin-uzar', 'tahmin-kisalir', 'tahmin-ayni', 'geri', 'bekle'];
@@ -166,17 +166,18 @@
       case 'crash': return ['devam', 'geri', 'bekle'];
       case 'passed': return ['devam', 'geri', 'bekle'];
       case 'done': return ['serbest', ...(S.li + 1 < LEVELS.length ? [`level-${S.li + 2}`] : []), 'geri', 'bekle'];
-      case 'freeOver': return S.free > 0 ? ['serbest', 'geri', 'bekle'] : ['geri', 'bekle'];
+      // Süre bitince yeni 10 dakika ancak bir seviye oynanarak açılır.
+      case 'freeOver': return [...(S.free > 0 ? ['serbest'] : [`level-${S.li + 1}`]), ...(unlocked(S) !== S.li + 1 || S.free > 0 ? [`level-${unlocked(S)}`] : []), 'geri', 'bekle'];
       default: return [];
     }
   }
   /** Kurduktan sonraki "neden / hangisi" sorusu. Seçenek sırası koşulla döner; metin 0 her zaman doğrudur. */
   const askText = (S, i) => (i + S.q) % job(S).ask.n;
   function answerWhy(S, i) {
-    const text = askText(S, i), ok = text === 0;
-    emit(S, 'attempt', { levelId: level(S).id, taskId: taskId(S), stepId: 'neden', correct: ok, errorCode: ok ? null : job(S).ask.code, hintLevel: help(S), response: String(text) });
+    const text = askText(S, i), ok = text === 0, code = [].concat(job(S).ask.code)[S.q % (job(S).ask.variants || 1)];
+    emit(S, 'attempt', { levelId: level(S).id, taskId: taskId(S), stepId: 'neden', correct: ok, errorCode: ok ? null : code, hintLevel: help(S), response: String(text) });
     if (ok) { S.asked = true; S.step = 'ayar'; return build(S); }
-    S.wrong = job(S).ask.code; S.step = 'yanlis'; S.fails += 1; S.stats.tasks += 1;
+    S.wrong = code; S.step = 'yanlis'; S.fails += 1; S.stats.tasks += 1;
   }
   /** Elde olan araçlar: 0 sıcak su, 1 buz. */
   const tools = (S) => (cond(S).only === undefined ? [0, 1] : [cond(S).only]);
@@ -184,7 +185,8 @@
   function builds(S) {
     const j = job(S), v = S.gap;
     if (j.type === 'mark') return [...(v < j.max ? ['aralik-arti'] : []), ...(v > j.min ? ['aralik-eksi'] : [])];
-    if (j.type === 'derz') return ['derz-0', 'derz-1', 'derz-2'];
+    if (j.type === 'pick') return ['pick-0', 'pick-1', 'pick-2'];
+    if (j.type === 'order') { const d = I().digits(v, 4, 3); return [...[0, 1, 2].filter((i) => !d.includes(i + 1)).map((i) => `sira-${i}`), ...(v ? ['sil'] : [])]; }
     // Önce ibrik ya da buz ele alınır, sonra bir parçaya bırakılır.
     if (j.type === 'sec') return [...tools(S).map((k) => `al-${k}`), ...(S.hand < 0 ? [] : [0, 1].flatMap((i) => [0, 1].map((p) => `sec-${i}-${p + 2 * S.hand}`)))];
     // Liman: üç ayrı yer; yalnız yanında durulan nesne ayarlanır ve denenir.
@@ -195,7 +197,9 @@
   function change(S, id) {
     const j = job(S), [kind, a, b] = id.split('-');
     if (kind === 'aralik') return Math.max(j.min, Math.min(j.max, S.gap + (a === 'arti' ? 1 : -1)));
-    if (kind === 'derz') { const d = I().digits(S.gap, 5, 3); d[a] = (d[a] + 1) % 5; return I().pack(d, 5); }
+    if (kind === 'pick') return Number(a);
+    if (kind === 'sil') return 0;
+    if (kind === 'sira') { const d = I().digits(S.gap, 4, 3); d[d.indexOf(0)] = Number(a) + 1; return I().pack(d, 4); }
     if (kind === 'sec') { const d = I().digits(S.gap, 5, 2); d[a] = Number(b); return I().pack(d, 5); }
     const d = I().digits(S.gap, 32, 3), [lo, hi] = j.limits[a];
     d[a] = Math.max(lo, Math.min(hi, d[a] + (b === 'arti' ? 1 : -1)));
@@ -215,7 +219,7 @@
     if (id === 'geri') { S.screen = 'menu'; S.w = null; return; }
     if (id === 'bitir') { S.finished = true; return; }
     if (id.startsWith('level-')) return startLevel(S, Number(id.slice(6)) - 1);
-    if (id === 'serbest') { if (S.free <= 0) S.free = FREE_SECONDS; S.runs += 1; S.screen = 'free'; S.w = SU().make('serbest'); return; }
+    if (id === 'serbest') { S.runs += 1; S.screen = 'free'; S.w = SU().make('serbest'); return; }
     if (id === 'devam') return S.screen === 'passed' ? nextRound(S) : resume(S);
     if (id === 'yeniden') { S.q += 1; const f = S.fails; toShelter(S); S.fails = f; return; }
     if (id.startsWith('tahmin-')) {
@@ -244,7 +248,8 @@
     if (S.step === 'sor') return `sor-${(j.ask.n - (S.q % j.ask.n)) % j.ask.n}`;
     if (S.gap === want) return 'yola-cik';
     if (j.type === 'mark') return S.gap < want ? 'aralik-arti' : 'aralik-eksi';
-    if (j.type === 'derz') return `derz-${D(S.gap, 5, 3).findIndex((d, i) => d !== D(want, 5, 3)[i])}`;
+    if (j.type === 'pick') return `pick-${want}`;
+    if (j.type === 'order') { const d = D(S.gap, 4, 3), w = D(want, 4, 3); return d.some((x, k) => x && x !== w[k]) ? 'sil' : `sira-${w[d.indexOf(0)] - 1}`; }
     if (j.type === 'sec') { const i = D(S.gap, 5, 2).findIndex((d, k) => d !== D(want, 5, 2)[k]); const o = D(want, 5, 2)[i]; return S.hand === o >> 1 ? `sec-${i}-${o}` : `al-${o >> 1}`; }
     const d = D(S.gap, 32, 3), w = D(want, 32, 3), i = d[S.place] !== w[S.place] ? S.place : d.findIndex((x, k) => x !== w[k]);
     if (i !== S.place) return `git-${i}`;

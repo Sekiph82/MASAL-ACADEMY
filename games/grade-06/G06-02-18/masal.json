@@ -33,8 +33,8 @@
    ],
    "errorCodes": [
     "E_RAY_YON",
-    "E_DERZ_DAR",
-    "E_DERZ_GENIS"
+    "E_DERZ_SICAKLIK",
+    "E_DERZ_BOSLUK"
    ]
   },
   {
@@ -91,15 +91,15 @@
   },
   {
    "levelId": "G06-02-18-L07",
-   "title": "Kışlık tel",
+   "title": "Tel seçimi",
    "phase": "independent",
    "outcomeIds": [
     "G6-FEN-24"
    ],
    "errorCodes": [
     "E_SOGUMA_YON",
-    "E_TEL_GERGIN",
-    "E_TEL_SARKIK"
+    "E_TEL_SIRA_TERS",
+    "E_TEL_SIRA"
    ]
   },
   {
@@ -121,8 +121,8 @@
   "E_ARALIK_DAR": "G06-02-18-L01",
   "E_ARALIK_GENIS": "G06-02-18-L01",
   "E_RAY_YON": "G06-02-18-L02",
-  "E_DERZ_DAR": "G06-02-18-L02",
-  "E_DERZ_GENIS": "G06-02-18-L02",
+  "E_DERZ_SICAKLIK": "G06-02-18-L02",
+  "E_DERZ_BOSLUK": "G06-02-18-L02",
   "E_KAPAK_YON": "G06-02-18-L03",
   "E_ICI_ISITTI": "G06-02-18-L03",
   "E_DISI_SOGUTTU": "G06-02-18-L03",
@@ -136,8 +136,8 @@
   "E_AZ_SIS": "G06-02-18-L06",
   "E_COK_SIS": "G06-02-18-L06",
   "E_SOGUMA_YON": "G06-02-18-L07",
-  "E_TEL_GERGIN": "G06-02-18-L07",
-  "E_TEL_SARKIK": "G06-02-18-L07",
+  "E_TEL_SIRA_TERS": "G06-02-18-L07",
+  "E_TEL_SIRA": "G06-02-18-L07",
   "E_LIMAN_KAPAK": "G06-02-18-L08",
   "E_LIMAN_SIVI": "G06-02-18-L08",
   "E_LIMAN_BALON": "G06-02-18-L08"

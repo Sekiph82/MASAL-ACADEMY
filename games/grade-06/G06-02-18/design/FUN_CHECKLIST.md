@@ -12,4 +12,4 @@
 | Ödül | 10 dk serbest iniş | var |
 | Ses | rüzgâr, tahta, kül uğultusu, davul, çarpma | var; kulakla dinlenmedi |
 | Tablette akıcılık | yalnız dizüstünde ölçüldü | AÇIK |
-| 10 dakika sıkmadan oynanıyor mu? | 1 km’lik tek yamaç tekrar eder | AÇIK: yer çeşitliliği 2. adımda |
+| 10 dakika sıkmadan oynanıyor mu? | 1,8 km’lik yamaçta lav, yarık, tünel ve kiriş bölümleri var; aynı yamaç tekrar eder | AÇIK: tek yamaç |

@@ -18,7 +18,7 @@ Tehlikeler: kül (içinde 2 sn = biter), lav (kabuk ısıtır, parlak orta tutu�
 FB.6.5.1: gözleme dayalı tahmin. Gözlem (deneme kirişi) → tahmin → kurma → dünyada sonuç → tanecik açıklaması. Doğru cevap ekranda yazılı değildir; rastgele deneme ustalık vermez (yanlışta sıcaklık değişir, seviye son turda yardımsız doğru ister).
 
 ## Ödül
-Seviye sonrası bütün yamaç 10 dakika serbest (bu dilimde 1 km, gemiye atlayışla biter).
+Seviye sonrası bütün yamaç 10 dakika serbest (bu dilimde 1,8 km; lav, yarık, tünel, alçak kiriş; gemiye atlayışla biter).
 
 ## Görsel ve ses
 Three.js (MIT, r187), ERA grafik kiti. Modeller, kaplamalar, gölgelendiriciler ve sesler bu oyun için kodla üretildi; dış görsel/model/ses yok. Kül bulutu: ışıklandırılmış kaynayan küme (düz duman resmi yok). Işık: yukarıdan soğuk mavi, arkadan/aşağıdan turuncu; yolcu kenar ışığıyla seçilir.

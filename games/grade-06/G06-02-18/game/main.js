@@ -178,10 +178,10 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       // Lavın üstünde ve yanarken tahtadan alev çıkar.
       const burning = w.burn > 0.25 || w.onLava;
       if (burning) {
-        const n = Math.ceil((2 + w.burn * 5) * dt * 60);
+        const n = Math.ceil((5 + w.burn * 9) * dt * 60);
         for (let i = 0; i < n; i++) {
           const o = (Math.random() - 0.5) * 1.5;
-          fire.emit({ x: pos.x + fx * o + (Math.random() - 0.5) * 0.25, y: pos.y + 0.1, z: -pos.s + fz * o }, { x: (Math.random() - 0.5) * 0.8, y: 0.8 + Math.random() * 2.2, z: -w.v * 0.86 }, Math.random() > 0.5 ? col.flame : col.flame2, 0.35 + w.burn * 0.1, 0.07 + w.burn * 0.05 * Math.random(), 0.3 + Math.random() * 0.4);
+          fire.emit({ x: pos.x + fx * o + (Math.random() - 0.5) * 0.25, y: pos.y + 0.1, z: -pos.s + fz * o }, { x: (Math.random() - 0.5) * 0.8, y: 1.1 + Math.random() * 2.8, z: -w.v * 0.86 }, Math.random() > 0.4 ? col.flame : col.flame2, 0.5 + w.burn * 0.1, 0.13 + (w.burn * 0.08 + 0.05) * Math.random(), 0.35 + Math.random() * 0.45);
         }
         if (w.burn > 0.5 && Math.random() < 0.6) dust.emit({ x: pos.x + (Math.random() - 0.5) * 0.5, y: pos.y + 0.35, z: -pos.s + 0.7 }, { x: (Math.random() - 0.5), y: 1.3, z: -w.v * 0.62 }, col.redSmoke, 0.3, 0.28, 0.9, 2.4);
       }
@@ -192,8 +192,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     // Yarıklardan buhar: uzaktan da yer belli olur.
     const ahead = D.COURSES[w.c].holes;
     if (ahead && steamTick++ % 5 === 0) for (const [a, b] of ahead) if (b - pos.s > 2 && a - pos.s < 75) dust.emit({ x: D.centre(D.COURSES[w.c], a) + (Math.random() - 0.5) * 8, y: D.surface(D.COURSES[w.c], D.centre(D.COURSES[w.c], a), a - 0.5) - 0.6, z: -(a + Math.random() * (b - a)) }, { x: (Math.random() - 0.5) * 0.5, y: 2.6 + Math.random(), z: 0 }, col.steam, 0.3, 0.8, 1.5, 1.8);
-    geyser.update(time, (world.group.userData.fountains || []).filter((f) => Math.abs(f.z + pos.s) < 260));
-    hotBoard += ((w.burn > 0.3 ? Math.min(1, w.burn / 2) : w.boost > 0 ? 0.5 : 0) - hotBoard) * Math.min(1, dt * 6);
+    geyser.update(time, (world.group.userData.fountains || []).filter((f) => -f.z - pos.s > 25 && -f.z - pos.s < 260 && Math.abs(f.x - D.centre(D.COURSES[w.c], -f.z)) > 24));
+    hotBoard += ((w.burn > 0.1 || w.onLava ? Math.min(1, 0.6 + w.burn / 2) : w.boost > 0 ? 0.5 : 0) - hotBoard) * Math.min(1, dt * 6);
     rider.board.userData.ply.emissiveIntensity = hotBoard * 0.7;
     rider.board.userData.edge.emissiveIntensity = 0.12 + hotBoard * 2.4;
     // Düşüşte alev savrulan tahtayla birlikte gider.
@@ -218,15 +218,19 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     else if (swingT > 0) { swingT -= dt; orbit = Math.PI * 0.9 * Math.sin(clamp(swingT / 1.5, 0, 1) * Math.PI) ** 0.5; }
     cam.orbit = reduced ? 0 : orbit;
     const yaw = -w.head * 0.55 + cam.orbit;
-    const back = 2.55 + Math.min(0.8, w.v / 45) + (w.boost > 0 ? 0.55 : 0) + 2.4 * clamp(cam.orbit / 2.8, 0, 1);
+    const back = 2.05 + Math.min(0.8, w.v / 45) + (w.boost > 0 ? 0.55 : 0) + 2.4 * clamp(cam.orbit / 2.8, 0, 1);
     // Alçak kirişin altından geçerken kamera da alçalır.
     const under = (C.low || []).some((at) => pos.s > at - 5 && pos.s < at + 4.5);
-    const up = under ? 0.85 : 1.55 + (w.air ? 0.3 : 0) - w.crouch * 0.22;
-    want.set(pos.x + Math.sin(yaw) * back - w.steer * 0.5, pos.y + up, -pos.s + Math.cos(yaw) * back);
-    want.y = Math.max(want.y, D.surface(C, clamp(want.x, -60, 60), Math.max(0, -want.z)) + 1.35);
+    const up = under ? 0.85 : 1.18 + (w.air ? 0.3 : 0) - w.crouch * 0.18;
+    // Kamera yolcunun biraz yanında durur: duruşu ve tahtanın altındaki ateş görünür.
+    const side = 0.95 * (1 - clamp(cam.orbit / 2.8, 0, 1));
+    want.set(pos.x + Math.sin(yaw) * back - w.steer * 0.5 + Math.cos(yaw) * side, pos.y + up, -pos.s + Math.cos(yaw) * back - Math.sin(yaw) * side);
+    // Tünelde kamera kaya kemerin içine girmez.
+    if (C.tunnel && pos.s > C.tunnel[0] - 6 && pos.s < C.tunnel[1] + 4) { const mid = D.centre(C, pos.s), room = D.halfWidth(C, pos.s) - 3; want.x = clamp(want.x, mid - room, mid + room); want.y = Math.min(want.y, D.surface(C, mid, pos.s) + 2.6); }
+    want.y = Math.max(want.y, D.surface(C, clamp(want.x, -60, 60), Math.max(0, -want.z)) + 1.02);
     // Geriye bakarken nişan yolcuya yaklaşır: yolcu kadrajda kalır, arkasında kül görünür.
     const o = clamp(cam.orbit / 2.8, 0, 1), far = 11 - 8.4 * o;
-    aim.set(pos.x - Math.sin(yaw) * far + w.steer * 1.2, pos.y - 2.45 * (1 - o) + 1.2 * o, -pos.s - Math.cos(yaw) * far);
+    aim.set(pos.x - Math.sin(yaw) * far + w.steer * 1.2 + side * 0.35, pos.y - 2.25 * (1 - o) + 1.2 * o, -pos.s - Math.cos(yaw) * far);
     if (cam.snap) { cam.pos.copy(want); cam.aim.copy(aim); cam.snap = false; }
     else {
       const k = 1 - Math.exp(-dt * 9);
@@ -388,8 +392,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     // Tezgâh: deneyde ya da kurarken işin nesnesi görünür.
     const rig = world.group.userData.rig, bench = world.group.userData.bench;
     const observing = mode === 'shelter' && (S.step === 'tahmin' || S.step === 'deney');
-    const span = J.id === 'ray' || J.id === 'kablo';
-    if (rig) { rig.group.visible = (mode === 'shelter' || hold > 0) && (J.id === 'kopru' || (span && observing)); rig.update(mode === 'shelter' ? (S.sample / 10) * (J.id === 'kablo' ? -1 : 1) : 0, time); }
+    const span = J.id === 'ray';
+    if (rig) { rig.group.visible = (mode === 'shelter' || hold > 0) && (J.id === 'kopru' || (span && observing)); rig.update(mode === 'shelter' ? S.sample / 10 : 0, time); }
     if (bench) {
       bench.group.visible = !(span && observing) && (mode === 'shelter' || hold > 0);
       if (bench.group.visible) bench.update({ step: mode === 'shelter' ? S.step : 'kanit', sample: S.sample, v: S.gap, cond: R.cond(S), digits: window.ISLER.digits, dt, time, wrong: hold > 0 ? (S.built?.ok ? null : S.built?.code) : S.step === 'yanlis' ? S.wrong : null, opened: hold > 0 && hold < 1.9, tried: S.tried });
@@ -423,7 +427,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       else sideCloud.mesh.visible = false;
     }
     const dim = C.theme === 'gece' || C.theme === 'tunel';
-    lamp.intensity = dim && !dark ? (mode === 'shelter' ? 60 : 40) : 0;
+    lamp.intensity = dim ? (dark ? 14 : mode === 'shelter' ? 60 : 40) : 0;
     if (mode === 'shelter' && rig) lamp.position.copy(rig.group.position).add({ x: 0, y: 2.6, z: 4 }); else lamp.position.set(pos.x, pos.y + 2.2, -pos.s - 2.5);
     const veil = $('veil');
     const inAsh = (mode === 'ride' || mode === 'free' || mode === 'crash') && (w.inAsh > 0 || w.sideT > 0 || w.crash === 'kul');
@@ -661,14 +665,15 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     const bench = () => world.group.userData.bench;
     const local = (name, ...args) => () => { const b = bench(); return b ? spot2.copy(b.group.position).add(b.anchors[name](...args)) : null; };
     const observing = !exam && at < 2;
-    if (observing && (J.id === 'kopru' || J.id === 'ray' || J.id === 'kablo')) {
+    if (observing && (J.id === 'kopru' || J.id === 'ray')) {
       // Deneme düzeneği: sol uç mengenede, sağ uç cetvelin üstünde.
-      const dir = J.id === 'kablo' ? -1 : 1;
+      const dir = 1;
       tag(t('ui.fixed'), rigAt(-3.0, 1.0), 0, -22);
       tag(t('ui.freeEnd'), rigAt((r) => r.END + dir * (S.sample / 10) * r.UNIT, 0.55), 0, -26, 'hot');
       for (let i = 0; i <= 2; i++) tag(`${i} cm`, rigAt((r) => r.END + dir * i * r.UNIT, -0.52), 0, 14, 'tick');
       tag(t(`${k}.sample`), rigAt(-0.6, 0.5), 0, -20, 'soft');
     } else if (observing) {
+      if (J.id === 'kablo') ['alu', 'bakir', 'celik', 'cam'].forEach((name, i) => tag(t(`mat.${name}`), local('strip', i), 0, 0, 'soft'));
       if (J.id === 'kavanoz' && S.sample) tag(t('ui.magnifier'), local('a'), 330, -56, 'soft');
       if (J.id === 'halka' && S.sample) tag(t('ui.magnifier'), local('ask'), 0, 0, 'soft');
       if (J.id === 'kavanoz') { tag(t('job.kavanoz.metal'), local('a'), 0, -4, 'soft'); tag(t('job.kavanoz.glass'), local('b'), 0, 4, 'soft'); }
@@ -678,9 +683,9 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     }
     if (S.step === 'tahmin') {
       el('p', 'q', t(`${k}.predict`), p).dataset.gaGoal = '';
-      if (J.id === 'kopru' || J.id === 'ray' || J.id === 'kablo') el('p', 'term', t('ui.ends'), p);
+      if (J.id === 'kopru' || J.id === 'ray') el('p', 'term', t('ui.ends'), p);
       // Tahmin nesnenin yanında işaretlenir: ucun, seviyenin ya da kenarın ne olacağı.
-      const line = J.id === 'kopru' || J.id === 'ray' || J.id === 'kablo', tall = J.id === 'bidon';
+      const line = J.id === 'kopru' || J.id === 'ray', tall = J.id === 'bidon';
       [['kisalir', -1], ['ayni', 0], ['uzar', 1]].forEach(([id, dx]) => {
         const b = button(screenEl, `tahmin-${id}`, t(`${k}.opt.${id}`), 'mark');
         if (line) pin(b, rigAt((r) => r.END + dx * r.UNIT * 0.5, -0.5), dx * 190, 92);
@@ -694,9 +699,10 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (R.seen(S)) button(p, 'anladim', t('ui.seen'), 'big');
       else button(p, 'isit', t(`${k}.heat`), 'big').addEventListener('click', () => SES.play('heat'));
     } else if (S.step === 'sor') {
-      el('p', 'q', t(`${k}.ask`), p).dataset.gaGoal = '';
+      const form = J.ask.variants ? S.q % J.ask.variants : '';
+      el('p', 'q', t(`${k}.ask${form}`), p).dataset.gaGoal = '';
       const list = el('div', 'choices', null, p);
-      for (let i = 0; i < J.ask.n; i++) button(list, `sor-${i}`, t(`${k}.sor${R.askText(S, i)}`), '');
+      for (let i = 0; i < J.ask.n; i++) button(list, `sor-${i}`, t(`${k}.sor${form}${R.askText(S, i)}`), '');
     } else if (S.step === 'yanlis') {
       el('p', 'q bad', t(`why.${S.wrong}.title`), p).dataset.gaGoal = '';
       el('p', '', t(`why.${S.wrong}`, c), p);
@@ -704,7 +710,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       button(p, 'yeniden', t('why.retryBench'), 'big');
     } else {
       const values = c.t ? { a: c.t[0], b: c.t[1], c: c.t[2] } : { ...c, t: c.dT, m: 80 * (c.kat || 1) };
-      const task = exam ? `${k}.at${S.place}` : J.id === 'halka' ? `${k}.task${c.want.join('')}` : J.id === 'kavanoz' && c.only !== undefined ? `${k}.task${c.only}` : `${k}.task`;
+      const task = exam ? `${k}.at${S.place}` : J.id === 'halka' ? `${k}.task${c.want.join('')}` : J.id === 'kavanoz' && c.only !== undefined ? `${k}.task${c.only}` : J.id === 'balon' ? `${k}.task_${c.env}` : J.id === 'kablo' ? `${k}.task_${c.dir}` : `${k}.task`;
       el('p', 'q', t(task, values), p).dataset.gaGoal = '';
       // Kendi denemesinin kaydı; yardım gerekince ipucu onun yerini alır. Sınavda yalnız o yerde yaptığı deneme.
       // 1. tur: deneme kaydı ve ipucu. 2. tur: yalnız hatırlatma. 3. tur: tek başına. Yanlıştan sonra yol gösterilir.
@@ -732,13 +738,26 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       const b = button(screenEl, id, mark, 'mark round2'); b.setAttribute('aria-label', t(side < 0 ? 'ui.less' : 'ui.more')); b.disabled = off;
       pin(b, at, dx + (gap.x || 0) * side, dy + (gap.y || 0) * side);
     });
-    if (J.type === 'derz') {
-      const d = digits(S.gap, 5, 3);
+    if (J.type === 'pick') {
+      const ray = J.id === 'ray';
       for (let i = 0; i < 3; i++) {
-        tag(t('job.ray.piece', { n: i + 1, t: c.heat[i] }), local('piece', i), 0, -34 - (i % 2) * 34, 'hot');
-        const b = button(screenEl, `derz-${i}`, t('job.ray.joint', { cm: d[i] }), 'mark small');
-        pin(b, local('joint', i), 0, 56 + (i % 2) * 70);
+        if (ray) tag(t(`job.ray.sun${c.sun[i]}`), local('piece', i), 0, -14, 'hot');
+        const b = button(screenEl, `pick-${i}`, ray ? t('job.ray.joint', { n: i + 1 }) : t(`job.balon.b${i}`), `mark${S.gap === i ? ' on' : ''}`);
+        b.setAttribute('aria-pressed', String(S.gap === i));
+        pin(b, local(ray ? 'joint' : 'item', i), 0, ray ? 72 : 34);
       }
+      if (!ray) tag(t(`job.balon.env_${c.env}`), local('hole'), 0, -8, 'hot');
+      return;
+    }
+    if (J.type === 'order') {
+      const d = digits(S.gap, 4, 3);
+      for (let i = 0; i < 3; i++) {
+        const at = d.indexOf(i + 1), name = t(`mat.${c.set[i]}`);
+        const b = button(screenEl, `sira-${i}`, at < 0 ? name : `${at + 1}. ${name}`, `mark${at < 0 ? '' : ' on'}`);
+        b.disabled = at >= 0;
+        pin(b, local('rod', i), 0, 26);
+      }
+      if (S.gap) button(p, 'sil', t('ui.clear'), 'ghost');
       return;
     }
     if (J.type === 'sec') {
@@ -787,11 +806,6 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       value(t('job.balon.val', { n: shown }), local('ruler'), 0, 14);
       nudge('aralik-eksi', 'aralik-arti', local('ruler'), 0, 14, { x: 132 }, ...off);
       grip(J, local('edge', v), (x) => local('edge', x)(), 0);
-    } else if (J.id === 'kablo') {
-      tag(t('job.kablo.span', { m: 80 * c.kat }), local('name'), 0, 0, 'soft');
-      value(t('job.kablo.val', { n: shown }), local('mid', v), 150, 0);
-      nudge('aralik-eksi', 'aralik-arti', local('mid', v), 150, 0, { y: -70 }, ...off);
-      grip(J, local('mid', v), (x) => local('mid', x)(), 0, '⇅');
     }
   }
   /** Gece limanı: yanında durulan nesne ayarlanır ve denenir; öbür yerlerin tabelasına dokununca oraya gidilir. */
@@ -924,7 +938,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (S.done[0]) {
         const row = el('div', 'row', null, m);
         for (const l of R.LEVELS) if (S.done[l.no - 1]) button(row, `level-${l.no}`, `${l.no} ✓`, 'ghost num').setAttribute('aria-label', t(`job.${l.job}.name`));
-        button(m, 'serbest', t('ui.free'), 'ghost'); button(m, 'bitir', t('ui.finish'), 'ghost');
+        if (S.free > 0) button(m, 'serbest', t('ui.free'), 'ghost'); button(m, 'bitir', t('ui.finish'), 'ghost');
       } else el('p', 'small', t('ui.freeLocked'), m);
       el('p', 'small', t('ui.controls'), m);
       el('p', 'small', t('ui.credit'), m);
@@ -933,7 +947,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       const why = S.why, bridgeWhy = !!S.built && !S.built.ok, c = R.cond(S);
       const d = center(t(`why.${why}.title`));
       // Limanda üç iş var: hangisinin yanlış olduğu söylenir.
-      if (['liman', 'karanlik', 'kapi', 'yakit', 'tasti', 'baca'].includes(why) && S.built?.code) el('p', 'q bad', t(`why.${S.built.code}`, c), d);
+      if (['liman', 'karanlik', 'kapi', 'yakit', 'tasti', 'baca', 'ray_dar', 'tel_koptu'].includes(why) && S.built?.code) el('p', 'q bad', t(`why.${S.built.code}`, c), d);
       d.classList.add('side');
       el('p', '', t(`why.${why}`, bridgeWhy ? { need: c.dT / 10 * (c.kat || 1), built: S.built.built } : {}), d);
       if (bridgeWhy && (why === 'bukuldu' || why === 'aralik')) { particleCanvas(d); el('p', '', t('why.particles'), d); }
@@ -958,7 +972,10 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (why) d.classList.add('side');
       if (why) el('p', '', t(`why.${why}`), d);
       el('p', '', t('ui.result', { p: Math.round(lastW?.score || 0), b: S.best }), d);
-      if (S.free > 0) button(d, 'serbest', t('ui.again'), 'big'); else el('p', '', t('ui.timeUp'), d);
+      if (S.free <= 0) el('p', '', t('ui.timeUp'), d);
+      const row = el('div', 'row', null, d), next = R.unlocked(S), last = S.li + 1;
+      if (S.free > 0) button(row, 'serbest', t('ui.again'), 'big'); else if (last !== next) button(row, `level-${last}`, t('ui.replay', { n: last }), 'ghost');
+      button(row, `level-${next}`, t('ui.levelNext'), S.free > 0 ? 'ghost' : 'big');
     }
     const tt = goalChip && goalChip.isConnected ? goalChip : $('toast'); if (lastAction) tt.dataset.gaConfirmed = lastAction; else delete tt.dataset.gaConfirmed;
   }

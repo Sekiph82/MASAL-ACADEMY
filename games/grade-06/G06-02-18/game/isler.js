@@ -27,6 +27,10 @@
     ready: () => true,
   });
 
+  /** Üç şeyden birine dokunulan işler. v: 0..2, 3 henüz seçilmedi. */
+  const pickJob = (right, code) => ({ type: 'pick', max: 3, start: () => 3, right, judge(c, v) { return v === right(c) ? null : code(c, v); }, ready: (v) => v < 3 });
+  const SWELL = { hot: 1, cold: -1, same: 0 }; // balondaki hava: ısınır, soğur, değişmez
+  const GROWTH = { alu: 23, bakir: 17, celik: 12, cam: 9 }; // 1 m'lik parça, 100 °C: milimetrenin onda biri
   const JOBS = [
     { // 1 — köprü: ısınan çelik kiriş
       id: 'kopru', phase: 'guided', course: 'ders', inRide: true,
@@ -36,20 +40,15 @@
       ...markJob(0, 0, 12, (c) => c.dT / 10, 'E_ARALIK_DAR', 'E_ARALIK_GENIS'),
       fault: (c, v) => (v < c.dT / 10 ? 'bukuldu' : 'aralik'),
     },
-    { // 2 — ray derzleri: her parça farklı ısınır, her ek yerine kendi boşluğu
+    { // 2 — ray: güneşte ısınacak parçalardan hangisi ek yerinde sıkışır (gözlemden tahmin)
       id: 'ray', phase: 'partial', course: 'ray', inRide: true,
-      errors: ['E_RAY_YON', 'E_DERZ_DAR', 'E_DERZ_GENIS'],
+      errors: ['E_RAY_YON', 'E_DERZ_SICAKLIK', 'E_DERZ_BOSLUK'],
       predict: 'uzar', observe: [10, 20],
-      conds: [[20, 40, 10], [30, 10, 40], [40, 20, 30], [10, 30, 20], [40, 30, 10]].map((heat) => ({ heat })),
-      type: 'derz', max: 124, start: () => 0,
-      right: (c) => pack(c.heat.map((t) => t / 10), 5),
-      judge(c, v) {
-        const d = digits(v, 5, 3);
-        if (d.some((g, i) => g < c.heat[i] / 10)) return 'E_DERZ_DAR';
-        return d.some((g, i) => g > c.heat[i] / 10) ? 'E_DERZ_GENIS' : null;
-      },
-      ready: () => true,
-      fault: (c, v) => (digits(v, 5, 3).some((g, i) => g < c.heat[i] / 10) ? 'ray_dar' : 'ray_genis'),
+      // sun: parçanın aldığı güneş (1 gölge, 2 yarı gölge, 3 tam güneş) = uzama; gap: yanındaki boşluk (1 dar, 3 geniş).
+      conds: [{ sun: [1, 3, 2], gap: [2, 2, 2] }, { sun: [2, 2, 2], gap: [3, 2, 1] }, { sun: [3, 1, 2], gap: [1, 2, 3] }],
+      ...pickJob((c) => c.sun.findIndex((s, i) => s > c.gap[i]), (c) => (new Set(c.sun).size === 1 ? 'E_DERZ_BOSLUK' : 'E_DERZ_SICAKLIK')),
+      fault: () => 'ray_dar',
+      ask: { n: 4, code: 'E_RAY_YON' },
     },
     { // 3 — sıkışan kapak ve somun: kavanozda metal kapak dışta, cam ağız içte; somun dışta, cıvata içte
       id: 'kavanoz', phase: 'partial', course: 'tunel',
@@ -83,27 +82,32 @@
       fault: (c, v) => (v > 10 - c.dT / 10 ? 'tasti' : 'yakit'),
       ask: { n: 3, code: 'E_SIVI_YON' },
     },
-    { // 6 — balon tıkaç: yaklaşık 90 cm'lik balon 10 °C'de yaklaşık 1 cm genişler (hava, sabit basınca yakın).
+    { // 6 — balon tıkaç: taş sıcak, soğuk ya da aynı sıcaklıkta; hangi balon sonunda deliğe tam uyar?
       id: 'balon', phase: 'independent', course: 'yan',
       errors: ['E_GAZ_YON', 'E_AZ_SIS', 'E_COK_SIS'],
       predict: 'uzar', observe: [10, 20],
-      conds: [{ delik: 90, dT: 30 }, { delik: 88, dT: 40 }, { delik: 92, dT: 20 }, { delik: 89, dT: 50 }, { delik: 91, dT: 60 }],
-      ...markJob(80, 80, 96, (c) => c.delik - c.dT / 10, 'E_AZ_SIS', 'E_COK_SIS'),
-      // Yuvarlanmış "10 °C'de 1 cm" sonucu da, gaz yasasıyla (20 °C'den başlayan hava) hesaplanan tam değer de doğrudur.
-      judge(c, v) {
-        const simple = c.delik - c.dT / 10, exact = Math.round(c.delik / Math.cbrt((293 + c.dT) / 293));
-        return v === simple || v === exact ? null : v < Math.min(simple, exact) ? 'E_AZ_SIS' : 'E_COK_SIS';
-      },
+      conds: [{ env: 'hot' }, { env: 'cold' }, { env: 'same' }],
+      // v: 0 küçük, 1 tam delik boyunda, 2 büyük balon.
+      ...pickJob((c) => 1 - SWELL[c.env], (c, v) => (v - 1 + SWELL[c.env] < 0 ? 'E_AZ_SIS' : 'E_COK_SIS')),
       fault: () => 'baca',
-      ask: { n: 3, code: 'E_GAZ_YON' },
+      ask: { n: 4, code: 'E_GAZ_YON' },
     },
-    { // 7 — kışlık tel: soğuyan büzülür, uzun tel daha çok
+    { // 7 — tel seçimi: dört maddeyi soğutup gözle, sonra üçünü büzülme miktarına göre sırala
       id: 'kablo', phase: 'independent', course: 'kablo', inRide: true,
-      errors: ['E_SOGUMA_YON', 'E_TEL_GERGIN', 'E_TEL_SARKIK'],
+      errors: ['E_SOGUMA_YON', 'E_TEL_SIRA_TERS', 'E_TEL_SIRA'],
       predict: 'kisalir', observe: [10, 20],
-      conds: [{ dT: 20, kat: 2 }, { dT: 30, kat: 1 }, { dT: 40, kat: 2 }, { dT: 30, kat: 2 }, { dT: 50, kat: 1 }],
-      ...markJob(0, 0, 12, (c) => (c.dT / 10) * c.kat, 'E_TEL_GERGIN', 'E_TEL_SARKIK'),
-      fault: (c, v) => (v < (c.dT / 10) * c.kat ? 'tel_koptu' : 'tel_sarkik'),
+      conds: [{ set: ['alu', 'cam', 'bakir'], dir: 'azalan' }, { set: ['celik', 'alu', 'cam'], dir: 'artan' }, { set: ['bakir', 'celik', 'alu'], dir: 'artan' }],
+      type: 'order', max: 63, start: () => 0,
+      // v: dokunma sırası; her basamak (tabanı 4) o sırada seçilen telin numarası + 1.
+      right: (c) => pack([0, 1, 2].sort((a, b) => (c.dir === 'artan' ? 1 : -1) * (GROWTH[c.set[a]] - GROWTH[c.set[b]])).map((i) => i + 1), 4),
+      judge(c, v) {
+        const want = this.right(c);
+        if (v === want) return null;
+        return v === pack(digits(want, 4, 3).reverse(), 4) ? 'E_TEL_SIRA_TERS' : 'E_TEL_SIRA';
+      },
+      ready: (v) => digits(v, 4, 3).every((d) => d > 0),
+      fault: () => 'tel_koptu',
+      ask: { n: 3, code: 'E_SOGUMA_YON' },
     },
     { // 8 — gece limanı: yardım yok; katı büzülür, sıvı genleşir, gaz büzülür
       id: 'liman', phase: 'exam', course: 'liman', inRide: true,
@@ -115,7 +119,8 @@
       // v: [levha cm, yakıt basamağı (176 + 2v litre), balon çapı − 70 cm]
       // Gece her şey soğur: benzin de büzülür; soğuduktan sonra 186 L çizgisinde kalmalı.
       right: (c) => pack([c.t[0] / 10, 5 + c.t[1] / 10, 20 + c.t[2] / 10], 32),
-      ask: { n: 3, code: 'E_LIMAN_SIVI' },
+      // Yardımsız yazılı yeni durum: sıvı, katı ya da gaz (tur numarasıyla döner).
+      ask: { n: 4, variants: 3, code: ['E_LIMAN_SIVI', 'E_LIMAN_KAPAK', 'E_LIMAN_BALON'] },
       judge(c, v) {
         const d = digits(v, 32, 3), want = digits(this.right(c), 32, 3);
         const i = d.findIndex((x, k) => x !== want[k]);

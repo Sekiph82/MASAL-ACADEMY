@@ -230,6 +230,8 @@
     let speed = 21 + 2 * Math.sin(w.t * 0.47) + Math.sin(w.t * 1.31) * 0.6 - (w.t < 10 ? 2 : 0) + 0.64 * Math.min(6, Math.floor(w.t / 29));
     if (gap > 40) speed = Math.max(speed, w.v + 1.5);
     if (gap > 108) speed = Math.max(speed, w.v + 6);
+    // Ders yamaçlarında kül hiç uzakta kalmaz: yolcuyu yakından kovalar.
+    if (D().COURSES[w.c].shelter != null && gap > 16) speed = Math.max(speed, w.v + (w.ease ? 0.8 : 1.6));
     // İçindeyken bulut yolcuyla birlikte sürüklenmez: güçle dışarı çıkılabilir.
     w.ash += speed * DT;
     // Alıştırmada kül arkada görünür ama yaklaşmaz.
@@ -273,7 +275,7 @@
     const lavaAhead = D().lavaAt(C, w.x, w.s + 5) === 2 && w.burn > 1.2;
     const duck = (C.low || []).some((at) => at > w.s && at - w.s < 14) || (!!q && q.i === 2 && q.at > w.s && q.at - w.s < 14);
     const hop = (C.holes || []).some(([a]) => a > w.s && a - w.s < 2 + w.v * 0.2) || (!!q && q.i === 1 && q.at > w.s && q.at - w.s < w.v * 0.2);
-    return { x, duck, egil: duck || (!w.air && Math.abs(x) < 0.35), zipla: (lavaAhead || hop) && !w.air && !w.dry, hiz: !hop && !duck && w.heat >= 1 && w.s - w.ash < 30 };
+    return { x, duck, egil: duck || (!w.air && Math.abs(x) < 0.35), zipla: (lavaAhead || hop) && !w.air && !w.dry, hiz: !hop && !duck && w.heat >= 1 && w.s - w.ash < (C.shelter != null ? 12 : 30) };
   }
 
   window.SURUS = { make, tick, pilot, DT, bridgeFault };

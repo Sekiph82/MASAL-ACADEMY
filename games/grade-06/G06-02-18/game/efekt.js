@@ -223,7 +223,7 @@ export function fountain(perSpot = 46, tail = 6) {
             pos.set([at.x + vx * t, at.y + 0.3 + vy * t - 8 * t * t, at.z + vz * t], j * 3);
             const u = k / tail, hot = Math.max(0, 1 - t / 0.9);
             col.set([0.85 + hot * 0.45, 0.09 + hot * 0.22, 0.006, (1 - u) * 0.85], j * 4);
-            size[j] = (0.55 + h(id, 6) * 0.8) * (1 - u * 0.72);
+            size[j] = (0.3 + h(id, 6) * 0.5) * (1 - u * 0.72);
           }
         }
       }
