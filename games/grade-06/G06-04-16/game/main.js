@@ -18,9 +18,10 @@ import { propKit, particles, onGround } from './props.js';
 import { feeders, BAR, RIM } from './forest/feeders.js';
 import { stream } from './water.js';
 import { buildStep, problem, nearSuggestions, courseProps, YAW, HUNT_START, CHICK_HOME } from './stages.js';
-import { SITES, LITTER_AT, BIN_VIEW, FIRST_SPOTS, onLimb, treeSpot, logPoint, SQUIRREL_SPOTS, arenaPoint, riverY, guideArea, glowArea } from './places.js';
+import { SITES, MORE_SITES, LITTER_AT, BIN_VIEW, FIRST_SPOTS, onLimb, treeSpot, logPoint, SQUIRREL_SPOTS, arenaPoint, riverY, guideArea, glowArea } from './places.js';
 import { mapView } from './map.js';
-import { createHunt, isHunt } from './hunt.js';
+import { createHunt, isHunt, THREATS } from './hunt.js';
+import { gestureFor, gesture } from './action.js';
 import { makeShow } from './show.js';
 import * as ERA from './era-graphics.js';
 
@@ -254,7 +255,7 @@ function arrange(first) {
   E.setPaths(true);
   E.water.clear(); E.water.setDirty(0); E.setMode(R.level(S).mode);
   // çevre sorunları her bölümde ormanda durur (kuş ve insan bölümlerinde görev yeri)
-  const site = (name) => SITES[name];
+  const site = (name) => SITES[name] || MORE_SITES[name];
   if (S.li >= 2) {
     const show = S.li === 2 ? R.PROBLEMS : [v];
     for (const name of show) buildProblem(E, name, site(name));
@@ -321,12 +322,12 @@ function arrangeTask(E, S, key, sameScene) {
   if (scene.group !== group) {
     E.kit.clear(); E.fx.clear(); E.water.clear(); E.water.setDirty(0); scene.fxList = []; near = null;
     E.become(who);
-    if (who === 'squirrel' && /^(at_|note_|camp_)/.test(built0?.opts?.[0] || '')) courseProps(E, n === 2 ? 1.9 : 1);
+    if (who === 'squirrel' && /^(at_|br_|note_|camp_)/.test(built0?.opts?.[0] || '')) courseProps(E, n === 2 ? 1.9 : 1);
     const built = buildStep(E, { n, who, opts: built0?.opts ? R.layout(S).opts[built0.opts.join()] : null, variantIndex: S.vi, steps: R.steps(S), layout: R.layout(S).opts, fx: scene.fxList });
     // dal yolunda görev ilerlerken sincap yuvaya ışınlanmaz: gittiği yerden devam eder
     const goOn = who === 'squirrel' && S.step > 0 && scene.who === 'squirrel';
     scene.group = group; scene.who = who; scene.all = built.cands || null; scene.byId = built.all || null;
-    if (!goOn) E.place(built.start.at, built.start.look, built.start.pitch);
+    if (!goOn) { E.place(built.start.at, built.start.look, built.start.pitch); scene.startPose = [built.start.at, built.start.look, built.start.pitch]; }
     // süzülme bölümü kovukta değil, dalın üstünde başlar: ağaca dönünce «Süzül» çıkar
     if (!goOn && n === 2) E.place(onLimb(1.25), [1, 0, 0], -.12);
   }
@@ -686,11 +687,12 @@ function subjects(E, S) {
   if (lv.task) {
     const id = (S.stage === 'wrong' && S.last?.vars?.pick) || S.done_work.at(-1); if (!id) return [];
     const c = scene.byId?.[id] || (scene.all || []).find((x) => x.id === id);
-    // civciv de sonuç kadrajında kalır (kartın altında kaybolmaz)
-    if (lv.n === 9 && c && E.kit.get(id)) return [id, 'chick'].filter((x) => E.kit.get(x));
+    if (lv.n === 9 && S.stage !== 'wrong') return ['chick', 'hen'].filter((x) => E.kit.get(x));
+    if (S.stage === 'wrong' && E.kit.get('seen-me')) return [id, 'seen-me', 'hawk-seen'].filter((x) => E.kit.get(x));
     return [c?.item, id].filter((x) => x && E.kit.get(x)).slice(0, 1);
   }
   if (S.li === 0) return [S.last?.vars?.got || S.last?.vars?.want || R.target(S)].filter((x) => E.kit.get(x));
+  if (S.li === 2) { const p = S.last?.vars?.here || S.last?.vars?.want; return [`p-${p}`, `p-${p}-0`, `p-${p}-1`, `p-${p}-2`].filter((x) => E.kit.get(x)); }
   if (S.li !== 3) return [];
   const v = R.variant(S);
   if (S.stage === 'wrong' && S.back === 'tool') return [`tool-${S.last.vars.got || S.last.vars.item}`].filter((x) => E.kit.get(x));
@@ -703,7 +705,7 @@ function resultView(E, S, real) {
   if (scene.hold > 0) scene.hold -= real;
   const root = document.documentElement;
   if (scene.hold > 0) root.dataset.result = '1'; else delete root.dataset.result;
-  if (!['tell', 'right', 'wrong'].includes(S.stage) || (S.li === 4 && scene.cut) || S.li === 2 || (S.stage === 'tell' && (S.li === 5 || S.li === 7))) { scene.framed = null; return; }
+  if (!['tell', 'right', 'wrong'].includes(S.stage) || (S.li === 4 && scene.cut) || (S.li === 2 && S.stage === 'tell') || (S.stage === 'tell' && (S.li === 5 || S.li === 7))) { scene.framed = null; return; }
   const ids = subjects(E, S); if (!ids.length) { scene.framed = null; return; }
   const key = `${S.stage}.${S.step}.${ids.join()}.${innerWidth}x${innerHeight}.${Math.round($('panel').getBoundingClientRect().top)}`;
   if (scene.framed?.key !== key) {
@@ -711,7 +713,7 @@ function resultView(E, S, real) {
     const grown = ids.flatMap((id) => { const it = E.kit.get(id); if (it?.kind !== 'sapling') return []; const k = 1.85 / it.o.scale.x; return E.kit.corners(id).map((p) => p.clone().sub(it.pos).multiplyScalar(k).add(it.pos).toArray()); });
     const box = show.around(E, ids, grown); if (!box) return;
     const from = S.li === 3 && scene.from ? new THREE.Vector3(...scene.from) : E.player.eye.clone();
-    show.frameAbove(E, box.mid, box.radius, from.sub(box.mid), { except: ids[0], ...(S.li === 3 && R.variant(S) === 'stumps' ? { max: 3.6, lift: .62 } : {}), min: S.li === 3 ? (R.variant(S) === 'stumps' ? 2.7 : 1.9) : E.who === 'squirrel' ? .45 : 1.2 });
+    show.frameAbove(E, box.mid, box.radius, from.sub(box.mid), { except: ids[0], ...(S.li === 3 && R.variant(S) === 'stumps' ? { max: 3.6, lift: .62 } : {}), min: S.li === 3 ? (R.variant(S) === 'stumps' ? 2.7 : 1.9) : E.who === 'jay' ? 2.6 : R.level(S).n === 9 && S.stage !== 'wrong' ? .34 : E.who === 'squirrel' ? .45 : 1.2 });
     scene.framed = { key, pos: focus.pos.clone(), at: focus.at.clone() };
   }
   focus.pos.copy(scene.framed.pos); focus.at.copy(scene.framed.at); focus.on = 'cut'; focus.k = 1;
@@ -852,7 +854,7 @@ function frame(E, real) {
   // meşeye nişan alırken yaşlı meşe belirtisi gövdesinden tanınır (hedef, arkasındaki ağaçtır)
   if (R.level(S).n === 2 && S.stage === 'find' && scene.aim === 'oak' && !scene.glide) want('old-oak', [0, 0, 8.4], 'the old oak', 0, true);
   // bakıldıktan sonra yerin İngilizce adı görünür (önce değil)
-  if (R.level(S).n === 2 && ['right', 'wrong'].includes(S.stage)) { const id = subjects(E, S)[0], it = id && E.kit.get(id); if (it) want('seen', it.pos.toArray(), t(`name.at_${id.split('-')[1]}`), .3); }
+  if (R.level(S).n === 2 && ['right', 'wrong'].includes(S.stage)) { const id = subjects(E, S)[0], it = id && E.kit.get(id); if (it) want('seen', it.pos.toArray(), id.startsWith('br_') ? 'the feather' : t(`name.at_${id.split('-')[1]}`), .3); }
   for (const [key, el] of labelEls) if (!used.has(key)) el.hidden = true;
   markPick(E);
   if (scene.grow?.length) for (const w of scene.grow.slice()) { const it = E.kit.get(w); if (!it) { scene.grow.splice(scene.grow.indexOf(w), 1); continue; } const s = Math.min(1.85, it.o.scale.x + real * 2); it.o.scale.setScalar(s); it.s.scale.setScalar(s); if (s >= 1.85) scene.grow.splice(scene.grow.indexOf(w), 1); }
@@ -879,13 +881,41 @@ let hunter = null;
 function stalk(E, real) {
   const S = K.S; if (!S) return;
   hunter ||= createHunt({ el: $('hunt'), chime, caught: (night) => {
-    E.letGo(); near = null; E.kit.rim(null); $('do').replaceChildren(); chime([196, 147]); E.sound.play('land', .9, .7);
-    showFell(E, { title: night ? 'hawk.title.owl' : 'hawk.title', text: 'hawk.text', button: 'hawk.go', go: () => E.place(onGround(...HUNT_START.at), HUNT_LOOK(), -.22) });
+    const n = R.level(K.S).n, T = THREATS[n];
+    E.letGo(); near = null; E.kit.rim(null); $('do').replaceChildren(); $('gesture').hidden = true; chime([196, 147]); E.sound.play('land', .9, .7);
+    showFell(E, { title: T ? `threat.title.${n}` : night ? 'hawk.title.owl' : 'hawk.title', text: T ? `threat.text.${n}` : 'hawk.text', button: 'hawk.go',
+      go: () => (T ? scene.startPose && E.place(...scene.startPose) : E.place(onGround(...HUNT_START.at), HUNT_LOOK(), -.22)) });
   } });
-  const n = R.level(S).n, on = !free && isHunt(n) && E.live && S.stage === 'find' && E.who === 'squirrel' && $('fell').hidden;
+  const n = R.level(S).n, T = THREATS[n];
   chickWalk(E, S, real);
   hideView(E, S);
-  hunter.update(E, real, { on, night: n === 7, label: t(n === 7 ? 'hawk.owl' : 'hawk.near'), key: `${S.li}.${S.vi}.${S.step}.${S.stage}` });
+  seenByHawk(E, S, real);
+  const busy = !$('gesture').hidden || !$('note').hidden;
+  const on = !free && (isHunt(n) || !!T) && E.live && (isHunt(n) ? S.stage === 'find' && E.who === 'squirrel' : ['find', 'do', 'tool', 'bin'].includes(S.stage)) && $('fell').hidden;
+  const owl = n === 7 || T?.predator === 'night', clock = !!T && (!!T.time && !(T.move && E.who === 'squirrel'));
+  hunter.update(E, busy ? 0 : real, { on, night: owl, label: t(T ? `threat.${n}` : n === 7 ? 'hawk.owl' : 'hawk.near'), key: `${S.li}.${S.vi}.${S.step}.${S.stage}`,
+    reach: T ? (clock ? T.time : T.move || T.time) : undefined, predator: T ? !!T.predator && E.who !== 'human' : true, clock });
+  pressure(E, S, on ? hunter.near : 0, T);
+}
+/** Sıkıştıran şey dünyada da görünür: gezgin çiçeklere yürür; ateş ve gürültü büyür. */
+function pressure(E, S, p, T) {
+  if (T?.walker && ['find', 'do'].includes(S.stage)) {
+    const from = arenaPoint(6.4, -2.6), to = arenaPoint(3.4, -1.25), x = from[0] + (to[0] - from[0]) * p, y = from[1] + (to[1] - from[1]) * p;
+    if (!E.kit.get('walker')) E.kit.person('walker', 'hiker', onGround(x, y));
+    E.kit.pose('walker', onGround(x, y, Math.abs(Math.sin(performance.now() / 160)) * .02), Math.atan2(to[1] - from[1], to[0] - from[0]), 1);
+  } else if (E.kit.get('walker')) E.kit.remove('walker');
+  if (T?.grow) for (const f of scene.fxList || []) if (['flame', 'smoke', 'noise'].includes(f.id) && f.e.g) f.e.g.scale.setScalar(1 + p * 1.4);
+}
+
+/** Yanlış yere saklanınca: sincap orada görünür, avcı üstüne süzülür. */
+function seenByHawk(E, S, real) {
+  const pick = S.stage === 'wrong' && isHunt(R.level(S).n) && S.last?.vars?.pick, spot = pick && pick.startsWith('h_') && E.kit.get(pick);
+  if (!spot) { for (const id of ['hawk-seen', 'seen-me']) if (E.kit.get(id)) E.kit.remove(id); scene.swoop = 0; return; }
+  const u = heading([spot.pos.x, spot.pos.y], HUNT_START.at), x = spot.pos.x + u[0] * .2, y = spot.pos.y + u[1] * .2;
+  if (!E.kit.get('seen-me')) { E.kit.add('seen-me', R.level(S).n === 9 ? 'chickHurt' : 'squirrel', [x, y, groundZ(x, y)], Math.atan2(-u[0], u[1]), { scale: 1.25, blob: false }); E.kit.add('hawk-seen', 'hawk', [x, y, groundZ(x, y) + .6], 0, { gloss: .25, blob: false }); chime(R.level(S).n === 7 ? [330, 262] : [1200, 880]); }
+  scene.swoop = Math.min(1, (scene.swoop || 0) + real / 1.6);
+  const k = 1 - scene.swoop, side = [-u[1], u[0]];
+  E.kit.pose('hawk-seen', [x + side[0] * (.1 + k * .5), y + side[1] * (.1 + k * .5), groundZ(x, y) + .34 + k * .35], Math.atan2(-side[1], -side[0]), .55);
 }
 
 /** L9: cümle doğru kurulunca civciv gösterilen yere yürür. */
@@ -895,6 +925,14 @@ function chickWalk(E, S, real) {
   // yaprağın altına, mantarın arkasına, kütüğün ağzına: saklandığı yerde durur
   const u = spot ? heading([spot.pos.x, spot.pos.y], HUNT_START.at) : null, off = spot ? { h_under: .05, h_behind: -.24, h_in: .2 }[S.done_work[0]] ?? 0 : 0;
   const to = spot ? [spot.pos.x + u[0] * off, spot.pos.y + u[1] * off] : home, dx = to[0] - chick.pos.x, dy = to[1] - chick.pos.y, far = Math.hypot(dx, dy);
+  if (spot) {
+    // anne tavuk yanına gelir
+    const side = [-u[1], u[0]], mx = to[0] + u[0] * .1 + side[0] * .2, my = to[1] + u[1] * .1 + side[1] * .2;
+    if (!E.kit.get('hen')) E.kit.add('hen', 'hen', [mx + side[0] * .5, my + side[1] * .5, groundZ(mx, my)], 0, { scale: 1.2 });
+    const h = E.kit.get('hen'), hx = mx - h.pos.x, hy = my - h.pos.y, hf = Math.hypot(hx, hy);
+    if (hf > .02) { const s = Math.min(hf, real * .45), nx = h.pos.x + hx / hf * s, ny = h.pos.y + hy / hf * s; E.kit.pose('hen', [nx, ny, groundZ(nx, ny)], Math.atan2(hy, hx), 1.2); }
+    else E.kit.pose('hen', [mx, my, groundZ(mx, my)], Math.atan2(to[1] - my, to[0] - mx), 1.2);
+  } else if (E.kit.get('hen')) E.kit.remove('hen');
   if (far < .02) return;
   const step = Math.min(far, real * (spot ? .55 : 9)), x = chick.pos.x + dx / far * step, y = chick.pos.y + dy / far * step;
   E.kit.pose('chick', [x, y, groundZ(x, y) + Math.abs(Math.sin(performance.now() / 70)) * .018], Math.atan2(dy, dx), 1.15);
@@ -1013,7 +1051,7 @@ function btn(action, cls, text, into) {
 let lastAction = null;
 
 /** Düğme alacağı şeyi Türkçe adıyla söyler (bildirme ve kutuya atmada ad verilmez: cevabı söylerdi). */
-const NAMED = /^take-(binoculars|compass|torch|rod|tent|bucket|paper_map|flask|rope|at_oak|at_river|at_tent)$/;
+const NAMED = /^take-(binoculars|compass|torch|rod|tent|bucket|paper_map|flask|rope|at_oak|at_river|at_tent|br_oak|br_river|br_tent)$/;
 function named(a) {
   if (NAMED.test(a)) return `btn.${a.slice(5)}`;
   if (/^tool-(bag|bucket|sapling|torch)$/.test(a)) return `btn.use.${a.slice(5)}`;
@@ -1092,15 +1130,16 @@ function render() {
     const msg = p(t(S.last.key, vars(S.last.vars))); if (lastAction) msg.dataset.gaConfirmed = lastAction;
     // geri bildirim «aşağıdaki ipucu» der: İngilizce cümle yanlış ekranında açık kalır
     if (stage === 'wrong' && S.back !== 'bin') { p(t('hud.clue'), 'how'); p(sentenceFor(S), 'said-clue').lang = 'en'; }
+    // son görev yardımsızdır: yanlışın çalışıldığı görevi söyler
+    if (stage === 'wrong' && S.li === R.LEVELS.length - 1) p(t('back.level', { n: Number(R.ERROR_TO_LEVEL[S.last.code].slice(-2)) }), 'how');
+    if (stage === 'right' && lv.n === 9) p(t('mother.L9'), 'camper').lang = 'en';
     if (stage === 'right' && lv.n === 5 && /^fb\.ok\.L5\./.test(S.last.key)) p(t(`camper.done.${R.variant(S)}`), 'camper').lang = 'en';
     if (stage === 'right' && !lv.task && !S.more && S.clean < R.need(S)) p(t(S.hint > 0 ? 'fb.oneMore' : 'fb.oneMoreAlone'), 'how');
   } else if (stage === 'tell') {
     card('tell');
     if (lv.n === 5) p(t('camper.ask'), 'camper').lang = 'en';
-    p(t(lv.task ? `tell.L${lv.n}` : S.alt ? 'tell.alt' : `tell.${R.variant(S)}`));
+    p(t(lv.task ? `tell.L${lv.n}` : S.alt ? 'tell.alt' : `tell.${R.variant(S)}`), 'task');
     p(sentenceFor(S), 'said-clue').lang = 'en';
-    if (!lv.task && S.li === 3 && R.variant(S) === 'litter') p(t('hud.litter', { done: R.LITTER.length, total: R.LITTER.length }));
-    else { let done = 0, total = 1; if (lv.task) { total = R.steps(S).length; done = S.step; } else if (S.li === 0) { total = R.need(S); done = Math.min(total, S.clean); } else { const w = R.FIX[R.variant(S)].works.length, bin = R.variant(S) === 'litter' ? R.LITTER.length : 0; total = 2 + w + bin; done = total - 1; } p(t('hud.steps', { done, left: total - done })); }
     const words = R.sentence(S).words;
     const line = document.createElement('div'); line.className = 'line'; line.lang = 'en';
     line.textContent = S.said.length ? `${R.sentenceText(words, S.said)}${S.said.length === R.sentence(S).answer.length ? '.' : ' …'}` : '…'; panel.append(line);
@@ -1128,7 +1167,7 @@ function render() {
 
 /** Sincap süzülüp bir ağaca kondu mu (hangisi olduğu sorulmaz: yönerge cevabı söylemez). */
 /** Üstünde durulan ağaca bu turda zaten bakıldı mı? Bakıldıysa kart «buradaki eşya» demez. */
-const looked = (S) => { const c = engine?.player.c, k = c && Object.keys(TREES).find((x) => { const m = mouth(x).at; return Math.hypot(m[0] - c.x, m[1] - c.y, m[2] - c.z) < 1.6; }); return !!k && R.steps(S).slice(0, S.step).some((x) => x.ans[0] === `at_${k}`); };
+const looked = (S) => { const c = engine?.player.c, k = c && Object.keys(TREES).find((x) => { const m = mouth(x).at; return Math.hypot(m[0] - c.x, m[1] - c.y, m[2] - c.z) < 1.6; }); return !!k && R.steps(S).slice(0, S.step).some((x) => x.ans[0].endsWith(`_${k}`)); };
 const landed = () => { const c = engine?.player.c; return !!c && Object.keys(TREES).some((k) => { const m = mouth(k).at; return Math.hypot(m[0] - c.x, m[1] - c.y, m[2] - c.z) < 1.6; }); };
 
 // ------------------------------------------------------------ yapılan / kalan
@@ -1136,7 +1175,7 @@ function progress(S, lv, on) {
   const box = $('steps'); box.hidden = !on; box.replaceChildren(); if (!on) return;
   let done = 0, total = 1;
   if (lv.task) { total = R.steps(S).length; done = S.step; }
-  else if (S.li === 0) { total = R.need(S); done = Math.min(total, S.clean); } // yardımsız doğru turlar
+  else if (S.li !== 3) { total = R.need(S); done = Math.min(total, S.clean); } // yardımsız doğru turlar
   else if (S.li === 3) { const v = R.variant(S), w = R.FIX[v].works.length, bin = v === 'litter' ? R.LITTER.length : 0; total = 2 + w + bin; done = S.stage === 'tool' ? 0 : S.stage === 'do' ? 1 + S.done_work.length : S.stage === 'bin' ? 1 + w + S.sorted : total - 1; }
   // çöp işinde sayaç parçaları sayar: önce kaç çöp toplandı, sonra kaçı kutuda
   let key = 'hud.steps', left = total - done;
@@ -1197,6 +1236,7 @@ function onStep(action) {
     if (S.stage === 'tell' && (id === 'pour' || id.startsWith('plant-') || piece)) { scene.hold = id === 'pour' ? 2.4 : 1.8; document.documentElement.dataset.result = '1'; }
   }
   if (S.stage === 'right' && R.level(S).n === 5 && id === 'say') say(t(`camper.done.${R.variant(S)}`), .88);
+  if (S.stage === 'right' && R.level(S).n === 9 && id === 'say') say(t('mother.L9'), .88);
   if (['find', 'tool'].includes(S.stage) && (id === 'ready' || id === 'again' || id === 'next')) say(sentenceFor(S));
 }
 function chime(notes) {
@@ -1215,7 +1255,12 @@ document.addEventListener('click', (e) => {
   if (e.target.id === 'map') { showMap(false); return; } // kâğıdın dışı
   if (e.target.closest('[data-ga-restart]')) { free = null; if (engine) engine.picked = null; scene.key = ''; K.api.reset(Number(params.get('seed')) || 1); return; }
   const b = e.target.closest('[data-ga-action]');
-  if (b && !b.disabled) { b.blur(); K.api.step(b.dataset.gaAction); }
+  if (b && !b.disabled) {
+    b.blur();
+    const act = b.dataset.gaAction, kind = gestureFor(K.S.li + 1, act, engine?.who);
+    if (kind) { engine.letGo(); gesture($('gesture'), kind, t(`gesture.${kind}`), () => { if (K.api.legalActions().some((a) => a.id === act)) K.api.step(act); }); return; }
+    K.api.step(act);
+  }
 });
 
 window.GAI18n.then((table) => {

@@ -2,6 +2,13 @@
  "gameId": "G06-04-16",
  "assets": [
   {
+   "path": "action.js",
+   "license": "project-original",
+   "source": "MASAL (bu oyun için yazıldı)",
+   "bytes": 2944,
+   "sha256": "31aeca4cc18fecc93f45f2e66e0fb90035dc5f587fe80e0f4578c8d50b917faa"
+  },
+  {
    "path": "art/map_branch.webp",
    "license": "project-original",
    "source": "Codex ImageGen 2026-12-31 (art/source/PROVENANCE.md)",
@@ -246,8 +253,8 @@
    "path": "hunt.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 2040,
-   "sha256": "9dbc5fee4bac7d9638513b577a43945c61e50a3053603e7cb37860193f201a6f"
+   "bytes": 2653,
+   "sha256": "88a72fef6b38b50a8fa5dec3baa76743c9a8960f3b807390f067323f073f3337"
   },
   {
    "path": "i18n.js",
@@ -260,8 +267,8 @@
    "path": "i18n/tr.json",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 41568,
-   "sha256": "661701058f18a6146241c841d7498cdfcc85ae7765d9fb783d6e815056f151b0"
+   "bytes": 47316,
+   "sha256": "886daf1a01fd7245825d96c3068780b5240184aee2a07edceb808270708b6d6f"
   },
   {
    "path": "img/bark.webp",
@@ -331,15 +338,15 @@
    "path": "index.html",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 2790,
-   "sha256": "af38d6022db1d998f30b6d298ba42f5c9f69ebd27e6fa002179bef3dea9fa78d"
+   "bytes": 2974,
+   "sha256": "0ca944e8ec31f222bc576639a6c5c494c843b1fb2c6b66315e059df7cd11faad"
   },
   {
    "path": "main.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 96347,
-   "sha256": "37a0c43717bce074c44f28f4663f656cecc37d4ac37ee1ca94ad119ffc0a6d4e"
+   "bytes": 100297,
+   "sha256": "a731f638f84d24c9ebad851342572e33ac6278f3e3d6881f26312dc1a34fba02"
   },
   {
    "path": "map.js",
@@ -359,22 +366,22 @@
    "path": "places.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 6085,
-   "sha256": "676af97b829e16453927513f947c9f1fd1432747c8e12c5f90ba255a7c8e3f90"
+   "bytes": 6299,
+   "sha256": "5de6af153365dfa3fbc5a8d528e9c244923ca633d3dacbeedbc712116de9197d"
   },
   {
    "path": "props.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 59950,
-   "sha256": "c1a4a78415f87678b3760b2b465eea38a3629be533bf30dfeeee97ae0437f2fd"
+   "bytes": 64683,
+   "sha256": "274498539dd69900f1ad84aad1f32f386bedf802c1c0c436645603c1bcbf31e4"
   },
   {
    "path": "rules.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 34857,
-   "sha256": "4c0b6b051f89d1bdfb394f89200a67b3452cb1a07f639de3fd8ec16477eeea0b"
+   "bytes": 35805,
+   "sha256": "b67f6f93faad41731f2f0d561d2b57b0a9b1c2cb11a2ca869367d85615a3f80b"
   },
   {
    "path": "show.js",
@@ -491,15 +498,15 @@
    "path": "stages.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 17042,
-   "sha256": "4bf9c1b8cba7f6a71c3009929562eab672cafdbdef576b3af91d9a6ed770b5f0"
+   "bytes": 17660,
+   "sha256": "2369684fdb37e772bc4ae0f3d45636294b5b8dbd26c9cc3a0ec80b232db06bbb"
   },
   {
    "path": "style.css",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 17942,
-   "sha256": "0bd4ccc549929c59dd7f5ab47fc512c0cd2d9687fcb1aab3e20f49383e86c02c"
+   "bytes": 20767,
+   "sha256": "e12d31c19179990dd9baf5cf2794215aa0dee4e1ab6baa386527cfedd0400250"
   },
   {
    "path": "vendor/three.core.js",

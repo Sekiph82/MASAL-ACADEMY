@@ -60,11 +60,14 @@ describe(`${ID} kurallar`, () => {
     expect(S.hint).toBe(0);
     const third = R.variant(S);
     expect(third).not.toBe(second);
-    act(S, `take-${third}`);
-    expect(done(act(S, 'next'))).toEqual([]); // tek yardımsız doğru şans olabilir: bir ipucu daha
-    const fourth = R.variant(S);
-    expect(fourth).not.toBe(third);
-    act(S, `take-${fourth}`);
+    const seen = [third];
+    for (let k = 0; k < 2; k++) {
+      act(S, `take-${R.variant(S)}`);
+      expect(done(act(S, 'next'))).toEqual([]); // art arda üç ayrı ipucu gerekir
+      expect(seen).not.toContain(R.variant(S));
+      seen.push(R.variant(S));
+    }
+    act(S, `take-${R.variant(S)}`);
     const closed = done(act(S, 'next'));
     expect(closed).toEqual([expect.objectContaining({ tasksCorrect: 0, tasksIndependentCorrect: 0 })]);
   });
@@ -85,7 +88,7 @@ describe(`${ID} kurallar`, () => {
   it('iz sürmede yanlış yer ayrı hata kodu üretir; aynı yerler her adımda seçilebilir kalır', () => {
     const S = fresh(2);
     play(S, (x) => x.li === 1 && x.stage === 'find');
-    const all = ['take-at_oak', 'take-at_river', 'take-at_tent'];
+    const all = ['take-at_oak', 'take-at_river', 'take-at_tent', 'take-br_oak', 'take-br_river', 'take-br_tent'];
     const ids = () => R.actions(S).map((a: any) => a.id).filter((id: string) => id.startsWith('take-')).sort();
     expect(ids()).toEqual(all);
     act(S, `take-${R.target(S)}`);
@@ -102,7 +105,7 @@ describe(`${ID} kurallar`, () => {
       act(S, 'ready');
       spots.add(R.layout(S).log.indexOf(R.target(S)));
     }
-    expect(spots.size).toBe(4);
+    expect(spots.size).toBe(6);
   });
 
   it('her yanlış cümle kendi gerçek nedenini alır', () => {
@@ -117,21 +120,23 @@ describe(`${ID} kurallar`, () => {
     for (const k of ['needNot', 'needMust', 'needShould', 'verb', 'article.some', 'article.uncount', 'article.plural', 'place', 'content', 'order']) expect(tr[`fb.miss.${k}`]).toBeTruthy();
   });
 
-  it('L2: yanlıştan sonra yalnız kaçan adım, yeni ipucuyla; iki kez doğru yapılmadan geçilmez', () => {
+  it('L2: yanlışta iz yeni ipucuyla baştan; yanlışsız üç iz gerekir; çok yanlış yapana iki tur', () => {
     const S = fresh(3);
     play(S, (x) => x.li === 1 && x.stage === 'find');
-    act(S, R.goodAction(S)); // ilk adım tamam
-    expect(S.step).toBe(1);
-    const vi = S.vi, wrong = R.actions(S).map((a: any) => a.id).find((id: string) => id.startsWith('take-') && id !== R.goodAction(S))!;
-    act(S, wrong);
-    act(S, 'again');
-    expect([S.step, S.vi, S.hint]).toEqual([1, vi + 1, 1]);
+    const miss = () => { act(S, R.actions(S).map((a: any) => a.id).find((id: string) => id.startsWith('take-') && id !== R.goodAction(S))!); act(S, 'again'); };
     act(S, R.goodAction(S));
-    expect([S.stage, S.step, S.more]).toEqual(['right', 1, 'step']);
-    act(S, 'next');
-    expect([S.step, S.vi, S.hint, S.stage]).toEqual([1, vi + 2, 0, 'find']);
-    act(S, R.goodAction(S));
-    expect(S.step).toBe(2);
+    const vi = S.vi;
+    miss();
+    expect([S.step, S.vi, S.clean, S.stage, S.done_work]).toEqual([0, vi + 1, 0, 'find', []]);
+    for (let k = 0; k < 3; k++) act(S, R.goodAction(S));
+    expect(S.stage).toBe('right');
+    expect(done(act(S, 'next'))).toHaveLength(1);
+    const W = fresh(3);
+    play(W, (x) => x.li === 1 && x.stage === 'find');
+    for (let k = 0; k < 3; k++) { act(W, R.actions(W).map((a: any) => a.id).find((id: string) => id.startsWith('take-') && id !== R.goodAction(W))!); act(W, 'again'); }
+    for (let k = 0; k < 3; k++) act(W, R.goodAction(W));
+    expect(done(act(W, 'next'))).toEqual([]);
+    expect(W.li).toBe(1);
   });
 
   it('L5: kaçan kampçıdan sonra görev yeni notla baştan; bir yardımlı bir yardımsız tamamlanmadan geçilmez', () => {
@@ -393,8 +398,8 @@ describe(`${ID} L05–L20`, () => {
     expect(new Set(R.LEVELS.map((l: any) => l.mode))).toEqual(new Set(['day', 'fog', 'night']));
   });
 
-  it('rastgele dokunmak L04–L10’da öğrenme saymaz: 20 tohumda en çok 1 (60 dokunuş)', () => {
-    for (const n of [4, 5, 6, 7, 8, 9, 10]) {
+  it('rastgele dokunmak L01–L20’de öğrenme saymaz: 20 tohumda en çok 1 (60 dokunuş)', () => {
+    for (const n of R.LEVELS.map((l: any) => l.n)) {
       let passed = 0;
       for (let seed = 1; seed <= 20; seed++) {
         const S = fresh(seed); const t = tools(seed * 31 + n);
@@ -404,7 +409,7 @@ describe(`${ID} L05–L20`, () => {
       }
       expect(passed, `L${n}`).toBeLessThanOrEqual(1);
     }
-  });
+  }, 60000);
 
   it('L06–L10: her bölümde seçim ve İngilizce cümle birlikte gerekir; saklanma sözü cümlede yinelenir', () => {
     for (const l of R.LEVELS.slice(5, 10)) l.variants.forEach((_: string, vi: number) => {
@@ -473,8 +478,8 @@ describe(`${ID} L05–L20`, () => {
 /** İngilizce yer sözü → ağaç; nesne sözü → eşya. Sınamanın kendi okuması: kuralların cevap alanını kullanmaz. */
 const TREE_WORDS: [RegExp, string][] = [[/behind the old oak/, 'oak'], [/by the river/, 'river'], [/in front of the tent/, 'tent']];
 const treeIn = (text: string) => TREE_WORDS.filter(([re]) => re.test(text)).map(([, k]) => k);
-const THING_WORDS: [RegExp, string][] = [[/watch birds/, 'binoculars'], [/find north/, 'compass'], [/getting dark/, 'torch'], [/go fishing/, 'rod']];
-const PROBLEM_WORDS: [RegExp, string][] = [[/bottles and bags/, 'litter'], [/campfire burning/, 'fire'], [/cut down the trees/, 'stumps'], [/turn off the tap/, 'tap']];
+const THING_WORDS: [RegExp, string][] = [[/watch birds/, 'binoculars'], [/find north/, 'compass'], [/getting dark/, 'torch'], [/go fishing/, 'rod'], [/tie the tent/, 'rope'], [/drink water/, 'flask']];
+const PROBLEM_WORDS: [RegExp, string][] = [[/bottles and bags/, 'litter'], [/campfire burning/, 'fire'], [/cut down the trees/, 'stumps'], [/turn off the tap/, 'tap'], [/radio/, 'noise'], [/balloons/, 'balloons']];
 const words = (list: [RegExp, string][], text: string) => list.filter(([re]) => re.test(text)).map(([, k]) => k);
 
 describe(`${ID} ulaşılabilen her durum`, () => {
@@ -485,7 +490,7 @@ describe(`${ID} ulaşılabilen her durum`, () => {
       while (queue.length) {
         const S = queue.pop()!;
         if (S.li > 4 || S.done) continue;
-        const key = [seed, S.li, S.stage, S.step, S.vi % 12, S.done_work.join('+'), S.said.join('+'), S.drill, S.more, S.back, S.hint, Math.min(S.clean, 3), S.sorted, S.alt].join('|');
+        const key = [seed, S.li, S.stage, S.step, S.vi % 12, S.done_work.join('+'), S.said.join('+'), S.drill, S.more, S.back, S.hint, Math.min(S.clean, 8), R.need(S), S.sorted, S.alt].join('|');
         if (seen.has(key)) continue;
         seen.add(key);
         const n = S.li + 1, v = R.variant(S), acts = R.actions(S).map((a: any) => a.id);
@@ -506,7 +511,7 @@ describe(`${ID} ulaşılabilen her durum`, () => {
             const where = treeIn(clue.length ? tr[`clue.at.${FIRST[R.layout(S).log.indexOf(v)][0]}`] : '');
             fits = words(THING_WORDS, clue).filter((x) => offered.includes(x));
             expect(where, key).toEqual([FIRST[R.layout(S).log.indexOf(fits[0])][0]]);
-          } else if (n === 2) fits = treeIn(clue).map((k) => `at_${k}`).filter((x) => offered.includes(x));
+          } else if (n === 2) fits = treeIn(clue).map((k) => `${/feather/.test(clue) ? 'br' : 'at'}_${k}`).filter((x) => offered.includes(x));
           else if (n === 3) fits = words(PROBLEM_WORDS, clue).filter((x) => offered.includes(x));
           else if (n === 5) {
             const kind = S.step === 0 ? 'note' : 'camp';

@@ -5,6 +5,8 @@ import { TREES, onPath, mouth } from './course.js';
 
 // sorun yerleri ormana yayılıdır (birbirinden 15–30 m); harita ve uçuşla bulunur
 export const SITES = { litter: [9.6, -3.2], fire: [-10.5, 7.8], stumps: [12.6, 6.6], tap: [-8.4, -8.2] };
+// kuşun altı sorunundan ikisi haritada adsız ek yerlerde
+export const MORE_SITES = { noise: [-3.2, 10.6], balloons: [4.2, -10.4] };
 export const CAMP_S = [.2, .95, 1.75, 2.55];            // devrik kütükteki dört eşya yeri
 export const BRANCH_S = [1.45, 2.55];                   // uzun daldaki iki eşya yeri
 export const TREE_S = [1.15, 1.85, 2.55, 3.25];            // ilk görevde yaşlı meşenin dalındaki dört yer
@@ -24,7 +26,7 @@ export function treeSpot(key, inside) {
   const m = mouth(key);
   return [m.at[0] + m.dir[0] * .10, m.at[1] + m.dir[1] * .10, m.at[2] + .045];
 }
-export const FIRST_SPOTS = [['oak', true], ['oak', false], ['river', true], ['river', false]];
+export const FIRST_SPOTS = [['oak', true], ['oak', false], ['river', true], ['river', false], ['tent', true], ['tent', false]];
 export const GROUND_SPOTS = [[2.9, -1.25], [3.45, .95]]; // yerdeki iki eşya yeri
 
 /** Devrik kütüğün noktası: dünya verisindeki satır düzenli 4×4 matrisle (placed.log). */
@@ -58,9 +60,9 @@ export function fromMap([px, py], w, h) { return [MAP.x0 + px / w * (MAP.x1 - MA
 
 /** Görevdeki arama alanı: seçeneklerin hepsini kapsar, hangi varyant olduğundan bağımsızdır. */
 export function taskArea(m, li) {
-  if (li === 0) return { at: mean([TREES.oak.at, TREES.river.at]), r: 12 };
+  if (li === 0) return { at: mean(Object.values(TREES).map((t) => t.at)), r: 13 };
   if (li === 1) return { at: mean(Object.values(TREES).map((t) => t.at)), r: 13 };
-  if (li === 2) { const at = mean(Object.values(SITES)); return { at, r: Math.max(...Object.values(SITES).map(([x, y]) => Math.hypot(x - at[0], y - at[1]))) + 1 }; }
+  if (li === 2) { const all = Object.values({ ...SITES, ...MORE_SITES }), at = mean(all); return { at, r: Math.max(...all.map(([x, y]) => Math.hypot(x - at[0], y - at[1]))) + 1 }; }
   return null;
 }
 
@@ -81,7 +83,7 @@ export function guideArea(m, li, stage, left = []) {
 export function glowArea(m, li, target, glow) {
   if (!glow) return null;
   if (li !== 2) return taskArea(m, li);
-  const [x, y] = SITES[target];
+  const [x, y] = SITES[target] || MORE_SITES[target];
   return { at: [x + (x > 0 ? -1.4 : 1.4), y + (y > 0 ? -1 : 1)], r: 3.4 };
 }
 

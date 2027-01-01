@@ -8,7 +8,7 @@ import { groundZ } from './forest/world.js';
 const VS = /* glsl */`
 attribute vec3 tone; attribute float mat; varying vec3 vP, vN, vT, vL; varying float vM;
 void main(){ vec4 p = modelMatrix*vec4(position, 1.); vP = p.xyz; vL = position; vN = normalize(mat3(modelMatrix)*normal); vT = tone; vM = mat; gl_Position = projectionMatrix*viewMatrix*p; }`;
-// mat: 0 boya, 1 kabuk, 2 kesik odun, 3 metal, 4 buruşuk plastik, 5 bez, 6 toprak/taş, 7 yaprak
+// mat 10: ormanda yatan yumuşak taş (yosunlu). mat: 0 boya, 1 kabuk, 2 kesik odun, 3 metal, 4 buruşuk plastik, 5 bez, 6 toprak/taş, 7 yaprak
 const FS = /* glsl */`
 uniform float uGloss, uRim; uniform sampler2D uBark; varying vec3 vP, vN, vT, vL; varying float vM;
 #ifdef DEPTH
@@ -28,6 +28,7 @@ void main(){
   else if (m == 4){ N = bump(bump(N, vL*24., 3.2), vL*70., 1.1); alb = vT*(.8 + .3*n3(vL*18.)); gloss = .9; }
   else if (m == 5){ float wv = sin(vL.x*520.)*sin((vL.y + vL.z)*520.); alb = vT*(.86 + .10*wv + .16*n3(vL*12.)); N = bump(N, vL*22., .9); gloss = .06; }
   else if (m == 6){ float g = n3(vL*26.) , f = n3(vL*110.); alb = vT*(.55 + .65*g + .25*f); N = bump(N, vL*40., 2.0); gloss = .05; }
+  else if (m == 10){ float g = n3(vL*9.), f = n3(vL*38.); alb = vT*(.82 + .3*g + .12*f); N = bump(N, vL*16., .7); gloss = .04; }
   else if (m == 7){ alb = vT*(.7 + .5*n3(vL*55.)); N = bump(N, vL*60., .7); gloss = .2; }
   if (m == 8){ gl_FragColor = vec4(vT*7., 1.); return; }
   if (m == 9){ alb = vT; gloss = 1.; }
@@ -77,11 +78,11 @@ function merge(parts) {
   for (const [g0, color, m, mat = 0] of parts) {
     const g = g0.index ? g0.toNonIndexed() : g0.clone();
     if (m) g.applyMatrix4(m);
-    const c = rgb(color);
+    const done = g.attributes.tone, c = done ? null : rgb(color), own = done || g.attributes.color; // kendi köşe rengi olan parça (yosunlu kaya, yaprak)
     for (let i = 0; i < g.attributes.position.count; i++) {
       pos.push(g.attributes.position.getX(i), g.attributes.position.getY(i), g.attributes.position.getZ(i));
       nor.push(g.attributes.normal.getX(i), g.attributes.normal.getY(i), g.attributes.normal.getZ(i));
-      tone.push(...c); mats.push(mat);
+      tone.push(...(own ? [own.getX(i), own.getY(i), own.getZ(i)] : c)); mats.push(done ? g.attributes.mat.getX(i) : mat);
     }
     g.dispose(); g0.dispose();
   }
@@ -395,14 +396,38 @@ const PEOPLE_LOOK = {
 for (const k of ['camper', 'camper2']) PEOPLE_LOOK[`${k}_read`] = { ...PEOPLE_LOOK[k], hold: 'note' };
 const people = Object.fromEntries(Object.entries(PEOPLE_LOOK).map(([k, v]) => [`person_${k}`, () => figure(v)]));
 
+const lathe = (pts, seg = 40) => { const g = new THREE.LatheGeometry(pts.map(([r, h]) => new THREE.Vector2(r, h)), seg).rotateX(Math.PI / 2); return g; };
 const mushroom = () => merge([
-  [cyl(.07, .10, .34, 16), '#e8dcc0', at(0, 0, .17), 5],
-  [ball(.27, 28, 16), '#a8331f', at(0, 0, .34, 0, 0, 0, 1, 1, .62), 6],
-  ...Array.from({ length: 14 }, (_, i) => { const a = i * 2.4, r = .06 + (i % 4) * .05; return [ball(.024, 8, 6), '#f4ead6', at(Math.cos(a) * r, Math.sin(a) * r, .34 + .62 * Math.sqrt(Math.max(0, .27 * .27 - r * r)), 0, 0, 0, 1, 1, .5), 0]; }),
-  [cyl(.05, .07, .14, 12), '#e8dcc0', at(.28, .12, .07), 5], [ball(.11, 16, 10), '#a8331f', at(.28, .12, .14, 0, 0, 0, 1, 1, .6), 6],
+  [lathe([[.001, 0], [.085, .004], [.108, .04], [.095, .09], [.068, .17], [.055, .27], [.06, .34], [.08, .38]]), '#ddcfae', null, 10],
+  [lathe([[.055, .345], [.17, .33], [.255, .335]]), '#cdb98f', null, 10],
+  [lathe([[.255, .335], [.283, .36], [.275, .40], [.225, .455], [.14, .495], [.06, .512], [.001, .516]]), '#9c3520', null, 0],
+  [ring(.108, .03, 30), '#55652a', at(0, 0, .012), 10],
+  ...Array.from({ length: 14 }, (_, i) => { const a = i * 2.4, r = .045 + (i % 4) * .055; return [ball(.022 + (i % 3) * .005, 10, 8), '#eadfc6', at(Math.cos(a) * r, Math.sin(a) * r, .515 - 2.1 * r * r, 0, 0, 0, 1, 1, .35), 0]; }),
+  [lathe([[.001, 0], [.05, .004], [.046, .06], [.034, .13]], 24), '#ddcfae', at(.29, .13, 0), 10], [lathe([[.03, .12], [.10, .115], [.112, .135], [.085, .17], [.04, .188], [.001, .19]], 28), '#9c3520', at(.29, .13, 0), 0],
 ]);
-const rocks = () => merge([[crumple(.16, 1.2, 1, .8, .10, 3), '#8d8a82', at(0, 0, .09), 6], [crumple(.09, 1.1, 1, .8, .10, 8), '#a5a197', at(.17, .11, .05), 6]]);
+/** Yuvarlak kaya: alçak sıklıkta kabartılmış küre; üstüne yosun, dibine koyu toprak rengi biner. */
+function boulder(r, sx, sy, sz, seed, stone = '#746b5c', moss = '#5d6b26') {
+  const g = new THREE.SphereGeometry(r, 36, 24), p = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).divideScalar(r);
+    const k = 1 + .10 * Math.sin(v.x * 2.7 + seed) * Math.sin(v.y * 3.1 + seed * 2) + .07 * Math.sin(v.z * 4.3 + v.x * 2.2 + seed) + .025 * Math.sin(v.x * 9 + v.y * 11 + seed) * Math.sin(v.z * 10);
+    p.setXYZ(i, v.x * r * k * sx, v.y * r * k * sy, Math.max(v.z, -.55) * r * k * sz);
+  }
+  g.computeVertexNormals();
+  const n = g.attributes.normal, col = [], a = new THREE.Color(stone), b = new THREE.Color(moss), soil = new THREE.Color('#3f3222'), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) / r, y = p.getY(i) / r, z = p.getZ(i) / (r * sz);
+    const m = THREE.MathUtils.smoothstep(n.getZ(i) + .35 * Math.sin(x * 5 + seed) * Math.sin(y * 6) + .18 * Math.sin(x * 17) * Math.sin(y * 15), .42, .82);
+    c.copy(a).lerp(b, m).lerp(soil, THREE.MathUtils.smoothstep(-z, .05, .5));
+    col.push(c.r, c.g, c.b);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  return g;
+}
+const rocks = () => merge([[boulder(.16, 1.2, 1, .82, 3), '#746b5c', at(0, 0, .075), 10], [boulder(.09, 1.1, 1, .8, 8), '#746b5c', at(.17, .11, .038), 10], [boulder(.04, 1.2, 1, .7, 5), '#746b5c', at(-.17, -.08, .012), 10]]);
 // pusulanın üstünü örten yapraklar: kubbe gibi eğik durur, kenarları yere iner
+// dala takılmış mavi tüy
+const feather = () => merge([[ball(.05, 16, 8), '#3f7fd0', at(.02, 0, .018, 0, -.12, 0, 2.2, .55, .12), 5], [ball(.035, 12, 6), '#e8eef6', at(.10, 0, .028, 0, -.12, 0, 1.6, .5, .12), 5], [cyl(.004, .004, .25, 6), '#f4ead6', at(0, 0, .02, 0, Math.PI / 2, 0), 0]]);
 const bigLeaf = () => merge([
   ...Array.from({ length: 7 }, (_, i) => { const a = i * .898; return [ball(.11, 16, 6), ['#b26d22', '#8d5a1c', '#c8872a'][i % 3], at(Math.cos(a) * .10, Math.sin(a) * .10, .105 + (i % 3) * .006, 0, .42, a, 1.35, .8, .16), 7]; }),
   [ball(.09, 16, 8), '#a86420', at(0, 0, .135, 0, 0, 0, 1, 1, .2), 7],
@@ -443,23 +468,36 @@ const pole = () => merge([[cyl(.022, .030, .46, 10), '#a89278', at(0, 0, .23), 1
 
 // L6–L10: saklanılacak içi boş kütük, kurtarılan civciv ve avdaki kuş
 const flames = () => merge([[new THREE.ConeGeometry(.07, .24, 9), '#ff9a2a', at(0, 0, .16, Math.PI / 2), 9], [new THREE.ConeGeometry(.045, .17, 8), '#ffd75a', at(.05, .03, .12, Math.PI / 2), 9], [new THREE.ConeGeometry(.04, .15, 8), '#ff5a1f', at(-.06, -.02, .11, Math.PI / 2), 9], [new THREE.ConeGeometry(.03, .12, 8), '#ffe9a0', at(-.01, .07, .1, Math.PI / 2), 9]]);
-// büyük yaprak: dilimli kenarlı, kubbe gibi kalkık, ortasında damar; altı boş
+// büyük yaprak: dökülmüş dilimli yaprak; sapı ve ucu toprakta, ortası kemerli, altı boş
 const shelterLeaf = () => {
-  const N = 48, P = [], I = [], col = '#5f8a2c';
-  const rim = (a) => { const t = a / N * Math.PI * 2, k = 1 + .13 * Math.cos(t * 9) - (Math.abs(t - Math.PI) < .35 ? -.25 : 0); return [Math.cos(t) * .27 * k, Math.sin(t) * .17 * k]; };
-  const ring = (f, z) => { for (let a = 0; a <= N; a++) { const [x, y] = rim(a % N); P.push(x * f, y * f, z + .012 * Math.cos(a / N * Math.PI * 2 * 9) * f * f); } };
-  [[.04, .175], [.45, .165], [.75, .135], [1, .075]].forEach(([f, z]) => ring(f, z));
-  for (let j = 0; j < 3; j++) for (let a = 0; a < N; a++) { const p = j * (N + 1) + a, q = p + N + 1; I.push(p, q, p + 1, p + 1, q, q + 1); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(P.length / 3 * 2), 2)); g.setIndex(I); g.computeVertexNormals();
-  const vein = (a, b, r) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); return [new THREE.CylinderGeometry(r, r, d.length(), 6), '#c9d98a', new THREE.Matrix4().compose(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), q, new THREE.Vector3(1, 1, 1)), 0]; };
-  return merge([[g, col, at(0, 0, 0), 7], vein([-.25, 0, .095], [0, 0, .185], .006), vein([0, 0, .185], [.24, 0, .095], .004), ...[-1, 1].flatMap((k) => [-.12, -.01, .1].map((x) => vein([x, 0, .18], [x + .07, k * .12, .128], .003))), vein([-.25, 0, .095], [-.4, .03, .012], .008)]);
+  const N = 72, J = 6, P = [], I = [], C = [];
+  const mid = new THREE.Color('#7d7a22'), edge = new THREE.Color('#a85f1c'), tip = new THREE.Color('#6d3c17'), c = new THREE.Color();
+  const height = (x, y) => .185 * Math.max(0, 1 - Math.pow(Math.abs(x) / .33, 2.4)) - .34 * y * y * 3.2 - .02 * Math.max(0, x);
+  for (let j = 0; j <= J; j++) for (let a = 0; a <= N; a++) {
+    const t = a % N / N * Math.PI * 2, f = .03 + .97 * j / J, lobe = 1 + .2 * Math.pow(Math.abs(Math.sin(t * 4.5)), .6) - .14;
+    const x = Math.cos(t) * .31 * lobe * f, y = Math.sin(t) * .2 * lobe * f * (1 - .25 * Math.max(0, Math.cos(t)));
+    P.push(x, y, Math.max(.006, height(x, y) + .007 * Math.sin(x * 60) * f * f));
+    c.copy(mid).lerp(edge, THREE.MathUtils.smoothstep(f, .45, .95)).lerp(tip, Math.max(0, Math.sin(x * 31) * Math.sin(y * 37)) * f * .7); C.push(c.r, c.g, c.b);
+  }
+  for (let j = 0; j < J; j++) for (let a = 0; a < N; a++) { const p = j * (N + 1) + a, q = p + N + 1; I.push(p, q, p + 1, p + 1, q, q + 1); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(C, 3)); g.setIndex(I); g.computeVertexNormals();
+  const vein = (a, b, r) => { const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); return [new THREE.CylinderGeometry(r * .5, r, d.length(), 6), '#c2a85a', new THREE.Matrix4().compose(new THREE.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), q, new THREE.Vector3(1, 1, 1)), 10]; };
+  const on = (x, y) => [x, y, height(x, y) + .008];
+  const spine = [-.3, -.18, -.06, .06, .18, .3];
+  return merge([[g, '#8a7a22', null, 7], ...spine.slice(1).map((x, i) => vein(on(spine[i], 0), on(x, 0), .007 - i * .001)), ...[-1, 1].flatMap((k) => [-.15, -.03, .09].flatMap((x) => [vein(on(x, 0), on(x + .05, k * .065), .0035), vein(on(x + .05, k * .065), on(x + .09, k * .12), .0022)])), vein(on(-.3, 0), [-.42, .035, .008], .01)]);
 };
-const flatStone = () => merge([[new THREE.CylinderGeometry(.22, .25, .07, 11).rotateX(Math.PI / 2), '#9a978e', at(0, 0, .035), 6], [crumple(.07, 1.2, 1, .6, .08, 5), '#8d8a82', at(.24, .08, .02), 6]]);
+const flatStone = () => merge([[boulder(.24, 1.1, .95, .26, 11), '#746b5c', at(0, 0, .03), 10], [boulder(.07, 1.2, 1, .6, 5), '#746b5c', at(.27, .09, .02), 10]]);
 const hollowlog = () => merge([[cyl(.17, .17, .52, 20, true), '#8a6844', at(0, 0, .15, 0, Math.PI / 2, 0), 1], [cyl(.135, .135, .52, 20, true), '#2c1d10', at(0, 0, .15, 0, Math.PI / 2, 0), 0], [ring(.152, .02, 20), '#b98d55', at(-.26, 0, .15, 0, Math.PI / 2, 0), 2], [ring(.152, .02, 20), '#b98d55', at(.26, 0, .15, 0, Math.PI / 2, 0), 2]]);
 const chick = () => merge([[ball(.07, 18, 14), '#f4d03f', at(0, 0, .085, 0, 0, 0, 1.15, 1, .95), 0], [ball(.047, 16, 12), '#f7dc6f', at(.055, 0, .165), 0], [new THREE.ConeGeometry(.018, .045, 10), '#e67e22', at(.112, 0, .16, 0, 0, -Math.PI / 2), 0], ...[-1, 1].flatMap((k) => [[ball(.0085, 8, 6), '#101010', at(.093, k * .022, .182), 0], [ball(.035, 12, 8), '#e9c333', at(-.01, k * .068, .09, 0, 0, 0, 1.3, .4, .8), 0], [cyl(.006, .006, .045, 6), '#c8651b', at(.005, k * .025, .022), 0], [box(.035, .022, .006), '#c8651b', at(.018, k * .025, .004), 0]])]);
+// yaralı civciv: sağ bacağında beyaz sargı, üstünde kırmızı işaret
+const chickHurt = () => merge([[chick(), null, null], [cyl(.016, .016, .028, 10), '#f7f3ea', at(.007, -.027, .032), 5], [cyl(.0168, .0168, .007, 10), '#c0392b', at(.007, -.027, .032), 0]]);
+// anne tavuk: civcivden büyük, kızıl kahve, ibikli
+const hen = () => merge([[ball(.07, 18, 14), '#a4632c', at(0, 0, .095, 0, 0, 0, 1.3, 1.05, 1), 0], [ball(.045, 16, 12), '#b8773a', at(.07, 0, .19), 0], [ball(.022, 10, 8), '#c0392b', at(.068, 0, .24, 0, 0, 0, 1.4, .5, .9), 0], [new THREE.ConeGeometry(.016, .04, 10), '#e6a21f', at(.122, 0, .187, 0, 0, -Math.PI / 2), 0], [ball(.05, 12, 8), '#7c4620', at(-.09, 0, .15, 0, -.7, 0, 1.4, .45, 1), 0], ...[-1, 1].flatMap((k) => [[ball(.008, 8, 6), '#101010', at(.105, k * .025, .205), 0], [ball(.045, 12, 8), '#8a5026', at(-.01, k * .072, .1, 0, 0, 0, 1.4, .4, .8), 0], [cyl(.007, .007, .05, 6), '#d99a2b', at(.005, k * .028, .025), 0], [box(.04, .026, .006), '#d99a2b', at(.018, k * .028, .004), 0]])]);
+// saklanan sincap (yanlışta atmacanın gördüğü)
+const squirrel = () => merge([[ball(.06, 16, 12), '#8a4a22', at(0, 0, .065, 0, 0, 0, 1.5, .85, 1), 10], [ball(.038, 16, 12), '#96542a', at(.085, 0, .12), 10], [ball(.03, 10, 8), '#e9d3b0', at(.03, 0, .045, 0, 0, 0, 1.6, .9, .8), 10], ...[-1, 1].flatMap((k) => [[ball(.007, 8, 6), '#101010', at(.112, k * .022, .132), 0], [new THREE.ConeGeometry(.012, .036, 8).rotateX(Math.PI / 2), '#7a3f1c', at(.072, k * .022, .165), 10]]), ...[0, 1, 2, 3, 4].map((i) => [ball(.03 + [0, .012, .016, .014, .006][i], 12, 10), '#a55c2a', at(-.09 - [0, .03, .04, .025, -.005][i], 0, .06 + i * .045), 10])]);
 const hawk = () => merge([[ball(.09, 18, 12), '#4a2f1c', at(0, 0, 0, 0, 0, 0, 1.9, .8, .75), 0], [ball(.052, 14, 10), '#5c3b22', at(.18, 0, .025), 0], [new THREE.ConeGeometry(.022, .06, 10), '#e0a526', at(.245, 0, .01, 0, 0, -Math.PI / 2), 0], ...[-1, 1].flatMap((k) => [[ball(.011, 8, 6), '#ffd21e', at(.215, k * .033, .045), 0], [box(.16, .30, .014), '#3b2414', at(0, k * .21, .02, k * .16, 0, -k * .12), 0], [box(.11, .22, .012), '#6b4526', at(-.04, k * .45, .06, k * .22, 0, -k * .32), 0], ...[0, 1, 2].map((i) => [box(.035, .10, .008), '#2a190d', at(-.035 - i * .035, k * (.57 - i * .012), .085, k * .24, 0, -k * (.5 + i * .18)), 0])]), [box(.17, .13, .012), '#5c3b22', at(-.22, 0, 0), 0]]);
 export const BUILD = { binoculars, compass, torch, rod, litterPiece, litterRest, fire: stonesAndLogs, fireOut, stumps, sapling, soil, tap, bag, bucket, youngTree, bin,
-  matchbox, snack, rope, flask, paper_map, tent, mushroom, rocks, bigLeaf, leafPile, saplings, stoneFloor, flowers, pond, jar, newspaper, hand, hollowlog, chick, hawk, flames, shelterLeaf, flatStone, plasticBottle, pot, paperbin: binOf('#3f6fa8'), plasticbin: binOf('#c9a032'), glassbin: binOf('#3f8f55'), radio, lamp, lampOff, balloons, book, wrench, can, metalbin: binOf('#9aa4ac'), litterBottle, litterCan, litterPaper, litterBag, pole, birdbox, knot, nest, note, ...people };
+  matchbox, snack, rope, flask, paper_map, tent, mushroom, rocks, bigLeaf, leafPile, saplings, stoneFloor, flowers, pond, jar, newspaper, hand, hollowlog, chick, chickHurt, hen, squirrel, hawk, flames, shelterLeaf, flatStone, feather, plasticBottle, pot, paperbin: binOf('#3f6fa8'), plasticbin: binOf('#c9a032'), glassbin: binOf('#3f8f55'), radio, lamp, lampOff, balloons, book, wrench, can, metalbin: binOf('#9aa4ac'), litterBottle, litterCan, litterPaper, litterBag, pole, birdbox, knot, nest, note, ...people };
 
 /** Levhanın ya da posterin yüzü: tahta/kâğıt üstüne yazı. */
 function boardTexture(lines, paper) {

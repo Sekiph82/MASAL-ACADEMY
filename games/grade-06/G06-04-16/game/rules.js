@@ -4,8 +4,8 @@
 (() => {
   const GAME = 'G06-04-16';
   const L = (n) => `${GAME}-L${String(n).padStart(2, '0')}`;
-  const CAMP = ['binoculars', 'compass', 'torch', 'rod'];
-  const PROBLEMS = ['litter', 'fire', 'stumps', 'tap'];
+  const CAMP = ['binoculars', 'compass', 'torch', 'rod', 'rope', 'flask'];
+  const PROBLEMS = ['litter', 'fire', 'stumps', 'tap', 'noise', 'balloons'];
   const BINS = ['paper', 'plastic', 'glass', 'metal'];
   const TOOLS = ['bag', 'bucket', 'sapling', 'torch'];
   // cümle parçaları küçük harfle; baştaki `answer` sayısı kadarı cümlenin kendisi, gerisi gerçek hatalardan yanlış parçalar
@@ -55,10 +55,11 @@
   const NEWS = ['river', 'fire', 'stumps', 'litter', 'tap'];
   const CAMPS = ['leaves', 'water', 'saplings', 'stones'];
   const PATHS = ['quiet', 'path', 'nest', 'feed'];
-  const FACTS = ['river', 'oak', 'litter', 'tap', 'stumps'];
+  const FACTS = ['river', 'oak', 'litter', 'tap', 'stumps', 'noise', 'balloons'];
   // iz sürme: aynı üç yer her adımda seçilebilir kalır; sırayı ipucu söyler
-  const PLACES = ['at_oak', 'at_river', 'at_tent'];
-  const trail = (order) => order.map((x) => Object.assign(p(PLACES, `at_${x}`, 'E_TRAIL', null, 'ui.look'), { keep: true }));
+  // her ağaçta iki şey var: ağzındaki (kovuk, kuş evi, yuva: at_) ve daldaki tüy (br_)
+  const PLACES = ['at_oak', 'at_river', 'at_tent', 'br_oak', 'br_river', 'br_tent'];
+  const trail = (order) => order.map((x) => Object.assign(p(PLACES, x, 'E_TRAIL', null, 'ui.look'), { keep: true }));
   // haber götürme: notu al, doğru kampçıya bırak, haberciyi kendi cümlenle aktar
   const message = (note, camp, words) => [p(['note_river', 'note_oak'], `note_${note}`, 'E_NOTE', null, 'ui.takeNote'), p(['camp_tent', 'camp_oak'], `camp_${camp}`, 'E_CAMP', null, 'ui.dropNote'), say(words, [0, 1, 2], 'E_MODAL')];
   const two = (a, b) => times(2, any(KIT6, [a, b], 'E_THING'));
@@ -90,7 +91,7 @@
   const rescue = (spot, words, answer) => [p(['h_under', 'h_behind', 'h_in', 'h_on'], spot, 'E_RESCUE', null, 'ui.chick'), say(words, answer)];
   const escape = (spot, item, words, answer) => [p(HIDE, spot, 'E_ESCAPE', null, 'ui.hide'), p(['torch', 'rope', 'rod', 'flask'], item, 'E_NEED', null, 'ui.take'), say(words, answer)];
   const TASKS = {
-    2: { who: 'squirrel', mode: 'day', drill: true, variants: { a: trail(['river', 'tent', 'oak']), b: trail(['tent', 'oak', 'river']), c: trail(['oak', 'river', 'tent']) } },
+    2: { who: 'squirrel', mode: 'day', variants: { a: trail(['at_river', 'br_tent', 'at_oak']), b: trail(['at_tent', 'br_oak', 'at_river']), c: trail(['br_oak', 'at_river', 'br_tent']), d: trail(['br_river', 'at_oak', 'at_tent']) } },
     5: { who: 'squirrel', mode: 'day', drill: true, variants: {
       a: message('river', 'tent', ['you mustn’t', 'light', 'a fire here', 'you must', 'lights', 'feed']),
       b: message('oak', 'oak', ['you must', 'take', 'your litter home', 'you mustn’t', 'taking', 'drop']),
@@ -210,17 +211,19 @@
   }
 
   /** Bir turdaki ayrı seçim sayısı. */
-  const choices = (S) => (level(S).task ? steps(S).length : S.li === 3 ? (variant(S) === 'litter' ? 6 : 2) : 1);
+  const real = (s) => !!s.words || s.opts.length > 1; // tek seçenekli adım (yapılacağı yer) seçim sayılmaz
+  const choices = (S) => (level(S).task ? steps(S).filter(real).length : S.li === 3 ? (variant(S) === 'litter' ? 6 : 2) : 1);
   /**
-   * Geçmek için gereken yardımsız doğru seçim: tek seçimli görevde art arda iki ayrı ipucu,
-   * çok seçimli görevde en az üç ayrı seçim.
+   * Geçmek için gereken: tek seçimli görevde art arda üç ayrı ipucu, öteki görevlerde art arda en az üç seçim;
+   * zincir görevinde (iz, not doğrulama) hatasız bir tur.
    */
-  const need = (S) => (choices(S) === 1 ? 2 : 3);
+  const chain = (S) => level(S).n === 2 || level(S).n === 17; // zincir görevi: yanlışta baştan, yeni ipucuyla
+  const need = (S) => (chain(S) ? ((S.wrongs[S.li] || 0) >= (level(S).n === 2 ? 3 : 2) ? 2 : 1) : choices(S) === 1 ? 3 + Math.min(3, Math.floor((S.wrongs[S.li] || 0) / 3)) : 3 + ((S.wrongs[S.li] || 0) >= 4 ? 1 : 0));
   const litterNow = (S) => layout(S).sort[Math.min(S.sorted, LITTER.length - 1)];
 
   function attempt(S, stepId, correct, errorCode, response) {
-    if (correct && S.hint === 0) S.clean += 1;
-    else if (!correct && choices(S) < 3) S.clean = 0;
+    if (correct && S.hint === 0 && !chain(S) && (!level(S).task || real(step(S)))) S.clean += 1;
+    else if (!correct) S.clean = 0;
     if (!correct) { S.errors[errorCode] = (S.errors[errorCode] || 0) + 1; S.wrongs[S.li] = (S.wrongs[S.li] || 0) + 1; S.missed[S.li] = true; }
     S.tried[S.li] = S.tried[S.li] ?? { correct, independent: correct && S.hint === 0 };
     if (!correct) { S.tried[S.li].correct = false; S.tried[S.li].independent = false; }
@@ -251,7 +254,7 @@
 
   const RULES = {
     LEVELS, ERROR_TO_LEVEL, CAMP, PROBLEMS, BINS, TOOLS, FIX, TASKS, step, steps, whoOf, sentence,
-    level, variant, layout, candidates, target, taskId, choices, need, LITTER, BIN_OF, litterNow, sentenceText, diagnose, drills, SITE_DECOYS,
+    level, variant, layout, candidates, target, taskId, choices, need, chain, LITTER, BIN_OF, litterNow, sentenceText, diagnose, drills, SITE_DECOYS,
     /** Kayıttan dönüş: sağlam kısım korunur, bozuk kısım o bölümün başından kurulur; hiç sağlam şey yoksa null. */
     restoreState(snap, fresh) {
       if (!snap || typeof snap !== 'object' || !Array.isArray(snap.order) || !Number.isInteger(snap.li) || snap.li < 0 || snap.li >= LEVELS.length) return null;
@@ -261,12 +264,12 @@
       const order = LEVELS.map((_, i) => (good(snap.order[i], i) ? snap.order[i].slice() : fresh.order[i]));
       const num = (x) => Number.isInteger(x) && x >= 0;
       const STAGES = ['intro', 'find', 'tool', 'do', 'bin', 'tell', 'right', 'wrong', 'done'];
-      const whole = (snap.ver === 4 || ((snap.ver === 2 || snap.ver === 3) && snap.li < 5)) && good(snap.order[snap.li], snap.li) && STAGES.includes(snap.stage) && num(snap.vi) && num(snap.step) && num(snap.clean) && num(snap.sorted) && num(snap.round) && num(snap.hint)
+      const whole = (snap.ver === 5 || ((snap.ver === 2 || snap.ver === 3 || snap.ver === 4) && (snap.li === 3 || snap.li === 4)) || (snap.ver === 4 && snap.li >= 5 && snap.li !== 16)) && good(snap.order[snap.li], snap.li) && STAGES.includes(snap.stage) && num(snap.vi) && num(snap.step) && num(snap.clean) && num(snap.sorted) && num(snap.round) && num(snap.hint)
         && list(snap.done_work) && list(snap.said) && list(snap.events) && list(snap.solved) && ((snap.stage !== 'right' && snap.stage !== 'wrong') || typeof snap.last?.key === 'string');
       const keep = { order, shuffleSeed: num(snap.shuffleSeed) ? snap.shuffleSeed : fresh.shuffleSeed, tried: obj(snap.tried), missed: obj(snap.missed), wrongs: obj(snap.wrongs), errors: obj(snap.errors),
         solved: list(snap.solved) ? snap.solved.filter((x) => typeof x === 'string') : [], done: snap.done === true && snap.stage === 'done', reading: snap.reading === true };
       if (whole) {
-        const S = { ...fresh, ...snap, ...keep, ver: 4, events: [] };
+        const S = { ...fresh, ...snap, ...keep, ver: 5, events: [] };
         try {
           // eski kayıtta haber görevinin yarısı başka ipucuna geçmiş olabilir: görev notundan yeniden kurulur
           if (errand(S) && !['intro', 'done'].includes(S.stage)) {
@@ -283,7 +286,7 @@
       const S = {
         order: LEVELS.map((l) => shuffle(t, l.variants)), shuffleSeed: Math.floor(t.rand() * 1e9),
         li: 0, vi: 0, step: 0, stage: 'intro', hint: 0, done_work: [], said: [], last: null, round: 0,
-        clean: 0, sorted: 0, back: null, asked: 0, drill: 0, more: null, alt: false, ver: 4, reading: false, tried: {}, missed: {}, wrongs: {}, glow: false, errors: {}, solved: [], events: [], done: false,
+        clean: 0, sorted: 0, back: null, asked: 0, drill: 0, more: null, alt: false, ver: 5, reading: false, tried: {}, missed: {}, wrongs: {}, glow: false, errors: {}, solved: [], events: [], done: false,
       };
       startLevel(S, 0);
       return S;
@@ -339,7 +342,7 @@
           if (!errand(S) && S.drill > 1) { S.drill -= 1; S.more = 'step'; S.stage = 'right'; S.last = { ok: true, key: 'fb.ok.again', vars, code: null }; return; }
           if (!errand(S) || last) S.drill = 0;
           if (S.step + 1 < steps(S).length) { S.step += 1; S.said = []; S.hint = 0; S.asked = 0; S.stage = stageFor(S); }
-          else { S.stage = 'right'; S.last = { ok: true, key, vars, code: null }; }
+          else { S.stage = 'right'; S.last = { ok: true, key, vars, code: null }; if (chain(S)) S.clean += 1; }
         };
         const fail = (key, vars) => { S.back = S.stage; S.stage = 'wrong'; S.last = { ok: false, key, vars, code }; if (drills(S)) S.drill = 2; };
         if (id === 'say') {
@@ -389,7 +392,8 @@
         else { judge(S, ok, 'sentence', 'E_SENTENCE', text, ok ? `fb.ok.say.${S.alt ? 'alt' : v}` : `fb.miss.${d.kind}`, { text, bad: d?.bad, good: d?.good }); if (!ok) S.drill = 2; }
       } else if (id === 'again') {
         // iz sürme ve not görevinde yalnız kaçırılan adım, yeni bir ipucuyla yinelenir
-        if (errand(S) && S.back === 'find') {
+        if (chain(S)) { const keep = S.clean; S.vi += 1; setup(S, false); S.clean = keep; }
+        else if (errand(S) && S.back === 'find') {
           newErrand(S, 1);
           emit(S, 'hint_used', { levelId: level(S).id, taskId: taskId(S), hintLevel: 1 });
         } else if (drills(S) && !errand(S) && S.back) {
@@ -405,7 +409,7 @@
         if (S.more === 'task') { S.more = null; newErrand(S, 0); return; }
         if (S.more === 'step') { S.more = null; S.vi += 1; S.said = []; S.done_work = S.done_work.slice(0, S.step); S.hint = 0; S.asked = 0; S.last = null; S.round += 1; S.stage = stageFor(S); return; }
         if (S.more === 'alt') { S.more = null; S.alt = true; S.said = []; S.hint = 0; S.asked = 0; S.last = null; S.stage = 'tell'; return; }
-        if (!drills(S) && S.clean < need(S)) { S.vi += 1; const keep = S.clean; setup(S, false); S.clean = choices(S) < 3 ? keep : 0; return; } // yeterince yardımsız doğru yok: yeni ipucu
+        if (!drills(S) && S.clean < need(S)) { S.vi += 1; const keep = S.clean; setup(S, false); S.clean = choices(S) < 3 || chain(S) ? keep : 0; return; } // yeterince yardımsız doğru yok: yeni ipucu
         const lv = level(S), r = S.tried[S.li] || { correct: true, independent: false };
         S.solved.push(lv.id);
         emit(S, 'level_completed', { levelId: lv.id, phase: lv.phase, tasksTotal: 1, tasksCorrect: r.correct ? 1 : 0, tasksIndependentCorrect: r.independent ? 1 : 0 });

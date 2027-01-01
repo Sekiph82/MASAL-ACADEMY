@@ -22,7 +22,11 @@ export function problem(E, fx, name, [x, y], scale = 1, dirty = true) {
     E.water.puddle(x + .36 * s, y, .42 * s);
     const spout = x + .215 * 2.2 * s, high = .515 * 2.2 * s, low = groundZ(spout, y) + .03;
     fx.push({ id: 'drip', e: E.fx.add('stream', [spout, y, low], groundZ(x, y) + high - low) }, { id: 'drip', e: E.fx.add('splash', [spout, y, low]) });
-  } else if (name === 'river' && dirty) {
+  } else if (name === 'noise') {
+    E.kit.add('p-noise', 'radio', g(x, y), 2.2, { scale: 2.6 * s });
+    fx.push({ id: 'noise', e: E.fx.add('noise', g(x, y, .9)) });
+  } else if (name === 'balloons') E.kit.add('p-balloons', 'balloons', g(x, y), 0, { scale: 1.8 * s, gloss: 1.4 });
+  else if (name === 'river' && dirty) {
     // derede yüzen çöpler
     [[-.7, .05], [.05, -.18], [.75, .12]].forEach(([dx], i) => E.kit.add(`p-river-${i}`, 'litterRest', [x + dx, riverY(x + dx), groundZ(x + dx, riverY(x + dx)) + .03], i * 2.1, { scale: 1.5 * s, blob: false }));
     E.water.setDirty(1);
@@ -39,10 +43,12 @@ export function courseProps(E, big = 1) {
 }
 /** Yer görevleri: gidilecek ağacın ağzı. */
 const PLACE_SPOT = { at_oak: 'oak', at_river: 'river', at_tent: 'tent' };
+const feather = (E, id) => { const key = id.slice(3), at = treeSpot(key, false), m = mouth(key); E.kit.add(id, 'feather', at, Math.atan2(m.dir[1], m.dir[0]) + 1.1, { scale: 1.2, gloss: .5, blob: false }); return { id, item: id, at: [at[0], at[1], at[2] + .02], reach: .5 }; };
 const spotCand = (id, key, item) => ({ id, item, at: treeSpot(key, true), reach: .5 });
 function placeSpots(E, ids) {
   return ids.map((id) => {
     if (PLACE_SPOT[id]) return spotCand(id, PLACE_SPOT[id], `feature-${PLACE_SPOT[id]}`);
+    if (id.startsWith('br_')) return feather(E, id);
     // haberci notu: kuş evinde ya da kovukta
     if (id.startsWith('note_')) {
       const key = id.slice(5), at = treeSpot(key, true), m = mouth(key);
@@ -203,7 +209,7 @@ const HIDEOUT = {
 function huntSpots(E, ids, n, fx) {
   const arc = rotate([[17, 1.4], [-4, 1.6], [-24, 1.4], [-46, 1.25]], n);
   // kurtarılacak civciv ortada, açıkta durur
-  if (ids.includes('h_on')) E.kit.add('chick', 'chick', g(...CHICK_HOME), Math.PI + .5, { scale: 1.15 });
+  if (ids.includes('h_on')) E.kit.add('chick', 'chickHurt', g(...CHICK_HOME), Math.PI + .5, { scale: 1.15 });
   return ids.map((id, i) => {
     const [a, d] = arc[i], r = a * Math.PI / 180, x = HUNT_START.at[0] + d * Math.cos(r), y = HUNT_START.at[1] + d * Math.sin(r), h = heading([x, y], HUNT_START.at);
     if (HIDEOUT[id]) HIDEOUT[id](E, id, x, y, h, fx);
@@ -214,7 +220,7 @@ function huntSpots(E, ids, n, fx) {
 
 export function buildStep(E, { n, who, opts, variantIndex, steps, layout, fx }) {
   if (who === 'squirrel') {
-    const course = /^(at_|note_|camp_)/.test(opts[0]);
+    const course = /^(at_|br_|note_|camp_)/.test(opts[0]);
     if (n >= 6 && n <= 10) return { cands: huntSpots(E, opts, variantIndex, fx), start: { at: g(...HUNT_START.at, .04), look: heading(HUNT_START.at, HUNT_START.look), pitch: -.22 } };
     const cands = course ? placeSpots(E, opts) : n === 7 ? prepSpots(E) : SIGN_TEXT[opts[0]] ? squirrelSigns(E, opts, variantIndex) : squirrelItems(E, n, opts, variantIndex);
     const limb = !(n === 7 || SIGN_TEXT[opts[0]]);

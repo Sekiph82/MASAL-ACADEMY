@@ -200,3 +200,36 @@ html[data-map] #tools { visibility: hidden; }
 #hunt > div { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); background: var(--glass); border: 2px solid var(--amber); border-radius: 999px; padding: 6px 16px; display: flex; gap: 10px; align-items: center; font-size: 15px; white-space: nowrap; }
 #hunt b { display: block; width: 130px; height: 10px; border-radius: 9px; background: rgb(255 255 255 / .18); overflow: hidden; }
 #hunt i { display: block; height: 100%; width: 0; background: #ff6a3d; }
+
+/* cümle adımı: tek sakin kart. 1) ne yapılacak 2) ipucu 3) çocuğun cümlesi, büyük 4) sözcükler; hiçbir şey birbirine değmez */
+#panel.tell { bottom: 12px; width: min(900px, 96vw); background: var(--glass); border: 2px solid var(--edge); border-radius: 22px; padding: 14px 22px 16px; }
+#panel.tell > p, #panel.tell > p.camper { background: none; color: inherit; margin: 0 0 8px; padding: 0; }
+#panel.tell > p.camper { color: #ffe1ae; }
+#panel.tell > p.task { font-size: 22px; font-weight: 800; }
+#panel.tell > p.said-clue { font-size: 19px; line-height: 1.35; opacity: .85; }
+#panel.tell .line { background: rgb(0 0 0 / .28); min-height: 56px; margin: 10px 0 0; padding: 10px 14px; font-size: 30px; font-weight: 700; }
+#panel.tell .row { margin-top: 12px; gap: 14px; }
+#panel.tell button, #panel.tell button.word { min-height: 52px; min-width: 72px; padding: 8px 18px; font-size: 21px; }
+#panel.tell > p.how { margin: 10px 0 0; }
+@media (max-height: 640px) {
+  #panel.tell { padding: 10px 18px 12px; bottom: 8px; width: min(1040px, 97vw); }
+  #panel.tell > p.task { font-size: 20px; margin-bottom: 4px; }
+  #panel.tell > p.said-clue, #panel.tell > p.camper { font-size: 17px; margin-bottom: 4px; }
+  #panel.tell .line { min-height: 46px; margin-top: 4px; padding: 6px 12px; font-size: 26px; }
+  #panel.tell .row { margin-top: 10px; gap: 12px; }
+  #panel.tell button, #panel.tell button.word { min-height: 48px; padding: 6px 16px; font-size: 20px; }
+}
+
+/* L11–L20: elle, kanatla, pençeyle yapılan iş */
+#gesture { position: fixed; inset: 0; z-index: 12; display: flex; align-items: center; justify-content: flex-end; padding-right: 5vw; }
+#gesture[hidden] { display: none; }
+#gesture .box { background: var(--glass); border: 2px solid var(--amber); border-radius: 24px; padding: 14px 18px; display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(330px, 46vw); text-align: center; }
+#gesture p { font-size: 20px; font-weight: 800; }
+#gesture .pad { position: relative; width: min(260px, 44vh); height: min(260px, 44vh); border-radius: 50%; touch-action: none; display: grid; place-items: center; cursor: pointer; }
+#gesture .ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(var(--amber) var(--done, 0deg), rgb(255 255 255 / .16) 0); -webkit-mask: radial-gradient(farthest-side, transparent 72%, #000 73%); mask: radial-gradient(farthest-side, transparent 72%, #000 73%); }
+#gesture .ico { font-size: 54px; font-weight: 800; pointer-events: none; }
+#gesture[data-kind="turn"] .ico::after { content: '↻'; }
+#gesture[data-kind="hold"] .ico::after { content: '●'; }
+#gesture[data-kind="tap"] .ico::after { content: '▼'; }
+#gesture[data-kind="pull"] .ico::after { content: '⇓'; }
+#gesture[data-kind="flap"] .ico::after { content: '◀ ▶'; }
