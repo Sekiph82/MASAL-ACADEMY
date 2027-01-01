@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-05-08" data-ga-flow="off">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Harita Kaptanı</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="world" data-ga-world data-ga-art-stage><canvas id="gl" aria-hidden="true"></canvas></main>
+<div id="flash" hidden><p id="flashtext"></p></div>
+<div id="aim" hidden aria-hidden="true"><i></i></div>
+<header id="hud" data-ga-hud>
+  <div id="compass" hidden aria-hidden="true"><b class="n">K</b><b class="e">D</b><b class="s">G</b><b class="w">B</b><i></i></div>
+  <p id="alt" hidden><b id="altn">0</b><span>m</span></p>
+  <button id="mute" type="button" class="round"></button>
+</header>
+<p id="cue" role="status" aria-live="polite" hidden></p>
+<p id="packtag" hidden aria-hidden="true"></p>
+<section id="card" hidden></section>
+<div id="spin" hidden>
+  <button type="button" data-ga-action="don-sol" data-i18n-label="ui.west">◀</button>
+  <button type="button" data-ga-action="don-yukari" data-i18n-label="ui.north">▲</button>
+  <button type="button" data-ga-action="don-asagi" data-i18n-label="ui.south">▼</button>
+  <button type="button" data-ga-action="don-sag" data-i18n-label="ui.east">▶</button>
+</div>
+<div id="pad" hidden>
+  <button type="button" data-ga-action="sol" data-i18n-label="ui.left">◀</button>
+  <button type="button" data-ga-action="sag" data-i18n-label="ui.right">▶</button>
+</div>
+<div id="acts" hidden>
+  <button type="button" data-ga-action="kaldir"><b>▲</b><span data-i18n="ui.flare"></span></button>
+  <button type="button" data-ga-action="dal"><b>▼</b><span data-i18n="ui.dive"></span></button>
+</div>
+<button id="open" type="button" data-ga-action="ac" data-i18n="ui.open" hidden></button>
+<section id="panel" hidden></section>
+<p id="say" role="status" aria-live="polite" data-ga-feedback></p>
+<div id="loading">
+  <img class="shot" src="assets/era/dunya.jpg" alt="">
+  <img class="logo" src="assets/era/logo-era.webp" alt="ERA Academy">
+  <h1>Harita Kaptanı</h1>
+  <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-i18n-label="ui.loading"><div id="loadbar"></div></div>
+  <button id="lmute" type="button" class="round"></button>
+</div>
+<p id="rotate" data-i18n="ui.rotate"></p>
+<script src="ga-kernel.js"></script><script src="masal-bridge.js"></script>
+<script src="harita-veri.js"></script><script src="geo.js"></script><script src="ucus.js"></script><script src="rules.js"></script><script src="i18n.js"></script><script src="ses.js"></script>
+<script type="importmap">{"imports":{"three":"./assets/three/three.module.js"}}</script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
