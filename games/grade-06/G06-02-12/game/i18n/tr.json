@@ -537,7 +537,7 @@
  "clue.new": "Yeni ipucu",
  "clue.old": "{n}. ipucu",
  "verdict.accuse": "Kararı açıkla ({n}/3)",
- "say.verdict.pins": "Söylediği yerde değildi. Fenerde olduğunu hangi üç kart gösteriyor?",
+ "say.verdict.pins": "Sözü ışığa uymadı. Bu tek başına yetmez: fenerde olduğunu hangi üç kart birlikte gösteriyor?",
  "fb.pin.count": "{n}/3 ipucu iğnelendi.",
  "say.catMirror": "Kömür köşedeki yedek aynayı patisiyle itti! Meraklı kedi. Asıl yolu sen onardın.",
  "ui.continue": "Devam",
@@ -570,6 +570,7 @@
  "spot.saatci": "Köprü",
  "spot.balikci": "İskele",
  "board.cleared": "✔ Sözü ışığa uydu",
+ "board.misfit": "✘ Sözü ışığa uymadı",
  "see.ray.saatci": "El lambası dün geceki ışığın yolunu gösteriyor. Aynadan dönen ışını çiz, sonra “Işını gönder”e bas. Duraklardan birinde biri vardı.",
  "see.ray.balikci": "El lambası dün geceki ışığın yolunu gösteriyor. Aynadan dönen ışını çiz, sonra “Işını gönder”e bas. Duraklardan birinde biri vardı.",
  "see.ray.camci": "El lambası dün geceki ışığın yolunu gösteriyor. Aynadan dönen ışını çiz, sonra “Işını gönder”e bas. Duraklardan birinde biri vardı.",
@@ -599,8 +600,8 @@
  "fb.see.done.cirak": "Çırağın sözü ışığa uymuyor. Bunu dosyaya yazdık.",
  "fb.pin.start": "Üç kart seç, sonra kararı açıkla.",
  "pin.0": "Tavan arasına ışık gidiyor; Çırak “parıltıyı görmedim” dedi.",
- "pin.1": "Atölyenin çekmecesinde fener aynasının parçaları var.",
- "pin.2": "Atölyede levhanın eşi duruyor.",
+ "pin.1": "Çırağın atölyesindeki çekmecede fener aynasının parçaları var.",
+ "pin.2": "Çırağın atölyesinde levhanın eşi duruyor.",
  "pin.3": "İskeleye ışık gidiyor; Balıkçı “parıltıyı gördüm” dedi.",
  "pin.4": "Köprüye ışık gitmiyor; Saatçi “parıltıyı görmedim” dedi.",
  "pin.5": "Çırakta fenerin anahtarı var.",
@@ -648,7 +649,7 @@
  "goal.who": "Fenerdeki kişiyi seç.",
  "verdict.who": "Fenerde kim vardı? Resmine dokun.",
  "fb.who.start": "Işığa uymayan sözü hatırla.",
- "fb.who.saatci": "Saatçinin durağına ışık gitmiyordu; o da görmediğini söyledi. Sözü ışığa uyuyor: gerçekten köprüdeydi. Başka birini seç.",
- "fb.who.balikci": "Işık Balıkçının durağına gidiyordu; o da gördüğünü söyledi. Sözü ışığa uyuyor: gerçekten iskeledeydi. Başka birini seç.",
- "fb.who.camci": "Işık Camcının durağına gidiyordu; o da gördüğünü söyledi. Sözü ışığa uyuyor: gerçekten camhanedeydi. Başka birini seç."
+ "fb.who.saatci": "Saatçinin durağına ışık gitmiyordu; o da görmediğini söyledi. Sözü ışığa uyuyor: ondan şüphelenmek için bir neden yok. Işığa uymayan sözü bul.",
+ "fb.who.balikci": "Işık Balıkçının durağına gidiyordu; o da gördüğünü söyledi. Sözü ışığa uyuyor: ondan şüphelenmek için bir neden yok. Işığa uymayan sözü bul.",
+ "fb.who.camci": "Işık Camcının durağına gidiyordu; o da gördüğünü söyledi. Sözü ışığa uyuyor: ondan şüphelenmek için bir neden yok. Işığa uymayan sözü bul."
 }

@@ -53,11 +53,18 @@
     return f;
   }
   /** Bir kişinin resmi, adı ve sözü; sınandıysa sonucu. */
+  /** Sözü sınanmış ama ışığa uymamış kişi: sınandığı iz çözülmüş ve sınama ekranı kapanmıştır. */
+  function misfit(S, who) {
+    const R = window.GAME_RULES, at = R.CHECK_AT[S.order.seq.indexOf(who)];
+    return at !== undefined && !S.cleared.includes(who) && solvedOf(S).includes(at - 1) && !(S.sus?.open && S.sus.who === who);
+  }
+
   function person(S, c, parent, who) {
     const done = S.cleared.includes(who);
     const f = portrait(c, parent, who, done ? 'person out' : 'person');
     el('q', f, c.t(`stmt.${who}`));
     if (done) el('em', f, c.t('board.cleared'));
+    else if (misfit(S, who)) { f.classList.add('no'); el('em', f, c.t('board.misfit')); }
     return f;
   }
 
@@ -208,7 +215,10 @@
     if (S.vstep === 'who') {
       el('h2', cork, c.t('verdict.who'));
       const row = el('div', cork, undefined, 'suspects four pick');
-      R.SUSPECTS.forEach((who, n) => {
+      // Kartların yeri oyundan oyuna değişir; düğme kimliği kişiye bağlı kalır.
+      const turn = (S.order.lay || 0) % R.SUSPECTS.length;
+      R.SUSPECTS.map((_, k) => (k + turn) % R.SUSPECTS.length).forEach((n) => {
+        const who = R.SUSPECTS[n];
         const b = c.button(`who-${n}`, 'paper whocard', '', row);
         pic(`sus_${who}`, b); el('b', b, c.t(`sus.${who}`)); el('q', b, c.t(`stmt.${who}`));
       });
