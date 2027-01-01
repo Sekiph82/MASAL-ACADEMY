@@ -819,8 +819,10 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (J.id === 'ray') { facts(c, local); [0, 1, 2].forEach((i) => tag(t('job.ray.joint', { n: i + 1 }), local('joint', i), 0, 58, i === c.at ? 'hot' : 'soft')); }
     } else if (S.step === 'yanlis') {
       el('p', 'q bad', t('ui.askWrong'), p).dataset.gaGoal = '';
-      el('p', '', S.wrongAsk == null ? t(`why.${S.wrong}`, c) : t(`${k}.askWhy${S.wrongAsk}`), p);
-      if (PART[J.id]) particleCanvas(p, PART[J.id]);
+      const reason = S.wrongAsk == null ? t(`why.${S.wrong}`, c) : t(`${k}.askWhy${S.wrongAsk}`);
+      el('p', '', reason, p);
+      // Tanecik resmi gerekçeyle aynı yönü gösterir; sıcaklık değişmediyse resim yoktur.
+      if (PART[J.id] && !/^Sıcaklık değiş/.test(reason)) particleCanvas(p, PART[J.id], /^Soğu/.test(reason));
       button(p, 'yeniden', t('why.retryBench'), 'big');
     } else {
       // Yeni işlerin görev cümlesindeki sayılar.
