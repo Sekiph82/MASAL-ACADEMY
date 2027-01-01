@@ -142,7 +142,7 @@ export function createHero(assets, kind, { fur = true, carry = true } = {}) {
         mixer.update(dt);
         const blink = (t % 3.4) < 0.12 ? 1 : 0;
         setMorph('kirp', mode === 'happy' ? 0.85 : blink);
-        setMorph('gul', Math.max(smile, mode === 'happy' ? 1 : mode === 'sad' ? 0 : 0.25));
+        setMorph('gul', Math.max(smile, mode === 'happy' ? 1 : mode === 'sad' ? 0 : 0.6));
       } else {
         partsPose(mode, phase, u);
         const blink = (t % 3.4) < 0.12 || mode === 'happy';

@@ -79,7 +79,7 @@ for s in (-1, 1):
         chain(bm, (s * 0.195 + k * 0.038, -0.09, 0.046), (s * 0.195 + k * 0.10, -0.24 + abs(k) * 0.035, 0.035), 0.043, 0.031, 6)
     ico(bm, (s * 0.195, -0.155, 0.034), (0.10, 0.078, 0.018))
 TAIL = [(0, 0.14, 0.50), (0, 0.41, 0.29), (0, 0.68, 0.18), (0, 0.93, 0.14), (0, 1.15, 0.18)]
-for (a, ra, b, rb) in ((TAIL[0], 0.21, TAIL[1], 0.185), (TAIL[1], 0.185, TAIL[2], 0.148), (TAIL[2], 0.148, TAIL[3], 0.11), (TAIL[3], 0.11, TAIL[4], 0.055)):
+for (a, ra, b, rb) in ((TAIL[0], 0.21, TAIL[1], 0.185), (TAIL[1], 0.185, TAIL[2], 0.148), (TAIL[2], 0.148, TAIL[3], 0.11), (TAIL[3], 0.11, TAIL[4], 0.048)):
     chain(bm, a, b, ra, rb, 22)
 body = mesh_from('tarcin', bm)
 modifier(body, 'REMESH', mode='VOXEL', voxel_size=0.0125)
@@ -241,7 +241,7 @@ C = blend(C, LIGHT, smooth01((z - 1.66) * 22))
 # eller ve ayaklar koyu, kuyruk ucu krem
 C = blend(C, DARK, smooth01((0.74 - z) * 14) * smooth01((ax - 0.31) * 30))
 C = blend(C, DARK, smooth01((0.16 - z) * 14) * (y < 0.14))
-C = blend(C, CREAM, smooth01((y - 1.04 + wob * 2) * 16))
+C = blend(C, (176, 122, 80), smooth01((y - 0.80 + wob * 3) * 2.0) * 0.4)   # kuyruk ucu: açık kahveye yumuşak geçiş
 # dudak çizgisi
 mz = 1.272 + (x / 0.11) ** 2 * 0.014
 C = blend(C, (104, 52, 40), smooth01(1 - np.abs(z - mz) / 0.011) * (ax < 0.12) * (y < -0.22))
@@ -315,7 +315,10 @@ for s, side in ((-1, 'L'), (1, 'R')):
     ico(bm, (ex - 0.026, ey - 0.054, ez + 0.032), (0.025, 0.012, 0.027), 2)
     ico(bm, (ex + 0.022, ey - 0.056, ez - 0.022), (0.011, 0.008, 0.011), 1)
     parts.append(gloss_part('parilti' + side, bm, (255, 255, 255), 'head', 'eye' + side))
-    bm = bmesh.new(); chain(bm, (s * 0.09, surface_y(s * 0.09, 1.578) - 0.004, 1.578), (s * 0.20, surface_y(s * 0.20, 1.578) - 0.002, 1.573), 0.012, 0.007, 8, 1)
+    bm = bmesh.new()
+    brow = [(0.095, 1.592), (0.14, 1.606), (0.19, 1.592)]          # yukarı kavis: güler yüz
+    for (bx0, bz0), (bx1, bz1) in zip(brow, brow[1:]):
+        chain(bm, (s * bx0, surface_y(s * bx0, bz0) - 0.003, bz0), (s * bx1, surface_y(s * bx1, bz1) - 0.002, bz1), 0.0085, 0.0075, 6, 1)
     parts.append(gloss_part('kas' + side, bm, (88, 46, 26), 'head'))
     bm = bmesh.new()
     for k, (dz, lift) in enumerate(((0.032, 0.07), (0.004, 0.02), (-0.024, -0.035), (-0.046, -0.08))):
