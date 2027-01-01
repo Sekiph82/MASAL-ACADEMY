@@ -253,8 +253,8 @@
    "path": "i18n/tr.json",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 38057,
-   "sha256": "9baec4128a6713e56bbe1c05632351f09b123602f30a3aff47700afbe2aa6185"
+   "bytes": 37507,
+   "sha256": "dff1ca22d6fad2be11fff5fd8360f72275607746fb88a18aed96542d84b50021"
   },
   {
    "path": "img/bark.webp",
