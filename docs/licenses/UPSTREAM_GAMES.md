@@ -45,3 +45,5 @@ Tam metinler: [gokayfem](upstream/gokayfem-aerie-hanamori-MIT.txt) · [LinusKon]
 ## Kullanılan kitaplık (31 Aralık 2026)
 
 - three.js r187 (MIT, https://github.com/mrdoob/three.js): G06-02-18 Termal Mühendis çizimi; paket ve lisans metni `games/grade-06/G06-02-18/game/assets/three/`. Oyunun yapım rehberi ve istemi: "Prompt and build notes by wood (@woodxbt)".
+- Ağaç üretimi (bütün oyunlar): TreeGen / ProcThreeTree, https://github.com/SamG-Coder/ProcThreeTree, commit 0a246aff3b4439c457edbe6ea6d10490749690b3, MIT © 2026 SamG-Coder and contributors. Kullanım: docs/UC_BOYUTLU_KAYNAKLAR.md.
+- Hazır 3B modeller (bütün oyunlar): Polyfork, https://polyfork.dev, dizin https://github.com/lucas-martinic/polyfork-catalog commit a82a676e06353e6532f14c70efb55db9cf80475f. Yalnız GLB dosyaları, CC BY 4.0; her oyunda assets/polyfork/KAYNAK.md.

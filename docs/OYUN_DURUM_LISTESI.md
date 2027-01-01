@@ -6,8 +6,8 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 27 |
-| 🟠 Yapılıyor | 6 |
+| 🟢 Oynanıyor, geliştiriliyor | 28 |
+| 🟠 Yapılıyor | 5 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 48 |
 | ⚪ Başlanmadı | 56 |
@@ -42,7 +42,7 @@
 | Haber Merkezi | Grafikler ve istatistiksel yorumlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Takım Menajeri](https://era-academy.eraacademy.workers.dev/games/G06-01-22/game/) | Verileri özetleme ve oyuncu performansı değerlendirme | 🟢 Oynanıyor, geliştiriliyor | 10 bölüm, 42 farklı görev, MEB yok; 78/100. 9. bölümdeki önemli hata düzeltildi (3df8bd1, 31 Aralık). 20 leveli geçti: kalan levellerin planı yazılacak. |
 | Şans Laboratuvarı | Deneysel olasılık | 💡 Fikri seçildi | Örnek oyun seçildi: Mayın Tarlası. Tasarımı ve yapımı başlamadı. |
-| Matematik Adası | Bütün matematik temalarının karma uygulaması | 🟠 Yapılıyor | Yayında değil. Wildblocks (MIT) üstünde birinci dünya oynanıyor: yedi küçük oyun, köprü ve patron, 31 level (0fcf2343); ikinci inceleme 64/100 (önce 49). 4. levelin yanlış açıklamaları ve bazı eksik çizilen yöntem resimleri düzeltilecek. Yol planı: 6 dünya, 180 level. |
+| [Matematik Adası](https://era-academy.eraacademy.workers.dev/games/G06-01-24/game/) | Bütün matematik temalarının karma uygulaması | 🟢 Oynanıyor, geliştiriliyor | 1 Ocak'ta yayınlandı (57a18212): birinci dünya, 30 level, yedi küçük oyun ve patron; 76/100 (önce 64). MEB sorusu yok. Sahip kararıyla burada duruldu; kalan dünyalar bütün oyunlar yapıldıktan sonra. |
 
 ## Fen Bilimleri (24)
 
@@ -65,7 +65,7 @@
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
 | [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 22 bölüm, 135 özgün görev ve 20 MEB sorusu var; 80/100. Yeni "Donma tezgâhı" bölümü (76) 27 Aralık'ta yayınlandı. |
-| Termal Mühendis | Isının etkisi, genleşme ve büzülme | 🟠 Yapılıyor | Yayında değil. Volkan inişi: ilk 8 level oynanıyor (9ffe989e); üçüncü inceleme 73/100 (önce 61), erken eşik geçildi. 9–20. leveller yapılıyor. |
+| Termal Mühendis | Isının etkisi, genleşme ve büzülme | 🟠 Yapılıyor | Yayında değil. 20 level oynanıyor; dördüncü inceleme 65/100. Yanlış cevapta oyunun donması ve eksik açıklamalar düzeltildi (8dd48c85), yeniden puanlanıyor. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Güneş Kasabası](https://era-academy.eraacademy.workers.dev/games/G06-02-20/game/) | Güneş enerjisinin yenilikçi kullanımı | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 3 bölüm, 30 farklı iş ve 7 tekrar; 76/100. 20 kuralı doldu, kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
 | [Devre Mühendisi](https://era-academy.eraacademy.workers.dev/games/G06-02-21/game/) | Elektriksel direnç ve ayarlanabilir direnç | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 20 farklı görev (inceleyen ajanın dar sayımıyla 15) ve 3 sınav işi; 78/100. Kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
@@ -209,7 +209,7 @@
 | [Spor Hakemi](https://era-academy.eraacademy.workers.dev/games/G06-10-01/game/) | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta ilk kez yayınlandı: 20 bölüm, incelemede yaklaşık 19 farklı görev sayıldı, 78/100. Karakterler sonradan yeniden çizildi. MEB sorusu yok. |
 | [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde 20 bölümün hepsi tek bir maçta; üçüncü inceleme 71/100 (önce 63, 509c27a5): skor akışı, 20. ve 21. bölümdeki kararlar ve oyuncu boyu düzeltiliyor. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | 🟠 Yapılıyor | Yayında değil. 20 level ve her levelden sonra 10 dakikalık maç oynanıyor (45544c19); inceleme 68/100 (önce 67). Kalecinin duruşları yeniden çiziliyor, 20. levelde rakip kale ekrana alınıyor. |
+| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | 🟠 Yapılıyor | Yayında değil. 20 level ve her levelden sonra 10 dakikalık maç oynanıyor; inceleme 71/100 (önce 68). Birbirini kapatan oyuncular ayrılıyor. |
 | Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |
 | Hareket Hazırlığı | Isınma, fiziksel uygunluk ve zindelik | 💡 Fikri seçildi | Örnek oyun seçildi: Duck Life. Tasarımı ve yapımı başlamadı. |
 | Takım Kaptanı | Takım çalışması, strateji ve aktiviteyi destekleyen teknolojiler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |

@@ -1,0 +1,25 @@
+# Ağaç ve 3B model kaynakları (sahip kararı 2027-01-01)
+
+İki depo bütün 3B oyunlarda ilk bakılacak yerdir; kodla kaba şekil çizmeden önce burada aranır.
+
+## Ağaç, çalı, çiçek, kaya: ProcThreeTree (TreeGen)
+- https://github.com/SamG-Coder/ProcThreeTree , incelenen commit 0a246aff3b4439c457edbe6ea6d10490749690b3, **MIT**.
+- Ağaç geliştirme bilgisayarında üretilir, hafifletilip GLB olarak oyuna konur. Üretici kod tablete gönderilmez (Three.js r187 ister, üretim ana iş parçacığını durdurur).
+- Uzak ve çok sayıda ağaç: `mobile` (0.028) hafifliği, örneklenmiş (instanced) çizim. Yakın tek ağaç: `game` (0.12).
+- Oyunun `THIRD_PARTY` klasörüne MIT metni konur.
+
+## Nesne, bina, kişi, araç: Polyfork
+- https://github.com/lucas-martinic/polyfork-catalog , incelenen commit a82a676e06353e6532f14c70efb55db9cf80475f. Depo yalnız dizindir; modeller polyfork.dev'dedir.
+- Alınabilen: **GLB** dosyaları, **CC BY 4.0**, model adı ve bağlantısıyla. Alınamayan: `.mjs` kaynakları, HD sürümler, küçük resimler (herkese açık depoda paylaşılamaz).
+- `node scripts/model-al.mjs ara school bell` ve `node scripts/model-al.mjs al G06-XX-XX <kimlik>`; araç kaynağı `assets/polyfork/KAYNAK.md` dosyasına yazar. Modeller oyunla birlikte gelir, siteden canlı yüklenmez. Toplu indirme yapılmaz.
+
+## Kurallar
+- Bir oyunda tek görünüm: model boyu, rengi, ışığı sahneye uydurulur; farklı tarzlar yan yana bırakılmaz.
+- Silah, kan, korku parçaları alınmaz. Peygamber ve kutsal kişi tasviri yapılmaz. Gerçek kişiye benzetilmez.
+- Sahibin beğendiği görünüm değişecekse önce yan yana resim gösterilir.
+- Her değişimde aynı sahnenin öncesi/sonrası, üçgen sayısı, dosya boyu ve kare süresi yazılır.
+- Türkiye sahnesinde yabancı tabela, plaka, bayrak bulunan model kullanılmadan önce yakından bakılır.
+
+## Karakter için incelenen iki depo (2027-01-01)
+- **OpenVibeModel**, https://github.com/Somiona/OpenVibeModel , commit 7e3fd62d75eb87444bb7aafca5e378def4cdf1fb. Yöntem ve betikler MIT; `examples/` CC BY-NC-SA 4.0, modeli kullanılmaz. Blender'da özgün karakter kurma, iskelet, yüz ifadesi ve denetim yöntemi verir; hazır karakter vermez. Kendi karakterlerimiz için uygun, henüz denenmedi.
+- **Humanoit**, https://github.com/azakhary/humanoit , commit 959065747c8c8a414a30b73dd648870ffa357086. Yazılım MIT, ama gövde, iskelet ve dokular Epic Games şartlarına bağlı. Gövdeler yetişkin (yaş ayarı 20–80). Çocuk karakteri için uygun değil; Epic şartları ayrıca okunmadan çıktısı herkese açık depoya konmaz.
