@@ -773,7 +773,8 @@ class Coat extends Batch {
 }
 
 export class Critters {
-  private readonly coats:Coat[]
+  private readonly coats:Coat[]=[]
+  readonly coat:(kind:number)=>Coat
   private readonly shade:Batch
 
   constructor(scene:Scene,uniforms:Record<string,IUniform>,lighting:string) {
@@ -781,7 +782,8 @@ export class Critters {
     const material=new ShaderMaterial({uniforms,side:DoubleSide,vertexShader:ink+vertex,fragmentShader})
     const glaze=new ShaderMaterial({uniforms,side:DoubleSide,vertexShader:ink+vertex,fragmentShader,
       transparent:true,depthWrite:false,forceSinglePass:true})
-    this.coats=rigs.map((_,kind)=>{
+    // Yalnız sahnede görünen hayvanın bedeni yoğrulur; on ikisini birden kurmak açılışı bir saniye tutuyordu.
+    this.coat=(kind)=>this.coats[kind]??=(()=>{
       const {body,distant,fur,film}=sculpt(kind), coat=new Coat(scene,body,material,distant)
       if (fur) {
         coat.fur=coat.attach(scene,fur,material)
@@ -789,7 +791,7 @@ export class Critters {
       }
       if (film) coat.film=coat.attach(scene,film,glaze)
       return coat
-    })
+    })()
     this.shade=new Batch(scene,new PlaneGeometry(2,2,8,8).rotateX(-PI/2),new ShaderMaterial({
       uniforms,defines:{CONTACT:1},vertexShader:ink+vertex,fragmentShader:lighting+fragment,
       transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,
@@ -798,7 +800,7 @@ export class Critters {
   }
 
   begin() {
-    for (const coat of this.coats) coat.geometry.instanceCount=0
+    this.coats.forEach(coat=>{ coat.geometry.instanceCount=0 })
     this.shade.geometry.instanceCount=0
   }
 
@@ -839,7 +841,7 @@ export class Critters {
     const breath=t*(1.93+.11*kind+.34*a.dye)+.24*sin(t*.93)
     const inhale=(panda || hoglet ? .044 : .029)*(1-.7*pace)*sin(breath)
     const stretch=1+motion*(inhale-(panda ? .193 : .142)*squish+.064*recoil+load)+.081*pop
-    const coat=this.coats[kind]
+    const coat=this.coat(kind)
     const distance=hypot(dx,dy,dz)/scale
     coat.nearest=min(coat.nearest,distance)
     const i=coat.add(a,x,z,scale,stretch,soak.wet)
@@ -887,7 +889,7 @@ export class Critters {
   }
 
   end() {
-    for (const coat of this.coats) coat.finish()
+    this.coats.forEach(coat=>coat.finish())
     this.shade.finish()
   }
 }

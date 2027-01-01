@@ -113,7 +113,7 @@ export class Walk {
     return this.reduced ? 0 : max(this.motion.run,.78*this.motion.slide)
   }
 
-  constructor(canvas: HTMLCanvasElement, field: LacquerField, world: World, journal: Journal) {
+  constructor(canvas: HTMLCanvasElement, field: LacquerField, world: World, journal: Journal, defer=false) {
     this.field=field; this.world=world; this.journal=journal
     this.paint=new Transfer(world)
     this.camera.rotation.order='YXZ'
@@ -147,7 +147,8 @@ export class Walk {
       this.motion.heading=-1.13
       this.controls.look(this.motion.heading)
     }
-    this.arrive()
+    // Açılışta hücreler önce tek tek kurulur, sonra arrive() çağrılır (view.ts).
+    if (!defer) this.arrive()
   }
 
   private halt(arrived=false) {

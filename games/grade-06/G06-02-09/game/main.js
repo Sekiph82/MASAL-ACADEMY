@@ -33,22 +33,28 @@
   function syncMute() { muteBtn.setAttribute('aria-pressed', String(muted)); muteBtn.setAttribute('aria-label', t(muted ? 'ui.soundOff' : 'ui.soundOn')); if (W) W.ses(!muted); }
   muteBtn.addEventListener('click', () => { muted = !muted; setPref({ muted }); wake(); syncMute(); });
   const wake = () => { touched = true; if (W) W.uyan(); };
-  function software() {
-    try { const g = document.createElement('canvas').getContext('webgl2'); if (!g) return true; const e = g.getExtension('WEBGL_debug_renderer_info'); const n = e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; g.getExtension('WEBGL_lose_context')?.loseContext(); return /SwiftShader|llvmpipe|softpipe|Basic Render/i.test(n); } catch { return true; }
+  // Ekran kartını önce bir yan iş parçacığında uyandır: ilk bağlantı ana iş parçacığını yarım saniyeyi aşkın tutuyordu.
+  function warm(then) {
+    let w, u, done = false;
+    const fin = () => { if (done) return; done = true; if (w) { w.terminate(); URL.revokeObjectURL(u); } then(); };
+    try {
+      u = URL.createObjectURL(new Blob(['const g = new OffscreenCanvas(1, 1).getContext("webgl2"); if (g) g.getParameter(g.VERSION); postMessage(1);'], { type: 'text/javascript' }));
+      w = new Worker(u); w.onmessage = w.onerror = fin; setTimeout(fin, 3000);
+    } catch { fin(); }
   }
   const ready = () => { $('loading').classList.add('gone'); setTimeout(() => $('loading').remove(), 700); };
   const flat = () => { W = null; root.dataset.view = 'sade'; ready(); place(); };
   function connect() {
     if (W || root.dataset.view) return;
-    if (params.get('view') === '2d' || (params.get('view') !== '3d' && software())) { flat(); return; }
+    if (params.get('view') === '2d') { flat(); return; }
     // Çizim başlamadan bir kare bırak: yükleme ekranı görünsün.
-    requestAnimationFrame(() => setTimeout(() => {
-      try { W = window.YasamDunya($('stage'), { kalite: params.get('q') || pref.quality, azHareket: pref.calm }); } catch (e) { console.warn('3B dünya açılamadı', e); }
+    requestAnimationFrame(() => setTimeout(() => warm(() => {
+      try { W = window.YasamDunya($('stage'), { kalite: params.get('q') || pref.quality, azHareket: pref.calm, yazilim: params.get('view') === '3d' }); } catch (e) { console.warn('3B dünya açılamadı', e); }
       if (!W) { flat(); return; }
       W.hata((e) => { console.warn('3B dünya durdu', e); flat(); });
       let n = 0; W.herKare(() => { place(); if (++n === 2) { root.dataset.view = '3d'; ready(); } });
       W.goster(K.S); W.basla(); if (touched) W.uyan(); syncMute(); window.__YASAM__ = W;
-    }, 60));
+    }), 60));
   }
 
   // ------------------------------------------------------------ sözler

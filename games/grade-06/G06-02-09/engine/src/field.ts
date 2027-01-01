@@ -123,10 +123,12 @@ export class LacquerField {
       uniforms: { ...common, ...this.film, uCoats: this.uniforms.uCoats,
         uDye: this.uniforms.uDye, uHasDye: this.uniforms.uHasDye },
     }))
-    this.reset()
+    // İlk reset() programlar derlendikten sonra çağrılır (view.ts); burada çizim ana iş parçacığını tutar.
   }
 
   get dyeMaterial() { return this.tracer.material }
+  get passMaterial() { return this.pass.material }
+  get target() { return this.write }
 
   contextLost() {
     this.read.dispose()

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { gamesDir, loadRules, tools } from '../helpers/game-rules';
+import { bol, OBEKLER } from '../../../games/grade-06/G06-02-09/engine/src/yasam/bolme';
 
 const ID = 'G06-02-09';
 const R = loadRules(ID);
@@ -186,5 +187,39 @@ describe(`${ID} akış`, () => {
   it('motor derlemesi çevrimdışı: dış adres ve kaynak kayıtları yok', () => {
     const js = readFileSync(join(dir, 'game/assets/motor/yasam.js'), 'utf8');
     expect(js).not.toMatch(/https?:\/\/(?!www\.w3\.org)/); expect(js).not.toMatch(/\.mp3/);
+  });
+});
+
+describe('açılış: boya programı köşe türüne göre bölünür', () => {
+  // Geometrinin küçük taklidi: her üçgenin üç köşesi aynı türde.
+  const geo = (kinds: number[]) => {
+    const groups: { start: number; count: number; materialIndex: number }[] = [];
+    const index = { array: Uint16Array.from(kinds.flatMap((_, t) => [3 * t, 3 * t + 1, 3 * t + 2])), needsUpdate: false };
+    const g = { index, groups, getAttribute: () => ({ getX: (v: number) => kinds[Math.floor(v / 3)] }), clearGroups: () => { groups.length = 0; }, addGroup: (start: number, count: number, materialIndex: number) => groups.push({ start, count, materialIndex }) };
+    return g;
+  };
+  it('her üçgen tam bir kez, kendi türünün öbeğinde çizilir; öbek sırası maskeyle aynıdır', () => {
+    const kinds = [9, -11, 0, 5, 1, -2, 10, 7, -12, 3, 0, 8, -1];
+    const g = geo(kinds), mask = bol(g as never), bits = OBEKLER.filter((b) => mask & b);
+    expect(g.groups.map((x) => x.materialIndex)).toEqual(bits.map((_, i) => i));
+    expect(g.groups.reduce((a, x) => a + x.count, 0)).toBe(3 * kinds.length);
+    const seen: number[] = [];
+    g.groups.forEach((group, i) => {
+      for (let k = group.start; k < group.start + group.count; k += 3) {
+        const t = g.index.array[k] / 3, kind = Math.abs(kinds[t]);
+        expect([g.index.array[k + 1], g.index.array[k + 2]]).toEqual([3 * t + 1, 3 * t + 2]);
+        expect(kind < 0.5 ? 1 : kind < 1.5 ? 2 : kind < 7.5 ? 4 : kind > 8.5 ? 16 : 8, `tür ${kinds[t]}`).toBe(bits[i]);
+        seen.push(t);
+      }
+    });
+    expect(seen.sort((a, b) => a - b)).toEqual(kinds.map((_, t) => t));
+    const before = [...g.index.array]; expect(bol(g as never)).toBe(mask); expect([...g.index.array]).toEqual(before);
+  });
+  it('gölgelendiricide her dal bir öbeğe bağlı; derlenmiş motor beş öbeği taşır', () => {
+    const frag = readFileSync(join(dir, 'engine/src/glsl/sculpt.frag.glsl'), 'utf8');
+    const chain = frag.slice(frag.indexOf('vec3 color=vec3(0.);'), frag.indexOf('float grounded')).split(/\r?\n/).filter((l) => /^ {4}(\} else )?(if |\{)|^ {4}\} else/.test(l) && !/^ {4}\}\s*$/.test(l));
+    expect(chain.length).toBe(10);
+    for (const line of chain) expect(line).toContain('(KINDS&');
+    expect(readFileSync(join(dir, 'game/assets/motor/yasam.js'), 'utf8')).toContain('(KINDS&16)!=0');
   });
 });

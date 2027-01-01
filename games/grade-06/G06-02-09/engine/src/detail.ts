@@ -1,5 +1,6 @@
 import { Box3, BufferAttribute, BufferGeometry, Frustum, Matrix4, type Camera, type Mesh, type Vector3 } from 'three'
 import { CELL, SINK } from './space'
+import { bol } from './yasam/bolme'
 import type { World } from './world'
 
 // Only connectivity changes. Preserve every patch boundary, UV seam and
@@ -72,6 +73,7 @@ function detail(g: BufferGeometry, bed: boolean, ribbon=false) {
   shape.boundingSphere=g.boundingSphere
   shape.boundingBox=g.boundingBox
   shape.setIndex(new BufferAttribute(indices,1))
+  if (g.groups.length) bol(shape)
   cache.set(g,shape)
   g.addEventListener('dispose',()=>shape.dispose())
   return shape

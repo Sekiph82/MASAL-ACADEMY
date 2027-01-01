@@ -4,6 +4,7 @@ import type { GardenPlot } from './collection'
 import { Currents } from './current'
 import type { Pond } from './watershed'
 import { launchPad, moor } from './drift'
+import { bol } from './yasam/bolme'
 import { bounds, Mass, overlaps, type Extent, type Kind } from './form'
 import type { Land, Plot, tidalSite } from './habitat'
 import type { Journal } from './journal'
@@ -88,10 +89,12 @@ export class World {
   private readonly scene: Scene
   private readonly journal: Journal
   private readonly shell: Material
+  shells: Material[]=[]
   private readonly sheet: Material
   private readonly veil: Mesh['onBeforeRender']
   private readonly pending: PendingBank[] = []
   private worker?: Worker
+  private workerDown=typeof Worker==='undefined'
   private working?: PendingBank
   private previewArea?: Extent
   // Whatever runs over the ground or along a pour has to look again.
@@ -114,7 +117,7 @@ export class World {
     try {
       worker=new Worker(new URL('./bank-worker.js',import.meta.url),{type:'module'})
     } catch (error) {
-      if (error instanceof DOMException && error.name==='SecurityError') return
+      if (error instanceof DOMException && error.name==='SecurityError') { this.workerDown=true; return }
       throw error
     }
     worker.onmessage=({data}: MessageEvent<PackedBank | null>)=>{
@@ -129,6 +132,7 @@ export class World {
     }
     worker.onerror=worker.onmessageerror=()=>{
       this.worker=this.working=undefined
+      this.workerDown=true
       worker.terminate()
     }
     worker.postMessage({seed,kept})
@@ -188,7 +192,10 @@ export class World {
       const plots=this.surfacePlots(g,x,z)
       if (plots.length) seatRoots(g,this.journal.land,x,z,plots)
     }
+    // Boya yüzeyi, köşe türüne göre bölünmüş programlarla çizilir (yasam/bolme.ts).
+    const split=material===this.shell && this.shells.length ? bol(g) : 0
     const mass = new Mass(g,material,x,z,kind,this.laterPlots)
+    if (split) mass.mesh.material=this.shells.filter((_,i)=>split & 1<<i)
     mass.mesh.position.set(x-this.origin.x,0,z-this.origin.z)
     if (kind==='veil') mass.mesh.onBeforeRender = this.veil
     if (kind!=='cast' && this.journal.strokes.length) mass.reshape(this.journal.strokes)
@@ -318,6 +325,29 @@ export class World {
     }
     this.revision++
     this.onShape?.(area)
+  }
+
+  // Açılış: follow()'un ilk seferde tek blokta kurduğu hücreler, arka iş parçacığında örülür; burada yalnız
+  // sahneye takılır (aynı işlev, aynı sıra: önce iç halka). İş parçacığı yoksa hücreler teker teker kurulur.
+  async prime(feet: Vector3,nefes: ()=>Promise<void>) {
+    const ix=cellOf(feet.x), iz=cellOf(feet.z), bekle=()=>new Promise(r=>setTimeout(r,8))
+    this.origin.set(ix*CELL,0,iz*CELL)
+    const inner=([dx,dz]: [number,number])=>Math.max(Math.abs(dx),Math.abs(dz))<=2
+    for (const [dx,dz] of [...offsets.filter(inner),...offsets.filter(o=>!inner(o))]) this.pending.push({i:ix+dx,j:iz+dz})
+    const son=performance.now()+6000
+    while (!this.worker && !this.workerDown && performance.now()<son) await bekle()
+    while (this.pending.length) {
+      this.prepareBank()
+      const next=this.pending[0], sinir=performance.now()+6000
+      while (!next.bank && this.worker && performance.now()<sinir) await bekle()
+      this.pending.shift()
+      if (this.working===next) this.worker=this.working=undefined
+      this.load(next.i,next.j,undefined,next.bank)
+      await nefes()
+    }
+    this.prepareBank()
+    const center=this.cells.get(keyOf(ix,iz))!
+    this.habitat=center.site ?? (center.wood ? 'wood' : undefined)
   }
 
   follow(feet: Vector3) {

@@ -79,6 +79,9 @@ export class Bahce {
     walk.world.fixtures.push({x:MERKEZ.x,z:MERKEZ.z,r:7.4})
   }
 
+  // Yayılma sahnesinin iki hayvanı: açılışta, programları derlenmeden önce kurulur.
+  *hayvanlariKur() { for (const kind of [11,6]) { this.critters.coat(kind); yield } }
+
   advance(dt: number) {
     for (const i of this.isler.slice()) if ((i.t-=dt)<=0) { this.isler.splice(this.isler.indexOf(i),1); i.f() }
   }

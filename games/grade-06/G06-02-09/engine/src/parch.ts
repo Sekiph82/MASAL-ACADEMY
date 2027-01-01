@@ -43,6 +43,8 @@ export class Parch {
     this.stale=true
   }
 
+  get warm() { return {material:this.pass.material,target:this.chart} }
+
   draw(renderer: WebGLRenderer) {
     if (!this.stale) return
     this.stale=false

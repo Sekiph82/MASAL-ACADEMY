@@ -83,6 +83,7 @@
  "src/woodland.ts",
  "src/world.ts",
  "src/yasam/ari.ts",
+ "src/yasam/bolme.ts",
  "src/yasam/cicek.ts",
  "src/yasam/giris.ts",
  "src/yasam/glsl/ari.frag.glsl",

@@ -1,5 +1,5 @@
 import {
-  BackSide, BoxGeometry, DataArrayTexture, DataTexture, DepthTexture, DoubleSide, FramebufferTexture, HalfFloatType, Line, LinearFilter,
+  BackSide, BoxGeometry, BufferGeometry, Float32BufferAttribute, type Material, type Object3D, DataArrayTexture, DataTexture, DepthTexture, DoubleSide, FramebufferTexture, HalfFloatType, Line, LinearFilter,
   LinearMipmapLinearFilter, Matrix4, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial,
   UnsignedByteType, Vector2, Vector3, Vector4, WebGLRenderTarget, WebGLRenderer, type Texture,
 } from 'three'
@@ -13,6 +13,7 @@ import { LacquerField } from './field'
 import { runnerUniforms } from './soil'
 import { Ari } from './yasam/ari'
 import { Bahce, kaynak } from './yasam/sahne'
+import { bol, OBEKLER } from './yasam/bolme'
 import { bath, Immersion, opalMaterial } from './grotto'
 import { Journal } from './journal'
 import { Lenses } from './lenses'
@@ -41,15 +42,15 @@ const passVertex = `varying vec2 vUv;
 void main() { vUv=uv; gl_Position=vec4(position.xy,0.,1.); }`
 
 export class Cove {
-  readonly walk: Walk
-  readonly garden: Bahce
-  private readonly renderer: WebGLRenderer
+  walk: Walk
+  garden: Bahce
+  private renderer: WebGLRenderer
   private readonly scene = new Scene()
-  private readonly parch: Parch
-  private readonly latent: Mesh
+  private parch: Parch
+  private latent: Mesh
   private readonly maps: (DataTexture | DataArrayTexture)[]=[]
   private readonly mirrored = new PerspectiveCamera()
-  private readonly marbler: Ari
+  private marbler: Ari
   private readonly phase = new Vector4()
   private readonly weather = new Vector3()
   private readonly dusk = new Vector3()
@@ -72,14 +73,14 @@ export class Cove {
   private readonly cut = {value:0}
   private readonly leftFoot = new Vector3()
   private readonly rightFoot = new Vector3()
-  private readonly sunlight: Sunlight
-  private readonly distance: Distance
-  private readonly drops: Drops
-  private readonly lenses: Lenses
-  private readonly immersion: Immersion
+  private sunlight: Sunlight
+  private distance: Distance
+  private drops: Drops
+  private lenses: Lenses
+  private immersion: Immersion
   private mode: Settings['quality'] = 'auto'
-  private readonly sceneMap: WebGLRenderTarget
-  private readonly reflection: WebGLRenderTarget
+  private sceneMap: WebGLRenderTarget
+  private reflection: WebGLRenderTarget
   private readonly surroundings: {value:Texture | null} = {value:null}
   private readonly through = new FramebufferTexture(1,1)
   private readonly glass: {value:Texture | null} = {value:null}
@@ -87,11 +88,11 @@ export class Cove {
   private glassReady = false
   private reflectionAge = 0
   private readonly light = {value:false}
-  private readonly bright: WebGLRenderTarget
-  private readonly glow: WebGLRenderTarget
-  private readonly extract: FullScreenQuad
-  private readonly vertical: FullScreenQuad
-  private readonly output: FullScreenQuad
+  private bright: WebGLRenderTarget
+  private glow: WebGLRenderTarget
+  private extract: FullScreenQuad
+  private vertical: FullScreenQuad
+  private output: FullScreenQuad
   private readonly clock = { value: 0 }
   private readonly height = { value: 1 }
   private readonly mirror = { value: 0 }
@@ -117,7 +118,12 @@ export class Cove {
   private missed = 0
   private cooldown = 90
 
-  constructor(canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly context: WebGL2RenderingContext) {}
+
+  // Sahneyi parça parça kurar (her yield bir nefes), programları arka planda derletir ve ancak ondan sonra çizer.
+  // Hiçbir parça ana iş parçacığını uzun süre tutmaz: dokunma ve ses düğmesi yükleme sırasında da çalışır.
+  async build(nefes: ()=>Promise<void>,sahne: ()=>void) {
+    const {canvas,context}=this
     const renderer = this.renderer = new WebGLRenderer({canvas,context,alpha:false,antialias:false})
     // A CPU rasterizer can take seconds per frame. Start within its budget
     // rather than queuing dozens of full-resolution frames before Auto reacts.
@@ -135,9 +141,15 @@ export class Cove {
     this.sceneMap = new WebGLRenderTarget(1,1,{type:hdr,depthTexture:new DepthTexture(1,1)})
     this.bright = new WebGLRenderTarget(1,1,{type:hdr,depthBuffer:false})
     this.glow = new WebGLRenderTarget(1,1,{type:hdr,depthBuffer:false})
-    const lacquer = new ShaderMaterial({
-      side:DoubleSide,vertexShader:recede(sculptVertex),fragmentShader:lighting+woodDye+sculptFragment,
-    })
+    // Boya programı köşe türüne göre beşe bölünür; hepsi aynı kaynaktan, yalnız KINDS farklı.
+    const shells=OBEKLER.map(KINDS=>new ShaderMaterial({
+      side:DoubleSide,vertexShader:recede(sculptVertex),fragmentShader:lighting+woodDye+sculptFragment,defines:{KINDS},
+    }))
+    const lacquer=shells[0]
+    // En ağır programlar, sahne kurulurken derlenmeye başlasın diye burada bir kopyayla istenir.
+    const early=shells.filter((_,i)=>i!==3).map(m=>m.clone())
+    renderer.setRenderTarget(this.sceneMap)
+    for (const m of early) { renderer.setRenderTarget(this.sceneMap); renderer.compile(new Mesh(new BufferGeometry(),m),new PerspectiveCamera()); renderer.setRenderTarget(null); await nefes() }
     const sheet = new ShaderMaterial({
       side:DoubleSide,vertexShader:ink+bankVertex(groundVertex),fragmentShader:lighting+soilDye+bankFragment(groundFragment),
     })
@@ -155,7 +167,13 @@ export class Cove {
       cove.glassReady=true
     }
     const world = new World(this.scene,journal,lacquer,sheet,resolve,opal,mineral,evening,prism)
-    const walk = this.walk = new Walk(canvas,field,world,journal)
+    world.shells=shells
+    await nefes()
+    const walk = this.walk = new Walk(canvas,field,world,journal,true)
+    await nefes()
+    await world.prime(walk.feet,nefes)
+    ;(walk as unknown as {arrive(): void}).arrive()
+    await nefes()
     const animation = {
       ...world.resonance.uniforms,
       uTime:this.clock, uGate:{value:walk.gate}, uPetals:{value:walk.petals}, uTouchWorld:{value:walk.touchWorld},
@@ -169,6 +187,7 @@ export class Cove {
       uCoast:{value:-CELL*journal.land.end}, uDusk:{value:this.dusk}, uLamps:{value:this.lamps},
     }
     this.sunlight = new Sunlight(this.software ? 512 : this.mobile ? 1024 : 2048,animation)
+    await nefes()
     const pigments=pigmentMaps(), parch=this.parch=new Parch({...animation,...pigments})
     const uniforms = {
       ...animation, ...pigments, ...field.uniforms, ...this.sunlight.uniforms, uPlot:{value:new Vector4(0,0,0,0)}, uSoilTime:{value:10}, ...runnerUniforms(), ...parch.uniforms,
@@ -177,6 +196,7 @@ export class Cove {
       uHeight:this.height, uMirror:this.mirror, uReflection:this.surroundings, uReflectedView:{value:this.reflectedView},
       uThrough:this.glass, uPixel:{value:this.pixel},
     }
+    await nefes()
     const sky = new Mesh(new BoxGeometry(2,2,2),new ShaderMaterial({
       uniforms, side:BackSide, depthWrite:false,
       vertexShader:`varying vec3 vRay;
@@ -189,7 +209,9 @@ export class Cove {
     sky.frustumCulled = false
     sky.renderOrder = 3
     this.distance = new Distance(journal.land,uniforms,lighting)
-    lacquer.uniforms = sheet.uniforms = opal.uniforms = mineral.uniforms = evening.uniforms = uniforms
+    await nefes()
+    sheet.uniforms = opal.uniforms = mineral.uniforms = evening.uniforms = uniforms
+    for (const m of shells) m.uniforms = uniforms
     this.immersion=new Immersion(this.scene,uniforms,lighting,resolve)
     walk.paint.bind(uniforms,lighting+soilDye+groundFragment)
     walk.studio.streams=kaynak
@@ -204,8 +226,11 @@ export class Cove {
     const motes = pollen(uniforms)
     motes.frustumCulled = false
     this.scene.add(sky,this.distance.mesh,this.marbler.root,this.drops.mesh,motes,walk.studio.edge)
+    await nefes()
     this.garden=new Bahce(this.scene,uniforms,lighting,walk)
     this.garden.ari=this.marbler
+    await nefes()
+    for (const _ of this.garden.hayvanlariKur()) await nefes()
     this.scene.onBeforeRender=(_,scene,camera)=>{
       this.detail.crop(world,walk.local,camera,scene.overrideMaterial!==null,camera===this.mirrored ? this.level.value : -Infinity)
     }
@@ -226,6 +251,7 @@ export class Cove {
     }))
     this.extract = blur(this.sceneMap,this.horizontalStride,true)
     this.vertical = blur(this.bright,this.verticalStride,false)
+    await nefes()
     this.output = new FullScreenQuad(new ShaderMaterial({
       uniforms: {
         uScene:{value:this.sceneMap.texture}, uGlow:{value:this.glow.texture}, uPixel:{value:this.pixel},
@@ -235,7 +261,48 @@ export class Cove {
       },
       vertexShader:passVertex,fragmentShader:bath+finish,depthTest:false,depthWrite:false,
     }))
+    await nefes()
     this.resize()
+    await nefes()
+    // İlk iş, programlar derlenmeden önce kurulur ki onun yüzeyleri de hazır beklensin.
+    sahne()
+    await nefes()
+    await this.derle(nefes)
+    // early kopyaları bilerek atılmaz: sonradan beliren bir yüzey aynı programı hazır bulur.
+  }
+
+  // Her programı gerçek çizim hedefiyle bağlatır, biteni bekler, sonra sorgularını tek tek yaptırır.
+  private async derle(nefes: ()=>Promise<void>) {
+    const {renderer,scene,walk,sunlight,parch}=this, {camera}=walk
+    const ucgen=new BufferGeometry()
+    ucgen.setAttribute('position',new Float32BufferAttribute([-1,3,0,-1,-1,0,3,-1,0],3))
+    ucgen.setAttribute('uv',new Float32BufferAttribute([0,2,0,0,2,0],2))
+    // Her program ayrı istenir, arada nefes alınır (bkz. giris.ts).
+    const at=async(target: WebGLRenderTarget | null,object: Object3D,hedef?: Scene)=>{
+      renderer.setRenderTarget(target); renderer.compile(object,camera,hedef); renderer.setRenderTarget(null); await nefes() }
+    const yuz=(material: Material)=>new Mesh(ucgen,material)
+    await at(walk.field.target,yuz(walk.field.passMaterial))
+    await at(this.sceneMap,this.latent,scene)
+    renderer.setRenderTarget(this.sceneMap); walk.paint.prime(renderer,camera); renderer.setRenderTarget(null); await nefes()
+    // Sahnedeki her yeni malzeme takımı için bir nesne; aynı programlar ikinci kez bağlanmaz.
+    const gorulen=new Set<string>(), nesneler: Mesh[]=[]
+    scene.traverse(o=>{ const m=(o as Mesh).material; if (!m) return
+      const key=[m].flat().map(x=>x.uuid).join(); if (!gorulen.has(key)) { gorulen.add(key); nesneler.push(o as Mesh) } })
+    for (const o of nesneler) await at(this.sceneMap,o,scene)
+    await at(sunlight.warm.target,yuz(sunlight.warm.material),scene)
+    // Gölge programı, normali olan yüzeyde ayrı bir çeşittir.
+    ucgen.setAttribute('normal',new Float32BufferAttribute([0,0,1,0,0,1,0,0,1],3))
+    await at(sunlight.warm.target,yuz(sunlight.warm.material),scene)
+    ucgen.deleteAttribute('normal')
+    await at(parch.warm.target,yuz(parch.warm.material))
+    await at(this.bright,yuz(this.extract.material as Material))
+    await at(this.glow,yuz(this.vertical.material as Material))
+    await at(null,yuz(this.output.material as Material))
+    const programs=renderer.info.programs!
+    while (programs.some(p=>!(p as unknown as {isReady(): boolean}).isReady())) await new Promise(r=>setTimeout(r,50))
+    for (const program of [...programs]) { program.getUniforms(); program.getAttributes(); await nefes() }
+    walk.field.reset()
+    this.primed=true
   }
 
   travel(visit?: Visit) {

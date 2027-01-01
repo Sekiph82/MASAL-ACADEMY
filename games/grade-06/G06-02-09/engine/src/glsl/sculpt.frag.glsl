@@ -32,6 +32,9 @@ vec3 clayDye(float fold, float stream) {
     return dye/(2.*radius);
 }
 
+#ifndef KINDS
+#define KINDS 31
+#endif
 void main() {
     vec3 p = vPos;
     if (uMirror>.5 && p.y<uLevel-.05) discard;
@@ -72,8 +75,8 @@ void main() {
         if (dyed && bayBlend(surface+uOrigin.xz)>0.) dye=province(surface);
     }
     float wild = dye.y;
-    vec3 color;
-    if (kind < .5) {
+    vec3 color=vec3(0.);
+    if ((KINDS&1)!=0 && kind < .5) {
         float life = t*.125 + id;
         vec2 r = vec2(cos(across),sin(across));
         vec2 q = vec2(11.*u+.24*sin(life+across)+.29*where.y,2.1*r.y+1.2*r.x+.18*p.y);
@@ -139,7 +142,7 @@ void main() {
             vec3 window=environmentLobe(uReflection,r,1.72+1.75*porcelain+.51*back);
             color+=window*(.092+.49*trans+.13*porcelain+.09*bubble);
         }
-    } else if (kind < 1.5) {
+    } else if ((KINDS&2)!=0 && kind < 1.5) {
         // Keep the bones of a blade at rest in its own UV frame even as
         // liquid pigment pours across them. Trumpets have no lateral seam.
         bool trumpet=abs(scale-.67)<.001;
@@ -231,7 +234,7 @@ void main() {
         float pollen=flecks(vUv*vec2(41.,29.)+floor(id*11.),.67+.29*vEnergy);
         color+=vec3(2.12,1.22,.33)*pollen*(.31+.69*sun)*(1.-smoothstep(.13,.68,x));
         color+=base*(.16+.26*inner)+sap*vEnergy*(.28+vein*.73+thin*.32);
-    } else if (kind < 2.5) {
+    } else if ((KINDS&4)!=0 && kind < 2.5) {
         // Sap winds under a darker sheath. Vary the size and branching of
         // the exposed seam so a tapered root never becomes a neon stripe.
         float twist=5.*u+.52*t+id;
@@ -253,7 +256,7 @@ void main() {
         color=litVarnish(base,n,v,p,.73+.41*ridge+.24*vEnergy,lane,sun);
         color+=vec3(1.24,.502,.072)*(sap+.52*twin+.76*vEnergy)*(.16+.63*pulse+.32*sun);
         color+=base*(.16+.35*sq(1.-sat(dot(n,v))));
-    } else if (kind < 3.5) {
+    } else if ((KINDS&4)!=0 && kind < 3.5) {
         float a = sat(dot(v,n));
         float ring = sq(1.-a);
         // The stiff, pollen-laden anthers and stigma are satin beside the
@@ -277,7 +280,7 @@ void main() {
             color += vec3(4.7,3.8,1.83)*pow(sat(r.y),19.) + vec3(2.7,1.43,.076)*caustic;
             color += vec3(4.1,3.4,1.96)*pow(sat(dot(r,vec3(.45,.61,.65))),44.);
         }
-    } else if (kind < 4.5) {
+    } else if ((KINDS&4)!=0 && kind < 4.5) {
         float stream = u*17.4-t*3.2+id;
         float phase = id*.1297+.22*sin(u*2.8+id)+uv.y*.37+.048*cos(stream);
         float fib = thread(uv.y*4.+.27*sin(u*8.+id),.039);
@@ -309,7 +312,7 @@ void main() {
             vec3 filterDye = mix(vec3(1.),.27+.77*tint,sat(.34+4.1*thickness));
             color = mix(color,lens*filterDye+base*.29,transmit);
         }
-    } else if (kind<5.5) {
+    } else if ((KINDS&4)!=0 && kind<5.5) {
         vec2 q = where*.11+p.y*vec2(.04,.21);
         vec2 flow = knead(q*2.14,t*.071);
         float fold = p.y*.149+.18*sin(q.x*2.+q.y*1.5)+.123*n4(q*1.6).r+.21*flow.x+.094*flow.y;
@@ -317,14 +320,14 @@ void main() {
         c = mix(c,localPaint(dye,.53*sin(q.y+flow.x),fold),wild*.93);
         n = relief(p,n,.032*sin(fold*34.)+.01*sin(fold*66.));
         color = litVarnish(c,n,v,p,.81,fold,sun);
-    } else if (kind<6.5) {
+    } else if ((KINDS&4)!=0 && kind<6.5) {
         float b = across/TAU+.045*sin(19.*uv.x-t*.39);
         float glaze = smoothstep(-.84,.61,-n.y);
         vec3 lip = mix(paint(2.,b),paint(4.,(p.x+uOrigin.x)*1.71+b),glaze);
         color = litVarnish(lip,n,v,p,1.1,b,sun);
         color += vec3(1.5,.72,.12)*exp(-sq(12.*(p.x+uOrigin.x-.14)));
         color += lip*(.21+.35*glaze);
-    } else if (kind<7.5) {
+    } else if ((KINDS&4)!=0 && kind<7.5) {
         float streak=uv.y+.075*sin(15.*u+id-t*2.4)+id*.7;
         float rivulet=pow(.5+.5*cos(29.*u-4.*t+id*1.42),11.);
         vec3 base = mix(paint(4.,streak),localPaint(dye,1.57,streak+.3),wild);
@@ -332,9 +335,9 @@ void main() {
         color=litVarnish(base,n,v,p,1.12+.29*rivulet,streak,sun);
         color+=base*(.39+.48*rivulet+.57*vEnergy)+vec3(.36,.66,.83)*glint;
         color+=vec3(1.46,.87,.29)*vEnergy*vEnergy;
-    } else if (kind>8.5) {
+    } else if ((KINDS&16)!=0 && kind>8.5) {
         color = woodlandDye(kind,id,uv,p,n,v,sun,vEnergy);
-    } else {
+    } else if ((KINDS&8)!=0) {
         // Fold in the material frame, not on the triangle or the cut plane.
         // Sheets wrap around the core of the original strand. Only the fine
         // lacquer currents move in time; the stack survives a cut unchanged.
