@@ -811,11 +811,12 @@ import * as ERA from './era-graphics.js';
   const cellUv = (n) => { const col = n % 4, row = Math.floor(n / 4), e = 0.5 / 1024; return [[col / 4 + e, row / 4 + e], [(col + 1) / 4 - e, row / 4 + e], [(col + 1) / 4 - e, (row + 1) / 4 - e], [col / 4 + e, (row + 1) / 4 - e]]; };
   function actors(w, dt, items, time) {
     gloveBall = null;
+    let beatenZ = null; // golde fileye giren top, yenilen kalecinin yüzünden geçmesin: arkasında çizilir
     if (window.__KB) { window.__KB = {}; window.__PR = (x, y, z) => D.project(x, y, z); } // sınama kancası
     // uzaktan bakılan görevlerde çocuklar biraz büyütülür (tahta görevinde taş gibi daha da iri)
     const task = w.drill?.id === 'g' ? GOREV.levels[w.drill.no] : null;
     const late = task && (w.drill.no === 19 || w.drill.no === 20); // son iki seviyede geniş çerçeve: figürler büyütülür
-    const big = task ? Math.max(1, Math.min(task.board || task.close ? 1.9 : late ? 2.7 : 2.25, cam.camZ / (task.board || task.close ? 14 : late ? 10.5 : 12))) : 1;
+    const big = task ? Math.max(1, Math.min(task.board || task.close ? 2.6 : late ? 2.7 : 2.25, cam.camZ / (task.board || task.close ? 10.5 : late ? 10.5 : 12))) : 1; // geniş çim yerine iri çocuklar
     for (const p of w.players) {
       const f = frameOf(p, w, dt), tx = atlas(p.kid, kitOf(p), f.sheet);
       const uv = cellUv(f.n);
@@ -829,6 +830,7 @@ import * as ERA from './era-graphics.js';
       const land = a.land !== undefined && w.t >= a.land ? Math.max(0, 1 - (w.t - a.land) / 0.18) : 0;
       const squash = reduced || p.keeper ? 0 : land * 0.12 - (hop > 0.12 ? 0.05 : 0);
       const size = p.keeper ? Math.min(big, 1.3) : big; // kaleci kale direğinden uzun görünmez
+      a.size = size;
       let wide = CELL * size * (1 + squash), tall = CELL * size * (1 - squash);
       const look = { alpha, uv, flip: f.flip, ay: 246 / 256, y: hop, tint: [0.08, 0.17, 0.22, dark * 0.42] };
       const d = p.keeper ? p.sv || p.dv : null, met = p.keeper && (w.ball.owner === p.id || (p.met !== undefined && w.t - p.met < 0.1)); // tutulan top her duruşta eldivende
@@ -836,11 +838,14 @@ import * as ERA from './era-graphics.js';
         const u = keeperPlace(p, f, w, size, met);
         items.push({ z: u.z, draw: () => D.quad(tx, u.corners, { ...look, screen: true }) });
         if (met) gloveBall = { ...u.glove, z: u.z };
+        if (p.act === 'beaten' && Math.abs(w.ball.x) > L && w.ball.x * p.x > 0) beatenZ = u.z;
+        if (window.__AC) { const c = u.corners; window.__AC.push({ id: p.id, team: p.team, keeper: true, z: u.z, sheet: f.sheet, kid: p.kid, n: f.n, flip: c[0][0] > c[1][0], left: Math.min(c[0][0], c[1][0]), top: c[0][1], w: Math.abs(c[1][0] - c[0][0]), h: c[2][1] - c[0][1] }); }
         if (window.__KB) window.__KB[p.id] = u.near ? { x0: u.x0, x1: u.x1, y0: u.y0, y1: u.y1, lo: u.mouth[0], hi: u.mouth[1], n: f.sheet === 'gk' ? f.n : 'kid', mode: f.mode, ratio: 1, touch: true, held: met } : undefined;
         continue;
       }
       if (met) gloveBall = { x: D.project(p.x, 0, p.z).x, y: D.project(p.x, 0.85, p.z).y, s: D.project(p.x, 0, p.z).s, z: p.z };
       items.push({ z: p.z, draw: () => D.stand(tx, p.x, p.z, wide, tall, look) });
+      if (window.__AC) { const at = D.project(p.x, hop, p.z); window.__AC.push({ id: p.id, team: p.team, keeper: false, z: p.z, sheet: f.sheet, kid: p.kid, n: f.n, flip: !!f.flip, left: at.x - (wide * at.s) / 2, top: at.y - tall * at.s * (246 / 256), w: wide * at.s, h: tall * at.s }); }
     }
     const b = w.ball;
     ballSpin += Math.hypot(b.vx, b.vz) * dt * 3 * (b.vx < 0 ? -1 : 1);
@@ -848,7 +853,7 @@ import * as ERA from './era-graphics.js';
     const corner = (dx, dy) => [b.x + (dx * cs - dy * sn) * r, b.y + r + (dx * sn + dy * cs) * r, b.z];
     const hand = gloveBall; // tutulan (ya da çelinen) top eldivende görünür
     const at = (dx, dy) => [hand.x + (dx * cs - dy * sn) * r * hand.s, hand.y - (dx * sn + dy * cs) * r * hand.s, 0];
-    items.push({ z: hand ? hand.z + 0.03 : b.z + 0.02, draw: () => D.quad(tex.ball, [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([i, j]) => (hand ? at(i, j) : corner(i, j))), hand ? { screen: true } : {}) });
+    items.push({ z: hand ? hand.z + 0.03 : beatenZ !== null ? Math.min(b.z + 0.02, beatenZ - 0.005) : b.z + 0.02, draw: () => D.quad(tex.ball, [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([i, j]) => (hand ? at(i, j) : corner(i, j))), hand ? { screen: true } : {}) });
   }
   const flying = (w) => !!w.ball.shot || w.players.some((p) => { const d = p.keeper && (p.sv || p.dv); return !!d && w.t - d.at < 2; });
   /** Görev cümlesi kaleyi ya da şutu anıyorsa rakip kale de ekranda olur. */
@@ -902,7 +907,8 @@ import * as ERA from './era-graphics.js';
       const R_ = VW / 2 - mR, Lft = VW / 2 - mL;
       wantZ = Math.max(task.board ? 19 : task.close ? 17 : view.camZ, Math.max(...zs) + (task.board ? 14 : 9.5),
         ...pts.map((q) => ((q.x - mid) * cam.f + R_ * q.z) / (R_ - left / 2)), ...pts.map((q) => (-(q.x - mid) * cam.f + Lft * q.z) / (Lft + left / 2)));
-      cam.camH = task.board ? wantZ * 0.46 : view.camH;
+      const taskH = view.camH * (task.lift || 1); // kalabalık görev (orta): biraz yukarıdan, oyuncular birbirini daha az örter
+      cam.camH = task.board ? wantZ * 0.46 : taskH;
       wantX = mid - ((left / 2) * wantZ) / cam.f;
       cam.yh = VH * (task.board ? 0.56 : 0.64) - (cam.camH * cam.f) / wantZ;
       // yakın çerçeve: uzak köşe üst düğmelerin altında, yakın çizgi alt kenarın üstünde kalacak yükseklik
@@ -915,7 +921,7 @@ import * as ERA from './era-graphics.js';
         const box = card.classList.contains('side') || card.hidden ? null : card.getBoundingClientRect();
         const roof = box ? box.bottom + 6 : 8;
         for (let i = 0; i < 12; i++) {
-          const camH = task.board ? wantZ * 0.46 : view.camH, yh = VH * (task.board ? 0.56 : 0.64) - (camH * cam.f) / wantZ, cx = mid - ((left / 2) * wantZ) / cam.f;
+          const camH = task.board ? wantZ * 0.46 : taskH, yh = VH * (task.board ? 0.56 : 0.64) - (camH * cam.f) / wantZ, cx = mid - ((left / 2) * wantZ) / cam.f;
           const tall = task.board ? 0.8 : 1.9 * Math.max(1, Math.min(2.25, wantZ / 12));
           let top = 0, low = 0; // taşma miktarları
           for (const q of pts) {
@@ -927,7 +933,7 @@ import * as ERA from './era-graphics.js';
           // yer varsa görüş kaydırılır, yoksa kamera geri çekilir
           if (top > 0 && low <= -top) { cam.yh = yh + top; break; }
           if (low > 0 && top <= -low) { cam.yh = yh - low; break; }
-          cam.yh = yh; wantZ *= 1.05; cam.camH = task.board ? wantZ * 0.46 : view.camH;
+          cam.yh = yh; wantZ *= 1.05; cam.camH = task.board ? wantZ * 0.46 : taskH;
         }
         wantX = mid - ((left / 2) * wantZ) / cam.f;
         // kale sahnedeyse kenara doğru itilir (ağzı geniş görünür, kaleci direklerin içine sığar); hiçbir şey ekrandan çıkmadan
@@ -1093,7 +1099,7 @@ import * as ERA from './era-graphics.js';
       g.strokeStyle = q.seed > 0.5 ? `rgba(120,240,230,${0.75 * (1 - k)})` : `rgba(255,255,255,${0.7 * (1 - k)})`;
       g.lineWidth = a.s * 0.11 * (1 - k); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(c.x, c.y); g.stroke();
     }
-    if (w.ctl !== null) { const p = w.players[w.ctl], at = D.project(p.x, 2.0, p.z); triangle(at.x, at.y + (reduced ? 0 : Math.sin(now / 220) * 3), 12, '#ffd326'); }
+    if (w.ctl !== null) { const p = w.players[w.ctl], at = D.project(p.x, 1.9 * (anim.get(p.id)?.size || 1), p.z); triangle(at.x, at.y - 8 + (reduced ? 0 : Math.sin(now / 220) * 3), 12, '#ffd326'); } // büyütülen oyuncuda da başın üstünde
     drawPuffs(now);
     calls(w, mate, now);
     const Dr = w.drill;
@@ -1212,6 +1218,8 @@ import * as ERA from './era-graphics.js';
   bridge.on('resume', () => { SES.resume(); last = performance.now(); });
   addEventListener('resize', () => { resize(); shown = null; });
 
+  // sınama kancası: kayan saat beklemeden sahneyi bir kez çizer (örtüşme ölçümü)
+  if (window.__SNAP) window.__DRAW = () => { window.__AC = []; render(); world(0, 0, 0); return { actors: window.__AC, ball: K.S.w && D.project(K.S.w.ball.x, K.S.w.ball.y + 0.2, K.S.w.ball.z), cam: { ...cam } }; };
   K.api.structureWitness = () => R.structureWitness();
   // Oyun dışarıdan api.step ile sürülürken (doğrulayıcı) canlı saat, gerçek bir dokunuş ya da tuş gelene dek bekler.
   window.__GA__ = { ...K.api, step: (id) => { driven = true; return K.api.step(id); }, reset: (...a) => { driven = true; return K.api.reset(...a); } };

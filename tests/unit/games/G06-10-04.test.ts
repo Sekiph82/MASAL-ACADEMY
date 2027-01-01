@@ -420,3 +420,33 @@ describe('G06-10-04 mola ve maç kuralları', () => {
     expect(seen.has('E_PAS_ALACAK_YOK')).toBe(true);
   });
 });
+
+describe('G06-10-04 açılışta oyuncular birbirini gizlemez', () => {
+  // main.js'teki karar görevi kamerasının aynısı; gövdenin orta şeridi (boyun %14'ü kadar) öndeki oyuncuyla örtüşmemeli.
+  // Bu bir geometri yaklaşığıdır: gerçek piksel ölçümü tarayıcıda yapılır.
+  const worst = (lv: number, r: number, VW: number, VH: number) => {
+    const w = GOREV.build(lv, r), task = GOREV.levels[lv], f = (VH * 1.6 + VW * 0.95) / 2;
+    const pts = [...w.players, w.ball], xs = pts.map((q: any) => q.x), mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+    const right = VW / 2 - 232, lft = VW / 2 - 250, off = (250 - 232) / 2;
+    const camZ = Math.max(15.5, Math.max(...pts.map((q: any) => q.z)) + 9.5,
+      ...pts.map((q: any) => ((q.x - mid) * f + right * q.z) / (right - off)), ...pts.map((q: any) => (-(q.x - mid) * f + lft * q.z) / (lft + off)));
+    const camH = 3.9 * (task.lift || 1), cx = mid - (off * camZ) / f, tall = 1.75 * Math.max(1, Math.min(2.25, camZ / 12));
+    const box = (p: any) => { const s = f / (camZ - p.z), x = (p.x - cx) * s, foot = camH * s; return [x - 0.07 * tall * s, x + 0.07 * tall * s, foot - tall * s, foot]; };
+    const field = w.players.filter((p: any) => !p.keeper);
+    let most = 0;
+    for (const a of field) for (const b of field) {
+      if (b === a || b.z <= a.z) continue;
+      const A = box(a), B = box(b);
+      const hit = Math.max(0, Math.min(A[1], B[1]) - Math.max(A[0], B[0])) * Math.max(0, Math.min(A[3], B[3]) - Math.max(A[2], B[2]));
+      most = Math.max(most, hit / ((A[1] - A[0]) * (A[3] - A[2])));
+    }
+    return most;
+  };
+  it('sekiz turun açılışında kimsenin gövdesi öndekinin arkasında kalmaz', () => {
+    const bad: string[] = [];
+    for (const [VW, VH] of [[1400, 876], [1280, 560]])
+      for (const lv of [2, 3, 5, 8, 9, 10, 11, 12, 13, 14, 18, 19, 20])
+        for (let r = 0; r < 8; r++) { const m = worst(lv, r, VW, VH); if (m > 0.4) bad.push(`${VW} L${lv} r${r} ${m.toFixed(2)}`); }
+    expect(bad).toEqual([]);
+  });
+});

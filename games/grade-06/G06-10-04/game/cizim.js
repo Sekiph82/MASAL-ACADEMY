@@ -30,8 +30,8 @@ void main(){
  g*=mix(vec3(1.08,1.05,.95),vec3(.52,.62,.64),dark);
  vec2 lu=(wp.xz+half_+1.)/(2.*half_+2.);
  if(lu.x>0.&&lu.x<1.&&lu.y>0.&&lu.y<1.){float l=texture2D(lines,lu).a;g=mix(g,vec3(.94,.93,.82)*(1.-dark*.3),l*.68);}
- // sahanın arkasında kaldırım, yol ve yokuşa çıkan arnavut kaldırımlı sokak
- if(wp.z<-19.4){
+ // sahanın arkasında kaldırım, yol ve yokuşa tırmanan (daralan) arnavut kaldırımlı sokak
+ if(wp.z<-19.4&&(wp.z>-26.||abs(wp.x+1.)<4.5+(-26.-wp.z)*-.06)){ // gerisi bahçe çimeni: yukarıdan bakışta düz boz bir alan kalmaz
   float road=step(wp.z,-22.6);
   vec2 cell=floor(vec2(wp.x*1.6+step(1.,mod(floor(wp.z*1.6),2.))*.5,wp.z*1.6));
   float n=fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.5453);

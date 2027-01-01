@@ -203,10 +203,10 @@
   G[2] = {
     codes: ['BES.6.5.3'], btn: { pas: 'pass' },
     variants: [
-      { me: [0, 0], mates: [[7, -4], [6, 5], [8, 0.5]], foes: [[3.5, -2], [4, 0.2]] },
-      { me: [-2, -1], mates: [[5, -4], [3, 5], [6, -0.5]], foes: [[0.5, 2], [2, -0.8]] },
-      { me: [3, 2], mates: [[10, 2], [8, -5], [6, 8]], foes: [[6.5, 2], [4.5, 5]] },
-      { me: [-4, 0], mates: [[2, 4], [3, -4], [4, 0]], foes: [[-1, 2], [0, 0]] },
+      { me: [0, 0], mates: [[6.2, -3], [6, 5], [8, 0.5]], foes: [[3.5, -2], [4, 0.2]] },
+      { me: [-2, -1], mates: [[5, -4], [3.8, 5], [8.2, -0.5]], foes: [[0.5, 2], [2, -0.8]] },
+      { me: [3, 2], mates: [[9.2, 3], [5.8, -5], [9.2, 9]], foes: [[6.5, 2], [4.5, 5]] },
+      { me: [-4, 0], mates: [[2, 4], [4.5, -6], [4, 0]], foes: [[-1, 2], [0, 0]] },
     ],
     press(w, k, input) { const q = target(w, input); if (!q) return ask(w); playPass(w, q, 'pas'); },
     solve(w) { const [q] = goodPasses(w).find((c) => c[1] === 'pas'); return sel(w, q) || 'pas'; },
@@ -216,10 +216,10 @@
   G[3] = {
     codes: ['BES.6.5.2', 'BES.6.5.4'], btn: { ...PASS_BTN, sut: 'shoot' },
     variants: [
-      { me: [3, 2], mates: [{ a: [8, -3], b: [14, -3], T: 2.6, wait: 1.2 }], foes: [[8, -1.6]], keeper: 0.8 },
-      { me: [2, -3], mates: [{ a: [7, 3], b: [13, 3.5], T: 2.4, wait: 1.5 }], foes: [[7, 1.4]], keeper: -0.8 },
-      { me: [4, 0], mates: [{ a: [8, 4], b: [14.5, 3], T: 2.8, wait: 0.9 }], foes: [[9, 2.2], [9, -3]], keeper: 1 },
-      { me: [1, 3], mates: [{ a: [7, -2], b: [13, -2.5], T: 2.2, wait: 1.8 }], foes: [[6.5, 0]], keeper: -1 },
+      { me: [3, 2], mates: [{ a: [7.2, -5], b: [13.2, -5], T: 2.6, wait: 1.2 }], foes: [[10.2, -1.6]], keeper: 0.8 },
+      { me: [2, -3], mates: [{ a: [7, 3], b: [13, 3.5], T: 2.4, wait: 1.5 }], foes: [[10.2, 1.4]], keeper: -0.8 },
+      { me: [5.5, 2], mates: [{ a: [8, 4], b: [14.5, 3], T: 2.8, wait: 0.9 }], foes: [[9, 2.2], [12.2, -3]], keeper: 1 },
+      { me: [1, 3], mates: [{ a: [7, -2], b: [13, -2.5], T: 2.2, wait: 1.8 }], foes: [[3.3, 2]], keeper: -1 },
     ],
     running(w) { const q = w.players[1]; return q.vx > 1; }, // yalnız ileri koşu; geri dönerken ara pası sayılmaz
     press(w, k, input) {
@@ -249,10 +249,10 @@
   G[5] = {
     codes: ['BES.6.5.3'], btn: PASS_BTN,
     variants: [
-      { me: [0, 0], mates: [[9, -2], [5, 5], [6, -7]], foes: [[4.5, -1], [4.6, 4.4], [6.5, -6]] },
-      { me: [2, -4], mates: [[9, 2], [3, 5], [10, -5]], foes: [[5.5, -1], [3, 0.8], [8.8, -5.2]] },
-      { me: [-3, 3], mates: [[5, 3], [1, -4], [3, 8]], foes: [[2, -1], [1.5, -3.2], [3, 7]] },
-      { me: [5, 4], mates: [[12, -3], [10, 8], [13, 3]], foes: [[8.5, 0.5], [9.8, 7.2], [13, 2]] },
+      { me: [0, 0], mates: [[9, -2], [5, 5], [6, -7]], foes: [[3.7, -1], [4.6, 4.4], [6.5, -6]] },
+      { me: [2, -4], mates: [[11.2, 2], [1.3, 3], [10, -5]], foes: [[5.5, -1], [1.5, -1.2], [8.8, -5.2]] },
+      { me: [-3, 3], mates: [[5, 3], [0.2, -4], [3, 8]], foes: [[2, -1], [0.7, -3.2], [2.2, 8]] },
+      { me: [2.8, 4], mates: [[12.8, -3], [10, 8], [13.8, 2]], foes: [[7, 0.5], [9, 8.2], [13, 2]] },
     ],
     press(w, k, input) { const q = target(w, input); if (!q) return ask(w); playPass(w, q, k); },
     solve(w) { const [q, k] = goodPasses(w)[0]; return sel(w, q) || k; },
@@ -265,7 +265,7 @@
       { me: [8, 5], mates: [[-5, -1]], foes: [{ a: [-1, -2], b: [-9, -1], T: 11, once: true }] },
       { me: [-6, 3], mates: [[7, -5]], foes: [{ a: [-3, 2], b: [-10, 0], T: 11, once: true }] },
       { me: [6, -6], mates: [[-4, 4], [3, 6]], foes: [{ a: [0, 3], b: [-9, 2], T: 11, once: true }] },
-      { me: [-5, -3], mates: [[5, 4], [8, -4]], foes: [{ a: [-2, -4], b: [-10, -1], T: 11, once: true }] },
+      { me: [-5, -3], mates: [[5, 4], [10.4, -6]], foes: [{ a: [-2, -4], b: [-10, -1], T: 11, once: true }] },
     ],
     init(w) { const f = foes(w)[0]; Object.assign(w.ball, { owner: f.id, last: f.id, x: f.x - 0.6, z: f.z }); f.fx = -1; w.drill.data.hold = 0; },
     nearest: (w) => [...team(w, 0)].sort((a, c) => dist(a, w.ball) - dist(c, w.ball))[0],
@@ -344,10 +344,10 @@
   G[8] = {
     codes: ['BES.6.5.4'], btn: PASS_BTN,
     variants: [
-      { me: [0, 7], mates: [[1, 0], [5, -7], [6, 6]], foes: [[0.6, 3.6], [6.5, 4.2], [5, 1]] },
-      { me: [2, -7], mates: [[2, 0], [6, 7], [8, -6]], foes: [[2.6, -3.4], [7.5, -3.5], [7, -1]] },
-      { me: [-3, 6], mates: [[-1, -0.5], [3, -7], [4, 6.5]], foes: [[-2.2, 2.6], [3.5, 3.6], [2.5, -0.5]] },
-      { me: [4, -6], mates: [[3, 1], [9, 7], [11, -5]], foes: [[3.2, -2.6], [9.5, -2], [8, 1.5]] },
+      { me: [-1.5, 8], mates: [[1.8, -1], [5, -7], [6, 6]], foes: [[0.6, 3.6], [9.7, 6.2], [3.5, 1]] },
+      { me: [-0.2, -8], mates: [[3.5, 0], [6, 7], [5.8, -6]], foes: [[2.6, -3.4], [6.7, -1.5], [9.2, -2]] },
+      { me: [-4.5, 7], mates: [[-1, -0.5], [3.8, -7], [4, 6.5]], foes: [[-2.2, 2.6], [2.7, 3.6], [1, 1.5]] },
+      { me: [4.8, -6], mates: [[3, 1], [9, 7], [7.8, -7]], foes: [[3.2, -2.6], [9.5, -2], [8, 1.5]] },
     ],
     init(w) { w.drill.data.side = Math.sign(w.players[0].z); },
     press(w, k, input) {
@@ -371,11 +371,12 @@
   // Orta ve gelişine vuruş: boş arkadaşa ortala, top inerken vur.
   G[9] = {
     codes: ['BES.6.5.3'], btn: { pas: 'pass', havadan: 'lob', sut: 'shoot' },
+    lift: 1.9,
     variants: [
-      { me: [13, -8], mates: [[14, 1], [15, 5]], foes: [[13.4, -3.5], [15.5, 1.6]], keeper: -1 },
-      { me: [12, 8], mates: [[14, -2], [13, 2.5]], foes: [[13, 4.2], [14.4, 2]], keeper: 1 },
-      { me: [14, -7], mates: [[13, 3], [16, -1]], foes: [[14, -3], [16.4, -0.2]], keeper: -0.8 },
-      { me: [11, 7], mates: [[15, 0], [13, -4]], foes: [[12.5, 3], [13.6, -3]], keeper: 0.8 },
+      { me: [13, -8], mates: [[14.8, 1], [13.5, 4]], foes: [[11.2, -2.5], [16.3, 0.6]], keeper: -1 },
+      { me: [11.3, 10], mates: [[18, 2], [15.3, 2.5]], foes: [[10, 5.2], [14.4, 2]], keeper: 1 },
+      { me: [11.9, -9], mates: [[12.3, 3], [17.5, -1]], foes: [[15, -3], [16.4, -0.2]], keeper: -0.8 },
+      { me: [14, 10], mates: [[18, 2], [12.2, -3]], foes: [[10.1, 3], [11.7, -3]], keeper: 0.8 },
     ],
     press(w, k, input) {
       const d = w.drill, b = w.ball;
@@ -409,9 +410,9 @@
     codes: ['BES.6.5.4'], btn: { pas: 'pass' },
     variants: [
       { me: [0, 0], mates: [[8, -5], [9, 1], [5, 6]], foes: [{ a: [4, -2.5], b: [4, -0.4], T: 2.6 }, { a: [4.5, 0.5], b: [3, 3], T: 3.1 }, { a: [2.2, 2], b: [2.6, 4.4], T: 2.9 }] },
-      { me: [-3, 3], mates: [[4, -3], [6, 3], [1, 8]], foes: [{ a: [0.5, 0], b: [2.4, 1.4], T: 2.8 }, { a: [2, 3], b: [-0.6, 5.6], T: 3.4 }, { a: [0, -0.5], b: [2, -2], T: 2.6 }] },
-      { me: [3, -3], mates: [[11, -6], [11, 0], [6, 4]], foes: [{ a: [7, -4.5], b: [7, -1.7], T: 3 }, { a: [4.5, 1], b: [6.5, -0.6], T: 2.5 }, { a: [4, 0], b: [5, 2.4], T: 3.2 }] },
-      { me: [-6, -1], mates: [[1, -6], [3, 0], [-1, 6]], foes: [{ a: [-2.5, -3.5], b: [-1, -1], T: 2.7 }, { a: [-3.5, 2.5], b: [-2, 0], T: 3.3 }, { a: [-1.5, -1.5], b: [-2, 1], T: 2.4 }] },
+      { me: [-3, 3], mates: [[4, -3], [6, 3], [1, 8]], foes: [{ a: [-0.9, 0], b: [1, 1.4], T: 2.8 }, { a: [2, 3], b: [-0.6, 5.6], T: 3.4 }, { a: [0, -0.5], b: [2, -2], T: 2.6 }] },
+      { me: [3, -3], mates: [[11, -6], [11.8, 0], [6, 4]], foes: [{ a: [7.8, -4.5], b: [7.8, -1.7], T: 3 }, { a: [-1.6, 5], b: [0.4, 3.4], T: 2.5 }, { a: [4.8, 0], b: [5.8, 2.4], T: 3.2 }] },
+      { me: [-6, -1], mates: [[2.5, -7], [3, 0], [-1, 6]], foes: [{ a: [-2.5, -3.5], b: [-1, -1], T: 2.7 }, { a: [-3.5, 2.5], b: [-2, 0], T: 3.3 }, { a: [-1.5, -1.5], b: [-2, 1], T: 2.4 }] },
     ],
     press(w, k, input) { const q = target(w, input); if (!q) return ask(w); playPass(w, q, 'pas'); },
     solve(w) { const c = goodPasses(w).find((x) => x[1] === 'pas' && lane(w, w.players[0], x[0]) > OPEN + 0.25); return c ? sel(w, c[0]) || 'pas' : 'bekle'; },
@@ -422,7 +423,7 @@
     { me: [8, 0], mates: [[0, 0]], foes: [[4, 0]] },
     { me: [6, -5], mates: [[-2, 1]], foes: [[2, -2], [7, 0]] },
     { me: [3, 6], mates: [[-3, -2]], foes: [[0, 2], [6, 2]] },
-    { me: [10, 3], mates: [[1, -3]], foes: [[5.5, 0], [8, -4]] },
+    { me: [10, 3], mates: [[1, -3]], foes: [[5.5, 0], [7.2, -4]] },
   ];
   G[11] = {
     codes: ['BES.6.5.2'], btn: { pas: 'ask' }, offBall: true, variants: openVariants,
@@ -437,10 +438,10 @@
   G[12] = {
     codes: ['BES.6.5.2', 'BES.6.5.4'], btn: { pas: 'ask' }, offBall: true,
     variants: [
-      { me: [2, 1], mates: [[0, 2], [3, 8], [4, 3]], foes: [[2.5, 2.8], [3.5, 0.5]], side: -1 },
-      { me: [4, -1], mates: [[2, -2], [5, -8], [6, -3]], foes: [[4.5, -2.8], [5.5, 0]], side: 1 },
-      { me: [-1, 2], mates: [[-3, 1], [0, 8], [1, 1]], foes: [[-0.5, 0], [0, 3.5]], side: -1 },
-      { me: [6, 0], mates: [[3, -1], [8, -8], [7, -2]], foes: [[5, 1], [7.5, 0.5]], side: 1 },
+      { me: [2, 1], mates: [[0, 2], [5.2, 6], [4, 3]], foes: [[2.5, 2.8], [3.5, 0.5]], side: -1 },
+      { me: [4, -1], mates: [[2, -2], [5, -8], [7.4, -3]], foes: [[6, -0.8], [7.1, 2]], side: 1 },
+      { me: [-1, 2], mates: [[-3, 1], [-3, 8], [1, 1]], foes: [[1.7, 1], [0, 3.5]], side: -1 },
+      { me: [8.2, 0], mates: [[3, -1], [8, -8], [3.8, -1]], foes: [[5, 1], [7.5, 0.5]], side: 1 },
     ],
     init(w) { Object.assign(w.ball, { owner: 1, last: 1, x: w.players[1].x + 0.7, z: w.players[1].z }); },
     press(w, k) {
@@ -456,10 +457,10 @@
   G[13] = {
     codes: ['BES.6.5.4'], btn: { pas: 'pass', havadan: 'ask' },
     variants: [
-      { me: [0, 0], mates: [[4, 5]], foes: [{ a: [8, 0], b: [0.9, 0], T: 5.5, once: true }] },
-      { me: [2, 2], mates: [[6, -3]], foes: [{ a: [10, 2], b: [2.9, 2], T: 4.9, once: true }] },
-      { me: [-4, -2], mates: [[0, 3]], foes: [{ a: [4, -2.5], b: [-3.1, -2], T: 6.1, once: true }] },
-      { me: [5, 0], mates: [[9, -5]], foes: [{ a: [13, 1], b: [5.9, 0], T: 5.1, once: true }] },
+      { me: [-0.8, 0], mates: [[4, 5]], foes: [{ a: [7.2, 0], b: [0.1, 0], T: 5.5, once: true }] },
+      { me: [-1.2, 1], mates: [[9, -3]], foes: [{ a: [6.8, 1], b: [-0.3, 1], T: 4.9, once: true }] },
+      { me: [-7.7, -1], mates: [[-1.4, 3]], foes: [{ a: [0.3, -1.5], b: [-6.8, -1], T: 6.1, once: true }] },
+      { me: [3.5, -2], mates: [[11.2, -4]], foes: [{ a: [11.5, -1], b: [4.4, -2], T: 5.1, once: true }] },
     ],
     press(w, k, input) {
       const d = w.drill, f = foes(w)[0];
@@ -494,7 +495,7 @@
     codes: ['BES.6.5.4'], btn: { pas: 'pass', havadan: 'lob', sut: 'shoot', hiz: 'drive' },
     variants: [
       { me: [13, 1], mates: [[10, -6]], foes: [[11, 4]], keeper: -1.4, best: 'sut' },
-      { me: [-2, 0], mates: [[-4, 6], [-5, -5]], foes: [[-4, 3], [-5, -2]], keeper: 0, best: 'hiz' },
+      { me: [-2, 0], mates: [[-5.3, 5], [-5, -5]], foes: [[-4, 3], [-5, -2]], keeper: 0, best: 'hiz' },
       { me: [6, 2], mates: [[11, -3]], foes: [[9, 2], [4, -2]], keeper: 0.6, best: 'pas' },
       { me: [8, 0], mates: [[15, -4]], foes: [[11.5, -2], [10.5, 1]], keeper: 1.2, best: 'havadan' },
     ],
@@ -532,8 +533,8 @@
     codes: ['BES.6.5.4'], btn: { hiz: 'stop', pas: 'pass', havadan: 'lob' },
     variants: [
       { me: [0, 0], mates: [[7, -4], [8, 3]], foes: [{ a: [3, 1], b: [4, -2.2], T: 0.7, wait: 1.3, once: true }], chain: [], wrong: 1, at: 2.6 },
-      { me: [-6, 2], mates: [[1, 3], [9, -3], [8, 6]], foes: [{ a: [7.5, 2.5], b: [5, 0.1], T: 0.7, wait: 3.5, once: true }], chain: [[1.4, 1]], wrong: 2, at: 4.8 },
-      { me: [-9, -3], mates: [[-3, 3], [4, -3], [11, 2], [9, -8]], foes: [{ a: [8.5, -3.5], b: [7.5, -0.6], T: 0.7, wait: 5.2, once: true }], chain: [[1.2, 1], [3.4, 2]], wrong: 3, at: 6.5 },
+      { me: [-6, 2], mates: [[-2.2, 3], [9, -3], [8, 6]], foes: [{ a: [9, 1.5], b: [6.5, -0.9], T: 0.7, wait: 3.5, once: true }], chain: [[1.4, 1]], wrong: 2, at: 4.8 },
+      { me: [-9, -3], mates: [[-3, 3], [4, -3], [11, 2], [5.8, -7]], foes: [{ a: [8.5, -3.5], b: [7.5, -0.6], T: 0.7, wait: 5.2, once: true }], chain: [[1.2, 1], [3.4, 2]], wrong: 3, at: 6.5 },
       { me: [-4, 4], mates: [[3, -2], [11, 3], [10, -7]], foes: [{ a: [6, 3], b: [7, 0.5], T: 0.7, wait: 2.5, once: true }], chain: [[0.8, 1]], wrong: 2, at: 3.8 },
     ],
     holder: (V) => (V.chain.length ? V.chain[V.chain.length - 1][1] : 0),
@@ -571,8 +572,8 @@
     codes: ['BES.6.5.2', 'BES.6.5.3', 'BES.6.5.4'], btn: { ...PASS_BTN, sut: 'shoot' },
     variants: [
       { me: [-4, 4], mates: [[3, -1], { a: [10, -5], b: [15, -4], T: 3, wait: 6 }], foes: [[0, 1.5], [9, -1.5]], keeper: 1 },
-      { me: [-2, -5], mates: [[5, 0], { a: [10, 5], b: [15, 4], T: 3, wait: 6 }], foes: [[1.5, -2.5], [9.5, 2]], keeper: -1 },
-      { me: [-6, 0], mates: [[2, 5], { a: [8, -3], b: [14, -3.5], T: 3, wait: 6 }], foes: [[-2.5, 1], [8, 0]], keeper: 0.8 },
+      { me: [-3.5, -5], mates: [[5, 0], { a: [10.8, 4], b: [15.8, 3], T: 3, wait: 6 }], foes: [[1.5, -2.5], [9.5, 2]], keeper: -1 },
+      { me: [-6, 0], mates: [[5.2, 4], { a: [8, -3], b: [14, -3.5], T: 3, wait: 6 }], foes: [[-2.5, 1], [7.2, -1]], keeper: 0.8 },
       { me: [0, 5], mates: [[6, 0], { a: [11, -6], b: [15.5, -5], T: 3, wait: 6 }], foes: [[2, 3.5], [10, -2]], keeper: -0.8 },
     ],
     init(w) { w.score = [0, 1]; },
@@ -623,11 +624,11 @@
   G[15] = {
     codes: ['BES.6.5.4'], board: true, sides: true, btn: {},
     variants: [
-      { kind: 'ours', me: [-1, 0], mates: [[9, -2], [10, 3], [2, 1.5]], foes: [[5, -8], [6, 0], [5, 8]], keepers: true, move: [1, 2, 3], spots: KICK_SPOTS, plan: [8, 0, 2] },
-      { kind: 'theirs', me: [-6, 2], mates: [[1.5, -2.5], [2, 2], [-9, 2]], foes: [[0.8, 0], [6, -6], [6, 6]], keepers: true, move: [0, 1, 2], spots: KICK_SPOTS, plan: [0, 1, 2] },
-      { kind: 'attack', me: [-7, -2], mates: [[-8, 3], [-2, 1], [6, 2]], foes: [[10, -3], [11, 4], [14, 0]], keepers: true, move: [0, 1, 2], holder: 3,
+      { kind: 'ours', me: [-1, 0], mates: [[9, -2], [10, 3], [2, 1.5]], foes: [[7.2, -8], [6, 0], [5, 8]], keepers: true, move: [1, 2, 3], spots: KICK_SPOTS, plan: [8, 0, 2] },
+      { kind: 'theirs', me: [-6, 2], mates: [[-3, -1.5], [2.8, 3], [-9.8, 1]], foes: [[0.8, 0], [3.8, -6], [6, 6]], keepers: true, move: [0, 1, 2], spots: KICK_SPOTS, plan: [0, 1, 2] },
+      { kind: 'attack', me: [-7, -2], mates: [[-4.8, 4], [-2, 1], [6, 2]], foes: [[10, -3], [9.3, 5], [14, 0]], keepers: true, move: [0, 1, 2], holder: 3,
         spots: [[-10, 0], [-4, -7], [-4, 0], [4, 7], [8, -7], [8, 8], [13, 0], [12, -4]], plan: [2, 4, 5] },
-      { kind: 'defend', me: [6, -2], mates: [[5, 4], [1, 0], [-10, -6]], foes: [[-7, 2], [-9, -5], [-2, 6]], keepers: true, move: [0, 1, 2], carrier: 4,
+      { kind: 'defend', me: [6, -2], mates: [[5, 4], [1, 0], [-5.5, -6]], foes: [[-4.8, 2], [-9, -5], [-2, 6]], keepers: true, move: [0, 1, 2], carrier: 4,
         spots: [[-15, 0], [-9, 3], [-12, -6], [-3, -7], [2, 5], [-4, 6], [-16, 4], [1, -2]], plan: [1, 0, 2] },
     ],
     init(w) {
@@ -672,10 +673,10 @@
   G[16] = {
     codes: ['BES.6.5.1'], sides: true, close: true, btn: { pas: 'throwin', ara: 'cornerkick', sut: 'goalkick' },
     variants: [
-      { me: [9, 4], mates: [[6, 1]], foes: [[9, 8]], out: [11, 11], last: 2, type: 'tac', who: 0, keepers: true },
-      { me: [13, -1], mates: [[11, -3]], foes: [[17, -5]], out: [20, -7], last: 2, type: 'korner', who: 0, keepers: true },
-      { me: [12, 2], mates: [[13, 4]], foes: [[17, 1]], out: [20, 7], last: 0, type: 'kale', who: 1, keepers: true },
-      { me: [-13, 1], mates: [[-16, -2]], foes: [[-11, 3]], out: [-20, 7], last: 0, type: 'korner', who: 1, keepers: true },
+      { me: [6, 3], mates: [[1.5, -1]], foes: [[12, 7]], out: [11, 11], last: 2, type: 'tac', who: 0, keepers: true },
+      { me: [9.8, -2], mates: [[11, -4]], foes: [[16.2, -5]], out: [20, -7], last: 2, type: 'korner', who: 0, keepers: true },
+      { me: [11.2, 2], mates: [[12.2, 3]], foes: [[13.8, 1]], out: [20, 7], last: 0, type: 'kale', who: 1, keepers: true },
+      { me: [-13, 1], mates: [[-16, -2]], foes: [[-6.5, 2]], out: [-20, 7], last: 0, type: 'korner', who: 1, keepers: true },
     ],
     init(w) {
       const d = w.drill, out = d.V.out;
@@ -772,10 +773,10 @@
     btn: { ara: 'slide', pas: 'pass', havadan: 'lob', hiz: 'ask', sut: 'shoot' },
     stepBtn: [['ara'], ['pas', 'havadan'], ['hiz'], ['sut', 'pas', 'havadan']],
     variants: [
-      { me: [-6, 2], mates: [[0, -6], [1, 6]], foes: [{ a: [-9, 0], b: [-15, 0], T: 9, once: true }, [-4, -3.5], [6, 4]], keeper: 0.8, shoot: true },
-      { me: [-5, -3], mates: [[1, 6], [2, -5]], foes: [{ a: [-8, -1], b: [-14, -1], T: 9, once: true }, [-3, 3], [7, -4]], keeper: -0.8, shoot: false },
-      { me: [-3, 1], mates: [[3, -7], [-2, 7]], foes: [{ a: [-6, -1], b: [-12, 0], T: 9, once: true }, [-1, -4.5], [8, 3]], keeper: -1, shoot: false },
-      { me: [-7, -2], mates: [[-1, 6], [0, -6]], foes: [{ a: [-10, 0], b: [-16, 1], T: 9, once: true }, [-5, 3], [6, -5]], keeper: 1, shoot: true },
+      { me: [-6.8, 2], mates: [[0, -6], [3.4, 5]], foes: [{ a: [-9, 0], b: [-15, 0], T: 9, once: true }, [-4, -3.5], [8.2, 6]], keeper: 0.8, shoot: true },
+      { me: [-5.8, -4], mates: [[1, 6], [4.3, -5]], foes: [{ a: [-8, -1], b: [-14, -1], T: 9, once: true }, [-3, 3], [7.8, -6]], keeper: -0.8, shoot: false },
+      { me: [-8.4, 5], mates: [[3, -7], [-2.8, 5]], foes: [{ a: [-6, -1], b: [-12, 0], T: 9, once: true }, [0.5, -4.5], [8, 3]], keeper: -1, shoot: false },
+      { me: [-7, -2], mates: [[1.9, 7], [-1.4, -7]], foes: [{ a: [-10, 0], b: [-16, 1], T: 9, once: true }, [-5, 3], [9.2, -5]], keeper: 1, shoot: true },
     ],
     init(w) {
       const f = foes(w)[0]; Object.assign(w.ball, { owner: f.id, last: f.id, x: f.x - 0.6, z: f.z }); f.fx = -1;
