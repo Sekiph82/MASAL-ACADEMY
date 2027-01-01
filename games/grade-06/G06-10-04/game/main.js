@@ -831,7 +831,7 @@ import * as ERA from './era-graphics.js';
       const size = p.keeper ? Math.min(big, 1.3) : big; // kaleci kale direğinden uzun görünmez
       let wide = CELL * size * (1 + squash), tall = CELL * size * (1 - squash);
       const look = { alpha, uv, flip: f.flip, ay: 246 / 256, y: hop, tint: [0.08, 0.17, 0.22, dark * 0.42] };
-      const d = p.keeper ? p.dv : null, met = p.keeper && (w.ball.owner === p.id || (p.met !== undefined && w.t - p.met < 0.1)); // tutulan top her duruşta eldivende
+      const d = p.keeper ? p.sv || p.dv : null, met = p.keeper && (w.ball.owner === p.id || (p.met !== undefined && w.t - p.met < 0.1)); // tutulan top her duruşta eldivende
       if (p.keeper) {
         const u = keeperPlace(p, f, w, size, met);
         items.push({ z: u.z, draw: () => D.quad(tx, u.corners, { ...look, screen: true }) });
@@ -850,7 +850,7 @@ import * as ERA from './era-graphics.js';
     const at = (dx, dy) => [hand.x + (dx * cs - dy * sn) * r * hand.s, hand.y - (dx * sn + dy * cs) * r * hand.s, 0];
     items.push({ z: hand ? hand.z + 0.03 : b.z + 0.02, draw: () => D.quad(tex.ball, [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([i, j]) => (hand ? at(i, j) : corner(i, j))), hand ? { screen: true } : {}) });
   }
-  const flying = (w) => !!w.ball.shot || w.players.some((p) => p.keeper && p.dv && w.t - p.dv.at < 1.6);
+  const flying = (w) => !!w.ball.shot || w.players.some((p) => { const d = p.keeper && (p.sv || p.dv); return !!d && w.t - d.at < 1.6; });
   /** Görev cümlesi kaleyi ya da şutu anıyorsa rakip kale de ekranda olur. */
   const goalNamed = (d) => (d.no === 3 && d.step >= 1) || d.no === 9 || d.no === 14 || (d.no === 19 && d.step >= 2) || (d.no === 20 && d.step >= 2);
   /** Yön topunun ve düğmelerin ekranda kapladığı kenar genişliği (kale bunların dışında durur). */
