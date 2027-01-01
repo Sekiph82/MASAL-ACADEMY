@@ -491,8 +491,8 @@
    "path": "style.css",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 17047,
-   "sha256": "b96b4ddcd147026e83227a9e272fcd35ed42e2ecc40ef98be6f8be62cf22f99a"
+   "bytes": 17154,
+   "sha256": "3f5b909a03ec4bec01c5d7d4b5f1858adf425a3520d12abe787a3e6467ffbfff"
   },
   {
    "path": "vendor/three.core.js",
