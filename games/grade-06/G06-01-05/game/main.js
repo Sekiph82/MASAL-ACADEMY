@@ -1,12 +1,13 @@
 // Hazine Paylaşımı: sahne, ekranlar, dokunma, ses ve kayıt. Kurallar rules.js'te, koşu kos.js'te.
 import * as THREE from './assets/three/three.module.js';
 import * as ERA from './era-graphics.js';
-import { createWorld, loadAll, place, curve, dotTexture, bake } from './dunya.js';
+import { createWorld, loadAll, place, curve, dotTexture, bake, blob } from './dunya.js';
 import { fruitPool, tower, RAD } from './meyve.js';
 import { createHero, createGoose } from './samur.js';
 import { createShare, rowboat } from './pay.js';
+import { createStage } from './gorsel.js';
 
-const R = window.GAME_RULES, KOS = window.KOS, SES = window.SES;
+const R = window.GAME_RULES, KOS = window.KOS, SES = window.SES, GOREV = window.GOREV;
 const bridge = window.MasalBridge || { embedded: false, emit() {}, on() {} };
 const K = window.GAKernel(R);
 const t = await window.GAI18n;
@@ -61,6 +62,17 @@ const friend = createHero(assets, 'kod', { carry: false, fur: false }); scene.ad
 }
 const share = createShare(scene);
 const friendBoat = bake(rowboat(0, '#1f7f86'), { cast: false }); friendBoat.scale.setScalar(1.45); scene.add(friendBoat);
+// Yere basan temas gölgeleri.
+const contact = [[blob(1.15, 1.4), hero.root], [blob(1.3, 1.7), goose.root], [blob(1.1, 1.3), friend.root]];
+for (const [m] of contact) scene.add(m);
+function ground() {
+  for (const [m, o] of contact) {
+    const h = Math.max(0, o.position.y - 0.1);
+    m.visible = o.visible && o.position.y > -0.2;
+    m.position.set(o.position.x, Math.max(0, o.position.y > 0.05 && o.position.y < 0.2 ? o.position.y : 0) + 0.016, o.position.z);
+    m.scale.setScalar(o.scale.x * Math.max(0.45, 1 - h * 0.35));
+  }
+}
 const BOAT = place(274.5, 9.4, -0.55), FLAG = place(KOS.FLAG, 6.7, 0);
 friendBoat.position.copy(BOAT);
 { // bayrak: elma ve erik resimli
@@ -198,10 +210,11 @@ const spray = (() => {
 // ---------------------------------------------------------------- durum
 let nickname = '', paused = false, closed = false, restored = false, saved = '';
 let shown = '', lastW = null, acc = 0, clock = 0, sceneTime = 0, phase = 0, driven = -1e9, fxSeen = 0;
-let crashAt = 0, bankAt = 0, dealEnd = 0, barKey = '', cueKey = '', cueUntil = 0, gooseGap = 2.2, honkAt = 0, titlePose = true;
+let throwAt = -9, dealCount = 0, crashAt = 0, bankAt = 0, dealEnd = 0, barKey = '', cueKey = '', cueUntil = 0, gooseGap = 2.2, honkAt = 0, titlePose = true;
 const queued = {}; let holdSlide = false;
 const learned = new Set();
 const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+const stage = createStage(scene, { t, el, button: (...a) => button(...a), panel: (c) => panel(c), say: (a, b) => say(a, b), play: (n) => SES.play(n), splash: (p) => spray.burst(p, 60, 4.5) });
 let camSnap = true;
 const anchor = new THREE.Vector3(), heroPos = new THREE.Vector3(), forward = new THREE.Vector3(0, 0, -1);
 
@@ -215,14 +228,17 @@ function act(id) {
   const S = K.S;
   if (S.screen === 'run' && ['sol', 'sag', 'zipla', 'kay'].includes(id)) { queued[{ sol: 'left', sag: 'right', zipla: 'jump', kay: 'slide' }[id]] = true; return; }
   if (S.screen === 'result' && sceneTime < dealEnd && id === 'devam') return;
+  if (S.lv && !stage.choose(S, id)) return;
   const deal = id === 'elma' || id === 'erik';
   if (deal && !R.can(S, id === 'elma' ? 'a' : 'p')) return;
   SES.play(deal ? 'throw' : 'tap');
   K.api.step(id);
   if (deal) after(id);
   if (id === 'bolustur') { dealEnd = sceneTime + share.send(K.S.result); say(t('share.going'), id); }
-  if (id === 'cok') SES.play('boat');
-  if (id === 'ipucu') say(t('share.hint', R.fleet(K.S)), id);
+  if (!K.S.lv) {
+    if (id === 'cok') SES.play('boat');
+    if (id === 'ipucu') say(t('share.hint', R.fleet(K.S)), id);
+  } else if (id !== 'devam' && id !== 'sonraki') $('say').dataset.gaConfirmed = id;
   if (id === 'bitir') { closed = true; say(t('done.closed'), id); }
   barKey = '';
 }
@@ -260,7 +276,7 @@ const crates = ['a', 'p'].map((kind) => {
   return { b, kind, id, left, what };
 });
 function crateView(S) {
-  $('crates').hidden = !(S.screen === 'share' || (S.screen === 'result' && sceneTime < dealEnd));
+  $('crates').hidden = !!S.lv || !(S.screen === 'share' || (S.screen === 'result' && sceneTime < dealEnd));
   if ($('crates').hidden) return;
   const left = R.onPier(S), over = R.ended(S);
   for (const c of crates) {
@@ -314,7 +330,7 @@ function card(S) {
   const c = $('card'), f = R.fleet(S), left = R.onPier(S), over = R.ended(S), r = over ? R.share(f, S.n) : null;
   c.hidden = false; c.textContent = '';
   el('h2', '', t('share.title'), c);
-  el('p', '', t('share.want', f), c).dataset.gaGoal = '';
+  el('p', '', t('share.want'), c).dataset.gaGoal = '';
   if (S.screen === 'share') {
     // Yapılacak iş ve olan biten tek satırda: dağıt → kalanı gör → yola çık ya da kayık sayısını değiştir.
     const next = over ? 'bolustur' : R.can(S, 'a') ? 'elma' : 'erik';
@@ -324,13 +340,14 @@ function card(S) {
     el('p', over ? (r.ok ? 'now good' : 'now bad') : 'now', line, c).dataset.gaPrompt = next;
   }
   const have = el('div', 'have', null, c);
+  el('span', 'rule', t('share.rule', f), have);
   for (const k of ['a', 'p']) { const s = el('span', '', null, have); dot(k, s); s.append(t(k === 'a' ? 'share.apples' : 'share.plums', { n: f[k] })); }
   el('span', '', t('share.progress', { done: Math.min(S.streak, R.NEEDED), need: R.NEEDED }), have);
   if (S.hint && S.screen === 'share') el('p', '', t('share.hint', f), c);
   else if (S.screen === 'share' && !over) el('p', 'term', (S.q ? `${t('share.stock')} ` : '') + t('share.term'), c);
 }
 function render() {
-  const S = K.S, key = [S.screen, S.n, S.q, S.ea, S.ep, S.spoiled, S.hint, S.streak, closed, S.screen === 'result' && sceneTime >= dealEnd, S.screen === 'crash' && sceneTime - crashAt > 0.9].join('|');
+  const S = K.S, key = [S.lv, S.stage, S.val, S.part, S.sel, S.put.join(','), S.fork, S.wrongs, S.screen, S.n, S.q, S.ea, S.ep, S.spoiled, S.hint, S.streak, closed, S.screen === 'result' && sceneTime >= dealEnd, S.screen === 'crash' && sceneTime - crashAt > 0.9].join('|');
   if (key === barKey) return;
   barKey = key;
   const run = S.screen === 'run';
@@ -338,19 +355,28 @@ function render() {
   $('load').hidden = !(run || S.screen === 'crash' || S.screen === 'bank');
   const bar = $('bar'), p = $('panel');
   bar.hidden = true; p.hidden = true; bar.textContent = '';
-  if (S.screen !== 'share' && S.screen !== 'result') { $('card').hidden = true; document.body.classList.remove('side'); }
+  if (!['share', 'result', 'task'].includes(S.screen)) { $('card').hidden = true; document.body.classList.remove('side'); }
   if (closed) { el('h2', 'good', t('done.title'), panel('done')); el('p', '', t('done.closed'), p); el('p', '', t('ui.credit'), p); return; }
   if (S.screen === 'title') {
     panel('title');
     el('h1', '', t('ui.title'), p);
     el('p', '', `${nickname ? t('ui.hello', { name: nickname }) : t('ui.helloPlain')} ${t('ui.story')}`, p).dataset.gaGoal = '';
-    const b = button(t(S.reached ? 'ui.cont' : 'ui.start'), 'basla', el('div', 'row', null, p), 'go'); b.dataset.gaPrompt = 'basla';
+    const b = button(t(S.reached || S.lv ? 'ui.cont' : 'ui.start'), 'basla', el('div', 'row', null, p), 'go'); b.dataset.gaPrompt = 'basla';
   } else if (S.screen === 'crash') {
     if (sceneTime - crashAt > 0.9) {
       panel('crash');
       el('h2', '', t(`crash.title.${S.dead}`), p); el('p', '', t(`crash.${S.dead}`), p);
       button(t('ui.again'), 'yeniden', el('div', 'row', null, p), 'go').dataset.gaPrompt = 'yeniden';
     }
+  } else if (S.lv && S.screen === 'task') {
+    stage.ui(S);
+  } else if (S.lv && S.screen === 'result') {
+    stage.ui(S);
+    const [head, why] = stage.resultText(S);
+    panel('result');
+    el('h2', S.result.ok ? 'good' : '', head, p); el('p', '', why, p);
+    if (S.result.ok && !S.done && S.stage === 'alone') el('p', '', t('res.more'), p);
+    button(t(S.done ? 'ui.continue' : 'g.next'), 'devam', el('div', 'row', null, p), 'go').dataset.gaPrompt = 'devam';
   } else if (S.screen === 'share') {
     card(S);
     bar.hidden = false;
@@ -374,8 +400,12 @@ function render() {
     }
   } else if (S.screen === 'done') {
     panel('done');
-    el('h2', 'good', t('done.title'), p); el('p', '', `${nickname ? t('done.bye', { name: nickname }) : t('done.byePlain')} ${t('done.text')}`, p); el('p', '', t('ui.credit'), p);
-    const row = el('div', 'row', null, p); button(t('ui.replay'), 'yine', row); button(t('ui.finish'), 'bitir', row, 'go').dataset.gaPrompt = 'bitir';
+    const last = S.lv === R.LEVELS.length - 1;
+    el('h2', 'good', last ? t('done.title') : t('done.level', { n: S.lv + 1 }), p);
+    el('p', '', `${nickname ? t('done.bye', { name: nickname }) : t('done.byePlain')} ${t(last ? 'done.all' : `done.l${S.lv + 1}`)}`, p);
+    const row = el('div', 'row', null, p);
+    if (last) { el('p', 'credit', t('ui.credit'), p); button(t('ui.replay'), 'yine', row); button(t('ui.finish'), 'bitir', row, 'go').dataset.gaPrompt = 'bitir'; }
+    else button(t('done.next'), 'sonraki', row, 'go').dataset.gaPrompt = 'sonraki';
   }
 }
 function cue(key, seconds = 2.4) {
@@ -388,8 +418,9 @@ const labelEls = [];
 function labels(S) {
   const list = [];
   const n = share.state.n;
-  if ((S.screen === 'share' && (S.ea || S.ep)) || S.screen === 'result') {
-    for (let i = 0; i < n; i++) list.push({ p: share.boats[i].mesh.position.clone().add(new THREE.Vector3(0, 0.75, -1.15)), parts: [['a', S.ea], ['p', S.ep]] });
+  if (!S.lv && ((S.screen === 'share' && (S.ea || S.ep)) || S.screen === 'result')) {
+    const k = share.state.k;
+    for (let i = 0; i < n; i++) list.push({ p: share.boats[i].mesh.position.clone().add(new THREE.Vector3(0, 0.75 * k, -1.15 * k)), parts: [['a', S.ea], ['p', S.ep]] });
   }
   while (labelEls.length < list.length) labelEls.push(el('div', '', null, $('labels')));
   // Kayıklar sık görünüyorsa sayılar alt alta yazılır.
@@ -417,13 +448,13 @@ function resize() {
 window.addEventListener('resize', resize); resize();
 
 /** Paylaşım görünümü: kayıklar ve tepsiler soru kartı ile düğmelerin arasına sığar. */
-function fitShare() {
+function fitShare(corners = share.corners(), camAt = [0, 13, -(KOS.END - 11)], lookAt = [0, 0.4, -(KOS.END + 2)]) {
   const W = innerWidth, H = innerHeight;
   // Alçak ekranda soru kartı sol sütuna geçer: kayıklar ve meyveler büyük kalsın.
   document.body.classList.toggle('side', H <= 640);
   camera.fov = 40; camera.clearViewOffset(); camera.updateProjectionMatrix();
-  camera.position.set(0, 18, -(KOS.END - 12)); camera.lookAt(0, 0, -(KOS.END + 1.6)); camera.updateMatrixWorld();
-  const pts = share.corners().map((p) => p.project(camera));
+  camera.position.set(...camAt); camera.lookAt(...lookAt); camera.updateMatrixWorld();
+  const pts = corners.map((p) => p.project(camera));
   const x0 = Math.min(...pts.map((p) => (p.x * 0.5 + 0.5) * W)), x1 = Math.max(...pts.map((p) => (p.x * 0.5 + 0.5) * W));
   const y0 = Math.min(...pts.map((p) => (-p.y * 0.5 + 0.5) * H)), y1 = Math.max(...pts.map((p) => (-p.y * 0.5 + 0.5) * H));
   const side = H <= 640 && !$('card').hidden;
@@ -431,9 +462,24 @@ function fitShare() {
   const left = side ? $('card').offsetLeft + $('card').offsetWidth + 6 : 10;
   // Alçak ekranda düğmeler sağ sütunda: kayıklara ve meyvelere yer kalır. Sandık yazıları altta kalır.
   const right = side && !$('bar').hidden ? W - $('bar').offsetWidth - 14 : W - 10;
-  const low = !$('panel').hidden ? H - $('panel').offsetHeight - 26 : side ? H - 38 : H - ($('bar').offsetHeight || 80) - 62;
+  const low = !$('panel').hidden ? H - $('panel').offsetHeight - 26 : side ? H - 38 : H - ($('bar').offsetHeight || 80) - (S_LV() ? 30 : 62);
   const k = Math.min((right - left) / (x1 - x0), Math.max(120, low - top) / (y1 - y0));
   camera.setViewOffset(W, H, (x0 + x1) / 2 - (left + right) / 2 / k, (y0 + y1) / 2 - (top + low) / 2 / k, W / k, H / k);
+}
+
+const S_LV = () => K.S.lv;
+
+/** Bitirme ekranı: mandalinalı samurun yakın planı. */
+function closeUp(dt) {
+  const at = vec.set(0, 0, -(KOS.END - 1.8));
+  hero.root.visible = true; hero.root.position.copy(at); hero.root.rotation.y = Math.PI; hero.root.scale.setScalar(1.15);
+  hero.update(dt, { mode: 'idle', smile: 1 });
+  hero.mouth.visible = true; friend.root.visible = false; goose.root.visible = false; share.root.visible = false; friendBoat.visible = false;
+  camera.clearViewOffset(); camera.fov = 34;
+  const side = innerHeight <= 640;
+  camera.position.set(at.x + Math.sin(clock * 0.35) * 0.35 + 0.35, 1.9, at.z + 3.4);
+  camera.lookAt(at.x, side ? 0.85 : 0.95, at.z);
+  camera.updateProjectionMatrix();
 }
 
 const meter = [];
@@ -486,6 +532,7 @@ function tickFrame(dt) {
   }
 
   const onPath = S.screen === 'run' || S.screen === 'crash' || S.screen === 'bank' || S.screen === 'title';
+  stage.sync(S, clock);
   const s = w ? w.s : 0, x = w ? w.x : 0, y = w ? w.y : 0;
   // Köpük yalnız yaklaşınca ve limanda çizilir.
   friendBoat.visible = onPath && (!w || w.s > 215); friend.root.visible = !onPath || (!!w && w.s > 225);
@@ -581,31 +628,45 @@ function tickFrame(dt) {
       if (clock > cueUntil) $('cue').hidden = true;
       $('na').textContent = `${w.got.a}/24`; $('np').textContent = `${w.got.p}/36`;
     } else if (S.screen !== 'title' && S.screen !== 'bank') $('cue').hidden = true;
+  } else if (S.screen === 'done') {
+    share.root.visible = false; render(); closeUp(dt);
+  } else if (S.lv) {
+    share.root.visible = false; friendBoat.visible = false; hero.mouth.visible = true; hero.root.visible = true;
+    render();
+    if (stage.view.type === 'gates') gateScene(S, dt); else stageScene(S, dt);
   } else {
     hero.root.visible = true; goose.root.visible = true;
     share.sync(R.fleet(S), S.n, S.ea, S.ep);
     share.draw(pool, dt, clock, () => SES.play('plop'));
-    const out = S.screen === 'done' || (S.screen === 'result' && share.dealt() && S.result.ok) || (S.screen === 'share' && R.ended(S) && R.share(R.fleet(S), S.n).ok);
+    const out = (S.screen === 'result' && share.dealt() && S.result.ok) || (S.screen === 'share' && R.ended(S) && R.share(R.fleet(S), S.n).ok);
     const sad = (S.screen === 'result' && share.dealt() && !S.result.ok) || (S.screen === 'share' && R.ended(S) && !R.share(R.fleet(S), S.n).ok);
     // Tarçın arkadaşının yanında; Köpük kayıkları bekler; kaz artanı gözler.
-    hero.root.position.copy(share.FRIEND).x += 0.15; hero.root.position.z += 2.0; hero.root.rotation.y = -2.6; hero.root.scale.setScalar(0.92);
-    hero.update(dt, { mode: out ? 'happy' : sad ? 'sad' : 'idle' });
-    friend.root.position.copy(share.FRIEND); friend.root.rotation.y = -2.5;
-    friend.update(dt, { mode: out ? 'happy' : 'idle' });
-    goose.root.position.copy(share.GOOSE); goose.root.rotation.y = 1.9;
+    // Her tur dağıtılırken iki samur da kayıklara uzatır.
+    const dealt = S.ea + S.ep;
+    if (dealt > dealCount) throwAt = clock;
+    dealCount = dealt;
+    const hand = clock - throwAt < 0.55 && !out && !sad;
+    const pose = { mode: out ? 'happy' : sad ? 'sad' : hand ? 'throw' : 'idle', u: clamp((clock - throwAt) / 0.5, 0, 1) };
+    hero.root.position.copy(share.HERO); hero.root.rotation.y = -2.45; hero.root.scale.setScalar(share.SIZE);
+    hero.update(dt, pose);
+    friend.root.position.copy(share.FRIEND); friend.root.rotation.y = -2.2; friend.root.scale.setScalar(share.SIZE);
+    friend.update(dt, pose);
+    goose.root.position.copy(share.GOOSE); goose.root.rotation.y = 1.9; goose.root.scale.setScalar(1.3);
     goose.update(dt, { run: false, eat: share.rolling() ? 1 : 0 });
     render();
     fitShare();
     if (S.screen === 'result' && share.dealt() && !frame.said) { frame.said = true; SES.play(S.result.ok ? 'good' : 'bad'); if (!S.result.ok) SES.play('honk'); }
     if (S.screen !== 'result') frame.said = false;
   }
-  if (onPath) { hero.root.scale.setScalar(1); render(); }
+  if (onPath) { hero.root.scale.setScalar(1); goose.root.scale.setScalar(1); render(); }
+  ground();
   pool.end();
   spray.step(dt * slow);
   camera.updateMatrixWorld();
   labels(S);
   crateView(S);
-  world.update(clock, onPath ? heroPos : vec.set(0, 0, -(KOS.END - 1)));
+  stage.spots(S, camera);
+  world.update(clock, onPath || stage.view.type === 'gates' && S.screen !== 'done' ? heroPos : vec.set(0, 0, -(KOS.END - 1)));
   renderer.shadowMap.needsUpdate = true;
   renderer.info.autoReset = false; renderer.info.reset();
   if (!software) world.reflect(camera);
@@ -613,11 +674,47 @@ function tickFrame(dt) {
   relay(); save();
 }
 
+// ---------------------------------------------------------------- görev 2–5 sahneleri
+function stageScene(S, dt) {
+  const a = stage.actor(S, dt, clock);
+  hero.root.position.copy(a.pos); hero.root.rotation.y = a.yaw; hero.root.scale.setScalar(a.scale);
+  hero.update(dt, { mode: a.mode, speed: a.speed, phase: clock * 12 });
+  friend.root.visible = true; friend.root.position.copy(stage.friendSpot()); friend.root.rotation.y = 2.5; friend.root.scale.setScalar(a.scale);
+  friend.update(dt, { mode: a.mode === 'happy' ? 'happy' : 'idle' });
+  goose.root.visible = stage.view.type !== 'planks'; goose.root.position.set(6.2, 0, -(KOS.END - 0.9)); goose.root.rotation.y = 2.2; goose.root.scale.setScalar(1);
+  goose.update(dt, { run: false });
+  fitShare(stage.corners(S), [0, 10.5, stage.Z0 + 14], [0, 0, stage.Z0 + 0.2]);
+}
+/** Kovalamaca: Tarçın kapıda bekler (süre yok), kaz arkada kanat çırpar. */
+function gateScene(S, dt) {
+  const c = stage.chase(S, dt, clock);
+  if (!c) return;
+  place(c.s, c.x, 0, heroPos);
+  phase += dt * (c.moving ? 10.5 : 0) * 1.35;
+  hero.root.position.copy(heroPos); hero.root.scale.setScalar(1);
+  hero.root.rotation.y = c.mode === 'happy' ? Math.PI * 0.9 : -Math.atan((curve(c.s + 2) - curve(c.s)) / 2);
+  hero.update(dt, { mode: c.mode, speed: 10.5, phase, close: false });
+  friend.root.visible = false;
+  goose.root.visible = true; goose.root.scale.setScalar(1);
+  gooseGap += (c.gap - gooseGap) * damp(2.2, dt);
+  place(c.s - gooseGap, c.x - 1.35, 0, goose.root.position); goose.root.rotation.y = 0;
+  goose.update(dt, { run: !c.caught, eat: c.caught ? 1 : 0 });
+  if (clock > honkAt && !S.result) { SES.play('honk'); honkAt = clock + (S.wrongs ? 2.2 : 4.5); }
+  const wantPos = place(c.s - 6.4, c.x * 0.25, 3.6), wantLook = place(c.s + 5, c.x * 0.2, 1.5);
+  if (camSnap) { camPos.copy(wantPos); camLook.copy(wantLook); camSnap = false; }
+  camPos.lerp(wantPos, damp(7, dt)); camLook.lerp(wantLook, damp(7, dt));
+  camera.position.copy(camPos); camera.lookAt(camLook);
+  // Soru kartı üstte: kapılar onun altında kalsın.
+  const W = innerWidth, H = innerHeight, card = $('card').offsetHeight + 16;
+  document.body.classList.remove('side');
+  camera.fov = 58; camera.setViewOffset(W, H, 0, -card * 0.42, W, H); camera.updateProjectionMatrix();
+}
+
 // ---------------------------------------------------------------- kabuk
 function relay() { const ev = K.S.events || []; for (const e of ev) bridge.emit(e.type, e.payload); ev.length = 0; }
 function save(force) {
   if (!bridge.embedded || !restored) return;
-  const S = K.S, sig = [S.screen, S.q, S.n, S.ea, S.ep, S.spoiled, S.streak, S.tries, S.done, S.crashes, S.hint, S.finished].join('|');
+  const S = K.S, sig = [S.lv, S.stage, S.val, S.part, S.put.join(','), S.fork, S.wrongs, S.screen, S.q, S.n, S.ea, S.ep, S.spoiled, S.streak, S.tries, S.done, S.crashes, S.hint, S.finished].join('|');
   if (sig === saved && !force) return;
   saved = sig; bridge.emit('save', { snapshot: K.api.snapshot() });
 }
@@ -631,7 +728,7 @@ bridge.on('set_muted', (p) => { SES.set(p.muted); muteFace(); });
 bridge.on('pause', () => { paused = true; SES.pause(); save(true); });
 bridge.on('resume', () => { paused = false; SES.resume(); frame.last = performance.now(); });
 K.api.structureWitness = () => R.structureWitness();
-const agentApi = { ...K.api, step: (id) => { driven = Infinity; const r = K.api.step(id); if (id === 'bolustur' && r) dealEnd = sceneTime + share.send(K.S.result); else if (id === 'elma' || id === 'erik') after(id); barKey = ''; return r; } };
+const agentApi = { ...K.api, step: (id) => { driven = Infinity; if (K.S.lv) stage.choose(K.S, id); const r = K.api.step(id); if (id === 'bolustur' && r) dealEnd = sceneTime + share.send(K.S.result); else if (id === 'elma' || id === 'erik') after(id); barKey = ''; return r; } };
 K.api.reset(Number(params.get('seed')) || 1);
 // Ölçüm ve deneme yardımcıları (oyuncuya görünmez).
 window.__OLCUM__ = {

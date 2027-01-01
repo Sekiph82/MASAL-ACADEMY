@@ -2,6 +2,7 @@
 import * as THREE from './assets/three/three.module.js';
 import { GLTFLoader } from './assets/three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries, mergeVertices } from './assets/three/addons/utils/BufferGeometryUtils.js';
+import { clone as cloneSkinned } from './assets/three/addons/utils/SkeletonUtils.js';
 
 const smooth = (t) => { t = Math.max(0, Math.min(1, t)); return t * t * (3 - 2 * t); };
 export const curve = (s) => 2.4 * Math.sin(s / 46) * smooth((246 - s) / 50);
@@ -12,7 +13,7 @@ export const END = 282;
 
 const rnd = (() => { let a = 12345; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })();
 export const SUN = new THREE.Vector3(-0.42, 0.36, -0.83).normalize();
-const FOG = new THREE.Color('#f3c99a');
+const FOG = new THREE.Color('#c3d8e6');
 
 export async function loadAll(progress) {
   const loader = new GLTFLoader(), tl = new THREE.TextureLoader();
@@ -120,6 +121,86 @@ function farHouse(full) {
   return mergeGeometries(list);
 }
 
+/** Yere basan yumuşak gölge: ayakların altı havada durmasın. */
+let blobMat = null;
+export function blob(w = 1.2, d = w) {
+  if (!blobMat) {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grad.addColorStop(0, 'rgba(25,15,30,.62)'); grad.addColorStop(0.55, 'rgba(25,15,30,.34)'); grad.addColorStop(1, 'rgba(25,15,30,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
+    blobMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+  }
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), blobMat);
+  m.layers.set(1); m.renderOrder = 1;
+  return m;
+}
+
+/** Aynı iskeleti paylaşan parçaları tek iskeletli ağa indirir. */
+function oneSkin(root) {
+  const parts = [];
+  root.traverse((o) => { if (o.isSkinnedMesh) parts.push(o); });
+  if (parts.length < 2) return;
+  const first = parts[0], names = (o) => o.skeleton.bones.map((b) => b.name).join();
+  if (parts.some((o) => names(o) !== names(first) || o.parent !== first.parent || !o.bindMatrix.equals(first.bindMatrix))) return;
+  const geos = parts.map((o) => {
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone(), n = g.attributes.position.count, c = o.material.color, src = g.attributes.color;
+    const col = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) col.set(o.material.vertexColors && src ? [src.getX(i) * c.r, src.getY(i) * c.g, src.getZ(i) * c.b] : [c.r, c.g, c.b], i * 3);
+    const out = new THREE.BufferGeometry();
+    for (const k of ['position', 'normal', 'skinIndex', 'skinWeight']) out.setAttribute(k, g.attributes[k]);
+    out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return out;
+  });
+  const geo = mergeGeometries(geos);
+  if (!geo) return;
+  const m = new THREE.SkinnedMesh(geo, SOLID); first.parent.add(m); m.bind(first.skeleton, first.bindMatrix); m.frustumCulled = false;
+  // İskelet kemikleri bir parçanın çocuğu olabilir: önce onları üste taşı.
+  for (const o of parts) { for (const c of [...o.children]) o.parent.add(c); o.removeFromParent(); }
+}
+
+function person(model, clips, { h, s, x, clip, dir }) {
+  const body = cloneSkinned(model), root = new THREE.Group(); root.add(body);
+  body.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(body), k = h / (box.max.y - box.min.y);
+  body.scale.multiplyScalar(k); body.position.y = -box.min.y * k;
+  oneSkin(body);
+  root.traverse((o) => o.layers.set(1));
+  const mixer = new THREE.AnimationMixer(body), c = clips.find((a) => a.name === clip);
+  if (c) mixer.clipAction(c).play();
+  const shadow = blob(1.25);
+  let arm = null, fore = null;
+  body.traverse((o) => { if (o.isBone && !dir) { if (/upper_?arm.*(r$|_r|\.r)|rightarm|arm_r$/i.test(o.name)) arm ??= o; if (/(lower|fore)_?arm.*(r$|_r|\.r)|rightforearm/i.test(o.name)) fore ??= o; } });
+  let at = s, way = dir || 1;
+  const armRest = arm?.quaternion.clone(), foreRest = fore?.quaternion.clone();
+  return {
+    root, shadow,
+    get s() { return at; },
+    step(dt, t, cam) {
+      const seen = at - cam < 40 && cam - at < 6;
+      root.visible = shadow.visible = seen;
+      if (!seen) return;
+      // Karıştırıcı değişmeyen kemiği yeniden yazmaz: kolu her karede kendi duruşundan başlat.
+      if (arm) arm.quaternion.copy(armRest);
+      if (fore) fore.quaternion.copy(foreRest);
+      mixer.update(dt);
+      if (arm) armRest.copy(arm.quaternion);
+      if (fore) foreRest.copy(fore.quaternion);
+      if (dir) {
+        at += way * 0.85 * dt;
+        if (at > s + 5) way = -1; else if (at < s - 5) way = 1;
+        root.rotation.y = way > 0 ? Math.PI : 0;
+      } else {
+        root.rotation.y = -Math.PI / 2 + 0.35 + Math.sin(t * 0.7) * 0.25;
+        // Seslenirken kolunu kaldırıp sallar.
+        if (arm) { arm.rotation.z += Math.PI * 0.75; if (fore) fore.rotation.z += 0.5 + Math.sin(t * 7) * 0.45; }
+        else { body.position.y = -box.min.y * k + Math.abs(Math.sin(t * 4)) * 0.05; }
+      }
+      place(at, x, 0, root.position); shadow.position.set(root.position.x, 0.015, root.position.z);
+    },
+  };
+}
+
 const SLICE = 24;
 /** spots: [x, y, z, dönüş, ölçek]; bins: dilim başına birleştirilecek geometriler. */
 function scatter(bins, cls, geo, spots) {
@@ -194,7 +275,7 @@ float wetness(vec3 p){
 {
   vec2 rip = vec2(vn(vW.xz*3.0+uTime*0.7), vn(vW.xz*3.0-uTime*0.6))-0.5;
   vec2 uvR = vRef.xy/vRef.w + rip*mix(0.03,0.006,wet);
-  vec3 ref = texture2D(uMirror, uvR).rgb * vec3(1.14, 1.0, 0.84);
+  vec3 ref = texture2D(uMirror, uvR).rgb * vec3(1.02, 1.0, 0.98);
   vec3 V = normalize(cameraPosition - vW);
   float fres = 0.12 + 0.88*pow(1.0-clamp(V.y,0.,1.),3.0);
   float lum = dot(diffuseColor.rgb, vec3(0.33));
@@ -224,10 +305,11 @@ void main(){
   float el = asin(clamp(R.y,0.,1.));
   vec3 sky = texture2D(uSky, vec2(u, mix(0.275, 0.995, clamp(el/0.9,0.,1.)))).rgb;
   float f = 0.05 + 0.95*pow(1.-max(dot(N,V),0.),4.);
-  vec3 deep = vec3(0.015,0.125,0.145), shallow = vec3(0.05,0.30,0.28);
+  vec3 deep = vec3(0.006,0.085,0.19), shallow = vec3(0.02,0.25,0.40);
+  sky = mix(sky*vec3(0.62,0.86,1.22), sky, pow(max(dot(R,uSun),0.),6.));
   vec3 col = mix(mix(deep,shallow,h), sky, clamp(f+0.12,0.,1.));
   float sp = pow(max(dot(reflect(-uSun,N),V),0.),90.);
-  col += vec3(1.0,0.72,0.36)*sp*2.2;
+  col += vec3(1.0,0.72,0.36)*sp*1.0;
   float d = length(cameraPosition - vW);
   col = mix(col, uFog, smoothstep(50., 420., d)*0.9);
   gl_FragColor = vec4(col,1.);
@@ -242,16 +324,22 @@ void main(){
 
 function skyDome(sky) {
   const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uSky: { value: sky } },
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { uSky: { value: sky }, uSun: { value: SUN } },
     vertexShader: 'varying vec3 vD; void main(){ vD=normalize(position); vec4 p = projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position=p.xyww; }',
     fragmentShader: /* glsl */`
-uniform sampler2D uSky; varying vec3 vD;
+uniform sampler2D uSky; uniform vec3 uSun; varying vec3 vD;
 void main(){
   vec3 d = normalize(vD);
   float u = atan(d.x, -d.z)/6.2831853 + 0.31 + 0.075;
   float el = asin(clamp(d.y,-1.,1.));
   float v = el>0. ? mix(0.262, 0.995, clamp(el/0.85,0.,1.)) : mix(0.262, 0.02, clamp(-el/0.5,0.,1.));
-  gl_FragColor = vec4(texture2D(uSky, vec2(u,v)).rgb, 1.);
+  vec3 c = texture2D(uSky, vec2(u,v)).rgb;
+  // Sıcak ışık yalnız güneş yanında; geri kalan gök berrak mavi.
+  float warm = pow(max(dot(d,uSun),0.),5.);
+  vec3 blue = mix(vec3(0.46,0.66,0.86), vec3(0.09,0.30,0.70), clamp(el/0.7,0.,1.));
+  float lum = dot(c, vec3(0.3,0.59,0.11));
+  c = mix(mix(c, blue*(0.55+0.85*lum), 0.72), c, warm);
+  gl_FragColor = vec4(c, 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`,
@@ -319,22 +407,22 @@ export function createWorld(renderer, assets, { puddles }) {
   scene.environment = pm.fromEquirectangular(env).texture; scene.environmentIntensity = 0.38;
   pm.dispose(); env.dispose();
 
-  scene.add(new THREE.HemisphereLight('#bfe0ee', '#8a6248', 1.15));
-  const sun = new THREE.DirectionalLight('#ffd9a0', 2.9);
+  scene.add(new THREE.HemisphereLight('#a8cdf7', '#5c4a46', 0.95));
+  const sun = new THREE.DirectionalLight('#ffd7a2', 3.25);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1536, 1536);
   Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 20, bottom: -14, near: 1, far: 90 });
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
   scene.add(sun, sun.target);
-  const fill = new THREE.DirectionalLight('#9fc4ff', 0.55); fill.position.set(6, 5, 10); scene.add(fill);
-  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture('255,214,140'), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.6 }));
-  glow.scale.set(240, 240, 1); scene.add(glow);
+  const fill = new THREE.DirectionalLight('#8db8ff', 0.5); fill.position.set(6, 5, 10); scene.add(fill);
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture('255,214,140'), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.45 }));
+  glow.scale.set(190, 190, 1); scene.add(glow);
 
   const mirror = { rt: new THREE.WebGLRenderTarget(640, 400, { type: THREE.HalfFloatType }), matrix: new THREE.Matrix4(), cam: new THREE.PerspectiveCamera(), time };
 
   const pud = Array.from({ length: 8 }, () => new THREE.Vector4());
   puddles.forEach((p, i) => { if (i < 8) pud[i].set(curve(p.s + p.len / 2) + p.x, -(p.s + p.len / 2), p.len / 2 + 0.6, 1.25); });
-  const cobble = wetMaterial(assets.tex.cobble, mirror, pud); cobble.color.set('#ffe2c2');
+  const cobble = wetMaterial(assets.tex.cobble, mirror, pud); cobble.color.set('#ece4dc');
   const road = new THREE.Mesh(ribbon(-24, QUAY, -4.4, 15, 0, 3.4), cobble); road.receiveShadow = true; scene.add(road);
   const plankMat = wetMaterial(assets.tex.plank, mirror, pud);
   const pier = new THREE.Mesh(ribbon(QUAY, END, -7.6, 7.6, 0, 4), plankMat); pier.receiveShadow = true; scene.add(pier);
@@ -408,16 +496,20 @@ export function createWorld(renderer, assets, { puddles }) {
   // Pazar halkı ve saksıda meyve ağaçları: yolun dükkân yanında, şeritlerin dışında.
   const folk = [['man', 2.3, 0.4], ['shopper', 2.2, 1.3], ['villager', 2.3, 2.1]].map(([n, h, t]) => solidModel(posed(M[n], assets.clips[n], t), h));
   const near = [];   // [nesne, yol yeri, görünme uzaklığı]
-  for (let s = 13, i = 0; s < 250; s += 24, i++) {
+  for (let s = 37, i = 1; s < 250; s += 24, i++) {
     const m = new THREE.Mesh(folk[i % 3], SOLID); m.position.copy(place(s, 5.35 + (i % 2) * 0.35)); m.rotation.y = -Math.PI / 2 + [0.5, -0.6, 0.15][i % 3]; m.layers.set(1);
     scene.add(m); near.push([m, s, 32]);
   }
   for (let s = 1, i = 0; s < 250; s += 24, i++) {
-    const t = M[i % 2 ? 'elma' : 'portakal'].clone(true), box = new THREE.Box3().setFromObject(t), k = 3.3 / (box.max.y - box.min.y);
+    const t = M[i % 2 ? 'elma' : 'portakal'].clone(true), box = new THREE.Box3().setFromObject(t), k = 2.9 / (box.max.y - box.min.y);
     const g = new THREE.Group(); t.scale.setScalar(k); t.position.y = 0.45 - box.min.y * k; g.add(t);
     const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.34, 0.55, 10), tint('#b5603c')); pot.position.y = 0.27; g.add(pot);
-    g.position.copy(place(s, 5.5)); g.rotation.y = i * 1.9; g.traverse((n) => n.layers.set(1)); scene.add(g); near.push([g, s, 30]);
+    g.position.copy(place(s, 8.6)); g.rotation.y = i * 1.9; g.traverse((n) => n.layers.set(1)); scene.add(g); near.push([g, s, 30]);
   }
+  // Satıcı el sallayıp seslenir, iki alışverişçi tezgâhların önünde yürür (iskeletli, her biri tek çizim).
+  const alive = [['man', 2.3, 14, 5.35, 'Idle', 0], ['shopper', 2.2, 20, 5.45, 'Walk', 1], ['villager', 2.3, 30, 5.7, 'Walk', -1]]
+    .map(([n, h, s, x, clip, dir]) => person(M[n], assets.clips[n], { h, s, x, clip, dir }));
+  for (const a of alive) { scene.add(a.root); scene.add(a.shadow); }
   const slices = [...bins].map(([key, list]) => {
     const [cls, k] = key.split(':');
     const m = new THREE.Mesh(mergeGeometries(list), SOLID); m.receiveShadow = cls !== 'far'; m.castShadow = cls === 'left' || cls === 'low';
@@ -534,6 +626,8 @@ export function createWorld(renderer, assets, { puddles }) {
     for (const [o, s, far] of near) o.visible = s - at < far && at - s < 6;
     for (const b of bob) b.o.visible = Math.abs(b.p - at) < (b.near ?? 130) || b.p > 250 && at > 200;
     for (const b of bob) { b.o.position.y = b.y + Math.sin(t * b.f + b.p) * b.a; b.o.rotation.z = Math.sin(t * b.f * 0.8 + b.p) * 0.015; }
+    const dt = Math.min(0.05, Math.max(0, t - (update.last ?? t))); update.last = t;
+    for (const a of alive) a.step(dt, t, at);
     motes.position.set(focus.x, 0, focus.z + 6 + ((t * 0.4) % 2));
   }
 
@@ -555,5 +649,5 @@ export function createWorld(renderer, assets, { puddles }) {
     renderer.setRenderTarget(null);
     for (const r of roadMeshes) r.visible = true;
   }
-  return { scene, sun, update, reflect, mirror };
+  return { scene, sun, update, reflect, mirror, vendor: alive[0] };
 }

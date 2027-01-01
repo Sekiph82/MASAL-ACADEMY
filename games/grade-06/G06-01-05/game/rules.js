@@ -4,11 +4,16 @@
   'use strict';
   const ID = 'G06-01-05';
   const K = () => window.KOS;
-  const SAVE_V = 2;
+  const G = () => window.GOREV;
+  const SAVE_V = 3;
   const TICKS = 6; // doğrulayıcı/klavye için bir eylem adımı (0,1 sn)
   const BOATS = { min: 2, max: 12 };
-  const LEVELS = [{ id: `${ID}-L01`, no: 1, phase: 'guided', errors: ['E_ARTAN_KALDI', 'E_AZ_KAYIK'] }];
-  const ERROR_TO_LEVEL = { E_ARTAN_KALDI: LEVELS[0].id, E_AZ_KAYIK: LEVELS[0].id };
+  // 1: rıhtımda paylaşım (burada); 2–5: gorev.js.
+  const LEVELS = [{ id: `${ID}-L01`, no: 1, phase: 'guided', errors: ['E_ARTAN_KALDI', 'E_AZ_KAYIK'] },
+    ...G().SPECS.map((p, i) => ({ id: `${ID}-L0${i + 2}`, no: i + 2, phase: p.phase, errors: p.errors }))];
+  const ERROR_TO_LEVEL = Object.fromEntries(LEVELS.flatMap((l) => l.errors.map((e) => [e, l.id])));
+  const LAST = LEVELS.length - 1;
+  const ctx = (S) => ({ emit, levelId: LEVELS[S.lv].id });
   // Her yanlış ya da doğru paylaşımdan sonra yeni sayılar gelir; ilki koşuda toplanan meyvedir.
   const FLEETS = [
     { a: 24, p: 36, min: 5 }, { a: 30, p: 45, min: 4 }, { a: 32, p: 40, min: 3 }, { a: 18, p: 42, min: 4 },
@@ -50,7 +55,7 @@
   }
 
   function init(seed) {
-    return { v: SAVE_V, screen: 'title', w: null, crashes: 0, q: 0, n: BOATS.min, hint: false, ea: 0, ep: 0, spoiled: false, streak: 0, tries: 0, right: 0, alone: 0, result: null, reached: false, done: false, finished: false, events: [], seedNo: seed >>> 0 || 1 };
+    return { v: SAVE_V, lv: 0, stage: 'alone', val: 1, part: 0, d: 0, sel: -1, put: [], fork: 0, wrongs: 0, shut: [], miss: null, screen: 'title', w: null, crashes: 0, q: 0, n: BOATS.min, hint: false, ea: 0, ep: 0, spoiled: false, streak: 0, tries: 0, right: 0, alone: 0, result: null, reached: false, done: false, finished: false, events: [], seedNo: seed >>> 0 || 1 };
   }
   const int = (x, lo, hi, other) => (Number.isInteger(x) && x >= lo && x <= hi ? x : other);
   /** Cihaz kaydı alan alan doğrulanır. Yarım koşu baştan başlar; rıhtıma varılmışsa paylaşımdan sürer. */
@@ -61,6 +66,30 @@
     S.streak = int(snap.streak, 0, NEEDED, 0); S.tries = int(snap.tries, 0, 1e6, 0); S.right = int(snap.right, 0, S.tries, 0); S.alone = int(snap.alone, 0, S.right, 0);
     S.reached = snap.reached === true; S.done = snap.done === true && S.streak >= NEEDED; S.finished = S.done && snap.finished === true;
     S.hint = snap.hint === true; S.spoiled = snap.spoiled === true;
+    S.lv = int(snap.lv, 0, LAST, 0);
+    if (S.lv) {
+      // Yarım görev aynı turdan sürer; sonuç ekranında kapatıldıysa sıradaki tur gelir.
+      S.stage = ['example', 'guided', 'alone'].includes(snap.stage) ? snap.stage : 'example';
+      S.streak = int(snap.streak, 0, 2, 0); S.done = snap.done === true; S.finished = S.done && S.lv === LAST && snap.finished === true;
+      G().fresh(S);
+      const p = G().spec(S);
+      S.spoiled = snap.spoiled === true; S.hint = snap.hint === true;
+      if (p.type === 'gates') {
+        S.fork = int(snap.fork, 0, G().roundOf(S).forks.length - 1, 0); S.wrongs = int(snap.wrongs, 0, 1, 0);
+        S.shut = Array.isArray(snap.shut) ? snap.shut.filter((a) => ['kapi0', 'kapi1', 'kapi2'].includes(a)).slice(0, 1) : [];
+      } else if (p.type === 'piers') {
+        if (Array.isArray(snap.put) && snap.put.length === S.put.length) S.put = snap.put.map((k) => int(k, -1, 2, -1));
+      } else {
+        S.val = int(snap.val, 1, 30, 1);
+        const r = G().roundOf(S);
+        if (p.type === 'lamps' && snap.part === 1 && snap.d === G().gcd(r.x, r.y)) { S.part = 1; S.d = snap.d; }
+      }
+      if (snap.screen === 'result' && !S.done) {
+        if (S.stage === 'guided') { if (snap.result?.ok === true) { S.stage = 'alone'; S.q = 0; } } else S.q += 1;
+        G().fresh(S);
+      }
+      return { _rng: int(snap._rng, 0, 4294967295, seed), seed: int(snap.seed, 1, 4294967295, seed), turn: int(snap.turn, 0, 1e9, 0), log: [], ...S };
+    }
     const f = fleet(S);
     S.ea = int(snap.ea, 0, Math.floor(f.a / S.n), 0); S.ep = int(snap.ep, 0, Math.floor(f.p / S.n), 0);
     // Sonuç ekranında kapatıldıysa o filo bitmiştir: sıradaki filo gelir, aynı soru yinelenmez.
@@ -89,7 +118,8 @@
       case 'share': return [...(can(S, 'a') ? ['elma'] : []), ...(can(S, 'p') ? ['erik'] : []), ...(ended(S) ? ['bolustur'] : []),
         ...(S.n > BOATS.min ? ['az'] : []), ...(S.n < BOATS.max ? ['cok'] : []), ...(S.hint ? [] : ['ipucu']), 'bekle'];
       case 'result': return ['devam', 'bekle'];
-      case 'done': return ['bitir', 'yine', 'bekle'];
+      case 'task': return [...G().ids(S), 'bekle'];
+      case 'done': return S.lv < LAST ? ['sonraki', 'bekle'] : ['bitir', 'yine', 'bekle'];
       default: return [];
     }
   }
@@ -103,7 +133,12 @@
       return;
     }
     if (id === 'bekle') return;
-    if (id === 'basla') return S.done ? void (S.screen = 'done') : S.reached ? arrive(S) : run(S);
+    if (id === 'basla') return S.done ? void (S.screen = 'done') : S.lv ? void (S.screen = 'task') : S.reached ? arrive(S) : run(S);
+    if (id === 'sonraki') {
+      if (S.screen !== 'done' || S.lv >= LAST) return;
+      G().enter(S, S.lv + 1); emit(S, 'level_started', { levelId: LEVELS[S.lv].id, phase: LEVELS[S.lv].phase }); return;
+    }
+    if (S.lv && (S.screen === 'task' || S.screen === 'result')) return G().apply(S, id, ctx(S));
     if (id === 'yeniden') return run(S);
     if (id === 'paylas') return arrive(S);
     if (id === 'az') return regroup(S, Math.max(BOATS.min, S.n - 1));
@@ -132,7 +167,7 @@
       S.q += 1; S.screen = 'share'; fresh(S); return;
     }
     if (id === 'bitir') { S.finished = true; return; }
-    if (id === 'yine') { S.done = false; S.finished = false; S.streak = 0; S.reached = false; S.q += 1; fresh(S); return run(S); }
+    if (id === 'yine') { S.lv = 0; S.stage = 'alone'; S.done = false; S.finished = false; S.streak = 0; S.reached = false; S.q += 1; fresh(S); return run(S); }
   }
 
   const answers = (f) => { const out = []; for (let n = BOATS.min; n <= BOATS.max; n++) if (share(f, n).ok) out.push(n); return out; };
@@ -148,8 +183,9 @@
       case 'crash': return 'yeniden';
       case 'bank': return 'paylas';
       case 'share': { const want = answers(fleet(S))[0]; return S.n < want ? 'cok' : S.n > want ? 'az' : can(S, 'a') ? 'elma' : can(S, 'p') ? 'erik' : 'bolustur'; }
+      case 'task': return G().bot(S);
       case 'result': return 'devam';
-      default: return 'bitir';
+      default: return S.lv < LAST ? 'sonraki' : 'bitir';
     }
   }
 
@@ -157,10 +193,10 @@
     id: ID, LEVELS, ERROR_TO_LEVEL, FLEETS, BOATS, NEEDED,
     init, actions, apply, migrate, tik, fleet, share, answers, bot, taskId, onPier, can, ended,
     status: (S) => (S.finished ? 'won' : 'playing'),
-    progress: (S) => (S.done ? 1 : S.screen === 'run' && S.w ? 0.4 * (S.w.s / K().FLAG) : S.reached ? 0.5 + 0.2 * S.streak : 0),
-    phase: () => LEVELS[0].id,
-    level: () => LEVELS[0],
-    step: (S) => ({ kind: S.screen === 'run' ? 'move' : S.screen === 'share' ? 'choice' : 'menu' }),
+    progress: (S) => (S.lv + (S.done ? 1 : S.lv ? 0.3 * S.streak : S.screen === 'run' && S.w ? 0.4 * (S.w.s / K().FLAG) : S.reached ? 0.5 + 0.2 * S.streak : 0)) / LEVELS.length,
+    phase: (S) => LEVELS[S.lv].id,
+    level: (S) => LEVELS[S?.lv ?? 0],
+    step: (S) => ({ kind: S.screen === 'run' ? 'move' : S.screen === 'share' || S.screen === 'task' ? 'choice' : 'menu' }),
     jumpTo: (S) => { arrive(S); return true; },
     goodActions: (S) => new Set([bot(S)]),
     tags: (S, a) => (S.screen === 'share' && a.id === 'bolustur' ? [share(fleet(S), S.n).ok ? 'K1:follow' : 'K1:violate'] : []),

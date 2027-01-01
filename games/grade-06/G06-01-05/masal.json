@@ -1,22 +1,109 @@
 {
- "id": "G06-01-05",
- "subjectId": "MAT",
- "title": "Hazine Paylaşımı",
- "topic": "İki sayının ortak bölenleri",
- "entry": "games/G06-01-05/game/index.html",
- "status": "in_development",
- "curriculumStatus": "partially_verified",
- "curriculumNote": "MAT.6.1.4 (günlük problemlerde iki sayının ortak katlarını ve ortak bölenlerini yorumlar) curriculum/grade-06/outcomes/MAT.json içinde doğrulanmış kayıttır; bu oyun yalnız ortak bölen kısmını işler, ortak kat bu oyunda yoktur. Yapım 1. adımdadır: bir oynanabilir görev; kalan görevlerin planı design/LEVEL_PLAN.md içindedir. Kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı. Matematik öğretmeni onayı bekler.",
- "outcomeIds": ["G6-MAT-4"],
- "rulesDeps": ["kos.js"],
- "levels": [
-  { "levelId": "G06-01-05-L01", "title": "Rıhtımda eşit paylaşım", "phase": "guided", "outcomeIds": ["G6-MAT-4"], "errorCodes": ["E_ARTAN_KALDI", "E_AZ_KAYIK"] }
- ],
- "errorToLevel": { "E_ARTAN_KALDI": "G06-01-05-L01", "E_AZ_KAYIK": "G06-01-05-L01" },
- "upstream": {
-  "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
-  "components": ["ga-kernel.js (ga init kopyası)", "ga validate"],
-  "customCodeRationale": "Upstream şablonlarında gerçek zamanlı üç boyutlu koşu, sallanan meyve kulesi ve eşit paylaştırma yoktur. Koşu benzetimi, liman dünyası, samur, kaz, meyveler ve sesler bu oyun için yazıldı. Çizim için resmî three.js paketi (MIT), limandaki hazır modeller için Polyfork (CC BY 4.0) kullanılır."
- },
- "assetLicenses": ["project-original", "MIT", "CC-BY-4.0", "OFL-1.1"]
+  "id": "G06-01-05",
+  "subjectId": "MAT",
+  "title": "Hazine Paylaşımı",
+  "topic": "İki sayının ortak bölenleri",
+  "entry": "games/G06-01-05/game/index.html",
+  "status": "in_development",
+  "curriculumStatus": "partially_verified",
+  "curriculumNote": "MAT.6.1.4 (günlük problemlerde iki sayının ortak katlarını ve ortak bölenlerini yorumlar) curriculum/grade-06/outcomes/MAT.json içinde doğrulanmış kayıttır; bu oyun yalnız ortak bölen kısmını işler, ortak kat bu oyunda yoktur. Yapım 1. adımdadır: bir oynanabilir görev; kalan görevlerin planı design/LEVEL_PLAN.md içindedir. Kullanım hakkı doğrulanmış MEB sorusu yoktur; soru uydurulmadı. Matematik öğretmeni onayı bekler.",
+  "outcomeIds": [
+    "G6-MAT-4"
+  ],
+  "rulesDeps": [
+    "kos.js",
+    "gorev.js"
+  ],
+  "levels": [
+    {
+      "levelId": "G06-01-05-L01",
+      "title": "Rıhtımda eşit paylaşım",
+      "phase": "guided",
+      "outcomeIds": [
+        "G6-MAT-4"
+      ],
+      "errorCodes": [
+        "E_ARTAN_KALDI",
+        "E_AZ_KAYIK"
+      ]
+    },
+    {
+      "levelId": "G06-01-05-L02",
+      "title": "Köprü tahtaları",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-4"
+      ],
+      "errorCodes": [
+        "E_TAHTA_TASTI",
+        "E_KUCUK_TAHTA"
+      ]
+    },
+    {
+      "levelId": "G06-01-05-L03",
+      "title": "Kaz kapıları",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-4"
+      ],
+      "errorCodes": [
+        "E_TEK_SAYIYA_BAKTI",
+        "E_BOLMEZ"
+      ]
+    },
+    {
+      "levelId": "G06-01-05-L04",
+      "title": "Fener direkleri",
+      "phase": "independent",
+      "outcomeIds": [
+        "G6-MAT-4"
+      ],
+      "errorCodes": [
+        "E_UC_BOS",
+        "E_SIK_DIZDI",
+        "E_FENER_SAYISI"
+      ]
+    },
+    {
+      "levelId": "G06-01-05-L05",
+      "title": "Levha iskeleleri",
+      "phase": "exam",
+      "outcomeIds": [
+        "G6-MAT-4"
+      ],
+      "errorCodes": [
+        "E_ORTAK_DEGIL",
+        "E_LISTE_EKSIK",
+        "E_YANLIS_ISKELE"
+      ]
+    }
+  ],
+  "errorToLevel": {
+    "E_ARTAN_KALDI": "G06-01-05-L01",
+    "E_AZ_KAYIK": "G06-01-05-L01",
+    "E_TAHTA_TASTI": "G06-01-05-L02",
+    "E_KUCUK_TAHTA": "G06-01-05-L02",
+    "E_TEK_SAYIYA_BAKTI": "G06-01-05-L03",
+    "E_BOLMEZ": "G06-01-05-L03",
+    "E_UC_BOS": "G06-01-05-L04",
+    "E_SIK_DIZDI": "G06-01-05-L04",
+    "E_FENER_SAYISI": "G06-01-05-L04",
+    "E_ORTAK_DEGIL": "G06-01-05-L05",
+    "E_LISTE_EKSIK": "G06-01-05-L05",
+    "E_YANLIS_ISKELE": "G06-01-05-L05"
+  },
+  "upstream": {
+    "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
+    "components": [
+      "ga-kernel.js (ga init kopyası)",
+      "ga validate"
+    ],
+    "customCodeRationale": "Upstream şablonlarında gerçek zamanlı üç boyutlu koşu, sallanan meyve kulesi ve eşit paylaştırma yoktur. Koşu benzetimi, liman dünyası, samur, kaz, meyveler ve sesler bu oyun için yazıldı. Çizim için resmî three.js paketi (MIT), limandaki hazır modeller için Polyfork (CC BY 4.0) kullanılır."
+  },
+  "assetLicenses": [
+    "project-original",
+    "MIT",
+    "CC-BY-4.0",
+    "OFL-1.1"
+  ]
 }

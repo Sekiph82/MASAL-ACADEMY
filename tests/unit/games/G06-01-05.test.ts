@@ -8,11 +8,11 @@ import { gamesDir } from '../helpers/game-rules';
 const dir = join(gamesDir, 'G06-01-05', 'game');
 function load() {
   const win: any = {};
-  for (const f of ['kos.js', 'rules.js']) new Function('window', readFileSync(join(dir, f), 'utf8'))(win);
+  for (const f of ['kos.js', 'gorev.js', 'rules.js']) new Function('window', readFileSync(join(dir, f), 'utf8'))(win);
   new Function('window', 'location', 'crypto', 'document', readFileSync(join(dir, 'ga-kernel.js'), 'utf8'))(win, { pathname: '/' }, globalThis.crypto, {});
-  return win as { KOS: any; GAME_RULES: any; GAKernel: any };
+  return win as { GOREV: any; KOS: any; GAME_RULES: any; GAKernel: any };
 }
-const { KOS, GAME_RULES: R, GAKernel } = load();
+const { KOS, GOREV, GAME_RULES: R, GAKernel } = load();
 const manifest = JSON.parse(readFileSync(join(gamesDir, 'G06-01-05', 'masal.json'), 'utf8'));
 const texts = JSON.parse(readFileSync(join(dir, 'i18n', 'tr.json'), 'utf8'));
 const fresh = (seed = 1) => { const H = GAKernel(R); H.api.reset(seed); return H; };
@@ -54,7 +54,7 @@ describe('G06-01-05 paylaşım kuralı', () => {
     deal(H, right(R.fleet(H.S))[0]);
     expect(H.S.done).toBe(true);
     expect(events(H, 'level_completed')[0].payload).toMatchObject({ tasksTotal: 2, tasksCorrect: 2, tasksIndependentCorrect: 2 });
-    H.api.step('devam'); expect(H.S.screen).toBe('done'); H.api.step('bitir'); expect(H.api.status()).toBe('won');
+    H.api.step('devam'); expect(H.S.screen).toBe('done'); H.api.step('sonraki'); expect(H.S.lv).toBe(1); expect(H.S.stage).toBe('example');
   });
   it('yanlış ya da ipuçlu paylaşım seriyi sıfırlar ve yeni sayılar getirir', () => {
     const H = atShare();
@@ -159,8 +159,8 @@ describe('G06-01-05 kayıt', () => {
     expect(after.q).toBe(1); expect(after.screen).toBe('title'); expect(after.reached).toBe(true);
   });
   it('bozuk kayıt reddedilir ya da sınırlanır', () => {
-    expect(R.migrate(null)).toBeNull(); expect(R.migrate({ v: 99 })).toBeNull(); expect(R.migrate({ v: 1 })).toBeNull();
-    const m = R.migrate({ v: 2, ea: 99, n: 999, streak: -4, q: 'x', right: 5, tries: 1 });
+    expect(R.migrate(null)).toBeNull(); expect(R.migrate({ v: 99 })).toBeNull(); expect(R.migrate({ v: 2 })).toBeNull();
+    const m = R.migrate({ v: 3, ea: 99, n: 999, streak: -4, q: 'x', right: 5, tries: 1 });
     expect(m.n).toBe(2); expect(m.ea).toBe(0); expect(m.streak).toBe(0); expect(m.q).toBe(0); expect(m.right).toBe(0);
   });
 });
@@ -176,8 +176,118 @@ describe('G06-01-05 sözleşme', () => {
     expect(R.ERROR_TO_LEVEL).toEqual(manifest.errorToLevel);
     for (const f of ['main.js', 'index.html']) {
       const src = readFileSync(join(dir, f), 'utf8');
-      for (const [, key] of src.matchAll(/['"]((?:ui|cue|crash|share|try|crate|res|done)\.[A-Za-z.]+)['"]/g)) expect(texts, key).toHaveProperty([key]);
+      for (const [, key] of src.matchAll(/['"]((?:ui|cue|crash|share|try|crate|res|done|g)\.[A-Za-z.]+)['"]/g)) expect(texts, key).toHaveProperty([key]);
     }
     for (const k of ['kaz', 's', 'v', 'b']) { expect(texts).toHaveProperty([`crash.title.${k}`]); expect(texts).toHaveProperty([`crash.${k}`]); }
+  });
+});
+
+/** Kurallardan bağımsız en büyük ortak bölen. */
+const biggest = (a: number, b: number) => commonDivisors(a, b).pop()!;
+/** İstenen görevin tek başına turunda başlatır. */
+const atLevel = (lv: number) => {
+  const H = fresh(); GOREV.enter(H.S, lv); H.api.step('anladim');
+  for (let i = 0; i < 200 && H.S.stage !== 'alone'; i++) H.api.step(R.bot(H.S));
+  events(H); return H;
+};
+const dial = (H: any, n: number) => { while (H.S.val < n) H.api.step('cok'); while (H.S.val > n) H.api.step('az'); };
+const solvePlanks = (H: any) => { const r = GOREV.roundOf(H.S); dial(H, biggest(r.x, r.y)); H.api.step('kur'); };
+const solveLamps = (H: any) => { const r = GOREV.roundOf(H.S), d = biggest(r.x, r.y); dial(H, d); H.api.step('dik'); dial(H, r.x / d + r.y / d + 2); H.api.step('getir'); };
+
+describe('G06-01-05 görev 2–5', () => {
+  it('her turun cevabı kurallardan bağımsız çözümle aynı', () => {
+    const [planks, gates, lamps, piers] = GOREV.SPECS;
+    for (const p of [planks, lamps]) for (const r of [p.example, p.guided, ...p.alone]) { expect(biggest(r.x, r.y)).toBeGreaterThan(1); expect(biggest(r.x, r.y)).toBeLessThanOrEqual(30); }
+    for (const c of [gates.example, gates.guided, ...gates.alone]) for (const f of c.forks) expect(f.nums.filter((n: number) => f.a % n === 0 && f.p % n === 0), `${f.a}-${f.p}`).toHaveLength(1);
+    for (const r of [piers.example, piers.guided, ...piers.alone]) {
+      expect(new Set(r.plates).size).toBe(r.plates.length);
+      for (const n of r.plates) expect(r.x % n === 0 || r.y % n === 0).toBe(true);
+    }
+    for (const r of piers.alone) expect(r.plates.filter((n: number) => r.x % n === 0 && r.y % n === 0).sort((a: number, b: number) => a - b)).toEqual(commonDivisors(r.x, r.y));
+  });
+  it('tahta: kalanlı boy ve küçük ortak bölen ayrı hata verir; iki temiz tur görevi bitirir', () => {
+    const H = atLevel(1);
+    dial(H, 12); H.api.step('kur'); // 54–90: 12 bölmez
+    expect(H.S.result.code).toBe('E_TAHTA_TASTI'); H.api.step('devam');
+    dial(H, 8); H.api.step('kur'); // 48–80: 8 ortak ama küçük
+    expect(H.S.result.code).toBe('E_KUCUK_TAHTA'); H.api.step('devam');
+    solvePlanks(H); H.api.step('devam'); expect(H.S.done).toBe(false);
+    solvePlanks(H); expect(H.S.done).toBe(true);
+    expect(events(H, 'level_completed')[0].payload.levelId).toBe('G06-01-05-L02');
+  });
+  it('ipuçlu doğru ustalığa sayılmaz', () => {
+    const H = atLevel(1); H.api.step('ipucu'); solvePlanks(H);
+    expect(H.S.result.ok).toBe(true); expect(H.S.streak).toBe(0);
+  });
+  it('kapılar: yanlış kapı gerekçesiyle kapalı kalır, ikincide kaz yakalar', () => {
+    const H = atLevel(2);
+    const wrongDoor = () => { const f = GOREV.roundOf(H.S).forks[H.S.fork]; return `kapi${f.nums.findIndex((n: number, i: number) => (f.a % n || f.p % n) && !H.S.shut.includes(`kapi${i}`))}`; };
+    H.api.step(wrongDoor()); expect(H.S.screen).toBe('task'); expect(H.S.fork).toBe(0); expect(H.S.miss.code).toMatch(/^E_/);
+    H.api.step(wrongDoor()); expect(H.S.screen).toBe('result'); expect(H.S.result).toMatchObject({ ok: false, caught: true });
+    H.api.step('devam'); expect(H.S.q).toBe(1); expect(H.S.fork).toBe(0);
+    for (let i = 0; i < 5; i++) H.api.step(R.bot(H.S));
+    expect(H.S.done).toBe(true);
+  });
+  it('tek yanlışlı kovalamaca biter ama ustalık sayılmaz', () => {
+    const H = atLevel(2), f = GOREV.roundOf(H.S).forks[0];
+    H.api.step(`kapi${f.nums.findIndex((n: number) => f.a % n || f.p % n)}`);
+    for (let i = 0; i < 5; i++) H.api.step(R.bot(H.S));
+    expect(H.S.result.ok).toBe(true); expect(H.S.done).toBe(false);
+  });
+  it('fener: uç tutmayan ve sık dizilen aralık ayrılır, uçtaki direk sayılır', () => {
+    const H = atLevel(3);
+    dial(H, 10); H.api.step('dik'); expect(H.S.result.code).toBe('E_UC_BOS'); H.api.step('devam');
+    dial(H, 6); H.api.step('dik'); expect(H.S.result.code).toBe('E_SIK_DIZDI'); H.api.step('devam');
+    const r = GOREV.roundOf(H.S), d = biggest(r.x, r.y);
+    dial(H, d); H.api.step('dik'); dial(H, r.x / d + r.y / d); H.api.step('getir');
+    expect(H.S.result.code).toBe('E_FENER_SAYISI'); H.api.step('devam');
+    solveLamps(H); H.api.step('devam'); solveLamps(H); expect(H.S.done).toBe(true);
+  });
+  it('levhalar: ortak bölen atlanırsa ve yabancı levha ortaya konursa ayrı hata', () => {
+    const H = atLevel(4);
+    const place = (pick: (n: number, right: number) => number) => {
+      const r = GOREV.roundOf(H.S);
+      r.plates.forEach((n: number, i: number) => { H.api.step(`lev${i}`); H.api.step(`isk${pick(n, r.x % n ? 1 : r.y % n ? 0 : 2)}`); });
+      H.api.step('kontrol');
+    };
+    place((_n, k) => (k === 2 ? 0 : k)); expect(H.S.result.code).toBe('E_LISTE_EKSIK'); H.api.step('devam');
+    place(() => 2); expect(H.S.result.code).toBe('E_ORTAK_DEGIL'); H.api.step('devam');
+    place((_n, k) => k); H.api.step('devam'); place((_n, k) => k); expect(H.S.done).toBe(true);
+    H.api.step('devam'); expect(H.S.screen).toBe('done'); H.api.step('bitir'); expect(H.api.status()).toBe('won');
+  });
+  it('rastgele dokunan 20 oyuncudan en çok 1 tanesi bir görevi geçer', () => {
+    for (let lv = 1; lv <= 4; lv++) {
+      let pass = 0;
+      for (let seed = 1; seed <= 20; seed++) {
+        let x = seed * 7919; const rnd = (n: number) => (x = (x * 48271) % 2147483647) % n;
+        const H = atLevel(lv);
+        let commits = 0;
+        // Altı karar hakkı: her sonuç ekranı bir karar.
+        for (let i = 0; i < 4000 && commits < 6 && !H.S.done; i++) {
+          if (H.S.screen === 'result') { commits += 1; H.api.step('devam'); continue; }
+          const list = R.actions(H.S).map((a: any) => a.id).filter((id: string) => id !== 'bekle' && id !== 'ipucu');
+          H.api.step(list[rnd(list.length)]);
+        }
+        if (H.S.done) pass += 1;
+      }
+      expect(pass, `görev ${lv + 1}`).toBeLessThanOrEqual(1);
+    }
+  });
+  it('görev ortasında kaydet–yükle aynı yere döner', () => {
+    for (let lv = 1; lv <= 4; lv++) {
+      const H = atLevel(lv); for (let i = 0; i < 3; i++) H.api.step(R.bot(H.S));
+      const m = R.migrate(JSON.parse(JSON.stringify(H.api.snapshot())));
+      for (const k of ['lv', 'stage', 'q', 'val', 'part', 'fork', 'streak']) expect(m[k], `${lv}:${k}`).toEqual(H.S[k]);
+      expect(m.put).toEqual(H.S.put); expect(m.screen).toBe('title');
+    }
+  });
+  it('her görevin metinleri var', () => {
+    for (const p of GOREV.SPECS) {
+      for (const k of ['title', 'want', 'rule', 'example', 'hint', 'good', 'why']) expect(texts).toHaveProperty([`g.${p.type}.${k}`]);
+      for (const e of p.errors) {
+        if (p.type === 'gates') expect(texts).toHaveProperty([`g.gates.miss.${e}`]);
+        else { expect(texts).toHaveProperty([`g.bad.${e}`]); expect(texts).toHaveProperty([`g.why.${e}`]); }
+      }
+    }
   });
 });

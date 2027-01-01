@@ -49,22 +49,28 @@ export function rowboat(number, color = '#c2452f') {
   return g;
 }
 
-const boatSpot = (i) => new THREE.Vector3(((i % 6) - 2.5) * 2.08, -0.5, -(END + 2.6 + Math.floor(i / 6) * 3.7));
+// Az kayık varsa kayıklar büyür ve ortalanır: içindeki meyve tane tane seçilsin.
+const perRow = (n) => (n <= 6 ? n : Math.ceil(n / 2));
+const size = (n) => Math.min(1.65, 12.6 / (perRow(n) * 2.08));
+function boatSpot(i, n) {
+  const row = Math.floor(i / perRow(n)), count = row ? n - perRow(n) : perRow(n), k = size(n);
+  return new THREE.Vector3(((i % perRow(n)) - (count - 1) / 2) * 2.08 * k, -0.5, -(END + 0.7 + 1.75 * k + row * 3.45 * k));
+}
 // Tepsiler onlu sıralarla dizilir: sayılabilir, ama doğru bölen sayısını ele vermez.
 const TRAY = { a: new THREE.Vector3(-2.75, 0.1, -(END - 2.5)), p: new THREE.Vector3(2.75, 0.1, -(END - 2.5)) };
 const STEP = 0.31;
 const traySpot = (kind, i, total, out) => out.set(TRAY[kind].x + ((i % 10) - 4.5) * STEP, TRAY[kind].y + RAD[kind], TRAY[kind].z + (Math.floor(i / 10) - (Math.ceil(total / 10) - 1) / 2) * STEP);
 /** Kayıktaki yer: elmalar solda, erikler sağda; üçlü sıralar. */
-function holdSpot(boat, kind, i, out) {
+function holdSpot(boat, kind, i, k, out) {
   const col = i % 3, row = Math.floor(i / 3) % 6, layer = Math.floor(i / 18);
-  return out.set(boat.x + (kind === 'a' ? -0.41 : 0.41) + (col - 1) * 0.25, boat.y + 0.22 + layer * 0.2, boat.z + (row - 2.5) * 0.31 - 0.05);
+  return out.set(boat.x + ((kind === 'a' ? -0.42 : 0.42) + (col - 1) * 0.26) * k, boat.y + (0.24 + layer * 0.21) * k, boat.z + ((row - 2.5) * 0.31 - 0.05) * k);
 }
 
 export function createShare(scene) {
   const root = new THREE.Group(); scene.add(root);
   const boats = [];
   for (let i = 0; i < 12; i++) {
-    const b = rowboat(i + 1, ['#c2452f', '#1f7f86', '#d89028'][i % 3]); b.position.copy(boatSpot(i)); b.visible = false; root.add(b);
+    const b = rowboat(i + 1, ['#c2452f', '#1f7f86', '#d89028'][i % 3]); b.position.copy(boatSpot(i, 6)); b.visible = false; root.add(b);
     boats.push({ mesh: b, t: 0 });
   }
   const trays = [];
@@ -77,18 +83,22 @@ export function createShare(scene) {
     }
     root.add(tray); trays.push(tray);
   }
-  const state = { fleet: null, n: 0, time: 0, moves: [], ea: 0, ep: 0, left: false, sent: null, eaten: false };
+  const state = { fleet: null, k: 1, n: 0, time: 0, moves: [], ea: 0, ep: 0, left: false, sent: null, eaten: false };
   const v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
   const clear = () => { state.moves = []; state.ea = 0; state.ep = 0; state.sent = null; state.eaten = false; state.left = false; };
 
   return {
     root, boats, trays, state,
-    GOOSE: new THREE.Vector3(5.7, 0, -(END - 1.6)),
-    FRIEND: new THREE.Vector3(-5.5, 0, -(END - 1.4)),
+    // İki samur tepsilerin solunda, kaz sağında: uzatışları, sevinçleri ve telaşları görünür.
+    GOOSE: new THREE.Vector3(5.5, 0, -(END - 1.4)),
+    HERO: new THREE.Vector3(-5.1, 0, -(END - 2.8)),
+    FRIEND: new THREE.Vector3(-5.8, 0, -(END - 0.9)),
+    SIZE: 1.4,
     /** Görünen köşe noktaları: kamera bunları ekranın boş alanına sığdırır. */
     corners() {
-      const far = -(END + (state.n > 6 ? 8.0 : 4.6)), near = -(END - 3.4);
-      return [[-6.3, 1.9, far], [6.3, 1.9, far], [-6.2, 0.1, near], [6.2, 0.1, near], [-5.5, 1.6, -(END - 1.4)], [5.7, 1.4, -(END - 1.6)]].map((p) => new THREE.Vector3(...p));
+      const n = Math.max(2, state.n), k = size(n);
+      const far = boatSpot(n - 1, n).z - 1.4 * k, near = -(END - 3.4), w = Math.max(6.1, perRow(n) * 1.04 * k + 0.1);
+      return [[-w, 0.9 * k, far], [w, 0.9 * k, far], [-6.2, 0.1, near], [6.1, 0.1, near], [-6.2, 2.5, -(END - 0.9)], [6.1, 1.9, -(END - 1.4)]].map((p) => new THREE.Vector3(...p));
     },
     /** Tepsinin dört köşesi: dokunma alanı bunun ekrandaki izdüşümüdür. */
     trayCorners(kind) {
@@ -104,7 +114,7 @@ export function createShare(scene) {
         if (on && !boats[i].mesh.visible) boats[i].t = 0;
         boats[i].mesh.visible = on;
       }
-      state.n = n;
+      state.n = n; state.k = size(n);
       const gap = Math.min(0.045, 0.3 / n);
       for (const [kind, key, rounds] of [['a', 'ea', ea], ['p', 'ep', ep]]) {
         for (let r = state[key]; r < rounds; r++) for (let i = 0; i < n; i++) state.moves.push({ kind, index: r * n + i, boat: i, slot: r, at: state.time + i * gap });
@@ -131,7 +141,7 @@ export function createShare(scene) {
       boats.forEach((bt, i) => {
         bt.t = Math.min(1, bt.t + dt * 2.6);
         const e = 1 - (1 - bt.t) ** 3;
-        bt.mesh.position.copy(boatSpot(i)); bt.mesh.position.z -= (1 - e) * 3.5; bt.mesh.position.y += Math.sin(clock * 1.7 + i * 1.3) * 0.028;
+        bt.mesh.position.copy(boatSpot(i, Math.max(state.n, i + 1))); bt.mesh.position.z -= (1 - e) * 3.5; bt.mesh.scale.setScalar(state.k); bt.mesh.position.y += Math.sin(clock * 1.7 + i * 1.3) * 0.028;
         if (sent?.ok) bt.mesh.position.z -= 0.7 * Math.min(1, since / 1.6) ** 2;
         bt.mesh.rotation.z = Math.sin(clock * 1.2 + i) * 0.015;
       });
@@ -149,7 +159,7 @@ export function createShare(scene) {
               // Artanlar kaza doğru yuvarlanır.
               const u = Math.max(0, since - 0.5 - i * 0.03);
               if (u > 0) {
-                b.copy(this.GOOSE); b.x -= 0.75; b.y = RAD[kind];
+                b.copy(this.GOOSE); b.x -= 0.95; b.y = RAD[kind];
                 const k = Math.min(1, u / 0.9);
                 v.lerpVectors(a, b, k); v.y = RAD[kind] + Math.abs(Math.sin(k * 11)) * 0.25 * (1 - k);
                 if (k >= 1) { state.eaten = true; if (since > 1.9) continue; }
@@ -160,8 +170,8 @@ export function createShare(scene) {
           }
           const u = (state.time - m.at) / 0.42;
           if (u <= 0) { pool.add(kind, a, undefined, 1.18); continue; }
-          holdSpot(boats[m.boat].mesh.position, kind, m.slot, b);
-          if (u >= 1) { if (!m.landed) { m.landed = true; onLand?.(m); } pool.add(kind, b, undefined, 1.06); continue; }
+          holdSpot(boats[m.boat].mesh.position, kind, m.slot, state.k, b);
+          if (u >= 1) { if (!m.landed) { m.landed = true; onLand?.(m); } pool.add(kind, b, undefined, 1.08 * state.k); continue; }
           v.lerpVectors(a, b, u); v.y += Math.sin(u * Math.PI) * 1.7;
           pool.add(kind, v, undefined, 1.12);
         }

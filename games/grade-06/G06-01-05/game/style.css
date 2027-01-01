@@ -81,3 +81,16 @@ body.side #panel.result{left:calc(50% + 170px);width:calc(100% - 370px);bottom:8
   #bar{bottom:10px}#bar button.step{width:64px;height:64px;min-height:64px}#bar .count b{font-size:30px}
   #pad button,#acts button{width:88px;height:88px}
 }
+/* Görev 2–5: dokunma yerleri (levhalar, iskeleler, kapılar) ve koşul etiketi. */
+#card .have span.rule{background:#ffe7a8;border:2px solid #d89028;border-radius:999px;padding:0 14px}
+#card p.hint{font-size:18px}
+#spots{position:fixed;inset:0;z-index:2;pointer-events:none}
+#spots button{position:fixed;transform:translate(-50%,-50%);pointer-events:auto;min-width:72px;min-height:72px;font-weight:800}
+#spots button.plate{z-index:2;width:76px;height:76px;min-width:76px;border-radius:18px;background:#fff6df;border:5px solid #b07a44;font-size:34px;box-shadow:0 8px 16px rgba(20,10,0,.4)}
+#spots button.plate.sel{background:#ffc75a;border-color:#a32c1f;transform:translate(-50%,-60%) scale(1.08)}
+#spots button.plate.bad{background:#ffe0d8;border-color:#c43522}
+#spots button.raft,#spots button.door{background:transparent;border:3px dashed rgba(255,246,228,.9);border-radius:16px;font-size:0}
+#spots button.raft:not([data-ga-action]){border-color:transparent;pointer-events:none}
+#spots button.plate:not([data-ga-action]){cursor:default}
+#panel p.credit{font-size:16px;color:#6b4a33}
+@media (max-height:640px){#spots button.plate{width:72px;height:72px;min-width:72px;min-height:72px;font-size:30px}#card p.hint{font-size:16px}}
