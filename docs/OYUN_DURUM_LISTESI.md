@@ -56,7 +56,7 @@
 | Yarış Mühendisi | Sürat ve hız | 💡 Fikri seçildi | Örnek oyun seçildi: yarış oyunu. Tasarımı ve yapımı başlamadı. |
 | Trafik Kontrolü | Hareket yönü, sürat ve hız karşılaştırmaları | 💡 Fikri seçildi | Örnek oyun seçildi: Cabsolutely (şimdilik ertelendi). Tasarımı ve yapımı başlamadı. |
 | Mikro Yolculuk | Eşeyli ve eşeysiz üreme, canlıların gelişimi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| [Yaşam Bahçesi](https://era-academy.eraacademy.workers.dev/games/G06-02-09/game/) | Bitkilerde üreme, büyüme ve çimlenme | 🟢 Oynanıyor, geliştiriliyor | Yayında. Son inceleme 73,5/100; büyütülecek. |
+| [Yaşam Bahçesi](https://era-academy.eraacademy.workers.dev/games/G06-02-09/game/) | Bitkilerde üreme, büyüme ve çimlenme | 🟢 Oynanıyor, geliştiriliyor | Yayında. Son inceleme 73,5/100; büyütülecek. 1 Ocak'ta açılıştaki donma giderildi (d59319b2); üç boyutlu sahne hâlâ 18–22 saniyede geliyor. |
 | Beyin Komuta Merkezi | Sinir sistemi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Vücut Kontrolü | İç salgı bezleri, ergenlik ve sistem sağlığı | 💡 Fikri seçildi | Örnek oyun seçildi: Theme Hospital. Tasarımı ve yapımı başlamadı. |
 | [Işık Dedektifi](https://era-academy.eraacademy.workers.dev/games/G06-02-12/game/) | Yansıma ve yansıma kanunları | 🟢 Oynanıyor, geliştiriliyor | 1 Ocak'ta yayınlandı (142d2454): 20 level, inceleyen ajan yaklaşık 30 farklı görev saydı, 76/100. MEB sorusu yok. 21–180. levellerin planı `design/KALAN_LEVELLER.md` dosyasında. |

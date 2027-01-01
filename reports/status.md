@@ -1,3 +1,10 @@
+# 2027-01-01 — Matematik Adası yayında, Yaşam Bahçesi hızlandı
+- G06-01-24 57a18212 ilk kez yayınlandı (canlı sürüm 355a3a90, 31 oyun). Bağımsız inceleme 76/100 (önce 64). Birinci dünya, 30 level. Canlıda robot sonuna kadar oynadı (144 adım), kayıt yenilemeden sonra durdu, sayfa hatası yok. MEB sorusu yok. Sahip kararıyla burada duruldu.
+- G06-02-09 d59319b2 yayınlandı (canlı sürüm f72dcf23): açılışta ekranın donması 21–33 saniyeden çoğu denemede 1 saniyenin altına indi (bir denemede 2,9). Üç boyutlu sahnenin görünmesi hâlâ 18–22 saniye. Kurallar değişmedi. Birim 21/21, canlıda robot sonuna kadar oynadı, sayfa hatası yok.
+- Sahibin bilgisayarı 22.19'da kilitlendi (7 ajan, üç deneme tarayıcısı, Blender ve Humanoit birlikte çalışıyordu). Artık her ağır iş önce boş belleği ölçer.
+- İyilik Şehri: sahip yeni elma, incir ve selvi ağaçlarını onayladı (ProcThreeTree, MIT); oyuna ekleniyor.
+- Yapılmadı: gerçek tablet, duyulan ses, öğrenci ve öğretmen denemesi.
+
 # 2027-01-01 — Işık Dedektifi yayında
 - G06-02-12 142d2454 ilk kez yayınlandı (canlı sürüm bf60fe42, 30 oyun). Dördüncü bağımsız inceleme 76/100 (3336e6be; önce 73), ağır hata yok. İncelemeden sonra yalnız bulduğu mantık hatalı cümleler, kanıt panosundaki "Sözü ışığa uymadı" işareti ve son kartların yeri değişti; ekranlar iki boyutta görüldü. Birim 28/28, ön kontrol 7 geçti, 4 uyarı, 0 hata. Yeni kart resmi oyunun kendi haritası.
 - Kalan kusurlar: durakların dizilişi doğru yeri biraz belli ediyor (açı okumadan %13–21); "parıltı" iki anlamda; 12. levelde tablo üç satırla başlıyor. MEB sorusu yok.
