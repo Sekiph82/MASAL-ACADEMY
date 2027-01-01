@@ -331,8 +331,8 @@
    "path": "main.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 68779,
-   "sha256": "49a1d866f91b99e4008f2ef6f00ae65c8603178ae62d40e72c7629e57a867655"
+   "bytes": 69681,
+   "sha256": "35e8871199cd06fcc41f695a4eb664f4c99a8ae093e3a24a053c419ca9718e8e"
   },
   {
    "path": "map.js",

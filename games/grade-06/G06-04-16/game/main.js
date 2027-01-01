@@ -47,7 +47,7 @@ let engine = null;                       // orman yüklenince dolar
 const A = { queue: [] };
 
 // ------------------------------------------------------------ kalite
-const SHELL = new THREE.Box3();
+const SHELL = new THREE.Box3(), BOXMID = new THREE.Vector3(), BOXSIZE = new THREE.Vector3();
 function profileFor(renderer) {
   const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
   const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
@@ -150,10 +150,16 @@ async function boot() {
     else if (!engine.hover) player.update(real, input);
     else { input.jump = false; player.speed = 0; } // kuş gösterdiği yerin başında asılı durur
     camera.position.copy(player.eye); camera.quaternion.copy(player.quat); engine.lens?.(camera, real);
+    // kuş evinin ve kovuğun dibine gelince kamera bakış yönünde geri çekilir: kutu görüntüyü kaplamaz, bütünü görünür
+    if (!player.den) for (const [id, it] of kit.items) {
+      if (!/^(birdbox|knot)$/.test(it.kind)) continue; const pts = kit.corners(id); if (!pts?.length) continue;
+      SHELL.setFromPoints(pts); SHELL.getCenter(BOXMID); const gap = SHELL.getSize(BOXSIZE).length() / 2 + .22; if (camera.position.distanceTo(BOXMID) >= gap) continue;
+      BOXSIZE.set(0, 0, 1).applyQuaternion(camera.quaternion); for (let i = 0; i < 24 && camera.position.distanceTo(BOXMID) < gap; i++) camera.position.addScaledVector(BOXSIZE, .025);
+    }
     // genel koruma: kamera hiçbir karede dalın ya da gövdenin içine girmez (yuva kovuğu oyunun başlangıcıdır)
     if (!player.den) for (let i = 0; i < 3; i++) { const h = world.query(camera.position, .02), gap = me.near + .012; if (h.d >= gap) break; camera.position.addScaledVector(h.n, gap - h.d); }
-    // yuvanın, kuş evinin, kovuğun ya da çadırın içine giren kamera üstüne çıkar
-    for (const [id, it] of kit.items) { if (!/^(nest|birdbox|knot|tent)$/.test(it.kind)) continue; const pts = kit.corners(id); if (!pts?.length) continue; SHELL.setFromPoints(pts).expandByScalar(me.near); if (SHELL.containsPoint(camera.position)) camera.position.z = SHELL.max.z + .01; }
+    // bekleme ve cevap ekranında kamera yuvanın, kuş evinin, kovuğun ya da çadırın içinde kalmaz
+    if (!engine.live) for (const [id, it] of kit.items) { if (!/^(nest|birdbox|knot|tent)$/.test(it.kind)) continue; const pts = kit.corners(id); if (!pts?.length) continue; SHELL.setFromPoints(pts).expandByScalar(me.near); if (SHELL.containsPoint(camera.position)) camera.position.z = SHELL.max.z + .01; }
     U.uEye.value.copy(camera.position); if (Math.hypot(player.c.x - canAt.x, player.c.y - canAt.y) > me.stray) drawCanopy(player.c);
     const inside = player.den ? 1 - THREE.MathUtils.smoothstep(player.eye.x, .20, .33) : 0; U.uIndoor.value += (inside - U.uIndoor.value) * (1 - Math.exp(-real * 9));
     camera.updateMatrixWorld(true); kit.face(camera);
@@ -571,14 +577,15 @@ function delivery(E, S, real) {
   E.kit.pose('kept', [0, 1, 2].map((k) => cut.from[k] + (cut.to[k] - cut.from[k]) * u + (k === 2 ? Math.sin(Math.PI * u) * .75 + u * .42 : 0)), cut.yaw, 1.5 * (1 - .75 * Math.max(0, u - .7) / .3));
   // yakın çekim: kampçı sincaba (kameraya) dönük, panonun üstündeki boşlukta
   const [x, y, z] = who.ground, face = heading([x, y], who.at), mid = focus.at.set(x, y, z + .95);
-  const tanV = Math.tan(E.camera.fov * Math.PI / 360), d = 1.9 / (2 * tanV * .52);
+  // alçak ekranda pano daha çok yer tutar: biraz uzaktan ve daha yukarıdan çerçevelenir
+  const low = innerHeight <= 650, tanV = Math.tan(E.camera.fov * Math.PI / 360), d = 1.9 / (2 * tanV * (low ? .38 : .52));
   const dir = new THREE.Vector3(face[0], face[1], 0);
   for (const turn of [0, .4, -.4, .8, -.8, 1.4, -1.4]) {
     const v = dir.clone().applyAxisAngle(camUp, turn);
     focus.pos.set(x + v.x * d, y + v.y * d, z + 1.6);
     if (!blocked(focus.pos, mid, camp)) break;
   }
-  aim(E, mid.clone(), 0, S.stage === 'tell' ? .38 : .30);
+  aim(E, mid.clone(), 0, low ? .48 : S.stage === 'tell' ? .38 : .30);
   focus.on = 'cut'; focus.k = 1;
 }
 
