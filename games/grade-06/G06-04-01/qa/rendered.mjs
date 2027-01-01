@@ -6,7 +6,7 @@ import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const here = dirname(fileURLToPath(import.meta.url)), game = join(here, '..', 'game');
+const here = dirname(fileURLToPath(import.meta.url)), game = process.env.GAME ?? join(here, '..', 'game');
 const { chromium } = createRequire(join(here, '..', '..', '..', '..', 'package.json'))('playwright');
 const [w = 1280, h = 560, from = 0, to = 45] = process.argv.slice(2, 6).map(Number);
 const frames = process.env.FRAMES; if (frames) mkdirSync(frames, { recursive: true });
@@ -14,7 +14,6 @@ const types = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 't
 
 const browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--mute-audio'] });
 const page = await (await browser.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true })).newPage();
-const DRAGGY = ['card', 'globe', 'seat', 'pairs', 'groups', 'give', 'take', 'tools', 'pin', 'deliver', 'clash', 'pack', 'tidy'];
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 await page.route('http://mda.test/**', (route) => {
@@ -31,7 +30,8 @@ await page.locator('[data-ga-action="look-1"]').tap();
 await page.locator('[data-ga-action="start"]').tap();
 
 // In the page: measure what is on the screen now.
-const measure = () => {
+const measure = (flying) => {
+  const tags = () => { const out = []; window.__day__.raw().scene.traverse((o) => { const p = o.geometry?.parameters; if (o.isMesh && p && Math.abs(p.width - 0.82) < 0.001 && Math.abs(p.height - 0.25) < 0.001) { let shown = true; for (let x = o; x; x = x.parent) if (!x.visible) shown = false; if (shown) out.push(o); } }); return out; };
   const R = window.GAME_RULES, state = window.__GA__.state(), t = R.task(state), q = R.variant(state), showing = state.step === 'demo';
   const { THREE, renderer, scene, camera, things, friend, you, place, clockFace, counter } = window.__day__.raw();
   const gl = renderer.getContext(), W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, bad = [];
@@ -41,7 +41,7 @@ const measure = () => {
   const drawable = []; scene.traverse((o) => { if (o.isMesh || o.isSprite || o.isLine || o.isPoints) drawable.push(o); });
   const full = snap();
   // Words and buttons that lie over the picture. The see-through touch areas are not counted.
-  const boxes = [...document.querySelectorAll('#day .say, #day .top, #day .story, #day .sentence, #day button:not(.spot):not(.job)')]
+  const boxes = [...document.querySelectorAll('#day .say, #day .tipcard, #day .top, #day .story, #day .sentence, #day button:not(.spot):not(.job)')]
     .filter((e) => !e.hidden && e.offsetParent !== null).map((e) => e.getBoundingClientRect()).filter((r) => r.width > 4);
   const under = (x, y) => boxes.some((r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
   const check = (name, object) => {
@@ -62,7 +62,7 @@ const measure = () => {
     }
     if (solo < 150) bad.push(`${name}: ${solo} pixels`);
     else if (edge > 4) bad.push(`${name}: cut by the edge of the screen (${edge} px)`);
-    else if (seen / solo < 0.55) bad.push(`${name}: ${Math.round(100 * seen / solo)}% unhidden`);
+    else if (seen / solo < 0.6) bad.push(`${name}: ${Math.round(100 * seen / solo)}% unhidden`);
     else if (covered / seen > 0.3) bad.push(`${name}: ${Math.round(100 * covered / seen)}% under words or buttons`);
   };
   // What must be there: everything laid out for this scene, its friends, and everybody the words name.
@@ -72,6 +72,8 @@ const measure = () => {
   const words = (showing ? [q.demo.tr, q.demo.say] : [q.tr, q.say, ...Object.values(q.lines ?? {})]).join(' ');
   for (const [word, id] of [['Ece', 'ece'], ['Mert', 'mert'], ['Sam', 'sam'], ['Leo', 'leo'], ['Maya', 'maya'], ['Nora', 'nora'], ['Ali', 'ali'], ['Ms Demir', 'teacher'], ['Gül Hanım', 'gul']]) if (new RegExp(`(^|[^A-Za-zÇĞİÖŞÜçğıöşü])${word}($|[^A-Za-zÇĞİÖŞÜçğıöşü])`).test(words)) need.add(id);
   for (const id of need) {
+    // The stepping signs make way for the goal once the path is walked.
+    if (t.id === 'steps' && state.step === 'right') continue;
     if (id === q.who && !things[id]) { if (friend) check(id, friend.root); else bad.push(`${id}: not drawn`); }
     else if (things[id]) { if (!things[id].painted) check(id, things[id].root); }
     else bad.push(`${id}: not in the scene`);
@@ -82,6 +84,21 @@ const measure = () => {
   if (counter?.group) check('pile', counter.group);
   // The desk and the bookshelf the cat sentences speak about. A wall shelf that only holds things is not named.
   if (t.id === 'cat') for (const [i, o] of place.children.filter((c) => c.userData.furniture && c.visible).entries()) check(`furniture ${i}`, o);
+  // Name tags face the camera, and a carried thing never lies on one of them.
+  const tagList = tags();
+  const rect = (o) => { const b = new THREE.Box3(), part = new THREE.Box3(); o.traverse((m) => { if (m.isMesh && m.visible && !m.userData.patchy && !(m.material.transparent && m.geometry.type === 'PlaneGeometry' && m.rotation.x)) b.union(part.setFromObject(m)); }); const xs = [], ys = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) { const v = new THREE.Vector3(x, y, (b.min.z + b.max.z) / 2).project(camera); xs.push((v.x + 1) / 2 * W); ys.push((v.y + 1) / 2 * H); } return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
+  for (const tag of tagList) { const turn = tag.getWorldQuaternion(new THREE.Quaternion()).angleTo(camera.quaternion); if (turn > 0.05) bad.push(`name tag turned ${Math.round(turn * 57)} degrees from the camera`); }
+  const held = state.held && things[state.held];
+  // While it is still on its way into the hands a thing may pass a tag; at rest it may not lie on one.
+  if (held && !flying) {
+    const mine = new Set(); held.root.traverse((o) => mine.add(o));
+    const a = rect(held.root);
+    for (const tag of tagList) {
+      if (mine.has(tag)) continue;
+      const b = rect(tag), area = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+      if (area > 0.04 * (b[2] - b[0]) * (b[3] - b[1])) bad.push(`${state.held} lies on a name tag`);
+    }
+  }
   // A painted door or shop is part of the wall: nothing may stand in front of most of it.
   const stand = [...place.children.filter((c) => !c.isMesh), friend?.root, you?.root, ...Object.values(things).filter((x) => !x.painted).map((x) => x.root)].filter((o) => o?.visible);
   stand.forEach((o) => { o.visible = false; }); const wall = snap(); stand.forEach((o) => { o.visible = true; });
@@ -101,7 +118,7 @@ const measure = () => {
 let failures = 0;
 const report = async (label, wait = 900) => {
   await page.waitForTimeout(wait);
-  const got = await page.evaluate(measure);
+  const got = await page.evaluate(measure, / v\d-take-/.test(label));
   failures += got.bad.length;
   console.log(label, got.id, got.bad.length ? `FAIL ${got.bad.join(' | ')}` : 'ok');
   if (frames) await page.screenshot({ path: `${frames}/${w}-${label.replace(/ /g, '-')}-${got.id}.jpg`, type: 'jpeg', quality: 70 });
@@ -124,12 +141,19 @@ for (let ti = 0; ti < to; ti++) {
     await page.evaluate(([first, round]) => window.__GA__.restore({ ...first, round, step: 'play', seq: [], held: null, n: 0, hour: 7, min: 0, msg: null, events: [] }), [first, round]);
     await page.evaluate(() => document.querySelector('[data-ga-action="listen"]')?.click());
     await report(`${n} v${round + 1}`);
-    // Anything that is carried is measured again while it is in the child's hands.
-    for (let tries = 0; tries < 3; tries++) {
-      const next = await page.evaluate(() => { const s = window.__GA__.state(); if (s.held || s.step !== 'play' || !window.__GA__.legalActions) return null; const good = [...window.GAME_RULES.goodActions(s)][0]; return good?.startsWith('t-') && good !== 't-ok' ? good : null; });
-      if (!next || !DRAGGY.includes(await page.evaluate(() => window.GAME_RULES.variant(window.__GA__.state()).type))) break;
-      await page.locator(`[data-ga-action="${next}"]`).first().tap(); await page.waitForFunction(() => !window.__day__.busy());
-      if (await page.evaluate(() => !!window.__GA__.state().held)) { await report(`${n} v${round + 1}-carry`, 3200); break; }
+    // The result, at rest: what was put somewhere is still seen.
+    await page.evaluate(() => { let guard = 0; while (window.__GA__.state().step === 'play' && guard++ < 120) window.__GA__.step([...window.GAME_RULES.goodActions(window.__GA__.state())][0]); window.__GA__.restore(window.__GA__.snapshot()); });
+    await report(`${n} v${round + 1}-result`, 700);
+    await page.evaluate(([first, round]) => window.__GA__.restore({ ...first, round, step: 'play', seq: [], held: null, n: 0, hour: 7, min: 0, msg: null, events: [] }), [first, round]);
+    // Every thing that can be carried is taken in turn: measured the moment it is in the hands, and at rest.
+    const movable = await page.evaluate(() => { const q = window.GAME_RULES.variant(window.__GA__.state()); return q.type === 'pairs' ? Object.keys(q.map) : []; });
+    for (const item of movable) {
+      await page.evaluate(([first, round]) => window.__GA__.restore({ ...first, round, step: 'play', seq: [], held: null, n: 0, msg: null, events: [] }), [first, round]);
+      await page.waitForTimeout(150);
+      await page.locator(`[data-ga-action="t-${item}"]`).first().tap({ force: true });
+      await page.waitForFunction(() => window.__GA__.state().held && !window.__day__.busy());
+      await report(`${n} v${round + 1}-take-${item}`, 700);
+      await report(`${n} v${round + 1}-carry-${item}`, 2600);
     }
   }
   await page.evaluate((first) => window.__GA__.restore(first), first);

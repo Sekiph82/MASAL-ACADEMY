@@ -52,8 +52,8 @@ Satırlar `game/rules.js` verisinden üretildi; “uyuyor” sütunu 90 sürüm�
 | L145 groups | 2 | Sam, Ece and Mert are a group today. Maya works alone. | dokunulanlar: Sam, Ece, Mert, Maya, single desk, big round table | evet |
 | L162 pencils | 1 | We need twenty-three pencils. | dokunulanlar: a bundle of ten, one, clear, ok | evet |
 | L162 pencils | 2 | We need thirty-one pencils. | dokunulanlar: a bundle of ten, one, clear, ok | evet |
-| L162 label | 1 | Bring me box fourteen, please. | dokunulanlar: box fourteen, box forty, box thirteen | evet |
-| L162 label | 2 | Bring me box fifty, please. | dokunulanlar: box fifteen, box fifty, box thirty | evet |
+| L162 label | 1 | Put box fourteen on my desk, please. | dokunulanlar: box fourteen, box forty, box thirteen, desk, chair | evet |
+| L162 label | 2 | Put box fifty on the chair, please. | dokunulanlar: box fifty, box fifteen, box thirty, desk, chair | evet |
 | L159 give | 1 | Lost things! Ask your friends. | dokunulanlar: notebook, art case, lunch card, Leo, Maya, Nora | evet |
 | L159 give | 2 | More lost things today! | dokunulanlar: water bottle, scarf, ball, Maya, Nora, Leo | evet |
 | L159 whose | 1 | Whose notebook is it? | kartlar: notebook., It’s, his, her | evet |
@@ -64,8 +64,8 @@ Satırlar `game/rules.js` verisinden üretildi; “uyuyor” sütunu 90 sürüm�
 | L141 why | 2 | Why do you like music? | kartlar: fun., Because, it’s, at | evet |
 | L143 tools | 1 | Leo waters the plants. Maya collects the books. Nora cleans the board. | dokunulanlar: watering can, books, sponge, Maya, Nora, Leo | evet |
 | L143 tools | 2 | Today Nora waters the plants, Leo cleans the board and Maya gets the paper. | dokunulanlar: watering can, sponge, paper, Maya, Nora, Leo | evet |
-| L143 fix | 1 | The books are tidy and the board is clean, but the plants are thirsty. | dokunulanlar: books, board, plants; DURUM: books tidy, board clean, plants thirsty | evet |
-| L143 fix | 2 | The plants are fine, but the board is dirty. | dokunulanlar: books, board, plants; DURUM: plants fine, board dirty | evet |
+| L143 fix | 1 | The books are tidy and the board is clean, but the plants are thirsty. | dokunulanlar: watering can, sponge, books, board, plants; DURUM: books tidy, board clean, plants thirsty | evet |
+| L143 fix | 2 | The plants are fine, but the board is dirty. | dokunulanlar: sponge, watering can, books, board, plants; DURUM: plants fine, board dirty | evet |
 | L158 week | 1 | I play tennis on Monday and Friday. | dokunulanlar: Monday, Tuesday, Wednesday, Thursday, Friday | evet |
 | L158 week | 2 | We have chess on Tuesday, Wednesday and Thursday. | dokunulanlar: Monday, Tuesday, Wednesday, Thursday, Friday | evet |
 | L158 often | 1 | I swim every day from Monday to Wednesday. | dokunulanlar: Monday, Tuesday, Wednesday, Thursday, Friday | evet |
@@ -80,12 +80,12 @@ Satırlar `game/rules.js` verisinden üretildi; “uyuyor” sütunu 90 sürüm�
 | L174 deliver | 2 | The blue table needs crayons. The red table needs a ruler. | dokunulanlar: crayons, ruler, red table, blue table | evet |
 | L173 path | 1 | First you read, next you draw, then you sing. | dokunulanlar: drawing stop, singing stop, reading stop | evet |
 | L173 path | 2 | You sing before you read. You draw at the end. | dokunulanlar: drawing stop, singing stop, reading stop | evet |
-| L173 steps | 1 | Go five steps. Then go three more steps. | dokunulanlar: one, clear, ok | evet |
-| L173 steps | 2 | Go nine steps. Oh! Go back two steps. | dokunulanlar: one, clear, ok | evet |
+| L173 steps | 1 | Go five steps. Then go three more steps. | dokunulanlar: one, one back, clear, ok | evet |
+| L173 steps | 2 | Go nine steps. Oh! Go back two steps. | dokunulanlar: one, one back, clear, ok | evet |
 | L166 clash | 1 | The flag team meets at eight. The choir sings at nine. | dokunulanlar: choir, flag team, eight o’clock, nine o’clock, ten o’clock | evet |
 | L166 clash | 2 | The dance is at ten and the quiz is at eight. | dokunulanlar: dance, quiz, eight o’clock, nine o’clock, ten o’clock | evet |
-| L166 free | 1 | We can’t meet at eight or at ten. We are busy. | dokunulanlar: eight o’clock, nine o’clock, ten o’clock | evet |
-| L166 free | 2 | Nine and ten are full. When is the square free? | dokunulanlar: eight o’clock, nine o’clock, ten o’clock | evet |
+| L166 free | 1 | We can’t meet at eight or at ten. We are busy. | dokunulanlar: our meeting card, eight o’clock, nine o’clock, ten o’clock | evet |
+| L166 free | 2 | Nine and ten are full. When is the square free? | dokunulanlar: our meeting card, eight o’clock, nine o’clock, ten o’clock | evet |
 | L006 pack | 1 | Tomorrow is Republic Day. Bring your flag and your water bottle. | dokunulanlar: flag, water bottle, scarf, books, school bag | evet |
 | L006 pack | 2 | We have a show tomorrow. Please bring a red scarf and your crayons. | dokunulanlar: scarf, crayons, flag, ball, school bag | evet |
 | L006 alarm | 1 | Please be at school at eight o’clock. | dokunulanlar: hour, min, ok; saat 7:00’de başlar | evet |
@@ -118,14 +118,14 @@ Her gösterim görevin kendi sahnesinden kurulur; anlatılan iş yapılır. Biri
 | L144 seat | Bak: Sam topunu kutuya koyuyor. | My ball goes in the box. | carry ball box |
 | L146 ask | Bak: Ms Demir izin cümlesini diziyor, sonra kapıyı kapatıyor. | May I close the door, please? | cards May I close the door, please?; close door |
 | L146 do | Bak: Ms Demir sandalyeye oturuyor. “You may” yapabilirsin demek. | You may sit on the chair. | pose sit |
-| L148 stop | Bak: Ms Demir bağırıyor, sonra susup çarpı koyuyor. “Don’t shout” bağırma demek. | Don’t shout! | pose shout; cross |
+| L148 stop | Bak: Ms Demir bağırıyor, sonra başının üstüne çarpı koyuyor. “Don’t shout” bağırma demek. | Don’t shout! | pose shout; cross |
 | L148 good | Bak: Ms Demir sandalyeye oturuyor. | I sit on the chair. | pose sit |
 | L157 who | Bak: Ms Demir el sallıyor. “now” şu anda demek. | Look! I am waving now. | pose wave |
-| L145 pairs | Bak: Ece tek kişilik sıraya gidiyor. “alone” tek başına demek. | Ece, work alone. | send ece single |
+| L145 pairs | Bak: Ece davulun yanına gidiyor. “go to” bir yere git demek. | Ece, go to the drum, please. | send ece drum |
 | L162 pencils | Bak: on iki için bir onluk demet, iki tek kalem. | Look! Twelve pencils. | count 12 |
-| L159 give | Bak: Ece cetvelini arıyor. Gül Hanım cetveli ona veriyor. | Ece says: my ruler! I give Ece the ruler. | carry ruler ece |
-| L141 take | Bak: Ece müziği seviyor, davula gidiyor. “because” çünkü demek. | Ece likes music because it’s fun. | send ece drum |
-| L143 tools | Bak: Ali süngeri alıp pencereyi siliyor. | Ali cleans the window. | carry sponge window ali |
-| L158 week | Bak: Ece perşembeye dokunuyor. “on” günün önüne gelir. | I swim on Thursday. | go thu; tick thu |
-| L171 ask | Bak: afişte konser yazıyor ama yeri yok. Mert yerini soruyor. | There is a concert! Where is the concert? | cards Where is the concert? |
+| L159 give | Bak: Ece cetvelini arıyor. Gül Hanım cetveli ona veriyor. | Ece says: “My ruler!” I give Ece the ruler. | carry ruler ece |
+| L141 take | Bak: Ece okumayı seviyor, kitapların yanına gidiyor. “because” çünkü demek. | Ece likes reading because it’s relaxing. | send ece books |
+| L143 tools | Bak: Ali cetveli alıp sıranın üstüne koyuyor. | Ali puts the ruler on the desk. | carry ruler desk ali |
+| L158 week | Bak: Ece perşembeye uzanıp dokunuyor. “on” günün önüne gelir. | I swim on Thursday. | go thu; reach thu; tick thu |
+| L171 ask | Bak: Mert afişi gösterip üstünde ne olduğunu soruyor. “What” ne demek. | Look, a poster! What is on the poster? | cards What is on the poster? |
 | L174 collect | Bak: on bir için bir onluk yığın ve bir tek kitap. | Look! Eleven books. | count 11 |

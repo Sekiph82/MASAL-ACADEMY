@@ -45,7 +45,7 @@ css.textContent = `
 #day .task{font-size:21px;font-weight:700;line-height:1.25;text-align:center}
 #day .say{z-index:2;position:absolute;width:max-content;max-width:min(var(--say,330px),60%);padding:8px 14px;border-radius:16px;background:#fff;color:#14233f;font-size:22px;line-height:1.25;font-weight:600;box-shadow:0 4px 14px #0004;pointer-events:none}
 #day .say small{display:block;font-size:18px;font-weight:700;color:#1f5aa8}
-#day .say .tip{display:block;margin-top:6px;padding-top:4px;border-top:2px dashed #9db8de;font-size:17px;color:#6a4a00}
+#day .tipcard{z-index:2;position:absolute;box-sizing:border-box;width:max-content;padding:5px 12px;border:2px dashed #b8791a;border-radius:12px;background:#fff3cd;color:#4a3200;font-size:17px;font-weight:700;line-height:1.25;pointer-events:none}
 #day .story{position:absolute;z-index:4;right:12px;top:70px;padding:8px 18px;border-radius:30px;background:#fffdf5f2;color:#14233f;font-size:19px;font-weight:700;box-shadow:0 6px 24px #0005;pointer-events:none;text-align:center;width:max-content;max-width:34%}
 #day .job{position:absolute;z-index:4;transform:translate(-50%,-50%);border:4px dashed #fff;border-radius:22px;background:#ffd21f33;box-shadow:0 0 0 4px #ffd21f,0 0 24px 6px #ffd21f;touch-action:none;cursor:grab;padding:0;font-size:40px}
 #day .say button{pointer-events:auto;display:block;margin-top:6px;min-height:48px;padding:4px 14px;border:2px solid #2f6fc4;border-radius:12px;background:#e6f1ff;color:#10305c;font:700 18px Quicksand,sans-serif}
@@ -77,6 +77,7 @@ const mute = $('button', 'mute', root); mute.type = 'button'; mute.id = 'mute'; 
 const night = $('div', '', root); night.style.cssText = 'position:absolute;inset:0;background:#0b1640;opacity:0;pointer-events:none;display:none';
 const story = $('div', 'story', root); story.hidden = true;
 const bubble = $('div', 'say', root);
+const tipBox = $('div', 'tipcard', root); tipBox.lang = 'tr'; tipBox.hidden = true;
 const spotLayer = $('div', '', root);
 spotLayer.style.cssText = 'position:absolute;left:0;top:0;z-index:1';
 const bar = $('div', 'bar', root), whyBox = $('div', 'why', bar), sentence = $('div', 'sentence', bar), row = $('div', 'row', bar), tools = $('div', 'tools', root);
@@ -161,7 +162,7 @@ function drawClock(s, alarm) {
   clockFace.position.set(0, alarm ? 1.25 : 1.6, -2.2); clockFace.scale.setScalar(1.15);
 }
 
-const tags = new Map();
+const tags = new Map(), turned = new THREE.Quaternion();
 function makePerson(id) {
   const [label, look] = PEOPLE[id], kid = person(look), height = 1.45 * (look.scale || 1) + 0.46;
   if (!tags.has(id)) { const tag = card(label, 0.82, 0.25, '#ffffff', 0.76); tag.position.y = height - 0.1; kid.root.add(tag); tags.set(id, tag); }
@@ -192,7 +193,7 @@ function lineUp(list, z, shift = 0, gap = 0.16) {
 const IN_WALL = { window: 0.42, door: 0 };
 // Each of these tasks has its own place for things. 'move': what is carried waits on a shelf on the wall and
 // the child takes it down. 'back': what is aimed at hangs on the wall and the child hangs things there.
-const ARRANGE = { card: ['move', 2.2], seat: ['move', 1.5], give: ['move', 2.2], tools: ['move', 2.2], deliver: ['move', 1.5], pack: ['move', 1.35], pin: ['back', 0.55], clash: ['back', 0.42], week: ['back', 0.34], often: ['back', 0.34] };
+const ARRANGE = { card: ['move', 2.2], seat: ['move', 1.5], give: ['move', 2.2], tools: ['move', 2.2], deliver: ['move', 1.5], pack: ['move', 1.35], pin: ['back', 1.9], clash: ['back', 0.42], free: ['back', 0.42], week: ['back', 0.34], often: ['back', 0.34] };
 function toWall(list, lift, size = 1.5) {
   for (const thing of list) {
     const far = (REACH - 1 + 3.02) / (REACH - 1 - thing.z);
@@ -278,7 +279,7 @@ function populate(t, q) {
     // The things to count with are small: they stand larger and nearer, for low screens too.
     if (q.unit !== 'step') for (const id of targets) { const t = things[id]; t.root.scale.setScalar(1.7); t.width *= 1.7; }
     // The stepping button waits in front of the path, not over its squares.
-    if (q.unit === 'step') { const sign = things.one; sign.root.scale.setScalar(0.8); sign.z = -0.4; sign.root.position.set(0, 0, -0.4); sign.homeAt = [0, -0.4]; sign.x = 0; }
+    if (q.unit === 'step') for (const [id, x] of [['back', -0.6], ['one', 0.6]]) { const sign = things[id]; sign.root.scale.setScalar(0.8); sign.z = -0.4; sign.root.position.set(x, 0, -0.4); sign.homeAt = [x, -0.4]; sign.x = x; }
     counter = { unit: q.unit, n: -1, group: null };
   } else if (front.length) {
     const made = (id) => (PEOPLE[id] ? makePerson(id) : makeThing(id, id, state[id]));
@@ -289,7 +290,9 @@ function populate(t, q) {
     if (wide <= 4.8) lineUp([...moved, ...stays], -1.1, 0, 0.2);
     else {
       const swap = front.every((id) => PEOPLE[id]) && back.every((id) => !PEOPLE[id]);
-      lineUp(swap ? moved : stays, -2.2, 0, 0.45); lineUp(swap ? stays : moved, -0.45, 0, 0.3);
+      const groups = swap ? back.map((t) => Math.max(1, Object.values(q.map).filter((v) => v === t).length)) : [];
+      const apart = swap && stays.length === 2 ? Math.max(0.45, (groups[0] + groups[1]) * 0.45 + 0.12 - (stays[0].width + stays[1].width) / 2) : 0.45;
+      lineUp(swap ? moved : stays, -2.2, 0, 0.45); lineUp(swap ? stays : moved, -0.45, 0, swap ? apart : 0.3);
     }
   } else {
     const list = [...back, ...(q.extra ?? [])].map((id) => (PEOPLE[id] ? makePerson(id) : makeThing(id, id, state[id])));
@@ -316,7 +319,7 @@ function populate(t, q) {
     if (anim === 'shout' || anim === 'run' || anim === 'wave') {
       const g = new THREE.Group(), ink = new THREE.MeshBasicMaterial({ color: 0x14233f, toneMapped: false }), k = (thing.height - 0.46) / 1.45;
       if (anim === 'shout') for (const side of [-1, 1]) for (let i = 0; i < 3; i++) { const arc = new THREE.Mesh(new THREE.TorusGeometry(0.1 + i * 0.085, 0.018, 6, 16, 1.5), ink); arc.position.set(side * 0.3, 1.08 * k, 0.3); arc.rotation.z = side > 0 ? -0.75 : Math.PI - 0.75; g.add(arc); }
-      else if (anim === 'wave') for (let i = 0; i < 2; i++) { const arc = new THREE.Mesh(new THREE.TorusGeometry(0.12 + i * 0.09, 0.018, 6, 16, 1.3), ink); arc.position.set(-0.52, 1.12 * k, 0.25); arc.rotation.z = Math.PI - 0.65; g.add(arc); }
+      else if (anim === 'wave') for (let i = 0; i < 2; i++) { const arc = new THREE.Mesh(new THREE.TorusGeometry(0.12 + i * 0.09, 0.018, 6, 16, 1.3), ink); arc.position.set(-0.74, 1.0 * k, 0.25); arc.rotation.z = Math.PI - 0.65; g.add(arc); }
       else for (let i = 0; i < 3; i++) { const bar = new THREE.Mesh(new THREE.BoxGeometry(0.3 - (i % 2) * 0.08, 0.028, 0.01), ink); bar.position.set(-0.52 - (i % 2) * 0.05, (0.5 + i * 0.24) * k, 0); g.add(bar); }
       thing.root.add(g); thing.held.push(g);
     }
@@ -350,7 +353,7 @@ function clearOf(z, wide) {
   return Math.min(3.5, Math.max(wide + 0.55, painted.length ? Math.max(...painted) * depth + 0.45 : 0));
 }
 // Things already put somewhere stay where they were put.
-const SURFACE = { shelf: 1.07, box: 0.1, desk: 0.66, chair: 0.49, red: 0.66, blue: 0.66, single: 0.66, group: 0.59, bag: 0.52 };
+const SURFACE = { shelf: 1.07, box: 0.52, desk: 0.66, chair: 0.49, red: 0.66, blue: 0.66, single: 0.66, group: 0.59, bag: 0.8 };
 // A thing flies from where it is to where it belongs; a ball is thrown high and turns.
 function fly(thing, x, y, z, size, high = 0.45) {
   const from = thing.root.position.clone(), was = thing.root.scale.x, to = new THREE.Vector3(x, y, z);
@@ -381,19 +384,26 @@ function settle(s, q) {
   for (const id of s.seq) {
     const thing = things[id], to = things[q.map[id]], at = n[q.map[id]] = (n[q.map[id]] || 0) + 1, side = at === 1 ? -1 : at === 2 ? 1 : 0;
     let spot, size = thing.root.scale.x, high = 0.45;
-    if (thing.kid) {
+    if (id === 'can' && to.id === 'plants' || id === 'sponge' && to.id === 'board') {
+      stoolOf(thing, false); size = 0.6; spot = [to.x - 0.45, 0.75 - (thing.root.userData.base ?? 0) * size, to.z + 0.3];
+    } else if (thing.kid) {
       // A friend stands behind the table or beside the corner.
       const beside = ['easel', 'drum', 'goal'].includes(to.id);
-      spot = [to.x + (beside ? 0.45 : side * 0.5), 0, to.z + (beside ? 0.25 : -0.5)]; size = 1;
+      const many = Object.values(q.map).filter((v) => v === to.id).length;
+      spot = [to.x + (beside ? (to.id === 'goal' ? -0.5 : 0.45) : (at - 1 - (many - 1) / 2) * 0.9), 0, to.z + (beside ? 0.25 : -0.5)]; size = 1;
     } else {
       stoolOf(thing, false); size = 0.72;
       const base = thing.root.userData.base ?? 0;
-      if (to.kid) { size = 0.66; spot = [to.x + 0.4, 0.5 - base * size, to.z + 0.3]; }
+      if (to.kid) { size = 0.66; spot = [to.x + (things.plants && things.plants.x > to.x && things.plants.x - to.x < 1.3 ? -0.4 : 0.4), 0.5 - base * size, to.z + 0.3]; }
       else if (to.wall) { size = 0.9; spot = [to.x + side * 0.1, Math.max(0, to.lift - 0.05) - base * size, to.z + 0.25]; }
       else if (SURFACE[to.id] !== undefined) {
         if (to.id === 'bag') size = 0.45;
+        // A numbered box is big: on a chair it is drawn smaller, so the chair is still a chair.
+        if (/^n\d/.test(id)) size = 0.52;
         if (id === 'ball' && to.id === 'box') high = 1.1;
-        spot = [to.x + side * (to.id === 'bag' ? 0.16 : 0.27), SURFACE[to.id] - base * size, to.z + (to.id === 'bag' ? 0.02 : 0.12)];
+        // What goes into the box rests high in it, so that it is seen over the front wall and the flap.
+        const heap = (id === 'scarf' || id === 'ball') && to.id === 'box' ? 0.16 : 0;
+        spot = [to.x + side * (to.id === 'bag' ? 0.24 : 0.27), SURFACE[to.id] + heap - base * size, to.z + (to.id === 'bag' ? 0.02 : 0.12)];
       } else { size = 0.66; spot = [to.x + side * 0.28, 0, to.z + 0.55]; }
     }
     if (!thing.placed) { thing.placed = true; thing.carried = false; fly(thing, ...spot, size, high); }
@@ -455,7 +465,7 @@ function steps(q) {
       out.push({ long: 0.4, start: () => { const t = things[a], w = who(); stoolOf(t, false); t.dragged = true; t.follow = w; }, run: () => {} });
       out.push(walkAct(who, nextTo(b)));
       out.push({ long: 0.7, start: () => { const t = things[a], to = things[b]; t.follow = null; who().doing = c ? 'push' : 'point'; const x = to.root.position.x, z = to.root.position.z; // Into a box it comes to rest on top, where it can be seen.
-      const y = to.kid ? 0.55 : b === 'box' ? 0.5 : SURFACE[b] ?? 0.5; fly(t, x + (to.kid ? 0.4 : 0), y - (t.root.userData.base ?? 0) * 0.7, z + (to.wall ? 0.3 : 0.2), 0.7); }, run: () => {} });
+      const y = to.kid ? 0.55 : b === 'box' ? 0.74 : SURFACE[b] ?? 0.5; fly(t, x + (to.kid ? 0.4 : 0), y - (t.root.userData.base ?? 0) * 0.7, z + (to.wall ? 0.3 : 0.2), 0.7); }, run: () => {} });
     } else if (verb === 'clock') {
       const [h, m] = a.split(':').map(Number), to = (h % 12) * 60 + m;
       out.push({ long: 2.4, run: (p) => { const now = Math.round((420 + ((to - 420 + 720) % 720) * p) / 5) * 5; drawClock({ hour: Math.floor(now / 60) % 12 || 12, min: now % 60 }); } });
@@ -489,12 +499,6 @@ function playStage(dt) {
 // ---- a job for the hands after a right answer: the thing itself is pulled, rubbed, pushed open ----
 const rope = (g) => { const r = g.root.userData.ring; return r; };
 function jobFor(t, q) {
-  const door = () => [...q.good].reverse().find((id) => things[id]?.painted);
-  if (t.level.endsWith('L139') && q.type !== 'words') { const id = door(); return id && { on: id, dx: 1, tr: 'Kapıyı aç: parmağını kapının üstünde sağa sürükle.' }; }
-  if (t.id === 'greet') return { on: 'bell', dy: 1, tr: 'Zili çal: ipi parmağınla aşağı çek, bırak, yine çek.' };
-  if ((t.id === 'do' && q.good[0] === 'window') || (t.id === 'ask' && q.good.includes('the window'))) return { on: 'window', dx: 1, tr: 'Pencereyi aç: parmağını pencerenin üstünde yana sürükle.' };
-  if (t.id === 'fix') return q.good[0] === 'board' ? { on: 'board', dx: 1, tr: 'Tahtayı sil: parmağını tahtanın üstünde sağa sola sürt.' } : { on: 'plants', dy: 1, tr: 'Çiçekleri sula: parmağını çiçeklerin üstünde aşağı yukarı gezdir.' };
-  if (t.id === 'label') return { on: q.good[0], dy: 1, tr: 'Kutunun kapağını aç: parmağını kutudan yukarı sürükle.' };
   if (t.id === 'steps') return { on: 'kick', dy: 1, tr: 'Gol at: parmağını topun üstünden yukarı sürükle.' };
   if (t.id === 'pack') return { on: 'bag', dx: 1, tr: 'Fermuarı çek: parmağını çantanın üstünde sağa sürükle.' };
   if (t.id === 'night') return { on: q.good.at(-1), dy: 1, tr: 'Günü bitir: ışığı kapatmak için parmağını aşağı çek.' };
@@ -505,13 +509,12 @@ function startJob(t, q) {
   if (!found) return;
   job = { ...found, k: 0, idle: 0, done: false };
   if (job.on === 'kick') {
-    if (things.one) things.one.root.visible = false;
+    for (const sign of [things.one, things.back]) if (sign) sign.root.visible = false;
     const net = new THREE.Group(); PROPS.goal(net); net.position.set(0, 0, -0.9); net.scale.setScalar(1.15); place.add(net);
     const ball = net.children.at(-1); place.attach(ball); ball.position.set(0, 0.22, -0.4);
     job.ball = ball;
   }
   if (job.on === 'bag') { const zip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.14, 0.06), new THREE.MeshStandardMaterial({ color: 0xffd21f })); things.bag.root.add(zip); job.zip = zip; zip.position.set(-0.24, 0.68, 0.2); }
-  if (job.on === q.good[0] && t.id === 'label') { const lid = new THREE.Group(); const top = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.08, 0.58), new THREE.MeshStandardMaterial({ color: 0x8a5228 })); top.position.z = 0.29; lid.add(top); lid.position.set(0, 0.7, -0.29); things[job.on].root.add(lid); job.lid = lid; const inside = new THREE.Group(); PROPS.pencil_ten(inside); inside.userData.stool.visible = false; inside.position.set(0, -0.02, 0); inside.visible = false; things[job.on].root.add(inside); job.inside = inside; }
 }
 // How far the job has come, 0 to 1: the thing follows the finger.
 function jobShow(k) {
@@ -519,7 +522,6 @@ function jobShow(k) {
   if (job.on === 'kick') { job.ball.position.set(0.15 * Math.sin(k * Math.PI), 0.22 + Math.sin(k * Math.PI) * 0.55 + 0.25 * k, -0.4 - 0.7 * k); job.ball.rotation.x = -k * 12; return; }
   if (thing?.painted) { job.leaf ??= openDoor(job.on); job.leaf.rotation.y = -1.25 * k; return; }
   if (job.on === 'bell') { const swing = thing.root.userData.ring; swing.rotation.z = Math.sin(k * Math.PI * 6) * 0.5; return; }
-  if (job.lid) { job.lid.rotation.x = -1.9 * k; job.inside.visible = k > 0.5; return; }
   if (job.zip) { job.zip.position.x = -0.24 + 0.48 * k; return; }
   if (job.on?.startsWith('n_')) { sun.intensity = 1.5 * (1 - 0.8 * k); hemi.intensity = 1.7 * (1 - 0.6 * k); root.style.setProperty('--night', `${0.45 * k}`); night.style.display = 'block'; night.style.opacity = `${0.45 * k}`; return; }
   thing?.root.userData.progress?.(k);
@@ -584,7 +586,7 @@ function save() {
   if (!bridge.embedded) try { localStorage.setItem(SAVE, JSON.stringify(data)); } catch { /* private mode */ }
 }
 function act(action) {
-  const before = { step: K.S.step, held: K.S.held };
+  const before = { step: K.S.step, held: K.S.held }, kind = K.S.step === 'play' && !K.S.done ? R.variant(K.S).type : null;
   if (!K.api.step(action)) return;
   task.dataset.gaConfirmed = action;
   const after = K.api.state();
@@ -592,9 +594,9 @@ function act(action) {
   for (const e of after.events) { bridge.emit(e.type, e.payload); if (e.type === 'attempt') { if (e.payload.correct) right = true; else wrong = true; } if (e.type === 'level_completed') play('level-complete'); }
   const id = action.slice(2);
   // The thing itself answers: the bell rings, the window opens, the plants lift their leaves.
-  if (action === 't-bell' && !wrong) { ding(); effects.push({ t: 0, long: 1.4, run: (p) => { const swing = things.bell?.root.userData.ring; if (swing) swing.rotation.z = Math.sin(p * 22) * 0.55 * (1 - p); } }); }
-  else if (wrong) play('try-again', 0.5);
-  else if (after.step === 'right' && before.step !== 'right') play('correct_v1', 0.5); else play('ui-tap_v1', 0.4);
+  if (action === 't-bell') { ding(); effects.push({ t: 0, long: 1.4, run: (p) => { const swing = things.bell?.root.userData.ring; if (swing) swing.rotation.z = Math.sin(p * 22) * 0.55 * (1 - p); } }); }
+  if (wrong) play('try-again', 0.5);
+  else if (after.step === 'right' && before.step !== 'right') play('correct_v1', 0.5); else if (action !== 't-bell') play('ui-tap_v1', 0.4);
   if (right || (action.startsWith('t-') && after.seq.includes(id))) {
     // A small squash and stretch: the thing answers the touch.
     const hit = things[id]?.root;
@@ -605,6 +607,11 @@ function act(action) {
     if (before.held === 'can') things.plants?.root.userData.water?.();
   }
   save(); render();
+  // Whatever is touched does its own act, right or wrong: the sentence decides which act was wanted.
+  if (action.startsWith('t-') && (kind === 'tap' || kind === 'order')) react(id, !wrong);
+  if (right && before.held) done(before.held, id);
+  // A permission that was asked for is given: the window opens, the water is drunk.
+  if (right && kind === 'words' && after.step === 'right') for (const [word, what] of [['the window', 'window'], ['some water', 'bottle']]) if (R.variant(after).good.includes(word)) react(what, true);
   if (!calm) answer(action, id, before, after, right);
 }
 // Small drops that fall from the can onto the plant.
@@ -615,6 +622,32 @@ function water(x, z) {
   effects.push({ t: 0, long: 1.5, run: (p) => { g.children.forEach((d, i) => { const k = (p * 4 + i / 14) % 1; d.position.set(x + (i % 3 - 1) * 0.05 + k * 0.12, 0.95 - k * 0.6, z); d.visible = p < 1; }); } });
 }
 // A door really opens: the painted door swings on its hinge and shows the room behind.
+function react(id, right) {
+  const thing = things[id];
+  if (!thing) return;
+  const to = (long, run) => effects.push({ t: 0, long: calm ? 0.01 : long, run });
+  // There and, if it was not what the sentence named, back again.
+  const act1 = (p) => (right ? Math.min(1, p * 2) : Math.sin(p * Math.PI));
+  if (thing.painted) { if (PAINTED.corridor[id] && placeName === 'corridor') { thing.leaf ??= openDoor(id); to(1.3, (p) => { thing.leaf.rotation.y = -1.25 * act1(p); }); } return; }
+  if (thing.root.userData.progress && (id === 'door' || id === 'window')) { to(1.3, (p) => thing.root.userData.progress(act1(p))); return; }
+  if (id === 'bottle' && you) {
+    const from = thing.root.position.clone(), mouth = new THREE.Vector3(you.root.position.x + 0.1, 0.7, you.root.position.z + 0.2);
+    if (right) you.play('drink');
+    to(1.4, (p) => { const k = Math.sin(p * Math.PI); thing.root.position.lerpVectors(from, right ? mouth : from.clone().setY(from.y + 0.3), k); thing.root.rotation.z = k * (right ? -1 : 0.5); });
+  } else if (id === 'vcard' || id === 'map') {
+    const from = thing.root.position.clone();
+    to(1.2, (p) => { const k = Math.sin(p * Math.PI); thing.root.position.y = from.y + k * (right ? 0.6 : 0.2); thing.root.rotation.y = right ? p * Math.PI * 2 : Math.sin(p * 18) * 0.3 * (1 - p); if (p >= 1) thing.root.rotation.y = 0; });
+  }
+}
+// The tool that reached the right place does its work there.
+function done(tool, on) {
+  const thing = things[on];
+  if (!thing) return;
+  if (tool === 'can' || tool === 'sponge') {
+    if (tool === 'can') water(thing.root.position.x, thing.root.position.z + 0.3);
+    effects.push({ t: 0, long: 1.2, run: (p) => thing.root.userData.progress?.(p) });
+  }
+}
 function openDoor(id) {
   const [a, b] = paintedRect('corridor', id), r = PAINTED.corridor[id], w = b.x - a.x, h = a.y - b.y;
   const map = shared('corridor').clone(); map.wrapS = map.wrapT = THREE.ClampToEdgeWrapping; map.repeat.set(r[2] - r[0], r[3] - r[1]); map.offset.set(r[0], 1 - r[3]); map.needsUpdate = true;
@@ -645,10 +678,10 @@ function answer(action, id, before, after, right) {
   const to = things[id];
   if (before.held && to?.kid) {
     to.anim = { can: 'push', sponge: 'wave', books: 'hug', paper: 'point' }[before.held] ?? to.anim;
-    if (before.held === 'can') { const g = new THREE.Group(); PROPS.plants(g); g.userData.stool.visible = false; g.position.set(to.x + 0.55, -0.3, to.z + 0.45); g.scale.setScalar(0.8); place.add(g); water(to.x + 0.5, to.z + 0.5); setTimeout(() => g.userData.water(), 900); }
+    if (before.held === 'can' && things.plants) water(things.plants.root.position.x, things.plants.root.position.z + 0.3);
+    else if (before.held === 'can') { const g = new THREE.Group(); PROPS.plants(g); g.userData.stool.visible = false; g.position.set(to.x + 0.55, -0.3, to.z + 0.45); g.scale.setScalar(0.8); place.add(g); water(to.x + 0.5, to.z + 0.5); setTimeout(() => g.userData.water(), 900); }
     if (before.held === 'sponge') { const g = new THREE.Group(); PROPS.board(g); g.position.set(to.x + 0.75, 0, to.z - 0.25); g.scale.setScalar(0.62); place.add(g); setTimeout(() => g.userData.wipe(), 900); }
   }
-  if (action === 't-bottle' && you) { you.play('drink'); }
 }
 
 function button(parent, action, text, onTap, cls = 'big') {
@@ -661,6 +694,8 @@ function tapSpot(id) {
   const s = K.api.state(), q = R.variant(s);
   // A friend who has something to say says it when nothing is being carried to them.
   if (q.lines?.[id] && !s.held) { aside = { id, text: q.lines[id] }; spoken = ''; render(); if (!(id in (q.map ?? {}))) return; } else if (!s.held) aside = null;
+  // A thing is taken and given from where the child stands, outside the row: the child covers nobody.
+  if (R.variant(s).type === 'pairs') { act(`t-${id}`); return; }
   walkTo(id);
 }
 function endScreen(s) {
@@ -711,7 +746,7 @@ function render() {
   row.replaceChildren(); spotLayer.replaceChildren(); tools.replaceChildren();
   endBox.hidden = true;
   top.hidden = bubble.hidden = done;
-  if (done) { whyBox.hidden = sentence.hidden = true; synth?.cancel(); endScreen(s); return; }
+  if (done) { tipBox.hidden = whyBox.hidden = sentence.hidden = true; synth?.cancel(); endScreen(s); return; }
 
   where.hidden = intro;
   if (t) { const n = R.DAY.findIndex((d) => d.level === t.level) + 1; where.textContent = `${n}/${R.DAY.length} · ${PHASE[t.phase]}`; }
@@ -731,9 +766,9 @@ function render() {
       const b = button(bubble, 'read', 'Yazıyı göster (okuma sayılır)', null, '');
       b.lang = 'tr';
     } else { const text = $('span', '', bubble); text.lang = 'en'; text.textContent = line; }
-    if (tip) { const note = $('span', 'tip', bubble); note.lang = 'tr'; note.textContent = `💡 ${tip}`; }
     speak(line);
   }
+  tipBox.hidden = !tip; tipBox.textContent = tip ? `💡 ${tip}` : '';
   whyBox.hidden = !s.msg; whyBox.textContent = s.msg || '';
   if (s.step !== 'demo') sentence.hidden = !(q && (q.type === 'words' || q.type === 'count') && s.step === 'play');
   else if (!stage || stage.at === 0) sentence.hidden = true;
@@ -787,7 +822,7 @@ function render() {
       if (s.held === id) b.classList.add('held');
       if (q.type === 'pairs' && id in q.map && !fixed) b.addEventListener('pointerdown', (e) => dragStart(e, id));
     }
-    if (q.type === 'count') { button(row, 't-clear', 'Boşalt ↺', null, 'big line'); button(row, 't-ok', 'Tamam ✓', null, 'big go'); }
+    if (q.type === 'count') { button(row, 't-clear', q.unit === 'step' ? 'Başa dön ↺' : 'Boşalt ↺', null, 'big line'); button(row, 't-ok', 'Tamam ✓', null, 'big go'); }
     if (q.type === 'multi') button(row, 't-ok', 'Tamam ✓', null, 'big go');
   }
   if (s.out && things[s.out] && !things[s.out].painted && !things[s.out].out) { const x = card('✕', 0.34, 0.34, '#8a94a3', 0.8, '#ffffff'); x.position.set(0, (things[s.out].max?.y ?? things[s.out].height) + 0.2, 0.15); things[s.out].root.add(x); things[s.out].out = true; (things[s.out].held ??= []).push(x); }
@@ -798,7 +833,7 @@ function render() {
   if (s.hint < 2 && t.phase !== 'transfer') button(tools, 'hint', s.hint ? '⭐ Yerini göster' : '💡 İpucu', null, '');
 }
 
-const DRAGGY = new Set(['card', 'globe', 'seat', 'pairs', 'groups', 'give', 'take', 'tools', 'pin', 'deliver', 'clash', 'pack', 'tidy']);
+const DRAGGY = new Set(['card', 'globe', 'seat', 'pairs', 'groups', 'give', 'take', 'tools', 'pin', 'deliver', 'clash', 'pack', 'tidy', 'label', 'fix', 'free']);
 function barText(s, t, q) {
   if (s.step === 'demo') return q.demo.tr;
   if (s.step === 'right') return 'Harika, doğru yaptın!';
@@ -873,7 +908,7 @@ function walkTo(id) {
 
 function load(data) {
   if (!data) return;
-  if (data.v === 'day2' || data.v === 'day3' || data.v === 'day4') { const { classic: kept, ...state } = data; classic = kept || null; K.api.restore(R.repair(state)); return; }
+  if (data.v === 'day2' || data.v === 'day3' || data.v === 'day4' || data.v === 'day5') { const { classic: kept, ...state } = data; classic = kept || null; K.api.restore(R.repair(state)); return; }
   // A save of an older version is kept whole beside the new one, so that nothing the child did is lost.
   classic = data;
 }
@@ -902,7 +937,7 @@ function longest() {
   probe.hidden = false; probe.style.visibility = 'hidden'; root.append(probe);
   for (const text of [q?.say, q?.demo?.say, q?.tip && `💡 ${q.tip}`, ...Object.values(q?.lines ?? {})].filter(Boolean)) {
     probe.replaceChildren(); $('small', '', probe).textContent = 'Ms Demir'; probe.append(text);
-    w = Math.max(w, probe.offsetWidth); h = Math.max(h, probe.offsetHeight + (q?.tip ? 44 : 0));
+    w = Math.max(w, probe.offsetWidth); h = Math.max(h, probe.offsetHeight + (q?.tip ? 58 : 0));
   }
   probe.remove();
   return [w, h];
@@ -927,6 +962,9 @@ function frame(width, height) {
   if (clockFace.visible) boxes.push(box3(-0.95, clockFace.position.y + 0.95, 0.95, clockFace.position.y - 0.95, -2.2));
   boxes.push(...namedRects());
   if (friend) { const p = friendHome; boxes.push(box3(p.x - 0.55, friend.height - 0.08, p.x + 0.55, 0, p.z), box3(p.x - 0.3, 0.2, p.x + 0.3, -0.04, p.z + 0.3)); }
+  // A friend who is fetched comes to the child's outer side: there is room for them there.
+  const state = K.api.state();
+  if (state.step !== 'intro' && !state.done && Object.keys(R.variant(state).map ?? {}).some((id) => PEOPLE[id])) boxes.push(box3(home.x + 0.3, 1.9, home.x + 1.15, 0, home.z + 0.45));
   if (you?.root.visible) boxes.push(box3(home.x - 0.55, 1.7, home.x + 0.55, 0, home.z), box3(home.x - 0.3, 0.2, home.x + 0.3, -0.04, home.z + 0.3));
   const at = boxes.map(([p, q]) => { const [x1, y1] = seen(p), [x2, y2] = seen(q); return [x1, y1, x2, y2]; });
   const ys = [...at.flatMap((r) => [r[1], r[3]]), seen(new THREE.Vector3(0, 1.9, -3.2))[1]];
@@ -988,9 +1026,10 @@ function loop(now) {
     if (thing.painted) continue;
     if (thing.follow) { const at = thing.follow.root.position; thing.root.position.set(at.x, 0.72 - (thing.root.userData.base ?? 0) * 0.75, at.z + 0.34); thing.root.scale.setScalar(0.75); }
     else if (!thing.flying && !thing.dragged) { if (K.S.held === thing.id && you?.root.visible) carry(thing, dt); else thing.root.position.y = thing.lift || 0; }
-    if (thing.kid) { thing.kid.play(thing.walking ? 'walk' : thing.doing ?? thing.anim ?? 'idle'); thing.kid.update(dt); thing.tag.quaternion.copy(camera.quaternion); }
+    if (thing.kid) { thing.kid.play(thing.walking ? 'walk' : thing.doing ?? thing.anim ?? 'idle'); thing.kid.update(dt); }
   }
   chooser.forEach((c) => c.update(dt));
+  for (const tag of tags.values()) if (tag.visible && tag.parent?.parent) tag.quaternion.copy(tag.parent.getWorldQuaternion(turned).invert()).multiply(camera.quaternion);
   effects = effects.filter((e) => { e.t += dt; e.run(Math.min(1, e.t / e.long)); return e.t < e.long; });
   // The star floats just above the thing to start with.
   const want = K.S.step === 'play' && !K.S.done && R.helped(K.S) ? [...R.goodActions(K.S)][0]?.slice(2) : null, star = want && things[want];
@@ -1001,6 +1040,7 @@ function loop(now) {
     const x = speaker?.root ? screen(speaker.root.position.clone().setY(1.4))[0] : width / 2, half = bubble.offsetWidth / 2;
     bubble.style.left = `${say.side || (speaker && speaker !== friend && K.S.held === aside?.id) ? 8 : THREE.MathUtils.clamp(x, half + 8, width - half - 8) - half}px`;
     bubble.style.top = `${say.top}px`;
+    if (!tipBox.hidden) { tipBox.style.left = bubble.style.left; tipBox.style.top = `${say.top + bubble.offsetHeight + 6}px`; tipBox.style.maxWidth = `${Math.max(240, bubble.offsetWidth)}px`; }
   }
   for (const b of spotLayer.children) {
     let box2;
@@ -1031,7 +1071,7 @@ bridge.on('resume', () => { if (hall && !muted) hall.play().catch(() => {}); });
 if (!bridge.embedded && !new URLSearchParams(location.search).has('seed')) { try { load(JSON.parse(localStorage.getItem(SAVE) || 'null')); } catch { /* broken save: start again */ } }
 // What a child must be able to see: each thing with its place on the screen and whether anything lies over it.
 function marks() {
-  const hud = [top, bubble, mute, whyBox, sentence, ...row.children, ...tools.children].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+  const hud = [top, bubble, tipBox, mute, whyBox, sentence, ...row.children, ...tools.children].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
   return [...spotLayer.children].filter((b) => !b.hidden && b.dataset.friend === undefined && b.dataset.look === undefined).map((b) => {
     const r = b.getBoundingClientRect();
     const covered = hud.some((h) => Math.min(r.right, h.right) - Math.max(r.left, h.left) > 4 && Math.min(r.bottom, h.bottom) - Math.max(r.top, h.top) > 4) || r.left < -2 || r.right > innerWidth + 2 || r.top < -2 || r.bottom > innerHeight + 2;
@@ -1040,7 +1080,7 @@ function marks() {
 }
 // The named parts of the painting on the screen, and whether a bar or the bubble lies over one of them.
 function named() {
-  const hud = [top, bubble, mute, whyBox, sentence, ...row.children, ...tools.children].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
+  const hud = [top, bubble, tipBox, mute, whyBox, sentence, ...row.children, ...tools.children].filter((e) => e.offsetParent).map((e) => e.getBoundingClientRect());
   return namedRects().map(([a, b]) => {
     const [x1, y1] = screen(a), [x2, y2] = screen(b);
     return { rect: [Math.round(x1), Math.round(y1), Math.round(x2), Math.round(y2)], covered: x1 < -2 || y1 < -2 || x2 > root.clientWidth + 2 || hud.some((h) => Math.min(x2, h.right) - Math.max(x1, h.left) > 4 && Math.min(y2, h.bottom) - Math.max(y1, h.top) > 4) };
@@ -1055,7 +1095,7 @@ const progress = async (part) => { performance.mark(`boot ${part.toFixed(2)}`); 
 async function open() {
   const resume = K.S.step !== 'intro';
   const first = K.S.done ? 'bedroom' : resume ? R.variant(K.S).place || R.task(K.S).place : 'corridor';
-  const wall = Promise.all([first, ...({ street: ['streetside'], corridor: ['side:corridor'] }[first] ?? [])].map(preload));
+  const wall = Promise.all([first, ...({ street: ['streetside'], square: ['streetside'], corridor: ['side:corridor'] }[first] ?? [])].map(preload));
   await progress(0.1);
   await wall; await progress(0.25);
   if (!resume) for (let i = 0; i < LOOKS.length && K.S.step === 'intro'; i++) { const kid = person(LOOKS[i]); kid.root.position.set(i - 2.5, 0, -0.9); kid.update(0, true); scene.add(kid.root); chooser.push(kid); await progress(0.25 + (i + 1) * 0.09); }

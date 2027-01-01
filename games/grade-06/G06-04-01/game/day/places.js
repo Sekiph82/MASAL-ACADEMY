@@ -295,9 +295,33 @@ export const PROPS = {
   mon: dayBoard('Monday'), tue: dayBoard('Tuesday'), wed: dayBoard('Wednesday'), thu: dayBoard('Thursday'), fri: dayBoard('Friday'),
   a_library: strip('in the\nlibrary'), a_two: strip('at two\no’clock'), a_gym: strip('in the\ngym'), a_half: strip('at half\npast four'),
   slot_where: textBoard('WHERE?', '#d9f2c9', 0.34), slot_when: textBoard('WHEN?', '#ffe3b0', 0.34),
-  st_read: (g) => { stool(g, 0.55); for (const s of [-1, 1]) { const page = group(g, s * 0.17, 0.66, 0); page.rotation.z = s * 0.22; box(page, 0.34, 0.03, 0.42, 0xfff6e0, 0, 0, 0); box(page, 0.36, 0.02, 0.45, 0xd9483b, 0, -0.025, 0); page.rotation.x = 0.55; } },
-  st_draw: (g) => { stool(g, 0.55); const p = group(g, 0, 0.78, 0); p.rotation.z = -0.8; tube(p, 0.055, 0.055, 0.6, 0xffd21f, 0, 0, 0); tube(p, 0.001, 0.055, 0.12, 0xe8c59a, 0, 0.36, 0); tube(p, 0.001, 0.02, 0.045, 0x222222, 0, 0.4, 0); tube(p, 0.058, 0.058, 0.08, 0xe0567a, 0, -0.34, 0); },
-  st_sing: (g) => { tube(g, 0.2, 0.24, 0.05, 0x333a46, 0, 0.025, 0); tube(g, 0.022, 0.022, 0.95, 0x8a94a3, 0, 0.5, 0, 0.3, 0.8); const m = group(g, 0, 1.03, 0); m.rotation.z = -0.5; tube(m, 0.045, 0.035, 0.24, 0x333a46, 0, 0, 0); ball(m, 0.095, 0xb8c4cf, 0, 0.17, 0, 0.3); ring(m, 0.096, 0.01, 0x333a46, 0, 0.17, 0).rotation.x = Math.PI / 2; },
+  // Three real stops on the sports field: a blanket with an open book, an easel with a picture, a stage with a microphone.
+  st_read: (g) => {
+    box(g, 1.0, 0.03, 0.72, 0xd9483b, 0, 0.015, 0); for (const x of [-0.25, 0.25]) box(g, 0.07, 0.035, 0.72, 0xfff6e0, x, 0.018, 0);
+    box(g, 0.5, 0.22, 0.36, 0x3577d4, 0, 0.14, -0.02, 0.9);
+    for (const s of [-1, 1]) { const page = group(g, s * 0.23, 0.55, 0.04); page.rotation.set(-0.15, -s * 0.28, 0); box(page, 0.46, 0.6, 0.02, 0x3f9b52, 0, 0, -0.018); box(page, 0.42, 0.55, 0.015, 0xfff6e0, 0, 0, 0); for (let i = 0; i < 5; i++) box(page, 0.3, 0.022, 0.005, 0x58667a, 0, 0.18 - i * 0.085, 0.011); }
+    for (const [i, c] of [0xf2a02c, 0x8e4ec6].entries()) box(g, 0.28, 0.07, 0.22, c, -0.36, 0.065 + i * 0.072, 0.22);
+  },
+  st_draw: (g) => {
+    for (const [x, lean] of [[-0.3, -0.14], [0.3, 0.14]]) tube(g, 0.028, 0.028, 1.2, 0x8a5228, x, 0.59, 0).rotation.z = lean;
+    tube(g, 0.026, 0.026, 1.15, 0x6d4a2f, 0, 0.56, -0.2).rotation.x = 0.3;
+    box(g, 0.74, 0.05, 0.1, 0x8a5228, 0, 0.5, 0.05);
+    face(g, drawn(0.78, 0.66, (c, W, H) => {
+      c.fillStyle = '#fffdf5'; c.fillRect(0, 0, W, H); c.strokeStyle = '#14233f'; c.lineWidth = 10; c.strokeRect(0, 0, W, H);
+      c.fillStyle = '#ffd21f'; c.beginPath(); c.arc(W * 0.78, H * 0.24, W * 0.11, 0, 7); c.fill();
+      c.fillStyle = '#3f9b52'; c.fillRect(W * 0.04, H * 0.74, W * 0.92, H * 0.2);
+      c.fillStyle = '#d9483b'; c.beginPath(); c.moveTo(W * 0.14, H * 0.48); c.lineTo(W * 0.35, H * 0.24); c.lineTo(W * 0.56, H * 0.48); c.fill();
+      c.fillStyle = '#3577d4'; c.fillRect(W * 0.2, H * 0.48, W * 0.3, H * 0.28); c.fillStyle = '#6d4a2f'; c.fillRect(W * 0.31, H * 0.57, W * 0.09, H * 0.19);
+    }), 0, 0.88, 0.07);
+    tube(g, 0.08, 0.065, 0.18, 0x2f9e8f, 0.46, 0.09, 0.22); for (const [i, c] of [0xd9483b, 0x3577d4, 0xffd21f].entries()) tube(g, 0.018, 0.018, 0.3, c, 0.42 + i * 0.04, 0.24, 0.22).rotation.z = (1 - i) * 0.2;
+  },
+  st_sing: (g) => {
+    tube(g, 0.5, 0.54, 0.13, 0x8e4ec6, 0, 0.065, 0); tube(g, 0.46, 0.46, 0.02, 0xe8d4ff, 0, 0.14, 0);
+    tube(g, 0.16, 0.19, 0.05, 0x333a46, 0, 0.175, 0); tube(g, 0.022, 0.022, 0.82, 0x8a94a3, 0, 0.6, 0, 0.3, 0.8);
+    const m = group(g, 0, 1.06, 0.03); m.rotation.z = -0.45; tube(m, 0.05, 0.04, 0.22, 0x333a46, 0, 0, 0); ball(m, 0.11, 0xb8c4cf, 0, 0.18, 0, 0.3); ring(m, 0.112, 0.012, 0x333a46, 0, 0.18, 0).rotation.x = Math.PI / 2;
+    for (const [x, y, n] of [[-0.34, 1.0, '♪'], [0.36, 1.24, '♫']]) { const note = drawn(0.3, 0.34, (c, W, H) => { c.font = `700 ${H * 0.9}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 12; c.strokeStyle = '#ffffff'; c.strokeText(n, W / 2, H / 2); c.fillStyle = '#5b2a86'; c.fillText(n, W / 2, H / 2); }); note.material.transparent = true; face(g, note, x, y, 0.06); }
+  },
+  meet: strip('Meeting'),
   e_flag: strip('Flag team', ICON.flag), e_choir: strip('Choir', ICON.choir), e_dance: strip('Dance', ICON.dance), e_quiz: strip('Quiz', ICON.quiz),
   h8: wallClock(8), h9: wallClock(9), h10: wallClock(10),
   n_home: (g) => { table(0xc47f45, 0.95, 0.55)(g); box(g, 0.34, 0.025, 0.26, 0xffffff, -0.12, 0.605, 0.04); for (let i = 0; i < 4; i++) box(g, 0.26, 0.008, 0.012, 0x3577d4, -0.12, 0.622, -0.04 + i * 0.05); box(g, 0.3, 0.035, 0.035, 0xffd21f, 0.18, 0.61, 0.08).rotation.y = 0.7; tube(g, 0.025, 0.09, 0.14, 0x3f9b52, 0.32, 0.88, -0.1); tube(g, 0.012, 0.012, 0.24, 0x58667a, 0.32, 0.72, -0.1); },
@@ -308,12 +332,14 @@ export const PROPS = {
   // The things to count with: a tied bundle of ten and a single one.
   pencil_one: (g) => { stool(g, 0.34); pencil(g, 0, 0.34); }, pencil_ten: (g) => { stool(g, 0.34); bundle(g, 0.34, 'pencil'); },
   book_one: (g) => { stool(g, 0.34); books(g, 0, 0.34, 0, 1); }, book_ten: (g) => { stool(g, 0.34); bundle(g, 0.34, 'book'); },
+  // One square back: a blue sign with the arrow turned round.
+  step_back: (g) => { face(g, drawn(0.95, 0.95, (c, W) => { c.fillStyle = '#9ad1f5'; c.beginPath(); c.roundRect(4, 4, W - 8, W - 8, 40); c.fill(); c.strokeStyle = '#14233f'; c.lineWidth = 8; c.stroke(); c.lineWidth = 26; c.lineCap = 'round'; c.beginPath(); c.moveTo(W * 0.74, W * 0.72); c.quadraticCurveTo(W * 0.78, W * 0.34, W * 0.36, W * 0.36); c.stroke(); c.fillStyle = '#14233f'; c.beginPath(); c.moveTo(W * 0.16, W * 0.37); c.lineTo(W * 0.4, W * 0.2); c.lineTo(W * 0.4, W * 0.54); c.fill(); }), 0, 0.55, 0); box(g, 0.1, 0.5, 0.1, 0x8a5228, 0, 0.2, -0.08); },
   step_one: (g) => { face(g, drawn(0.95, 0.95, (c, W) => { c.fillStyle = '#ffd21f'; c.beginPath(); c.roundRect(4, 4, W - 8, W - 8, 40); c.fill(); c.strokeStyle = '#14233f'; c.lineWidth = 8; c.stroke(); c.fillStyle = '#14233f'; for (const [x, y, a] of [[0.38, 0.62, -0.15], [0.63, 0.36, 0.15]]) { c.save(); c.translate(W * x, W * y); c.rotate(a); c.beginPath(); c.ellipse(0, 0, W * 0.1, W * 0.18, 0, 0, 7); c.fill(); c.restore(); } }), 0, 0.55, 0); box(g, 0.1, 0.5, 0.1, 0x8a5228, 0, 0.2, -0.08); },
 };
-function pencil(g, x, y) { tube(g, 0.035, 0.035, 0.42, 0xffd21f, x, y + 0.21, 0); tube(g, 0.001, 0.035, 0.08, 0xe8c59a, x, y + 0.46, 0); tube(g, 0.037, 0.037, 0.05, 0xe0567a, x, y + 0.025, 0); }
+function pencil(g, x, y) { tube(g, 0.046, 0.046, 0.48, 0xffd21f, x, y + 0.24, 0); tube(g, 0.012, 0.046, 0.11, 0xe8c59a, x, y + 0.535, 0); tube(g, 0.001, 0.013, 0.035, 0x2a2a2a, x, y + 0.6, 0); tube(g, 0.048, 0.048, 0.065, 0xe0567a, x, y + 0.03, 0); }
 function bundle(g, y, unit) {
   // All ten are seen: five in front, five behind them and higher, so that every point stands in a gap.
-  if (unit === 'pencil') { for (let i = 0; i < 10; i++) { const back = i > 4, p = group(g, -0.19 + (i % 5) * 0.09 + (back ? 0.045 : 0), back ? 0.14 : 0, back ? -0.07 : 0.03); pencil(p, 0, y); } box(g, 0.5, 0.07, 0.18, 0xd9483b, 0, y + 0.15, 0); }
+  if (unit === 'pencil') { for (let i = 0; i < 10; i++) { const back = i > 4, p = group(g, -0.23 + (i % 5) * 0.11 + (back ? 0.055 : 0), back ? 0.15 : 0, back ? -0.08 : 0.03); pencil(p, 0, y); } box(g, 0.6, 0.08, 0.2, 0xd9483b, 0, y + 0.17, 0); }
   // Ten books with a gap between them, each one a little to the side, with its white pages showing.
   else for (let i = 0; i < 10; i++) { const x = i % 2 ? 0.05 : -0.05, at = y + 0.022 + i * 0.066; box(g, 0.42, 0.044, 0.3, [0xd9483b, 0x3577d4, 0x3f9b52, 0xf2a02c, 0x8e4ec6][i % 5], x, at, 0, 0.6); box(g, 0.34, 0.024, 0.01, 0xfff6e0, x + 0.02, at, 0.152); }
   face(g, card('10', 0.24, 0.16, '#ffffff', 0.75), 0, y - 0.09, 0.32);
@@ -331,9 +357,9 @@ export function pile(g, unit, n) {
   // Pencils are counted into an open box standing on the table.
   if (unit === 'pencil') { box(g, 1.66, 0.04, 0.6, 0xb98a50, 0, 0.46, 0); box(g, 1.66, 0.2, 0.04, 0xd9a96a, 0, 0.56, 0.3); box(g, 1.66, 0.34, 0.04, 0xc99a5c, 0, 0.63, -0.3); for (const e of [-0.83, 0.83]) box(g, 0.04, 0.24, 0.62, 0xcfa060, e, 0.58, 0); }
   const tens = Math.floor(n / 10), ones = n % 10;
-  for (let i = 0; i < tens; i++) { const h = group(g, -0.7 + i * 0.27, 0, 0); h.scale.setScalar(0.78); h.position.y = 0.46; bundle(h, 0, unit); }
+  for (let i = 0; i < tens; i++) { const h = group(g, -0.66 + i * 0.33, 0, 0); h.scale.setScalar(0.72); h.position.y = 0.46; bundle(h, 0, unit); }
   for (let i = 0; i < ones; i++) {
-    if (unit === 'pencil') { const h = group(g, 0.25 + (i % 5) * 0.11, 0.44, i < 5 ? -0.12 : 0.14); h.scale.setScalar(0.95); pencil(h, 0, 0); }
+    if (unit === 'pencil') { const h = group(g, 0.24 + (i % 5) * 0.125, 0.44, i < 5 ? -0.12 : 0.14); h.scale.setScalar(0.95); pencil(h, 0, 0); }
     else box(g, 0.24, 0.05, 0.2, [0xd9483b, 0x3577d4, 0x3f9b52][i % 3], 0.3 + Math.floor(i / 5) * 0.3, 0.47 + (i % 5) * 0.055, 0.04, 0.6);
   }
 }
@@ -408,7 +434,7 @@ function besideCorridor(done) {
 function paintedWall(name, done) {
   if (name === 'side:corridor') return besideCorridor(done);
   const map = loader.load(`assets/day/${name}.webp`, done, undefined, done); map.colorSpace = THREE.SRGBColorSpace;
-  if (!PAINTED[name] && name !== 'streetside') { map.wrapS = THREE.MirroredRepeatWrapping; map.repeat.set(3, 1); map.offset.set(-1, 0); }
+  if (!PAINTED[name] && name !== 'streetside' && name !== 'square') { map.wrapS = THREE.MirroredRepeatWrapping; map.repeat.set(3, 1); map.offset.set(-1, 0); }
   return map;
 }
 export function shared(name) {
@@ -443,18 +469,19 @@ const overhead = (wall) => once(wall ?? 'sky', 1024, 192, (g) => {
 });
 
 export function buildPlace(name) {
-  const spec = PLACES[name], g = new THREE.Group(), painted = Boolean(PAINTED[name]), high = wallHeight(name), wide = WALL.w * (LARGE[name] ?? 1);
+  const spec = PLACES[name], g = new THREE.Group(), painted = Boolean(PAINTED[name]) || name === 'square', high = wallHeight(name), wide = WALL.w * (LARGE[name] ?? 1);
   // A wall with doors or shops is shown once: mirrored copies would look like second doors.
   const far = new THREE.Mesh(new THREE.PlaneGeometry(wide * (painted ? 1 : 3), high), new THREE.MeshBasicMaterial({ map: shared(name), toneMapped: false }));
   far.position.set(0, wallBottom(name) + high / 2, WALL.z); g.add(far);
   // A painted wall with targets goes on to both sides, so that the view has no edge: more houses beside
   // the street (standing on the same ground), and the plain wall and panelling beside the corridor.
   if (painted) for (const x of [-1, 1]) {
-    const beside = name === 'street' ? { map: shared('streetside'), w: 6.3, h: 4.2, bottom: -0.045 * 4.2 } : { map: shared('side:corridor'), w: 8, h: WALL.h, bottom: wallBottom(name) };
+    const houses = name === 'street' || name === 'square', k = name === 'square' ? 1.25 : 1;
+    const beside = houses ? { map: shared('streetside'), w: 6.3 * k, h: 4.2 * k, bottom: -0.045 * 4.2 * k } : { map: shared('side:corridor'), w: 8, h: WALL.h, bottom: wallBottom(name) };
     const side = new THREE.Mesh(new THREE.PlaneGeometry(beside.w, beside.h), new THREE.MeshBasicMaterial({ map: beside.map, toneMapped: false, side: THREE.DoubleSide }));
-    const over = name === 'street' ? 0.34 : 0.01;
-    if (name === 'street') { side.material.alphaMap = fadeEdge(); side.material.transparent = true; side.material.depthWrite = false; }
-    side.position.set(x * (WALL.w / 2 + beside.w / 2 - over), beside.bottom + beside.h / 2, WALL.z + 0.012); side.scale.x = x; g.add(side);
+    const over = houses ? 0.34 : 0.01;
+    if (houses) { side.material.alphaMap = fadeEdge(); side.material.transparent = true; side.material.depthWrite = false; }
+    side.position.set(x * (wide / 2 + beside.w / 2 - over), beside.bottom + beside.h / 2, WALL.z + 0.012); side.scale.x = x; g.add(side);
   }
   // Above the painting, for screens that look higher: sky with clouds outdoors, a moulding and ceiling indoors.
   const open = ['street', 'field', 'square'].includes(name), wall = { corridor: '#fec572', entrance: '#fdc649', classroom: '#fbd393', canteen: '#e1aa81', club: '#c4e3ae', bedroom: '#f8aa82' }[name];
