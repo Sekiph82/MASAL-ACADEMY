@@ -850,7 +850,7 @@ import * as ERA from './era-graphics.js';
     const at = (dx, dy) => [hand.x + (dx * cs - dy * sn) * r * hand.s, hand.y - (dx * sn + dy * cs) * r * hand.s, 0];
     items.push({ z: hand ? hand.z + 0.03 : b.z + 0.02, draw: () => D.quad(tex.ball, [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([i, j]) => (hand ? at(i, j) : corner(i, j))), hand ? { screen: true } : {}) });
   }
-  const flying = (w) => !!w.ball.shot || w.players.some((p) => { const d = p.keeper && (p.sv || p.dv); return !!d && w.t - d.at < 1.6; });
+  const flying = (w) => !!w.ball.shot || w.players.some((p) => { const d = p.keeper && (p.sv || p.dv); return !!d && w.t - d.at < 2; });
   /** Görev cümlesi kaleyi ya da şutu anıyorsa rakip kale de ekranda olur. */
   const goalNamed = (d) => (d.no === 3 && d.step >= 1) || d.no === 9 || d.no === 14 || (d.no === 19 && d.step >= 2) || (d.no === 20 && d.step >= 2);
   /** Yön topunun ve düğmelerin ekranda kapladığı kenar genişliği (kale bunların dışında durur). */
