@@ -36,20 +36,24 @@
       id: 'kopru', phase: 'guided', course: 'ders', inRide: true,
       errors: ['E_YON', 'E_ARALIK_DAR', 'E_ARALIK_GENIS'],
       predict: 'uzar', observe: [10, 20],
-      conds: [30, 50, 40, 60, 80, 70, 90].map((dT) => ({ dT })),
+      conds: [30, 50, 40, 60, 20, 70].map((dT) => ({ dT })),
       ...markJob(0, 0, 12, (c) => c.dT / 10, 'E_ARALIK_DAR', 'E_ARALIK_GENIS'),
       fault: (c, v) => (v < c.dT / 10 ? 'bukuldu' : 'aralik'),
     },
     { // 2 — ray: güneşte ısınacak parçalardan hangisi ek yerinde sıkışır (gözlemden tahmin)
       id: 'ray', phase: 'partial', course: 'ray', inRide: true,
-      errors: ['E_RAY_YON', 'E_DERZ_SICAKLIK', 'E_DERZ_BOSLUK'],
+      errors: ['E_DERZ_EKSIK', 'E_DERZ_SICAKLIK', 'E_DERZ_BOSLUK'],
       predict: 'uzar', observe: [10, 20],
       // sun: parçanın aldığı güneş (1 gölge, 2 yarı gölge, 3 tam güneş) = uzama; gap: yanındaki boşluk (1 dar, 3 geniş).
-      conds: [{ sun: [1, 3, 2], gap: [2, 2, 2] }, { sun: [2, 2, 2], gap: [3, 2, 1] }, { sun: [3, 1, 2], gap: [1, 2, 3] },
-        { sun: [2, 1, 3], gap: [2, 2, 2] }, { sun: [2, 2, 2], gap: [2, 1, 3] }, { sun: [1, 2, 3], gap: [2, 3, 1] }],
+      // Parça güneş sayısı kadar santimetre uzar (deneyde görülür); boşluk da santimetredir.
+      conds: [{ sun: [1, 3, 2], gap: [2, 2, 2] }, { sun: [3, 3, 3], gap: [3, 3, 1] }, { sun: [3, 1, 2], gap: [1, 2, 3] },
+        { sun: [2, 1, 3], gap: [2, 2, 1] }, { sun: [2, 2, 2], gap: [2, 1, 3] }, { sun: [1, 2, 3], gap: [2, 3, 1] }],
       ...pickJob((c) => c.sun.findIndex((s, i) => s > c.gap[i]), (c) => (new Set(c.sun).size === 1 ? 'E_DERZ_BOSLUK' : 'E_DERZ_SICAKLIK')),
       fault: () => 'ray_dar',
-      ask: { n: 4, code: 'E_RAY_YON' },
+      // İkinci adım: sıkışan yerde kaç santimetre yer eksik (seçenek metni santimetrenin kendisi).
+      ask: { n: 4, code: 'E_DERZ_EKSIK', right: (c) => Math.max(...c.sun.map((s, i) => s - c.gap[i])) },
+      // İki yanlıştan sonra küçük yönlendirmeli adım: tek bir ek yeri, başka sayılarla.
+      guide: { n: 2, cases: [{ sun: 3, gap: 2 }, { sun: 1, gap: 2 }, { sun: 2, gap: 1 }, { sun: 2, gap: 3 }], right: (x) => (x.sun > x.gap ? 1 : 0) },
     },
     { // 3 — sıkışan kapak ve somun: kavanozda metal kapak dışta, cam ağız içte; somun dışta, cıvata içte
       id: 'kavanoz', phase: 'partial', course: 'tunel',
@@ -92,7 +96,9 @@
       // v: 0 küçük, 1 tam delik boyunda, 2 büyük balon.
       ...pickJob((c) => 1 - SWELL[c.env], (c, v) => (v - 1 + SWELL[c.env] < 0 ? 'E_AZ_SIS' : 'E_COK_SIS')),
       fault: () => 'baca',
-      ask: { n: 4, code: 'E_GAZ_YON' },
+      // İkinci adım: balon bacada ne olacak (0 büyür, 1 küçülür, 2 aynı kalır, 3 önce büyür sonra küçülür).
+      ask: { n: 4, code: 'E_GAZ_YON', right: (c) => ({ hot: 0, cold: 1, same: 2 })[c.env] },
+      guide: { n: 3, cases: [{ env: 'hot' }, { env: 'cold' }, { env: 'same' }], right: (x) => ({ hot: 0, cold: 1, same: 2 })[x.env] },
     },
     { // 7 — tel seçimi: dört maddeyi soğutup gözle, sonra üçünü büzülme miktarına göre sırala
       id: 'kablo', phase: 'independent', course: 'kablo', inRide: true,

@@ -163,10 +163,10 @@ describe('G06-02-18 sekiz seviye', () => {
     for (const no of NOS) {
       const H = atShelter(no); predict(H);
       const job = R.job(H.S), c = R.cond(H.S);
-      H.S.gap = values(job).find((v) => job.ready(v) && job.judge(c, v) !== null)!; H.api.step('yola-cik');
-      if (H.S.step === 'sor') H.api.step(`sor-${[...Array(job.ask.n).keys()].find((i) => R.askText(H.S, i) === 0)}`);
+      H.S.gap = values(job).find((v) => job.ready(v) && job.judge(c, v) !== null)!; H.S.set = 7; H.api.step('yola-cik');
+      if (H.S.step === 'sor') H.api.step(`sor-${[...Array(job.ask.n).keys()].find((i) => R.askText(H.S, i) === R.askRight(H.S))}`);
       expect([job.id, H.S.screen]).toEqual([job.id, 'ride']);
-      expect([job.id, rideOut(H)]).toEqual([job.id, 'crash']); expect(texts[`why.${H.S.why}`]).toBeTruthy(); H.api.step('devam');
+      expect([job.id, rideOut(H)]).toEqual([job.id, 'crash']); expect(texts[`why.${H.S.why}`] ?? texts[`why.${H.S.why}.which`]).toBeTruthy(); H.api.step('devam');
       expect(H.S.screen).toBe('shelter'); expect(R.cond(H.S)).not.toEqual(c); expect(R.help(H.S) > 0).toBe(no !== 8); expect(H.S.done[no - 1]).toBe(false);
     }
   });
@@ -174,7 +174,7 @@ describe('G06-02-18 sekiz seviye', () => {
     for (const no of NOS.slice(1)) {
       const H = atShelter(no); predict(H); for (let i = 0; i < 90 && H.S.step !== 'sor'; i++) H.api.step(R.solve(H.S));
       expect([no, H.S.step]).toEqual([no, 'sor']);
-      const n = R.job(H.S).ask.n, wrong = [...Array(n).keys()].find((i) => R.askText(H.S, i) !== 0)!;
+      const n = R.job(H.S).ask.n, wrong = [...Array(n).keys()].find((i) => R.askText(H.S, i) !== R.askRight(H.S))!;
       H.api.step(`sor-${wrong}`);
       expect([H.S.screen, H.S.step, H.S.round]).toEqual(['shelter', 'yanlis', 0]); expect(texts[`why.${H.S.wrong}`]).toBeTruthy();
       expect(R.LEVELS[no - 1].errors).toContain(H.S.wrong);
@@ -332,7 +332,7 @@ describe('G06-02-18 ilk iniş alıştırması', () => {
     const H = fresh(); H.api.step('level-1');
     expect(H.S.w.coach).toEqual({ i: 0, at: 55, miss: 0 });
     // Hiçbir şey yapmayan çocuk düşmez: aynı engel yeniden gelir.
-    for (let i = 0; i < 900; i++) R.tik(H.S, {});
+    for (let i = 0; i < 900 && !H.S.w.coach.miss; i++) R.tik(H.S, {});
     expect([H.S.screen, H.S.w.crash, H.S.w.coach.i]).toEqual(['ride', null, 0]); expect(H.S.w.coach.miss).toBeGreaterThan(0);
     for (let i = 0; i < 900 && H.S.w.coach?.i === 0; i++) R.tik(H.S, { x: H.S.w.x - DUNYA.centre(DUNYA.COURSES.okul, H.S.w.s) < 6 ? 0.5 : 0 });
     expect(H.S.w.coach.i).toBe(1);
@@ -359,5 +359,66 @@ describe('G06-02-18 seçme ve sıralama', () => {
     expect(ids()).toEqual(['sira-0', 'sira-1', 'sira-2']);
     H.api.step('sira-1'); expect(ids()).toEqual(['sira-0', 'sira-2', 'sil']);
     H.api.step('sil'); expect(H.S.gap).toBe(0); expect(ids()).toEqual(['sira-0', 'sira-1', 'sira-2']);
+  });
+});
+
+describe('G06-02-18 ikinci adım, yönlendirme ve takılmama', () => {
+  /** Kurup "neden / kaç" sorusuna gelir. */
+  const toAsk = (no: number) => { const H = atShelter(no); predict(H); for (let i = 0; i < 90 && H.S.step !== 'sor'; i++) H.api.step(R.solve(H.S)); return H; };
+  const answer = (H: any, right: boolean) => H.api.step(`sor-${[...Array(R.job(H.S).ask.n).keys()].find((i) => (R.askText(H.S, i) === R.askRight(H.S)) === right)}`);
+  it('ray ve balonda ikinci adımın doğru cevabı koşula göre hesaplanır', () => {
+    const ray = ISLER.JOBS.find((j: any) => j.id === 'ray'), balon = ISLER.JOBS.find((j: any) => j.id === 'balon');
+    for (const c of ray.conds) {
+      const over = c.sun.map((s: number, i: number) => s - c.gap[i]);
+      expect(over.filter((x: number) => x > 0).length).toBe(1); // yalnız bir ek yeri sıkışır
+      expect(ray.ask.right(c)).toBe(Math.max(...over));
+    }
+    expect(new Set(ray.conds.map((c: any) => ray.ask.right(c))).size).toBeGreaterThan(1);
+    for (const c of balon.conds) expect(balon.ask.right(c)).toBe(c.env === 'hot' ? 0 : c.env === 'cold' ? 1 : 2);
+    expect(new Set(balon.conds.map((c: any) => balon.ask.right(c))).size).toBeGreaterThan(1);
+  });
+  it('tek dokunuş yetmez: seçimden sonra ikinci cevap doğru olmadan yola çıkılmaz; iki yanlıştan sonra küçük adım gelir', () => {
+    for (const no of [2, 6]) {
+      const H = toAsk(no);
+      expect(H.S.screen).toBe('shelter');
+      for (let n = 0; n < 2; n++) { for (let i = 0; i < 90 && H.S.step !== 'sor'; i++) H.api.step(R.solve(H.S)); answer(H, false); H.api.step('yeniden'); }
+      expect([no, H.S.step, H.S.fails]).toEqual([no, 'rehber', 2]);
+      const guide = R.job(H.S).guide, right = guide.right(R.guideCase(H.S));
+      expect(H.api.legalActions().map((a: any) => a.id)).toEqual(expect.arrayContaining(Array.from({ length: guide.n }, (_, i) => `rehber-${i}`)));
+      H.api.step(`rehber-${(right + 1) % guide.n}`); expect([H.S.step, H.S.miss]).toEqual(['rehber', true]);
+      H.api.step(`rehber-${guide.right(R.guideCase(H.S))}`); expect(H.S.step).toBe('ayar');
+      for (let i = 0; i < 90 && H.S.screen === 'shelter'; i++) H.api.step(R.solve(H.S));
+      expect(H.S.screen).toBe('ride');
+    }
+  });
+  it('rehber adımının her durumu için soru metni ve doğru şık vardır', () => {
+    for (const id of ['ray', 'balon']) {
+      const job = ISLER.JOBS.find((j: any) => j.id === id);
+      for (const x of job.guide.cases) {
+        expect(texts[x.env ? `job.${id}.guide_${x.env}` : `job.${id}.guide`]).toBeTruthy();
+        expect(job.guide.right(x)).toBe(x.env ? ['hot', 'cold', 'same'].indexOf(x.env) : x.sun > x.gap ? 1 : 0);
+        expect(texts[`job.${id}.guide${job.guide.right(x)}`]).toBeTruthy();
+      }
+    }
+  });
+  it('liman: üç işin üçü de ayarlanmadan limana inilmez; doğru değer başta dursa da ayar gerekir', () => {
+    const H = atShelter(8);
+    expect(H.api.legalActions().map((a: any) => a.id)).toContain('eksik');
+    expect(H.api.legalActions().map((a: any) => a.id)).not.toContain('yola-cik');
+    H.api.step('eksik'); expect([H.S.screen, H.S.miss]).toEqual(['shelter', true]);
+    H.api.step('uc-0-arti'); expect(H.S.set).toBe(1); expect(R.ready(H.S)).toBe(false);
+    for (let i = 0; i < 90 && H.S.screen === 'shelter' && H.S.step !== 'sor'; i++) H.api.step(R.solve(H.S));
+    expect(H.S.set).toBe(7);
+  });
+  it('koç alıştırmada üçüncü denemede çocuğu engelden geçirir', () => {
+    const H = fresh(); H.api.step('level-1');
+    const names: string[] = [];
+    for (let i = 0; i < 6000 && H.S.w.coach; i++) { R.tik(H.S, {}); names.push(...(H.S.w?.ev.splice(0) ?? []).map((e: any) => e.k)); }
+    expect(H.S.w.coach).toBe(null); expect(H.S.coached).toBe(true); expect(names).toContain('coachCarry'); expect(names).not.toContain('coachOk');
+  });
+  it('sığınaktan önce beş kez düşen çocuk sığınağa götürülür; dört düşüşte götürülmez', () => {
+    const H = atShelter(); H.api.step('geri'); H.S.coached = true; H.api.step('level-1');
+    for (let i = 1; i <= 5; i++) { H.S.w.crash = 'kaya'; R.tik(H.S, {}); H.api.step('devam'); expect(H.S.screen).toBe(i < 5 ? 'ride' : 'shelter'); }
+    expect(H.S.note).toBe('tasindi');
   });
 });

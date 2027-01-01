@@ -65,33 +65,73 @@ function kit(tex) {
 const ease = (from, to, dt, k = 3) => from + (to - from) * Math.min(1, dt * k);
 
 // ------------------------------------------------------------------ 2: ray ek yerleri
-/** Üç ray parçası ve ek yerleri. Güneş: parçanın üstündeki küre sayısı. Seçilen ek yerine yedek boşluk açılır. */
+/**
+ * Üç ray parçası ve ek yerleri; 1 cm sahnede U birimdir (büyütülmüş). Güneş: parçanın üstündeki küre sayısı.
+ * Deneyde (ve yönlendirmeli adımda) tek bir ek yeri büyük gösterilir: parça uzar, boşluk kapanır.
+ */
 function rayBench(K) {
-  const g = new THREE.Group(), X = [-3.2, -0.95, 1.3], SPAN = 2.25, U = 0.13;
-  K.table(g, 0.3, -0.9, 7.8);
-  for (let i = 0; i < 24; i++) K.box(g, 0.14, 0.1, 1.1, K.M.wood, -3.3 + i * 0.3, -0.74, 0);
-  const seg = [0, 1, 2].map(() => { const m = K.M.steel.clone(); return { o: K.box(g, 1, 0.3, 0.34, m, 0, -0.52, 0.2), m }; });
-  K.box(g, 0.5, 0.6, 0.8, K.M.stone, 3.75, -0.5, 0.2);
+  const g = new THREE.Group(), X = [-3.5, -1.4, 0.7], SPAN = 2.1, U = 0.24, UD = 0.6;
+  K.table(g, 0.2, -0.9, 8.2);
+  for (let i = 0; i < 26; i++) K.box(g, 0.14, 0.1, 1.1, K.M.wood, -3.6 + i * 0.3, -0.74, 0);
+  const steel = () => K.M.steel.clone();
   const sunM = new THREE.MeshBasicMaterial({ color: 0xffd23a });
-  const suns = [0, 1, 2].map((i) => [0, 1, 2].map((n) => { const o = K.ball(g, 0.16, sunM, X[i] + 0.65 + n * 0.45, 0.55, 0.1); o.castShadow = false; return o; }));
-  const flag = [0, 1, 2].map(() => K.box(g, 0.07, 0.8, 0.42, K.M.mark, 0, -0.3, 0.2));
-  let grow = 0;
+  const sun = (parent, x, y) => { const o = K.ball(parent, 0.16, sunM, x, y, 0.1); o.castShadow = false; return o; };
+  // Üç ek yeri; üçüncüsü de taşa değil, bir ray parçasına bakar.
+  const work = new THREE.Group(); g.add(work);
+  const seg = [0, 1, 2].map(() => { const m = steel(); return { o: K.box(work, 1, 0.3, 0.34, m, 0, -0.52, 0.2), m }; });
+  K.box(work, 0.7, 0.3, 0.34, steel(), X[2] + SPAN + 0.35, -0.52, 0.2);
+  K.box(work, 0.4, 0.6, 0.8, K.M.stone, X[2] + SPAN + 1.1, -0.5, 0.2);
+  const suns = [0, 1, 2].map((i) => [0, 1, 2].map((n) => sun(work, X[i] + 0.45 + n * 0.42, 0.55)));
+  const flag = [0, 1, 2].map(() => K.box(work, 0.07, 0.8, 0.42, K.M.mark, 0, -0.3, 0.2));
+  [0, 1, 2].forEach((i) => K.magnifier(work, X[i] + SPAN - 0.2, -0.52, 0.55, 0.48));
+  // Tek ek yeri: solda sabit uçlu parça, sağda komşu parça, aralarında boşluk.
+  const demo = new THREE.Group(); g.add(demo);
+  const grower = { m: steel() }; grower.o = K.box(demo, 1, 0.46, 0.5, grower.m, 0, -0.4, 0.2);
+  K.box(demo, 0.4, 1, 0.8, K.M.dark, -3.2, -0.4, 0.2);
+  const next = K.box(demo, 2.2, 0.46, 0.5, steel(), 0, -0.4, 0.2);
+  K.magnifier(demo, 0.9, -0.4, 0.75, 1.0);
+  const demoSuns = [0, 1, 2].map((n) => sun(demo, -2.2 + n * 0.5, 0.65));
+  const END = 1.5; // komşu parçanın başı
+  let grow = 0, extra = 2, last = null;
   return {
     group: g,
-    parts: () => ({ piece0: seg[0].o, piece1: seg[1].o, piece2: seg[2].o }),
-    anchors: { piece: (i) => V(X[i] + 1.0, 0.95, 0.2), joint: (i) => V(X[i] + SPAN - 0.2, -0.55, 0.6) },
-    update({ v, cond, dt, time, opened }) {
-      grow = ease(grow, opened ? 1 : 0, dt, 2.2);
+    parts: () => ({ piece0: seg[0].o, piece1: seg[1].o, piece2: seg[2].o, demo: grower.o }),
+    anchors: {
+      piece: (i) => V(X[i] + 0.95, 1.0, 0.2), joint: (i) => V(X[i] + SPAN - 0.25, -0.55, 0.6),
+      gapMid: (i) => V(X[i] + SPAN - ((last?.gap[i] || 1) * U) / 2, -0.02, 0.6),
+      demoFixed: () => V(-3.2, 0.35, 0.4), demoGap: () => V(END - 0.6, 0.15, 0.9), demoEnd: () => V(END - (last?.demoGap || 2) * UD, -0.4, 0.6), name: () => V(-1.2, -1.35, 0.9), ask: () => V(0, -1.3, 0.9),
+    },
+    update({ step, sample, v, cond, dt, time, opened }) {
+      const single = step === 'tahmin' || step === 'deney' || step === 'rehber';
+      demo.visible = single; work.visible = !single;
+      grow = ease(grow, opened ? 1 : 0, dt, 2.6);
+      if (single) {
+        const guide = step === 'rehber';
+        const gapCm = guide ? cond.gap : 2, want = guide ? cond.sun : sample / 10;
+        last = { gap: [1, 1, 1], demoGap: gapCm };
+        extra = ease(extra, guide ? 0 : want, dt, 1.8);
+        const end = END - gapCm * UD + Math.min(extra, gapCm) * UD;
+        grower.o.scale.x = end + 3; grower.o.position.x = (end - 3) / 2;
+        next.position.x = END + 1.1;
+        const heat = Math.min(1, extra / 2);
+        grower.m.color.setRGB(0.55 - heat * 0.2, 0.6 - heat * 0.45, 0.7 - heat * 0.6); grower.m.emissive.setRGB(0.5 * heat * heat, 0.08 * heat, 0);
+        demoSuns.forEach((s, n) => { s.visible = n < (guide ? cond.sun : Math.round(sample / 10)); });
+        return;
+      }
+      last = cond;
       seg.forEach(({ o, m }, i) => {
-        const space = cond.gap[i] * U + (v === i ? 0.3 : 0), want = cond.sun[i] * U;
-        const len = SPAN - cond.gap[i] * U - (v === i ? 0.3 : 0) + Math.min(want, space) * grow, over = Math.max(0, want - space) * grow;
+        const chosen = v === i;
+        // Seçilen ek yerine yedek boşluk açılır; yola çıkınca gereken kadarı dolar ve uçlar tam buluşur.
+        const spare = !chosen ? 0 : (opened ? Math.max(0, cond.sun[i] - cond.gap[i]) : 2) * U;
+        const space = cond.gap[i] * U + spare, want = cond.sun[i] * U;
+        const len = SPAN - cond.gap[i] * U - spare + Math.min(want, space) * grow, over = Math.max(0, want - space) * grow;
         o.scale.x = len + over * 0.6;
         // Sığmayan boy parçayı yukarı büker.
-        o.position.set(X[i] + len / 2, -0.52 + over * 1.6, 0.2); o.rotation.z = over * 1.4;
+        o.position.set(X[i] + len / 2, -0.52 + over * 1.6, 0.2); o.rotation.z = over * 1.1;
         const heat = (cond.sun[i] / 3) * grow;
         m.color.setRGB(0.55 - heat * 0.2, 0.6 - heat * 0.45, 0.7 - heat * 0.6); m.emissive.setRGB(0.5 * heat * heat, 0.08 * heat, 0); m.emissiveIntensity = 0.9 + Math.sin(time * 3 + i) * 0.1;
         suns[i].forEach((s, n) => { s.visible = n < cond.sun[i]; s.scale.setScalar(1 + Math.sin(time * 2 + n) * 0.08); });
-        flag[i].visible = v === i; flag[i].position.x = X[i] + SPAN - 0.2;
+        flag[i].visible = chosen && !opened; flag[i].position.x = X[i] + SPAN - 0.2;
       });
     },
   };
@@ -164,7 +204,7 @@ function jarBench(K) {
       const d = digits(v, 5, 2);
       d.forEach((o, i) => applied[i](o > 3 ? null : o < 2 ? 'hot' : 'cold', X(i) + 0.82, partY[i][o % 2] + 0.12, 0.45));
       // Seçerken yalnız sıcak/soğuk rengi görünür; büyüme ve küçülme "Uygula"dan sonra gösterilir.
-      const size = (o, p) => (!opened ? 1 : o === p ? 1.1 : o === p + 2 ? 0.9 : 1);
+      const size = (o, p) => (!opened ? 1 : o === p ? 1.17 : o === p + 2 ? 0.85 : 1);
       lid.scale.x = lid.scale.z = ease(lid.scale.x, size(d[0], 0), dt); neck.scale.x = neck.scale.z = ease(neck.scale.x, size(d[0], 1), dt);
       nut.scale.x = nut.scale.z = ease(nut.scale.x, size(d[1], 0), dt); bolt.scale.x = bolt.scale.z = ease(bolt.scale.x, size(d[1], 1), dt);
       const heat = (m, o, p) => m.emissive.setRGB(o === p ? 0.4 : 0.05, 0.03, o === p + 2 ? 0.35 : 0.03);
@@ -194,7 +234,11 @@ function ringBench(K) {
     K.tor(ringR, 0.65, 0.12, ringM, 0, 0, 0).rotation.x = Math.PI / 2 - 0.32;
     const ballM = K.M.brass.clone(), ball = new THREE.Group(); s.add(ball);
     K.ball(ball, 0.5, ballM, 0, 0, 0); K.tor(ball, 0.11, 0.035, K.M.dark, 0, 0.57, 0);
-    return { x, ringR, ringM, ball, ballM, chain: K.chain(s, 0), y: 0.9, br: 1, rr: 1 };
+    // Eski boy: topun ısıtılmadan/soğutulmadan önceki dış çizgisi (kesik çizgili).
+    const ghost = new THREE.Group(); s.add(ghost);
+    const line = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, depthTest: false });
+    for (let i = 0; i < 20; i++) { const arc = new THREE.Mesh(new THREE.TorusGeometry(0.505, 0.016, 6, 6, Math.PI / 16), line); arc.rotation.z = (i / 20) * Math.PI * 2; arc.renderOrder = 5; ghost.add(arc); }
+    return { x, ringR, ringM, ball, ballM, ghost, chain: K.chain(s, 0), y: 0.9, br: 1, rr: 1 };
   };
   const A = station(SX[0]), B = station(SX[1]), both = [A, B];
   const loupe = SX.map((x) => K.magnifier(g, x, -0.6, 0.85, 1.05));
@@ -206,6 +250,7 @@ function ringBench(K) {
     const goal = !released ? 0.55 : passes ? -1.45 : -0.6 + Math.sqrt(Math.max(0, (S.br * 0.5) ** 2 - (S.rr * 0.54) ** 2)) + 0.12;
     S.y = ease(S.y, goal, dt, 4);
     S.ball.scale.setScalar(S.br); S.ball.position.y = S.y; S.ringR.scale.set(S.rr, 1, S.rr);
+    S.ghost.position.set(0, S.y, 0);
     S.chain(1.78, S.y + 0.62 * S.br);
     const glow = (m, h) => m.emissive.setRGB(h > 0 ? 0.5 + Math.sin(time * 5) * 0.06 : 0.09, h > 0 ? 0.07 : 0.05, h < 0 ? 0.4 : 0.01);
     glow(S.ballM, ballHot); glow(S.ringM, ringHot);
@@ -213,10 +258,10 @@ function ringBench(K) {
   return {
     group: g,
     hold: hands.hold,
-    parts: () => ({ a: A.ball, b: B.ringR, part00: A.ball, part01: A.ringR, part10: B.ball, part11: B.ringR }),
+    parts: () => ({ a: A.ball, b: B.ringR, part00: A.ball, part01: A.ringR, part10: B.ball, part11: B.ringR, ball0: A.ball, ball1: B.ball }),
     anchors: {
       a: () => V(SX[0], 2.25), b: () => V(SX[1], 2.25), ask: () => V(0.2, -1.8, 0.6),
-      item: (i) => V(SX[i], -1.7, 0.9), top: (i) => V(SX[i], 2.25), part: (i, p) => (p ? V(SX[i] - 1.0, -0.6, 0.7) : V(SX[i], 0.55, 0.7)), tool: (k) => V(k ? 0.75 : -0.3, -1.75, 0.8),
+      ghost: (i) => V(SX[i] + 0.55, both[i].y + 0.45, 0.4), item: (i) => V(SX[i], -1.7, 0.9), top: (i) => V(SX[i], 2.25), part: (i, p) => (p ? V(SX[i] - 1.0, -0.6, 0.7) : V(SX[i], 0.55, 0.7)), tool: (k) => V(k ? 0.75 : -0.3, -1.75, 0.8),
     },
     update({ step, sample, v, cond, digits, dt, time, opened }) {
       const observing = step === 'tahmin' || step === 'deney';
@@ -227,6 +272,7 @@ function ringBench(K) {
         set(A, sample >= 10 ? 1.2 : 0.98, 1, sample >= 10 ? 1 : 0, 0, dt, time, true);
         set(B, sample >= 20 ? 1.2 : 0.98, sample >= 20 ? 1.4 : 1, sample >= 20 ? 1 : 0, sample >= 20 ? 1 : 0, dt, time, sample >= 20);
         applied[0](sample >= 10 ? 'hot' : null, SX[0] + 0.95, 0.2, 0.45); applied[1](sample >= 20 ? 'hot' : null, SX[1] + 0.95, -0.4, 0.45);
+        A.ghost.visible = sample >= 10; B.ghost.visible = sample >= 20; A.ghost.scale.setScalar(0.98); B.ghost.scale.setScalar(0.98);
         return;
       }
       const d = digits(v, 5, 2);
@@ -234,9 +280,11 @@ function ringBench(K) {
         const o = d[i], pass = !!cond.want[i];
         // Geçmesi gereken top halkada takılıdır; kalması gereken top ise halkadan geçecek kadar küçüktür.
         // Seçerken yalnız renk değişir; boyut ve düşme "Zinciri bırak"tan sonra görülür.
-        const bs = (pass ? 1.18 : 1.0) * (!opened ? 1 : o === 0 ? 1.18 : o === 2 ? 0.84 : 1);
-        const rs = !opened ? 1 : o === 1 ? 1.2 : o === 3 ? 0.84 : 1;
-        set(S, bs, rs, o === 0 ? 1 : o === 2 || o > 3 ? (o === 2 ? -1 : pass ? 1 : 0) : 0, o === 1 ? 1 : o === 3 ? -1 : 0, dt, time, !!opened);
+        const base = pass ? 1.18 : 1.0, bs = base * (!opened ? 1 : o === 0 ? 1.22 : o === 2 ? 0.8 : 1);
+        const rs = !opened ? 1 : o === 1 ? 1.22 : o === 3 ? 0.82 : 1;
+        // Bırakmadan önce renk de değişmez: hazır olan yalnız üstündeki ibrik ya da buzdan bellidir.
+        set(S, bs, rs, !opened ? 0 : o === 0 ? 1 : o === 2 ? -1 : 0, !opened ? 0 : o === 1 ? 1 : o === 3 ? -1 : 0, dt, time, !!opened);
+        S.ghost.visible = true; S.ghost.scale.setScalar(base);
         applied[i](o > 3 ? null : o < 2 ? 'hot' : 'cold', SX[i] + 0.95, o % 2 ? -0.4 : 0.6, 0.45);
       });
     },
@@ -316,16 +364,22 @@ function balloonShape(K, parent, mat) {
 }
 /** Sağda taş baca ve delik ölçüsü; solda üç balon (küçük, tam, büyük). Seçilen balon bacaya konur. */
 function balloonBench(K) {
-  const g = new THREE.Group(), Y = -0.35, HOLE = 0.78, CX = 2.45, SLOT = [-2.9, -1.25, 0.4];
+  const g = new THREE.Group(), Y = -0.35, HOLE = 0.78, CX = 2.6, SLOT = [-3.1, -1.35, 0.35];
   K.table(g, 0.1, -2.35, 7.2);
   const geos = [5, 11, 23].map((n) => rockGeometry(n, 3, 0.55));
   const rockM = K.std({ map: K.M.stone.map, color: 0x8a7a88, roughness: 0.95, emissive: 0x2a1a22 });
   const sides = [-1, 1].map((side) => {
     const s = new THREE.Group(); s.position.x = CX; g.add(s);
-    for (let i = 0; i < 6; i++) { const o = new THREE.Mesh(geos[i % 3], rockM); o.position.set(side * (HOLE + 0.42 + (i % 2) * 0.08), -1.75 + i * 0.6, -0.1); o.scale.set(0.42, 0.42, 0.55); o.rotation.set(i, i * 2.3, i * 0.7); o.castShadow = true; s.add(o); }
-    K.box(s, 0.05, 3.5, 0.05, K.M.mark, side * HOLE, Y, 0.6);
+    for (let i = 0; i < 6; i++) { const o = new THREE.Mesh(geos[i % 3], rockM); o.position.set(side * (1.3 + (i % 2) * 0.08), -1.75 + i * 0.6, -0.35); o.scale.set(0.3, 0.42, 0.45); o.rotation.set(i, i * 2.3, i * 0.7); o.castShadow = true; s.add(o); }
     return s;
   });
+  // Baca deliği: ortası yuvarlak açık taş levha; arkası karanlık, ağzı turuncu çizgili.
+  const wallShape = new THREE.Shape(); wallShape.moveTo(-1.15, -1.45); wallShape.lineTo(1.15, -1.45); wallShape.lineTo(1.15, 1.45); wallShape.lineTo(-1.15, 1.45); wallShape.closePath();
+  const holePath = new THREE.Path(); holePath.absarc(0, 0, HOLE, 0, Math.PI * 2, true); wallShape.holes.push(holePath);
+  const wall = new THREE.Group(); wall.position.set(CX, Y, 0); g.add(wall);
+  const slabM = new THREE.Mesh(new THREE.ExtrudeGeometry(wallShape, { depth: 0.3, bevelEnabled: false, curveSegments: 40 }), K.std({ color: 0x8a7f8e, roughness: 0.95, emissive: 0x17101c })); slabM.position.z = -0.32; slabM.castShadow = true; wall.add(slabM);
+  K.add(wall, new THREE.CircleGeometry(HOLE, 48), new THREE.MeshBasicMaterial({ color: 0x07040a }), 0, 0, -0.3);
+  K.tor(wall, HOLE, 0.045, K.M.mark, 0, 0, 0.02);
   const stone = K.box(g, 2.2, 0.4, 1.3, K.M.stone.clone(), CX, -2.05, 0);
   const ice = new THREE.Group(); g.add(ice);
   for (let i = 0; i < 5; i++) K.box(ice, 0.34, 0.3, 0.34, K.M.ice, CX - 0.8 + i * 0.4, -1.75, 0.6).rotation.set(i, i * 2, 0);
@@ -334,24 +388,26 @@ function balloonBench(K) {
   const balls = [0, 1, 2].map(() => balloonShape(K, g, skin));
   const test = balloonShape(K, g, skin);
   const smoke = Array.from({ length: 16 }, () => K.ball(g, 0.2, K.std({ color: 0x4a3c44, transparent: true, opacity: 0.6, depthWrite: false }), CX, Y, 0));
-  let grow = 0, swell = 0, at = [null, null, null], order = 0;
+  let grow = 0, swell = 0, at = [null, null, null], order = 0, last = 0;
   /** Balonların raftaki yeri turla döner: doğru olan hep aynı yerde durmaz. */
   const slot = (k) => (k + order) % 3;
   return {
     group: g,
-    parts: () => ({ b0: balls[0].g, b1: balls[1].g, b2: balls[2].g }),
-    anchors: { item: (k) => V(SLOT[slot(k)], -1.95, 0.9), hole: () => V(CX, 1.75, 0.6), name: () => V(CX, 1.75, 0.6), ask: () => V(0, -1.9, 0.9) },
+    parts: () => ({ b0: balls[0].g, b1: balls[1].g, b2: balls[2].g, plug: balls[Math.max(0, last)].g }),
+    anchors: { item: (k) => V(SLOT[slot(k)], -1.95, 0.9), hole: () => V(CX, 1.4, 0.6), name: () => V(CX, 1.75, 0.6), ask: () => V(0, -1.9, 0.9) },
     update({ step, sample, v, cond, dt, time, wrong, opened }) {
-      const observing = step === 'tahmin' || step === 'deney';
+      const observing = step === 'tahmin' || step === 'deney', guide = step === 'rehber';
       order = ['hot', 'cold', 'same'].indexOf(cond.env) + 1;
+      if (v < 3) last = v;
       grow = ease(grow, sample / 10, dt, 1.6);
       const change = cond.env === 'hot' ? 1 : cond.env === 'cold' ? -1 : 0;
       swell = ease(swell, opened ? change : 0, dt, 2.5);
-      test.g.visible = test.knot.visible = observing;
-      test.set(CX, Y, HOLE * (0.92 + grow * 0.07));
+      // Deneyde balon levhanın yanında serbest durur; yönlendirmeli adımda deliğin önünde.
+      test.g.visible = test.knot.visible = observing || guide;
+      test.set(observing ? 0.3 : CX, Y, observing ? HOLE * (0.92 + grow * 0.09) : HOLE * 0.9);
       let total = 0;
       balls.forEach((b, k) => {
-        b.g.visible = b.knot.visible = !observing;
+        b.g.visible = b.knot.visible = !observing && !guide;
         const chosen = v === k, x = chosen ? CX : SLOT[slot(k)];
         at[k] = at[k] === null ? x : ease(at[k], x, dt, 6);
         const size = k - 1 + (chosen ? swell : 0), r = HOLE + size * 0.19;
@@ -359,8 +415,9 @@ function balloonBench(K) {
         const up = chosen && opened && k - 1 + swell > 0.4 ? 0.85 + Math.sin(time * 6) * 0.05 : 0;
         b.set(at[k], (chosen ? Y : -1.9 + r) + up, r);
       });
-      stands.forEach((s) => (s.visible = !observing));
+      stands.forEach((s) => (s.visible = !observing && !guide));
       sides.forEach((s) => (s.visible = !observing));
+      wall.visible = !observing;
       const hot = !observing && cond.env === 'hot';
       ice.visible = !observing && cond.env === 'cold';
       stone.material.color.setHex(cond.env === 'cold' && !observing ? 0x7a90b0 : 0x5a4a52);
@@ -392,6 +449,12 @@ function harbourBench(K) {
   const BEAM = 1.25;
   const ink = new THREE.MeshBasicMaterial({ color: 0xffe08a });
   for (let i = 0; i <= 12; i++) K.box(A, 0.035, i % 4 ? 0.14 : 0.3, 0.03, ink, BEAM - i * U, FLOOR + 1.33 - (i % 4 ? 0 : 0.08), 0.52).castShadow = false;
+  // Boşluğun açılacağı yer baştan işaretli (ne kadar açılacağı gösterilmez).
+  const dash = new THREE.MeshBasicMaterial({ color: 0x66f0ff });
+  for (let i = 0; i < 6; i++) K.box(A, 0.06, 0.12, 0.06, dash, BEAM, FLOOR + 1.35 + i * 0.22, 0.56).castShadow = false;
+  // Yedek levha: henüz konmadıysa güvertede durur.
+  const spare = new THREE.Group(); spare.position.set(-1.2, FLOOR + 0.1, 1.7); A.add(spare);
+  K.box(spare, 1.6, 0.14, 0.8, K.M.yellow, 0, 0, 0);
   // 2: yakıt bidonu.
   const D = drum(K, g, DOCK[1], FLOOR + 0.02, 3.4);
   D.lines.safe.visible = false;
@@ -406,26 +469,29 @@ function harbourBench(K) {
   let plateLen = 0, level = 0, size = 80, pulse = [0, 0, 0], seen = 0;
   return {
     group: g,
+    parts: () => ({ beam, plate, balloon: balloon.g }),
     anchors: {
-      value: (i) => V(DOCK[i], [FLOOR + 3.0, D.at(6).y, FLOOR + 3.6][i], 0.9), at: (v) => D.at(v),
+      spare: () => V(DOCK[0] - 1.2, FLOOR + 0.35, 2.1), gapZone: () => V(DOCK[0] + BEAM, FLOOR + 2.75, 0.6),
+      value: (i) => V(DOCK[i], [FLOOR + 3.4, D.at(6).y, FLOOR + 3.6][i], 0.9), at: (v) => D.at(v),
       edge: (v) => V(DOCK[2] + radius(70 + v), BY, 0.3), plateEnd: (v) => V(DOCK[0] + BEAM - v * U, FLOOR + 1.96, 0.6),
       ruler: (i) => V(DOCK[0] + BEAM - i * U, FLOOR + 1.0, 0.55), ring: () => V(DOCK[2], BY + radius(90) + 0.12, 0.2), line: () => V(DOCK[1] + 0.05, D.at(5).y, 0.85),
       dene: (i) => V(DOCK[i], FLOOR - 0.25, 1.9), sign: (i) => V(DOCK[i], FLOOR + 1.2, 1.2),
     },
     update({ v, cond, digits, dt, time, opened, tried }) {
-      const d = digits(v, 32, 3);
+      const d = digits(v, 32, 3), done = [0, 1, 2].map((i) => !!opened && (opened === true || (opened >> i & 1) === 1));
       for (let i = 0; i < 3; i++) { if (tried >> i & 1 && !(seen >> i & 1)) pulse[i] = 3; pulse[i] = Math.max(0, pulse[i] - dt); }
       seen = tried;
       // Deneme: nesne 10 derecelik değişimi bir kez gösterip geri döner.
       const shake = pulse.map((p) => (p > 0 ? Math.min(1, Math.sin((p / 3) * Math.PI) * 1.6) : 0));
       plateLen = ease(plateLen, d[0], dt, 8);
-      const need = opened ? cond.t[0] / 10 : shake[0];
+      const need = done[0] ? cond.t[0] / 10 : shake[0];
+      spare.visible = d[0] === 0;
       const end = BEAM - need * U;
       beam.scale.x = end + 2.9; beam.position.x = (end - 2.9) / 2;
       plate.scale.x = Math.max(0.02, plateLen * U); plate.position.x = BEAM - (plateLen * U) / 2; plate.visible = d[0] > 0;
-      level = ease(level, d[1] - (opened ? cond.t[1] / 10 : shake[1]), dt, 7);
+      level = ease(level, d[1] - (done[1] ? cond.t[1] / 10 : shake[1]), dt, 3);
       D.set(level, dt, time, false);
-      size = ease(size, 70 + d[2] - (opened ? cond.t[2] / 10 : shake[2]), dt, 4);
+      size = ease(size, 70 + d[2] - (done[2] ? cond.t[2] / 10 : shake[2]), dt, 2.5);
       balloon.set(0, BY + Math.sin(time * 1.4) * 0.03, radius(size));
       ring.position.y = BY;
     },
@@ -454,14 +520,25 @@ function wireBench(K) {
     K.box(work, 1.5, 0.16, 0.3, K.M.dark, x, 1.55, 0);
     return { x, o: K.cyl(work, 0.11, 1, K.std({ metalness: 0.65, roughness: 0.3 }), x, 0, 0), tip: K.ball(work, 0.2, K.M.brass, x, 0, 0) };
   });
-  let grow = 0, shrink = 0;
+  // Sonuç görünümü: iki direk arasında üç tel.
+  const span = new THREE.Group(); g.add(span);
+  for (const sx of [-1, 1]) { K.box(span, 0.3, 3.9, 0.3, K.M.yellow, sx * 3.1, -0.35, 0); K.box(span, 0.7, 0.2, 0.7, K.M.stone, sx * 3.1, -2.2, 0); }
+  const N = 30, wires = [0, 1, 2].map((i) => { const m = K.std({ metalness: 0.6, roughness: 0.3 }); return { y: 1.35 - i * 1.15, m, parts: Array.from({ length: N }, () => K.box(span, 1, 0.11, 0.11, m, 0, 0, 0.1)) }; });
+  let grow = 0, shrink = 0, tight = 0;
   return {
     group: g,
-    parts: () => ({ rod0: rods[0].o, rod1: rods[1].o, rod2: rods[2].o, alu: strips[0].o, bakir: strips[1].o, celik: strips[2].o, cam: strips[3].o }),
-    anchors: { strip: (i) => V(-1.4, strips[i].y, 0.4), rod: (i) => V(rods[i].x, -1.25, 0.5), ask: () => V(0.2, -2.0, 0.8) },
+    parts: () => ({ wire0: wires[0].parts[15], wire1: wires[1].parts[15], wire2: wires[2].parts[15], rod0: rods[0].o, rod1: rods[1].o, rod2: rods[2].o, alu: strips[0].o, bakir: strips[1].o, celik: strips[2].o, cam: strips[3].o }),
+    anchors: { strip: (i) => V(-1.4, strips[i].y, 0.4), rod: (i) => V(rods[i].x, -1.25, 0.5), wire: (i) => V(-1.7, wires[i].y + 0.22, 0.4), ask: () => V(0.2, -2.0, 0.8) },
     update({ step, sample, cond, dt, opened }) {
       const observing = step === 'tahmin' || step === 'deney';
-      test.visible = observing; work.visible = !observing;
+      test.visible = observing; work.visible = !observing && step !== 'kanit'; span.visible = step === 'kanit';
+      tight = ease(tight, opened ? 1 : 0, dt, 2);
+      wires.forEach((w, i) => {
+        const name = cond.set[i], sag = 0.72 - tight * GROWTH[name] * 0.027;
+        w.m.color.setHex(METAL[name]); w.m.transparent = name === 'cam'; w.m.opacity = name === 'cam' ? 0.75 : 1;
+        const pt = (k) => { const u = k / N; return [-2.95 + u * 5.9, w.y - sag * 4 * u * (1 - u)]; };
+        w.parts.forEach((seg, k) => { const [x0, y0] = pt(k), [x1, y1] = pt(k + 1); seg.position.set((x0 + x1) / 2, (y0 + y1) / 2, 0.1); seg.scale.x = Math.hypot(x1 - x0, y1 - y0) + 0.02; seg.rotation.z = Math.atan2(y1 - y0, x1 - x0); });
+      });
       grow = ease(grow, sample / 10, dt, 1.6); shrink = ease(shrink, opened ? 1 : 0, dt, 1.8);
       for (const s of strips) {
         const end = 2.5 - grow * GROWTH[s.name] * 0.018;

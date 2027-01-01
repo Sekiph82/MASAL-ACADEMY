@@ -131,4 +131,13 @@ button.mark.sign{background:#17706a;border-color:#fff;font-size:20px}
 #pad.glow,#acts button.glow{box-shadow:0 0 0 5px #66f0ff,0 0 26px 8px #66f0ffaa;animation:glow .9s ease-in-out infinite alternate}
 @keyframes glow{to{box-shadow:0 0 0 9px #66f0ff,0 0 34px 12px #66f0ff}}
 .mark.on{background:#ff6a2a;border-color:#fff;color:#180a08}
+/* Çok işli ekran: her iş bir satır; yapılan yeşil. */
+.parts{display:flex;flex-direction:column;gap:6px}
+.parts .part{min-height:48px;border-radius:12px;border:2px solid #8a6aa8;background:#3a2a48;color:#fff;font-size:17px;font-weight:800;padding:6px 10px;display:flex;align-items:center;justify-content:center;text-align:center}
+.parts .part.ok{background:#17706a;border-color:#7fe0d4}
+.parts .part.now{border-color:#ffd34a;border-width:4px}
+.panel button.big.dim{opacity:.55}
+/* Kutlama. */
+.cheer{position:absolute;left:50%;top:130px;transform:translateX(-50%) scale(.7);opacity:0;pointer-events:none;font-size:38px;font-weight:900;color:#ffd34a;text-align:center;text-shadow:0 0 18px #ff6a2a,0 3px 0 #3a1204;transition:opacity .2s,transform .25s;white-space:nowrap}
+.cheer.show{opacity:1;transform:translateX(-50%) scale(1)}
 button.mark.on:disabled{opacity:1}

@@ -95,7 +95,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     if (software || now < checkedAt) return;
     checkedAt = now + 2500;
     const last = times.slice(-120), ratio = renderer.getPixelRatio(), next = [1, 0.85].find((r) => r < ratio - 0.01);
-    if (next && last.length >= 100 && last.filter((t) => t > 25).length > last.length * 0.05) { renderer.setPixelRatio(next); resize(); times.length = 0; }
+    if (next && last.length >= 100 && ERA.summarizeFrameTimes(last).p95Ms > 25) { renderer.setPixelRatio(next); resize(); times.length = 0; }
   }
   const times = [], opts = { mirror: true };
 
@@ -135,6 +135,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       else if (e.k === 'grind') SES.play('grind');
       else if (e.k === 'coachOk') { SES.play('bonus'); toast(t('hud.coachOk'), 1100); }
       else if (e.k === 'coachNo') { SES.play('no'); toast(t('hud.coachNo'), 1500); }
+      else if (e.k === 'coachCarry') { SES.play('bonus'); toast(t('hud.coachCarry'), 1600); }
+      else if (e.k === 'crossed') { SES.play('cheer'); cheerT = 2.4; cheerEl.textContent = t('hud.cheer'); cheerEl.classList.add('show'); puff(x, y, z, 90, w); }
       else if (e.k === 'boost') { SES.play('boost'); toast(t('ui.boost'), 900); }
       else if (e.k === 'bonus') { SES.play('bonus'); toast(t(`hud.bonus.${e.key}`), 1100); }
       else if (e.k === 'bombWarn') { SES.play('bombWarn'); toast(t('hud.bomb'), 1300); }
@@ -153,7 +155,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       } else if (e.k === 'finish' || e.k === 'ship') SES.play('ok');
     }
   }
-  const col = { dust: new THREE.Color(0.04, 0.035, 0.046), lit: new THREE.Color(0.11, 0.07, 0.065), smoke: new THREE.Color(0.07, 0.055, 0.068), redSmoke: new THREE.Color(0.26, 0.035, 0.018), spark: new THREE.Color(1.9, 0.45, 0.05), flame: new THREE.Color(0.85, 0.2, 0.012), flame2: new THREE.Color(0.55, 0.05, 0.004), ember: new THREE.Color(2, 0.55, 0.08), steam: new THREE.Color(0.5, 0.4, 0.42) };
+  const col = { dust: new THREE.Color(0.04, 0.035, 0.046), lit: new THREE.Color(0.11, 0.07, 0.065), smoke: new THREE.Color(0.07, 0.055, 0.068), redSmoke: new THREE.Color(0.26, 0.035, 0.018), spark: new THREE.Color(1.9, 0.45, 0.05), flame: new THREE.Color(0.85, 0.2, 0.012), flame2: new THREE.Color(0.55, 0.05, 0.004), ember: new THREE.Color(2, 0.55, 0.08), gold: new THREE.Color(2.2, 1.6, 0.25), teal: new THREE.Color(0.2, 1.7, 1.5), steam: new THREE.Color(0.5, 0.4, 0.42) };
   function puff(x, y, z, n, w) {
     for (let i = 0; i < n; i++) dust.emit({ x: x + (Math.random() - 0.5), y: y + 0.1, z: z + (Math.random() - 0.5) }, { x: (Math.random() - 0.5) * 5, y: Math.random() * 3.4, z: -w.v * 0.4 + (Math.random() - 0.5) * 5 }, Math.random() > 0.6 ? col.lit : col.dust, 0.7, 0.3 + Math.random() * 0.4, 0.7 + Math.random() * 0.6, 3);
   }
@@ -187,6 +189,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       }
       if (w.boost > 0) for (let i = 0; i < 5; i++) sparks.emit({ x: pos.x + fx * 0.8, y: pos.y + 0.12, z: -pos.s + fz * 0.8 }, { x: (Math.random() - 0.5) * 3, y: Math.random() * 1.6, z: -w.v * 0.4 }, col.ember, 0.9, 0.12, 0.4);
     }
+    // Kutlama: tahtadan renkli kıvılcım ve kar gibi kül serpintisi.
+    if (cheerT > 0) { cheerT -= dt; if (cheerT <= 0) cheerEl.classList.remove('show'); for (let i = 0; i < (cheerT > 1 ? 14 : 4); i++) sparks.emit({ x: pos.x + (Math.random() - 0.5) * 1.6, y: pos.y + 0.2, z: -pos.s + 0.6 + Math.random() }, { x: (Math.random() - 0.5) * 9, y: 2 + Math.random() * 6, z: -w.v * 0.55 + Math.random() * 3 }, [col.spark, col.ember, col.gold, col.teal][i % 4], 1, 0.08 + Math.random() * 0.12, 0.6 + Math.random() * 0.6); }
     // Havada uçuşan korlar.
     for (let i = 0; i < 2; i++) if (Math.random() < 0.7) sparks.emit({ x: pos.x + (Math.random() - 0.5) * 36, y: pos.y + Math.random() * 7 - 1, z: -pos.s - 6 - Math.random() * 32 }, { x: -1.5 + Math.random(), y: 3.8 + Math.random() * 2, z: 2 * Math.random() }, col.ember, 0.85, 0.045 + Math.random() * 0.05, 1.6);
     // Yarıklardan buhar: uzaktan da yer belli olur.
@@ -218,7 +222,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     else if (swingT > 0) { swingT -= dt; orbit = Math.PI * 0.9 * Math.sin(clamp(swingT / 1.5, 0, 1) * Math.PI) ** 0.5; }
     cam.orbit = reduced ? 0 : orbit;
     const yaw = -w.head * 0.55 + cam.orbit;
-    const back = 2.05 + Math.min(0.8, w.v / 45) + (w.boost > 0 ? 0.55 : 0) + 2.4 * clamp(cam.orbit / 2.8, 0, 1);
+    const back = 2.05 + Math.min(0.8, w.v / 45) + (w.boost > 0 ? 0.55 : 0) + (cheerT > 0 ? 0.7 : 0) + 2.4 * clamp(cam.orbit / 2.8, 0, 1);
     // Alçak kirişin altından geçerken kamera da alçalır.
     const under = (C.low || []).some((at) => pos.s > at - 5 && pos.s < at + 4.5);
     const up = under ? 0.85 : 1.18 + (w.air ? 0.3 : 0) - w.crouch * 0.18;
@@ -244,7 +248,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     if (shake && !reduced) camera.position.add(want.set((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, 0));
     camera.lookAt(cam.aim);
     camera.rotateZ(reduced ? 0 : -w.steer * 0.085);
-    cam.fov += (56 + Math.max(0, w.v - 16) * 0.75 + (w.boost > 0 ? 9 : 0) - cam.fov) * Math.min(1, dt * 5);
+    cam.fov += (56 + Math.max(0, w.v - 16) * 0.75 + (w.boost > 0 ? 9 : 0) + (cheerT > 0 ? 8 : 0) - cam.fov) * Math.min(1, dt * 5);
     camera.fov = cam.fov; camera.clearViewOffset();
   }
   function fixedCam(px, py, pz, lx, ly, lz, fov, offset, dt) {
@@ -312,9 +316,13 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     course(free ? 'serbest' : S.screen === 'menu' ? 'ders' : S.w?.coach ? 'okul' : J.course);
     const C = D.COURSES[courseId];
     let w = S.w || lastW, mode = S.screen;
+    const view = viewing();
     if (S.screen === 'menu') { w = menuW || (menuW = parked(16, 1.5)); }
     else if (S.screen === 'shelter') { if (!shelterW) shelterW = parked(C.shelter + 3, -4.5); w = shelterW; }
-    else if (S.screen === 'done' || S.screen === 'passed') { if (!endW) endW = parked(C.bridge ? C.bridge.b + 24 : C.shelter + 60, 2); w = endW; }
+    else if (S.screen === 'done' || S.screen === 'passed') {
+      if (view) { if (!shelterW) shelterW = parked(C.shelter + 3, -4.5); w = shelterW; }
+      else { if (!endW) endW = parked(C.bridge ? C.bridge.b + 24 : C.shelter + 60, 2); w = endW; }
+    }
     if (!w) w = parked(2);
     if (doll.on && S.screen !== 'crash' && !(S.screen === 'freeOver' && S.why)) { doll.stop(); trail.clear(); cam.snap = true; }
     if (S.screen !== 'crash' && S.screen !== 'freeOver') clock += dt;
@@ -328,7 +336,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     // Köprü: kurulurken soğuk (seçilen aralık görünür), yola çıkınca ısınıp uzar.
     const br = world.group.userData.bridge;
     if (br) {
-      bridgeHeat = S.built ? (S.screen === 'passed' || S.screen === 'done' ? 1 : clamp((w.s - C.shelter - 3) / 24, 0, 1)) : 0;
+      // Doğru yapıda ısınma sonuç görünümünde izlenir; inişte köprü hazırdır. Yanlış yapı inişte bozulur.
+      bridgeHeat = !S.built ? 0 : view ? clamp((viewT() - 0.7) / 1.6, 0, 1) : S.built.ok ? 1 : clamp((w.s - C.shelter - 3) / 24, 0, 1);
       if (courseId === 'ders') {
         if (S.screen === 'shelter') br.userData.set(S.gap, 0, 0);
         else if (S.built) br.userData.set(S.built.built, R.cond(S).dT / 10, bridgeHeat);
@@ -369,11 +378,27 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (mode === 'menu') {
         const x = pos.x, y = pos.y, z = -pos.s;
         fixedCam(x + 3.5, y + 0.95, z - 1.7, x, y + 0.95, z + 0.1, 46, -W * 0.19, dt);
-      } else if (mode === 'shelter' || hold > 0) {
+      } else if (mode === 'shelter' || view || hold > 0) {
         const off = Math.min(440, W * 0.36) / 2;
-        const stageNow = mode === 'shelter' ? S.step : 'kanit';
+        const stageNow = mode === 'shelter' ? S.step : hold > 0 ? 'kanit' : 'sonuc';
         if (stageNow !== stage) { if (stageNow !== 'deney' && stageNow !== 'yanlis') cam.snap = true; stage = stageNow; }
         outer.visible = false;
+        // Geçiş ve bitiş ekranında kart solda durur; nesne sağda kalır.
+        const right = hold > 0 ? 0 : -W * 0.21, wide = hold > 0 ? 1 : 1.35;
+        if (mode !== 'shelter') {
+          if (courseId === 'ders') {
+            const s = C.bridge.b - 1.55, y = D.deckY(C, s), x = C.bridge.hw;
+            fixedCam(x + 5.4 * wide, y + 2.1 * wide, -s - 0.2, x, y - 0.3, -s - 0.2, 38, right, dt);
+            camera.rotateZ(-Math.atan(D.SLOPE));
+          } else {
+            const r = world.group.userData.rig.group.position;
+            if (J.phase === 'exam') {
+              const i = hold > 0 ? clamp(Math.floor((viewT() - 0.3) / DOCK_T), 0, 2) : -1;
+              if (i >= 0) fixedCam(r.x + DOCK[i] + 0.4, r.y + 1.3, r.z + 8.2, r.x + DOCK[i], r.y - 0.4, r.z, 40, 0, dt * 2);
+              else fixedCam(r.x + 6.6, r.y + 3, r.z + 27, r.x + 6.6, r.y - 0.5, r.z, 40, right, dt);
+            } else { const up = J.id === 'bidon' ? 0.55 : 0; fixedCam(r.x + 0.5, r.y + 1.4 + up, r.z + (hold > 0 ? 9 : 12.4), r.x + 0.2, r.y - 0.45 + up, r.z, 40, right, dt); }
+          }
+        } else
         if (courseId === 'ders' && stageNow === 'ayar') {
           // Köprünün yakın kenarına yandan, yakından bakılır; tabliye ekranda düz durur.
           const s = C.bridge.b - 1.55, y = D.deckY(C, s), x = C.bridge.hw;
@@ -382,7 +407,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
         } else {
           const r = world.group.userData.rig.group.position, side = J.phase === 'exam' ? DOCK[S.place] : 0;
           r.x += side;
-          fixedCam(r.x + 0.6, r.y + 1.7, r.z + 9.6, r.x + 0.2, r.y - 0.35, r.z, 40, hold > 0 ? 0 : off, dt);
+          fixedCam(r.x + 0.6, r.y + 1.7, r.z + (J.id === 'ray' ? 10.4 : 9.6), r.x + 0.2, r.y - 0.35, r.z, 40, off, dt);
           r.x -= side;
         }
       } else if (mode === 'passed' || mode === 'done') {
@@ -390,15 +415,13 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       } else chase(w, pos, dt, mode);
     }
     const far = world.group.userData.abutment;
-    if (far) { far.ruler.visible = mode === 'shelter' && S.step === 'ayar'; far.set(S.gap); br?.userData.rails(!far.ruler.visible); }
+    if (far) { far.ruler.visible = (mode === 'shelter' && S.step === 'ayar') || (view && courseId === 'ders'); far.set(view && S.built.ok ? S.gap * (1 - bridgeHeat) : S.gap); br?.userData.rails(!far.ruler.visible); }
     // Tezgâh: deneyde ya da kurarken işin nesnesi görünür.
     const rig = world.group.userData.rig, bench = world.group.userData.bench;
-    const observing = mode === 'shelter' && (S.step === 'tahmin' || S.step === 'deney');
-    const span = J.id === 'ray';
-    if (rig) { rig.group.visible = (mode === 'shelter' || hold > 0) && (J.id === 'kopru' || (span && observing)); rig.update(mode === 'shelter' ? S.sample / 10 : 0, time); }
+    if (rig) { rig.group.visible = mode === 'shelter' && J.id === 'kopru'; rig.update(mode === 'shelter' ? S.sample / 10 : 0, time); }
     if (bench) {
-      bench.group.visible = !(span && observing) && (mode === 'shelter' || hold > 0);
-      if (bench.group.visible) bench.update({ step: mode === 'shelter' ? S.step : 'kanit', sample: S.sample, v: S.gap, cond: R.cond(S), digits: window.ISLER.digits, dt, time, wrong: hold > 0 ? (S.built?.ok ? null : S.built?.code) : S.step === 'yanlis' ? S.wrong : null, opened: hold > 0 && hold < 1.9, tried: S.tried });
+      bench.group.visible = mode === 'shelter' || view || hold > 0;
+      if (bench.group.visible) bench.update({ step: mode === 'shelter' ? S.step : 'kanit', sample: S.sample, v: S.gap, cond: mode === 'shelter' && S.step === 'rehber' ? R.guideCase(S) : R.cond(S), digits: window.ISLER.digits, dt, time, wrong: view || hold > 0 ? (S.built?.ok ? null : S.built?.code) : S.step === 'yanlis' ? S.wrong : null, opened: view || hold > 0 ? viewOpened() : false, tried: S.tried });
     }
     // Gece limanı: yolcu iskelede yürüyüp yanına gidilen nesnenin başında durur.
     if (bench && mode === 'shelter' && J.phase === 'exam') {
@@ -429,8 +452,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       else sideCloud.mesh.visible = false;
     }
     const dim = C.theme === 'gece' || C.theme === 'tunel';
-    lamp.intensity = dim ? (dark ? 14 : mode === 'shelter' ? 60 : 40) : 0;
-    if (mode === 'shelter' && rig) lamp.position.copy(rig.group.position).add({ x: 0, y: 2.6, z: 4 }); else lamp.position.set(pos.x, pos.y + 2.2, -pos.s - 2.5);
+    lamp.intensity = dim ? (dark ? 14 : mode === 'shelter' || view ? 60 : 40) : 0;
+    if ((mode === 'shelter' || view) && rig) lamp.position.copy(rig.group.position).add({ x: 0, y: 2.6, z: 4 }); else lamp.position.set(pos.x, pos.y + 2.2, -pos.s - 2.5);
     const veil = $('veil');
     const inAsh = (mode === 'ride' || mode === 'free' || mode === 'crash') && (w.inAsh > 0 || w.sideT > 0 || w.crash === 'kul');
     veil.className = w.burn > 0.6 && !inAsh ? 'burn' : '';
@@ -472,8 +495,19 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     hudFrame(S, w, gap, mirror);
   }
   const ashFog = new THREE.Color(0x3a1c18);
-  let hold = 0;
-  let menuW = null, shelterW = null, endW = null, stage = null, dragging = false, walk = null, steamTick = 0;
+  // ---- Ortak sonuç görünümü: doğru kurulunca nesne yakından, gerçekten değişirken gösterilir; geçiş ve bitiş ekranında da arkada durur.
+  // Yeni seviyeler: tezgâh 'kanit' adımında `opened` ile değişir; gerekirse buraya süre, kamera ve VIEW_TAGS'e etiket eklenir.
+  let hold = 0, holdLen = 0, cheerT = 0;
+  const HOLD = { kopru: 3.4, liman: 7.2, other: 3.2 }, DOCK_T = 2.2;
+  const cheerEl = el('div', 'cheer', '', $('toast').parentElement);
+  const viewing = () => { const S = K.S; return !!S.built && (hold > 0 || S.screen === 'passed' || S.screen === 'done'); };
+  const viewT = () => (hold > 0 ? holdLen - hold : 99);
+  /** Değişim ekranda başladı mı (limanda hangi yerlerde: bit maskesi). */
+  const viewOpened = () => (R.job(K.S).phase === 'exam' ? [0, 1, 2].reduce((m, i) => m | (viewT() > 0.9 + i * DOCK_T ? 1 << i : 0), 0) : viewT() > 0.7);
+  const viewPhase = () => (hold > 0 ? (R.job(K.S).phase === 'exam' ? Math.floor((viewT() - 0.3) / DOCK_T) * 2 + (viewT() > 1.9 + Math.floor((viewT() - 0.3) / DOCK_T) * DOCK_T ? 1 : 0) : viewT() > 2.1 ? 1 : 0) : -9);
+  const bench = () => world.group.userData.bench;
+  const local = (name, ...args) => () => { const b = bench(); return b ? spot2.copy(b.group.position).add(b.anchors[name](...args)) : null; };
+  let menuW = null, shelterW = null, endW = null, stage = null, dragging = false, walk = null, steamTick = 0, frozen = false;
   var compiled = false; // eslint-disable-line no-var
 
   function loop(now) {
@@ -482,7 +516,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     if (times.length > 1200) times.shift();
     times.push(raw);
     const S = K.S;
-    if (hold > 0) { hold -= dt; if (hold <= 0) { cam.snap = true; stage = null; render(); } }
+    if (hold > 0 && !frozen) { hold -= dt; if (hold <= 0) { cam.snap = true; stage = null; render(); } }
     if (hold <= 0 && (S.screen === 'ride' || S.screen === 'free') && now - driven > 1200) {
       acc = Math.min(0.1, acc + dt);
       while (acc >= DT && S.w && (S.screen === 'ride' || S.screen === 'free')) {
@@ -586,7 +620,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       else if ((C.low || []).some((at) => at > w.s && at - w.s < 32)) msg = t('hud.duck');
       else if ((C.holes || []).some(([a]) => a > w.s && a - w.s < 26)) { msg = t('hud.hop'); hot = true; }
       else if (w.burn > 1.3) msg = t('hud.burn');
-      else if (S.built && R.job(S).inRide && w.s < C.shelter + 30) { msg = t(`job.${R.job(S).id}.ride`); hot = true; }
+      else if (S.built && R.job(S).inRide && w.s < C.shelter + 30) { msg = t(`job.${R.job(S).id}.${S.built.ok ? 'ridden' : 'ride'}`); hot = true; }
       else if (side && w.s > 20) { msg = t(side.dir < 0 ? 'hud.sideSoonRight' : 'hud.sideSoonLeft'); hot = true; }
       else if (w.heat >= 1 && gap < 30) { msg = t('hud.boostReady'); hot = true; }
     }
@@ -600,7 +634,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   // ------------------------------------------------------------------ ekranlar
   const screenEl = $('screen');
   let panelAt = 0, lastAction = null;
-  const signature = () => { const S = K.S; return [!!S.w?.coach, S.screen, S.step, S.gap, S.hand, S.place, S.tried, S.asked, S.sample, S.round, S.q, S.fails, S.done[0], S.finished].join('|'); };
+  const signature = () => { const S = K.S; return [!!S.w?.coach, S.screen, S.step, S.gap, S.hand, S.place, S.tried, S.asked, S.sample, S.round, S.q, S.fails, S.done[0], S.finished, S.set, S.miss, S.g, viewPhase()].join('|'); };
   function act(id) { SES.unlock(); SES.play('tap'); K.api.step(id); driven = -1e9; }
   function button(parent, id, text, cls) {
     const b = el('button', cls, text, parent); b.type = 'button'; b.dataset.gaAction = id;
@@ -618,7 +652,8 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       // Sığınakta kurulan şey doğruysa: önce nesnede sonucu gör, sonra yola çık.
       // Kanıt anı yalnız sığınaktan yola çıkışta sürer; menüye dönülürse ya da ekran değişirse biter.
       hold = 0;
-      if (from === 'shelter' && to === 'ride' && !R.job(S).inRide && !FAST) hold = 2.6;
+      if (from === 'shelter' && to === 'ride' && S.built && (S.built.ok || !R.job(S).inRide) && !FAST) hold = holdLen = S.built.ok ? HOLD[R.job(S).id] || HOLD.other : 2.6;
+      cheerT = 0; cheerEl.classList.remove('show');
       if (to === 'ride' || to === 'free') {
         cam.snap = true; trail.clear(); dust.clear(); fire.clear(); acc = 0; prevPose = null; swingT = 0; swingCool = 5; landKick = 0; rider.reset();
         intro = S.w && S.w.s < 5 && !FAST && from === 'menu' ? 2.1 : 0;
@@ -644,11 +679,19 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   function placePins() {
     // Panelle aynı yükseklikte kalan yazı ve düğmeler panelin soluna itilir; altındakiler serbesttir.
     const panel = screenEl.querySelector('.panel')?.getBoundingClientRect();
+    const card = screenEl.querySelector('.center.side')?.getBoundingClientRect();
     for (const p of pins) {
       const v = p.at(); if (!v) continue;
       const q = onScreen(v), bw = p.node.offsetWidth / 2, bh = p.node.offsetHeight / 2;
       const top = clamp(q.y + p.dy, bh + 62, H - bh - 8), right = panel && top - bh < panel.bottom + 4 ? panel.left - 4 : W - 8;
-      p.node.style.left = `${clamp(q.x + p.dx, bw + 8, right - bw)}px`; p.node.style.top = `${top}px`;
+      p.node.style.left = `${clamp(q.x + p.dx, bw + (card ? card.right + 6 : 8), right - bw)}px`; p.node.style.top = `${top}px`;
+    }
+    // Aynı sıradaki iki cevap düğmesi birbirine değmez: arada en az 14 piksel kalır.
+    const marks = pins.map((p) => p.node).filter((n) => n.matches('button.mark:not(.round2):not(.zone)')).map((n) => ({ n, x: parseFloat(n.style.left), y: parseFloat(n.style.top), w: n.offsetWidth, h: n.offsetHeight })).sort((a, b) => a.x - b.x);
+    for (let i = 1; i < marks.length; i++) {
+      const b = marks[i];
+      for (const a of marks.slice(0, i)) if (Math.abs(a.y - b.y) < (a.h + b.h) / 2 + 8 && b.x - a.x < (a.w + b.w) / 2 + 14) b.x = a.x + (a.w + b.w) / 2 + 14;
+      b.n.style.left = `${b.x}px`;
     }
   }
   const rigAt = (x, y, z = 0.4) => () => { const rig = world.group.userData.rig; return rig ? spot2.copy(rig.group.position).add({ x: typeof x === 'function' ? x(rig) : x, y, z }) : null; };
@@ -664,10 +707,15 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     idle(el('h2', '', t(`${k}.title`), p));
     const at = S.step === 'tahmin' ? 0 : S.step === 'deney' ? 1 : 2;
     if (!exam) steps(p, at, J);
-    const bench = () => world.group.userData.bench;
-    const local = (name, ...args) => () => { const b = bench(); return b ? spot2.copy(b.group.position).add(b.anchors[name](...args)) : null; };
+    if (S.note === 'tasindi') el('p', 'note', t('ui.carried'), p);
     const observing = !exam && at < 2;
-    if (observing && (J.id === 'kopru' || J.id === 'ray')) {
+    if (observing && J.id === 'ray') {
+      tag(t('ui.fixed'), local('demoFixed'), 0, -10);
+      tag(t('ui.freeEnd'), local('demoEnd'), -20, 62, 'hot');
+      tag(t('job.ray.gapcm', { n: 2 - S.sample / 10 }), local('demoGap'), 0, -30, 'gap');
+      if (S.sample) tag(t('job.ray.grown', { n: S.sample / 10 }), local('name'), 0, -8, 'hot');
+      tag(t(`${k}.sample`), local('demoFixed'), 130, -44, 'soft');
+    } else if (observing && J.id === 'kopru') {
       // Deneme düzeneği: sol uç mengenede, sağ uç cetvelin üstünde.
       const dir = 1;
       tag(t('ui.fixed'), rigAt(-3.0, 1.0), 0, -22);
@@ -687,10 +735,11 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       el('p', 'q', t(`${k}.predict`), p).dataset.gaGoal = '';
       if (J.id === 'kopru' || J.id === 'ray') el('p', 'term', t('ui.ends'), p);
       // Tahmin nesnenin yanında işaretlenir: ucun, seviyenin ya da kenarın ne olacağı.
-      const line = J.id === 'kopru' || J.id === 'ray', tall = J.id === 'bidon';
+      const line = J.id === 'kopru', tall = J.id === 'bidon';
       [['kisalir', -1], ['ayni', 0], ['uzar', 1]].forEach(([id, dx]) => {
         const b = button(screenEl, `tahmin-${id}`, t(`${k}.opt.${id}`), 'mark');
         if (line) pin(b, rigAt((r) => r.END + dx * r.UNIT * 0.5, -0.5), dx * 190, 92);
+        else if (J.id === 'ray') pin(b, local('ask'), dx * 190, 30);
         else if (tall) pin(b, local('ask'), 0, -dx * 80);
         else pin(b, local('ask'), dx * 190, 26);
       });
@@ -700,6 +749,15 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (S.sample) { el('p', 'term', t(`${k}.term`), p); particleCanvas(p, PART[J.id], J.id === 'kablo'); el('p', 'small', t(`part.${PART[J.id]}`), p); }
       if (R.seen(S)) button(p, 'anladim', t('ui.seen'), 'big');
       else button(p, 'isit', t(`${k}.heat`), 'big').addEventListener('click', () => SES.play('heat'));
+    } else if (S.step === 'rehber') {
+      const x = R.guideCase(S);
+      el('p', 'term', t('ui.guide'), p);
+      el('p', 'q', t(x.env ? `${k}.guide_${x.env}` : `${k}.guide`, x), p).dataset.gaGoal = '';
+      if (S.miss) el('p', 'note', t(`${k}.guideNo`), p);
+      const list = el('div', 'choices', null, p);
+      for (let i = 0; i < J.guide.n; i++) button(list, `rehber-${i}`, t(`${k}.guide${i}`), '');
+      if (x.env) tag(t(`job.balon.env_${x.env}`), local('hole'), 0, -8, 'hot');
+      else { tag(t('job.ray.gapcm', { n: x.gap }), local('demoGap'), 0, -30, 'gap'); tag(t('job.ray.will', { n: x.sun }), local('name'), 0, -8, 'hot'); }
     } else if (S.step === 'sor') {
       const form = J.ask.variants ? S.q % J.ask.variants : '';
       el('p', 'q', t(`${k}.ask${form}`), p).dataset.gaGoal = '';
@@ -712,6 +770,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       button(p, 'yeniden', t('why.retryBench'), 'big');
     } else {
       const values = c.t ? { a: c.t[0], b: c.t[1], c: c.t[2] } : { ...c, t: c.dT, m: 80 * (c.kat || 1) };
+      if (exam) partList(p, S, J);
       const task = exam ? `${k}.at${S.place}` : J.id === 'halka' ? `${k}.task${c.want.join('')}` : J.id === 'kavanoz' && c.only !== undefined ? `${k}.task${c.only}` : J.id === 'balon' ? `${k}.task_${c.say || c.env}` : J.id === 'kablo' ? `${k}.task_${c.dir}` : `${k}.task`;
       el('p', 'q', t(task, values), p).dataset.gaGoal = '';
       // Kendi denemesinin kaydı; yardım gerekince ipucu onun yerini alır. Sınavda yalnız o yerde yaptığı deneme.
@@ -723,8 +782,46 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
         if (help && S.fails) el('p', 'note', t(`${k}.help`, values), p); else if (help) el('p', 'note', t(`${k}.hint`), p);
       }
       controls(S, J, c, p, local);
-      if (J.ready(S.gap)) button(p, 'yola-cik', t(`${k}.go`), 'big');
+      if (R.ready(S)) button(p, 'yola-cik', t(`${k}.go`), 'big');
+      else if (J.type === 'uc') {
+        // Üçü hazır olmadan limana inilmez; erken dokununca neyin eksik olduğu söylenir.
+        button(p, 'eksik', t(`${k}.go`), 'big dim');
+        if (S.miss) el('p', 'q bad', t('ui.missing', { list: [0, 1, 2].filter((i) => !(S.set >> i & 1)).map((i) => t(`job.${J.id}.item${i}`)).join(', ') }), p);
+      }
     }
+  }
+  /** Çok işli ekran (ortak): 1/3, 2/3, 3/3; her işin durumu yazılır, sırada olmayana dokunulup gidilir. */
+  function partList(parent, S, J) {
+    const n = 3, list = el('div', 'parts', null, parent);
+    el('p', 'term', t(`job.${J.id}.term`), list);
+    for (let i = 0; i < n; i++) {
+      const done = S.set >> i & 1, now = S.place === i;
+      const text = `${i + 1}/${n} · ${t(`job.${J.id}.item${i}`)}: ${t(done ? 'ui.partDone' : 'ui.partLeft')}${now ? ` · ${t('ui.partHere')}` : ''}`;
+      if (now) el('div', `part now${done ? ' ok' : ''}`, text, list);
+      else button(list, `git-${i}`, text, `part${done ? ' ok' : ''}`);
+    }
+  }
+  /** Sonuç görünümünde yalnız ekranda görülen değişim yazılır. */
+  const VIEW_TAGS = {
+    kopru: () => { const C = D.COURSES.ders, B = C.bridge; tag(t('seen.kopru'), deckAt(B.hw + 0.6, 0.8, B.b - 0.6), -40, -40, 'gap'); },
+    ray: (S) => { tag(t('seen.ray'), local('joint', S.gap), 0, 90, 'gap'); },
+    kavanoz: (S) => { pairTags(S); tag(t('seen.lit'), local('lantern'), 0, -30, 'gap'); },
+    halka: (S, c) => { pairTags(S); [0, 1].forEach((i) => tag(t(c.want[i] ? 'seen.passed' : 'seen.stayed'), local('item', i), 0, 20, 'hot')); tag(t('ui.oldSize'), local('ghost', 0), 40, -10, 'soft'); },
+    bidon: () => { tag(t('seen.bidon'), local('at', 10), -230, 0, 'gap'); },
+    balon: (S, c) => { tag(t(`seen.balon_${c.env}`), local('hole'), 0, 0, 'gap'); },
+    kablo: (S, c) => { const d = window.ISLER.digits(S.gap, 4, 3); [0, 1, 2].forEach((i) => tag(`${d.indexOf(i + 1) + 1}. ${t(`mat.${c.set[i]}`)}`, local('wire', i), 0, -16, 'soft')); tag(t('seen.kablo'), local('ask'), 0, -6, 'gap'); },
+    liman: () => { const m = viewOpened(); [0, 1, 2].forEach((i) => { if (hold <= 0 || (m >> i & 1 && viewPhase() === i * 2 + 1)) tag(t(`seen.liman${i}`), local('value', i), 0, -10, 'gap'); }); },
+  };
+  function pairTags(S) {
+    const J = R.job(S), d = window.ISLER.digits(S.gap, 5, 2);
+    d.forEach((o, i) => { if (o < 4) tag(t(o < 2 ? 'seen.grew' : 'seen.shrank', { x: t(`job.${J.id}.part${i}${o % 2}`) }), local('part', i, o % 2), 0, 0, 'gap'); });
+  }
+  function viewTags() {
+    const S = K.S, J = R.job(S);
+    if (!viewing() || !S.built.ok) return;
+    if (J.id === 'liman' || hold <= 0 || viewPhase() > 0) VIEW_TAGS[J.id]?.(S, R.cond(S));
+    // Köprüde değişimden önce boşluk adıyla gösterilir.
+    else if (J.id === 'kopru') tag(t('job.ray.gapcm', { n: S.gap }), deckAt(D.COURSES.ders.bridge.hw + 0.6, 0.8, D.COURSES.ders.bridge.b - 0.4), -40, -40, 'gap');
   }
   function stepper(parent, minus, plus, text, lo, hi) {
     const st = el('div', 'stepper', null, parent);
@@ -743,7 +840,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     if (J.type === 'pick') {
       const ray = J.id === 'ray';
       for (let i = 0; i < 3; i++) {
-        if (ray) tag(t(`job.ray.sun${c.sun[i]}`), local('piece', i), 0, -14, 'hot');
+        if (ray) { tag(t(`job.ray.sun${c.sun[i]}`), local('piece', i), 0, -14, 'hot'); tag(t('job.ray.gapcm', { n: c.gap[i] }), local('gapMid', i), 0, -42, 'gap'); }
         const b = button(screenEl, `pick-${i}`, ray ? t('job.ray.joint', { n: i + 1 }) : t(`job.balon.b${i}`), `mark${S.gap === i ? ' on' : ''}`);
         b.setAttribute('aria-pressed', String(S.gap === i));
         pin(b, local(ray ? 'joint' : 'item', i), 0, ray ? 72 : 34);
@@ -814,13 +911,16 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   function harbourControls(S, J, c, local, nudge) {
     const i = S.place, v = window.ISLER.digits(S.gap, 32, 3)[i], [lo, hi] = J.limits[i];
     const shown = i === 0 ? v : i === 1 ? 176 + 2 * v : 70 + v;
-    if (i === 0) for (const n of [0, 4, 8, 12]) tag(`${n} cm`, local('ruler', n), 0, 16, 'tick');
+    if (i === 0) {
+      for (const n of [0, 4, 8, 12]) tag(`${n} cm`, local('ruler', n), 0, 16, 'tick');
+      tag(t('job.liman.gapZone'), local('gapZone'), 60, -6, 'soft');
+      tag(t('job.liman.plate'), v ? local('plateEnd', v) : local('spare'), v ? -70 : 0, v ? -34 : 30, 'hot');
+    }
     if (i === 1) tag(t('ui.nightLine'), local('line'), 120, 0, 'soft');
     if (i === 2) tag(t('ui.ring'), local('ring'), 0, -12, 'soft');
     tag(t(`job.liman.val${i}`, { n: shown }), local('value', i), 0, -10, 'gap').setAttribute('role', 'status');
     nudge(`uc-${i}-eksi`, `uc-${i}-arti`, local('value', i), 0, -10, { x: 128 }, v <= lo, v >= hi);
     if (!(S.tried >> i & 1)) pin(button(screenEl, 'dene', t(`job.liman.try${i}`), 'mark'), local('dene', i), 0, 0);
-    [0, 1, 2].filter((n) => n !== i).forEach((n) => pin(button(screenEl, `git-${n}`, `${n < i ? '◀ ' : ''}${t(`job.liman.item${n}`)}${n > i ? ' ▶' : ''}`, 'mark sign'), local('sign', n), 0, (Math.abs(n - i) - 1) * 80));
     const set = (x) => { for (let n = 0; n < 40; n++) { const now = window.ISLER.digits(K.S.gap, 32, 3)[i]; if (now === x) break; act(`uc-${i}-${now < x ? 'arti' : 'eksi'}`); } };
     const name = i === 0 ? 'plateEnd' : i === 1 ? 'at' : 'edge';
     const g = el('div', 'grip', i === 1 ? '⇅' : '⇆'); g.setAttribute('role', 'slider'); g.setAttribute('aria-label', t(`job.liman.item${i}`));
@@ -929,7 +1029,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     // Bir eylem kimliği yalnız tek yerde durur: sürüş tuşları yalnız sürüşte işaretlidir.
     for (const id in btn) { if (riding) btn[id].dataset.gaAction = id; else delete btn[id].dataset.gaAction; }
     renderHud();
-    if (hold > 0 && S.screen === 'ride') { const b = el('div', `proof${S.built.ok ? '' : ' bad'}`, null, screenEl); el('h2', '', t(S.built.ok ? `job.${R.job(S).id}.proof` : `why.${S.built.code}.title`), b); return; }
+    if (hold > 0 && S.screen === 'ride') { const b = el('div', `proof${S.built.ok ? '' : ' bad'}`, null, screenEl); el('h2', '', t(S.built.ok ? `job.${R.job(S).id}.proof` : `why.${S.built.code}.title`), b); viewTags(); return; }
     if (S.finished) { const d = center(t('ui.finished')); el('p', '', nickname ? t('ui.bye', { name: nickname }) : t('ui.byePlain'), d); el('p', '', t('ui.credit'), d); return; }
     if (S.screen === 'menu') {
       const m = el('div', 'menu', null, screenEl);
@@ -949,19 +1049,29 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       const why = S.why, bridgeWhy = !!S.built && !S.built.ok, c = R.cond(S);
       const d = center(t(`why.${why}.title`));
       // Limanda üç iş var: hangisinin yanlış olduğu söylenir.
-      if (['liman', 'karanlik', 'kapi', 'yakit', 'tasti', 'baca', 'ray_dar', 'tel_koptu'].includes(why) && S.built?.code) el('p', 'q bad', t(`why.${S.built.code}`, c), d);
+      if (['karanlik', 'kapi', 'yakit', 'tasti', 'baca', 'ray_dar', 'tel_koptu'].includes(why) && S.built?.code) el('p', 'q bad', t(`why.${S.built.code}`, c), d);
       d.classList.add('side');
-      el('p', '', t(`why.${why}`, bridgeWhy ? { need: c.dT / 10 * (c.kat || 1), built: S.built.built } : {}), d);
-      if (bridgeWhy && (why === 'bukuldu' || why === 'aralik')) { particleCanvas(d); el('p', '', t('why.particles'), d); }
+      if (why !== 'liman') el('p', '', t(`why.${why}`, bridgeWhy ? { need: c.dT / 10 * (c.kat || 1), built: S.built.built } : {}), d);
+      if (why === 'liman' && S.built) {
+        // Denemeden sonra: hangi işler yanlıştı, ne seçildi, ne gerekiyordu.
+        const have = window.ISLER.digits(S.built.built, 32, 3), need = window.ISLER.digits(R.job(S).right(c), 32, 3);
+        const wrong = [0, 1, 2].filter((i) => have[i] !== need[i]), val = (i, v) => (i === 0 ? v : i === 1 ? 176 + 2 * v : 70 + v);
+        el('p', 'q bad', t('why.liman.which', { list: wrong.map((i) => t(`job.liman.item${i}`)).join(', ') }), d);
+        for (const i of wrong) el('p', '', t(`why.liman.line${i}`, { have: val(i, have[i]), need: val(i, need[i]) }), d);
+        const state = ['kati', 'sivi', 'gaz'][wrong[0] || 0];
+        particleCanvas(d, state, true); el('p', 'small', t(state === 'kati' ? 'part.kati' : `part.${state}.cold`), d);
+      } else if (bridgeWhy && (why === 'bukuldu' || why === 'aralik')) { particleCanvas(d); el('p', '', t('why.particles'), d); }
       else if (PART[R.job(S).id] && S.built && !S.built.ok) { particleCanvas(d, PART[R.job(S).id], R.job(S).id === 'kablo'); el('p', 'small', t(`part.${PART[R.job(S).id]}`), d); }
       else if (S.built && S.built.ok) el('p', '', t(`job.${R.job(S).id}.kept`), d);
-      button(d, 'devam', t(bridgeWhy ? `job.${R.job(S).id}.back` : 'why.again'), 'big');
+      button(d, 'devam', t(bridgeWhy ? `job.${R.job(S).id}.back` : !S.built && R.carried(S) ? 'why.carry' : 'why.again'), 'big');
     } else if (S.screen === 'passed') {
       const J0 = R.job(S), k = `job.${J0.id}`, c = R.cond(S);
       const d = center(t(`${k}.passTitle`));
+      d.classList.add('side');
       if (S.note === 'sayildi') el('p', '', t(`${k}.counted`), d); else el('p', '', t(`${k}.pass`, { ...c, t: c.dT, n: R.job(S).shown ? R.job(S).shown(S.built.built) : S.built.built }), d);
       el('p', '', t(`ui.passNext${J0.phase === 'exam' ? 2 : Math.min(2, S.round + 1)}`), d);
       button(d, 'devam', t('ui.next'), 'big');
+      viewTags();
     } else if (S.screen === 'done') {
       const k = `job.${R.job(S).id}`, d = center(t('ui.doneTitle', { n: S.li + 1 }));
       el('p', '', t(`${k}.done`), d); el('p', '', t('ui.doneFree'), d);
@@ -969,6 +1079,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       const row = el('div', 'row', null, d);
       if (S.li + 1 < R.LEVELS.length) button(row, `level-${S.li + 2}`, t('ui.levelNext'), 'big');
       button(row, 'serbest', t('ui.free'), 'ghost');
+      if (S.built) { d.classList.add('side'); viewTags(); }
     } else if (S.screen === 'freeOver' && panelReady) {
       const why = S.why, d = center(why ? t(`why.${why}.title`) : t(S.free > 0 ? 'ui.endShip' : 'ui.endRun'));
       if (why) d.classList.add('side');
@@ -1027,7 +1138,22 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   loading.hidden = true;
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   // Ölçüm ve ekran görüntüsü için.
-  window.__TM = { mirrorCam, K, times, renderer, camera, scene, rider, doll, cloud, opts, get paused() { return paused; }, live() { driven = -1e9; } };
+  window.__TM = { mirrorCam, K, times, renderer, camera, scene, rider, doll, cloud, opts, get paused() { return paused; }, live() { driven = -1e9; }, redraw() { drawnAt = -1e9; },
+    /** Sonuç görünümü denetimi: süre ayarlanır; değişen nesnelerin ekran yerleri döner. */
+    view: {
+      get t() { return viewT(); }, set(sec) { if (hold > 0) hold = Math.max(0.05, holdLen - sec); drawnAt = -1e9; }, freeze(on) { frozen = on; },
+      targets() {
+        const S = K.S, J = R.job(S), b = bench(), out = [];
+        const push = (name, v) => { camera.updateMatrixWorld(); const q = onScreen(v); out.push({ name, x: q.x, y: q.y }); };
+        if (J.id === 'kopru') { const C = D.COURSES.ders; push('serbest uç', new THREE.Vector3(C.bridge.hw, D.deckY(C, C.bridge.b - 0.8), -(C.bridge.b - 0.8))); return out; }
+        const parts = b.parts ? b.parts() : {}, d = window.ISLER.digits;
+        const names = J.id === 'ray' ? [`piece${S.gap}`] : J.id === 'kavanoz' || J.id === 'halka' ? d(S.gap, 5, 2).map((o, i) => (J.id === 'halka' && o % 2 === 0 ? `ball${i}` : `part${i}${o % 2}`)) : J.id === 'balon' ? ['plug'] : J.id === 'kablo' ? ['wire0', 'wire1', 'wire2'] : J.id === 'liman' ? ['plate', 'balloon'] : [];
+        for (const n of names) { const o = parts[n], box = new THREE.Box3().setFromObject(o), c = box.getCenter(new THREE.Vector3()), e = box.getSize(new THREE.Vector3()); push(n, c); out[out.length - 1].edge = (() => { const a = onScreen(new THREE.Vector3(c.x - e.x / 2, c.y - e.y / 2, c.z)), z = onScreen(new THREE.Vector3(c.x + e.x / 2, c.y + e.y / 2, c.z)); return [a.x, z.y, z.x, a.y]; })(); }
+        if (J.id === 'bidon') push('seviye', local('at', 10)());
+        if (J.id === 'liman') { push('benzin', spot2.copy(b.group.position).add(b.anchors.line())); push('kiriş ucu', new THREE.Box3().setFromObject(parts.plate.visible ? parts.plate : parts.beam).getCenter(new THREE.Vector3()).add(new THREE.Vector3(0, -0.3, 0))); }
+        return out;
+      },
+    } };
   const tickLoop = (now) => { if (paused) last = now; else loop(now); requestAnimationFrame(tickLoop); };
   requestAnimationFrame(tickLoop);
 })();

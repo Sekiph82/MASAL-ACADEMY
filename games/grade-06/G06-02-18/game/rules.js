@@ -21,7 +21,7 @@
   // Üç tur: 2 = deneme kaydı ve ipucu görünür, 1 = yalnız kısa hatırlatma, 0 = tek başına. Yanlış cevap yardımı geri getirir.
   const help = (S) => (job(S).phase === 'exam' ? (S.fails >= 2 ? 1 : 0) : Math.min(2, Math.max(0, 2 - S.round) + S.fails));
   // Görev kimliği koşulu gösterir; yeniden açılan seviye kaldığı yerden sonraki koşulla başlar.
-  const SAVE_V = 3;
+  const SAVE_V = 4;
   const int = (x, lo, hi, other) => (Number.isInteger(x) && x >= lo && x <= hi ? x : other);
   const ROUNDS = 8;
   /** Kayıttaki tur bilgisi: yalnız tutarlı sayılar kabul edilir. */
@@ -60,7 +60,7 @@
   };
 
   function init(seed) {
-    return { v: SAVE_V, prog: {}, falls: 0, coached: false, screen: 'menu', li: 0, round: 0, q: 0, fails: 0, step: 'tahmin', sample: 0, gap: 0, guess: null, w: null, built: null, rideFails: 0, done: LEVELS.map(() => false), used: LEVELS.map(() => seed - 1), asked: false, place: 0, tried: 0, hand: -1, stats: { tasks: 0, ok: 0, alone: 0 }, free: 0, runs: 0, best: 0, seedNo: seed, events: [], note: null, why: null, wrong: null, finished: false };
+    return { v: SAVE_V, prog: {}, falls: 0, coached: false, screen: 'menu', li: 0, round: 0, q: 0, fails: 0, step: 'tahmin', sample: 0, gap: 0, guess: null, w: null, built: null, rideFails: 0, set: 0, miss: false, g: 0, done: LEVELS.map(() => false), used: LEVELS.map(() => seed - 1), asked: false, place: 0, tried: 0, hand: -1, stats: { tasks: 0, ok: 0, alone: 0 }, free: 0, runs: 0, best: 0, seedNo: seed, events: [], note: null, why: null, wrong: null, finished: false };
   }
 
   function startLevel(S, li) {
@@ -74,8 +74,14 @@
     S.used[S.li] = S.q + 1;
     if (S.round) S.prog[S.li] = { round: S.round, stats: { ...S.stats } };
     S.screen = 'shelter'; S.w = null; S.built = null; S.rideFails = 0; S.gap = j.start(); S.asked = false; S.place = 0; S.tried = 0; S.hand = -1; S.guess = null; S.note = null; S.wrong = null;
+    S.set = 0; S.miss = false;
     S.step = S.round === 0 && j.predict && S.sample < j.observe[j.observe.length - 1] ? 'tahmin' : 'ayar';
+    // Art arda yanlışta önce küçük yönlendirmeli adım.
+    if (j.guide && S.fails >= 2 && S.step === 'ayar') { S.step = 'rehber'; S.g = S.q; }
   }
+  const guideCase = (S) => job(S).guide.cases[S.g % job(S).guide.cases.length];
+  /** Kurulanlar hazır mı: limanda üç işin üçü de ayarlanmış olmalı. */
+  const ready = (S) => job(S).ready(S.gap) && (job(S).type !== 'uc' || S.set === 7);
   function build(S) {
     const j = job(S), c = cond(S), code = j.judge(c, S.gap), ok = code === null;
     emit(S, 'attempt', { levelId: level(S).id, taskId: taskId(S), stepId: 'kur', correct: ok, errorCode: code, hintLevel: help(S), response: answer(S) });
@@ -85,6 +91,7 @@
   }
   // Aynı seviyede üç düşüşten sonra sürüş kolaylaşır: yavaşlar, pencereler genişler, güvenli yol çizilir. Kül kalkmaz.
   const ease = (S) => S.falls >= 3;
+  const carried = (S) => S.falls >= 5;
   const cross = (S) => {
     const C = window.DUNYA.COURSES[job(S).course], why = S.built.why;
     S.screen = 'ride';
@@ -142,7 +149,11 @@
       S.fails += 1; S.q += 1; if (!S.built.ok) S.stats.tasks += 1; // yanlış kurulan görev de denenen görevdir
       return toShelter(S);
     }
-    if (!S.built) { S.screen = 'ride'; S.w = SU().make(job(S).course, { ease: ease(S) }); return; }
+    if (!S.built) {
+      // Sığınaktan önceki yamaçta art arda düşen çocuk beşinci düşüşten sonra sığınağa götürülür.
+      if (carried(S)) { toShelter(S); S.note = 'tasindi'; return; }
+      S.screen = 'ride'; S.w = SU().make(job(S).course, { ease: ease(S) }); return;
+    }
     // Kurulum doğruydu, sürüşte düşüldü: üçüncü düşüşte ders sayılır, ilerleme kaybolmaz.
     if (S.rideFails >= 3) { S.note = 'sayildi'; return passed(S); }
     cross(S);
@@ -161,7 +172,8 @@
         if (S.step === 'deney') return [seen(S) ? 'anladim' : 'isit', 'geri', 'bekle'];
         if (S.step === 'yanlis') return ['yeniden', 'geri', 'bekle'];
         if (S.step === 'sor') return [...Array.from({ length: job(S).ask.n }, (_, i) => `sor-${i}`), 'geri', 'bekle'];
-        return [...builds(S), ...(job(S).ready(S.gap) ? ['yola-cik'] : []), 'geri', 'bekle'];
+        if (S.step === 'rehber') return [...Array.from({ length: job(S).guide.n }, (_, i) => `rehber-${i}`), 'geri', 'bekle'];
+        return [...builds(S), ...(ready(S) ? ['yola-cik'] : job(S).type === 'uc' ? ['eksik'] : []), 'geri', 'bekle'];
       }
       case 'crash': return ['devam', 'geri', 'bekle'];
       case 'passed': return ['devam', 'geri', 'bekle'];
@@ -171,10 +183,11 @@
       default: return [];
     }
   }
-  /** Kurduktan sonraki "neden / hangisi" sorusu. Seçenek sırası koşulla döner; metin 0 her zaman doğrudur. */
+  /** Kurduktan sonraki "neden / hangisi" sorusu. Seçenek sırası koşulla döner; doğru metin işe ve koşula göredir. */
+  const askRight = (S) => (job(S).ask.right ? job(S).ask.right(cond(S)) : 0);
   const askText = (S, i) => (i + S.q) % job(S).ask.n;
   function answerWhy(S, i) {
-    const text = askText(S, i), ok = text === 0, code = [].concat(job(S).ask.code)[S.q % (job(S).ask.variants || 1)];
+    const text = askText(S, i), ok = text === askRight(S), code = [].concat(job(S).ask.code)[S.q % (job(S).ask.variants || 1)];
     emit(S, 'attempt', { levelId: level(S).id, taskId: taskId(S), stepId: 'neden', correct: ok, errorCode: ok ? null : code, hintLevel: help(S), response: String(text) });
     if (ok) { S.asked = true; S.step = 'ayar'; return build(S); }
     S.wrong = code; S.step = 'yanlis'; S.fails += 1; S.stats.tasks += 1;
@@ -231,6 +244,13 @@
     }
     if (id === 'isit') { const steps = job(S).observe; S.sample = steps[Math.min(steps.length - 1, steps.indexOf(S.sample) + 1)]; return; }
     if (id === 'anladim') { S.step = 'ayar'; return; }
+    if (id === 'eksik') { S.miss = true; return; }
+    if (id.startsWith('rehber-')) {
+      const ok = Number(id.slice(7)) === job(S).guide.right(guideCase(S));
+      emit(S, 'attempt', { levelId: level(S).id, taskId: taskId(S), stepId: 'rehber', correct: ok, errorCode: ok ? null : job(S).ask.code, hintLevel: help(S), response: id.slice(7) });
+      if (ok) { S.step = 'ayar'; S.miss = false; } else { S.miss = true; S.g += 1; }
+      return;
+    }
     if (id === 'yola-cik') {
       if (job(S).ask && !S.asked) { S.step = 'sor'; return; }
       return build(S);
@@ -239,19 +259,22 @@
     if (id.startsWith('git-')) { S.place = Number(id.slice(4)); return; }
     if (id === 'dene') { S.tried |= 1 << S.place; return; }
     if (id.startsWith('sor-')) return answerWhy(S, Number(id.slice(4)));
+    if (id.startsWith('uc-')) S.set |= 1 << Number(id.split('-')[1]);
     S.gap = change(S, id);
   }
 
   /** Doğru cevaba götüren sıradaki kurma eylemi. */
   function solve(S) {
     const j = job(S), want = j.right(cond(S)), D = I().digits;
-    if (S.step === 'sor') return `sor-${(j.ask.n - (S.q % j.ask.n)) % j.ask.n}`;
-    if (S.gap === want) return 'yola-cik';
+    if (S.step === 'sor') return `sor-${(askRight(S) - (S.q % j.ask.n) + j.ask.n) % j.ask.n}`;
+    if (S.step === 'rehber') return `rehber-${j.guide.right(guideCase(S))}`;
+    if (S.gap === want && ready(S)) return 'yola-cik';
+    // Limanda doğru değerde olsa bile her iş bir kez ayarlanmış sayılmalı.
     if (j.type === 'mark') return S.gap < want ? 'aralik-arti' : 'aralik-eksi';
     if (j.type === 'pick') return `pick-${want}`;
     if (j.type === 'order') { const d = D(S.gap, 4, 3), w = D(want, 4, 3); return d.some((x, k) => x && x !== w[k]) ? 'sil' : `sira-${w[d.indexOf(0)] - 1}`; }
     if (j.type === 'sec') { const i = D(S.gap, 5, 2).findIndex((d, k) => d !== D(want, 5, 2)[k]); const o = D(want, 5, 2)[i]; return S.hand === o >> 1 ? `sec-${i}-${o}` : `al-${o >> 1}`; }
-    const d = D(S.gap, 32, 3), w = D(want, 32, 3), i = d[S.place] !== w[S.place] ? S.place : d.findIndex((x, k) => x !== w[k]);
+    const d = D(S.gap, 32, 3), w = D(want, 32, 3), off = (k) => d[k] !== w[k] || !(S.set >> k & 1), i = off(S.place) ? S.place : [0, 1, 2].find(off);
     if (i !== S.place) return `git-${i}`;
     return `uc-${i}-${d[i] < w[i] ? 'arti' : 'eksi'}`;
   }
@@ -280,7 +303,7 @@
 
   const RULES = {
     id: ID, LEVELS, ERROR_TO_LEVEL,
-    init, actions, apply, seen, migrate, tools, tik, help, job, cond, solve, unlocked, askText,
+    init, actions, apply, seen, migrate, tools, tik, help, job, cond, solve, unlocked, askText, askRight, ready, carried, guideCase,
     status: (S) => (S.finished ? 'won' : 'playing'),
     progress: (S) => (S.done.filter(Boolean).length + (S.done[S.li] || S.screen === 'menu' ? 0 : Math.min(0.9, (S.round * 2 + (S.built ? 1.5 : S.screen === 'shelter' ? 1 : 0)) / 4))) / LEVELS.length,
     phase: (S) => (S.screen === 'free' || S.screen === 'freeOver' ? 'serbest' : level(S).id),

@@ -12,7 +12,7 @@
       c: courseId, t: 0, s, x, y: D().surface(C, x, s), v: opts.v || 16, head: 0, steer: 0, crouch: 0, vy: 0, air: false,
       airT: 0, spin: 0, flip: 0, takeVy: -0.36 * (opts.v || 16), grab: 0, grabbed: false, jumpBuf: 0, coyote: 0, hold: 0, heat: opts.heat || 0, burn: 0, boost: 0,
       wobble: 0, rail: -1, railT: 0, ash: s - (opts.gap ?? 32), ashT: 0, inAsh: 0, escaped: 0, mult: 1, score: 0, near: [], bombs: C.bombs.map((b) => ({ s: b.s, x: b.x, t: -1, done: false })),
-      coach: opts.coach ? { i: 0, at: s + 55, miss: 0 } : null, ease: !!opts.ease, bridge: opts.bridge || null, built: !!opts.built, fault: opts.fault || null, ventT: 0, dry: false, sideT: 0, crash: null, end: false, ev: [], jumpHeld: false, onLava: 0,
+      coach: opts.coach ? { i: 0, at: s + 55, miss: 0 } : null, ease: !!opts.ease, bridge: opts.bridge || null, built: !!opts.built, cheered: false, fault: opts.fault || null, ventT: 0, dry: false, sideT: 0, crash: null, end: false, ev: [], jumpHeld: false, onLava: 0,
     };
   }
   const note = (w, e) => { w.ev.push(e); if (w.ev.length > 12) w.ev.shift(); };
@@ -139,12 +139,21 @@
     // Alıştırma: her hareket kendi zararsız engeliyle; yapamazsan engel ileride yeniden gelir.
     const q = w.coach;
     if (q && q.i < 3 && prevS < q.at && w.s >= q.at) {
-      const done = q.i === 0 ? Math.abs(w.x - D().centre(C, w.s)) > 2.6 : q.i === 1 ? w.air : !w.air && w.crouch >= 0.5;
-      if (done) { q.i += 1; q.miss = 0; note(w, { k: 'coachOk' }); } else { q.miss += 1; w.wobble = Math.min(0.8, w.wobble + 0.5); note(w, { k: 'coachNo' }); }
+      const own = q.i === 0 ? Math.abs(w.x - D().centre(C, w.s)) > 2.6 : q.i === 1 ? w.air : !w.air && w.crouch >= 0.5;
+      // Üç kez yapamayan çocuk takılmaz: koç o engelden geçirir.
+      const done = own || q.miss >= 2;
+      if (done) { q.i += 1; q.miss = 0; note(w, { k: own ? 'coachOk' : 'coachCarry' }); } else { q.miss += 1; w.wobble = Math.min(0.8, w.wobble + 0.5); note(w, { k: 'coachNo' }); }
       q.at = w.s + 55;
       if (q.i === 3) q.end = w.s + 18;
     }
     if (q && q.i === 3 && w.s >= q.end) { w.end = true; note(w, { k: 'finish' }); }
+
+    // Yapı taşıdı: engeller geride kalınca bir kez kutlanır; önü açıksa kısa bir hız hediyesi.
+    if (w.built && !w.fault && !w.cheered && C.shelter != null && w.s >= crossAt(C)) {
+      w.cheered = true; note(w, { k: 'crossed' });
+      const ahead = (s) => s > w.s && s < w.s + 60;
+      if (!C.rocks.some((r) => ahead(r.s)) && !(C.low || []).some(ahead) && !(C.holes || []).some(([a]) => ahead(a))) w.boost = Math.max(w.boost, 0.7);
+    }
 
     // Kayalar
     C.rocks.forEach((r, i) => {
@@ -205,6 +214,8 @@
       if (w.ventT >= 1.6) crash(w, f);
     }
   }
+  /** Yapının ve son engelin geride kaldığı yer. */
+  const crossAt = (C) => Math.min(C.len - 20, Math.max(C.bridge ? C.bridge.b + 1 : C.shelter + 84, ...(C.low || []).map((s) => s + 4), ...(C.holes || []).map(([, b]) => b + 4)));
   const bridgeFault = (C, br) => (br.under ? (C.bridge.a + C.bridge.b) / 2 : C.bridge.b - 1.2);
 
   function land(w, C, groundY, groundVy) {
@@ -278,5 +289,5 @@
     return { x, duck, egil: duck || (!w.air && Math.abs(x) < 0.35), zipla: (lavaAhead || hop) && !w.air && !w.dry, hiz: !hop && !duck && w.heat >= 1 && w.s - w.ash < (C.shelter != null ? 12 : 30) };
   }
 
-  window.SURUS = { make, tick, pilot, DT, bridgeFault };
+  window.SURUS = { make, tick, pilot, DT, bridgeFault, crossAt };
 })();

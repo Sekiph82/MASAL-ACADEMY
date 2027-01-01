@@ -32,7 +32,7 @@
     "G6-FEN-24"
    ],
    "errorCodes": [
-    "E_RAY_YON",
+    "E_DERZ_EKSIK",
     "E_DERZ_SICAKLIK",
     "E_DERZ_BOSLUK"
    ]
@@ -120,7 +120,7 @@
   "E_YON": "G06-02-18-L01",
   "E_ARALIK_DAR": "G06-02-18-L01",
   "E_ARALIK_GENIS": "G06-02-18-L01",
-  "E_RAY_YON": "G06-02-18-L02",
+  "E_DERZ_EKSIK": "G06-02-18-L02",
   "E_DERZ_SICAKLIK": "G06-02-18-L02",
   "E_DERZ_BOSLUK": "G06-02-18-L02",
   "E_KAPAK_YON": "G06-02-18-L03",
