@@ -771,19 +771,24 @@ import * as ERA from './era-graphics.js';
     } else if (f.mode === 'ground') {
       z = clampZ(d.hz - d.side * 0.75); px = gs * (L - PLANE); anchor = q.mid; target = D.project(px, 0.25, z);
     } else target = D.project(px, f.hop || 0, z);
-    const at = D.project(px, 0, z), s = (CELL * size / 256) * at.s;
+    const at = D.project(px, 0, z);
+    let s = (CELL * size / 256) * at.s;
+    const near = Math.abs(Math.abs(p.x) - (L - PLANE)) < 1.6 || f.mode !== 'stand';
+    if (near && f.mode === 'stand') { // uzak kalede ağız dar görünür: ayaktaki duruş en çok onda bir küçülerek direklerin içine sığar
+      const xs = q.pts.map((pt) => mx(pt[0])), wide = (Math.max(...xs) - Math.min(...xs)) * s;
+      s *= Math.max(0.9, Math.min(1, Math.abs(mouth[1] - mouth[0]) / wide));
+    }
     const map = (pt) => [target.x + (mx(pt[0]) - mx(anchor[0])) * s, target.y + (pt[1] - anchor[1]) * s];
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     for (const pt of q.pts) { const [vx, vy] = map(pt); x0 = Math.min(x0, vx); x1 = Math.max(x1, vx); y0 = Math.min(y0, vy); y1 = Math.max(y1, vy); }
     const g = map(glovePx), r = BALL_R * at.s;
     if (met) { x0 = Math.min(x0, g[0] - r); x1 = Math.max(x1, g[0] + r); }
     // direklerin arasına: çizgi boyunca ortaya kayar; gövde yere gömülmez
-    const nearGoal = Math.abs(Math.abs(p.x) - (L - PLANE)) < 1.6 || f.mode !== 'stand';
-    const dx = nearGoal ? inside(x0, x1, mouth) : 0;
+    const dx = near ? inside(x0, x1, mouth) : 0;
     const floor = Math.max(at.y, f.mode === 'dive' ? D.project(px, 0, clampZ(z - d.side * 1.1)).y : at.y) + 6;
     const dy = dx * lineSlope(gs) + (f.mode === 'stand' ? 0 : Math.min(0, floor - y1 - dx * lineSlope(gs)));
     const corners = [[0, 0], [256, 0], [256, 256], [0, 256]].map((pt) => { const v = map([f.flip ? 256 - pt[0] : pt[0], pt[1]]); return [v[0] + dx, v[1] + dy, 0]; });
-    return { corners, glove: { x: g[0] + dx, y: g[1] + dy, s: at.s }, z, mouth, near: nearGoal, x0: x0 + dx, x1: x1 + dx, y0: y0 + dy, y1: y1 + dy };
+    return { corners, glove: { x: g[0] + dx, y: g[1] + dy, s: at.s }, z, mouth, near, x0: x0 + dx, x1: x1 + dx, y0: y0 + dy, y1: y1 + dy };
   }
   let gloveBall = null;
   const cellUv = (n) => { const col = n % 4, row = Math.floor(n / 4), e = 0.5 / 1024; return [[col / 4 + e, row / 4 + e], [(col + 1) / 4 - e, row / 4 + e], [(col + 1) / 4 - e, (row + 1) / 4 - e], [col / 4 + e, (row + 1) / 4 - e]]; };
@@ -852,10 +857,10 @@ import * as ERA from './era-graphics.js';
     const task = w.drill?.id === 'g' ? GOREV.levels[w.drill.no] : null;
     if (!task && w.drill?.id !== 1) {
       // top kaleye yaklaşınca kamera kaleyi düğmelerin içeri tarafında tam gösterir; top da ekranda kalır
-      const gs = b.x >= 0 ? 1 : -1, t = Math.max(0, Math.min(1, (Math.abs(b.x) - 5) / 6));
       // şut uçarken ve golde düğmeler soluktur: kale kenara açılır, ağzı geniş görünür (kaleci direklerin içine sığar)
-      const open = w.mode === 'gol' || flying(w), pad = open ? 80 : gs > 0 ? padRight() : padLeft(), goalX = gs * (L - (VW / 2 - pad - 12) * (wantZ - GOAL) / cam.f);
-      wantX += ((open ? goalX : gs * Math.max(gs * wantX, gs * goalX)) - wantX) * t; // canlı oyunda en az bu kadar, şutta tam bu kadar
+      const open = w.mode === 'gol' || flying(w), gs = (b.shot && b.vx) ? Math.sign(b.vx) : b.x >= 0 ? 1 : -1;
+      const near = open ? 1 : Math.max(0, Math.min(1, (Math.abs(b.x) - 2) / 6)), pad = open ? 80 : gs > 0 ? padRight() : padLeft(), goalX = gs * (L - (VW / 2 - pad - 12) * (wantZ - GOAL) / cam.f);
+      wantX += ((open ? goalX : gs * Math.max(gs * wantX, gs * goalX)) - wantX) * near; // canlı oyunda en az bu kadar, şutta tam bu kadar
       const keep = ((VW / 2 - 90) * (wantZ - b.z)) / cam.f; // top kenardan içeride
       wantX = Math.max(b.x - keep, Math.min(b.x + keep, wantX));
       if (open) ease = 7;
