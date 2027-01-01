@@ -128,7 +128,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
       while (i < wps.length && Date.now() < end) {
         const s = await sq();
         // kovuğun içindeyse önce ağzından dışarı çıkar (yoksa arka duvara yürür)
-        if (Math.hypot(s.c[0], s.c[1]) < .2 && wps[i].p[0] < .45 && wps[i].p[0] > -.3 && !wps[i].exit) // meşenin arkasına gidiş kovuğun arkasından
+        if ((Math.hypot(s.c[0], s.c[1]) < .2 && wps[i].p[0] < .45 || i === 0 && s.c[0] < .3 && Math.abs(s.c[0]) < .3 && Math.abs(s.c[1]) < .16 && Math.abs(s.c[2] - 6.53) < .12 && wps[i].p[0] < .6) && wps[i].p[0] > -.3 && !wps[i].exit) // meşenin arkasına gidiş kovuğun arkasından
            wps.splice(i, 0, { p: [.12, 0, 6.55], r: .07, exit: true }, { p: [.56, 0, 6.52], r: .12, exit: true });
         // kovuğun arkasından çıkınca geride kalan noktalar atlanır
         if (s.c[0] < -.5 && wps[i].p[0] > -.45 && wps.slice(i).some((q) => q.p[0] < -.6)) { i++; continue; }
