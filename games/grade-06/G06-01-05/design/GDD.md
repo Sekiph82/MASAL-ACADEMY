@@ -15,9 +15,9 @@ MAT.6.1.4, yalnız ortak bölen kısmı: "24 elma ve 36 erik kaç kayığa artı
 ## Oyun döngüsü
 1. Koş (yaklaşık 30 sn): üç şerit, zıpla, karın üstü kay. Toplanan meyve sırttaki sepette sallanan bir kule olur.
 2. Bayrakta zıpla: kule Köpük'ün kayığına atılır.
-3. Rıhtımda paylaş (süre yok): − / + ile kayık çağır, "Bölüştür". Meyveler her turda her kayığa birer birer gider.
-4. Gerçek sonuç: herkes eşit dolarsa sevinç; artarsa artanlar yuvarlanır, kaz kapar, ekranda hangi sayının neden kalanlı bölündüğü yazar.
-5. Yeni sayılarla bir filo daha. İki filo art arda ipucusuz doğru: görev biter.
+3. Rıhtımda elle paylaş (süre yok): − / + ile kayık sayısını seç; elma ya da erik sandığına dokun (her dokunuş her kayığa birer meyve), basılı tut (turlar akar) ya da sandıktan kayığa sürükle.
+4. Bir tur daha yetmeyince artan meyve iskelede kalır ve kırmızı yazılır. Çocuk sayıyı değiştirir (meyve sandığa döner) ya da kayıkları yola çıkarır; artanla çıkarsa kaz kapar.
+5. Yeni sayılarla bir filo daha. Art arda iki filoda ilk seçilen kayık sayısı doğru ve ipucusuzsa görev biter.
 
 ## Gerilim (sahip kararı: yumuşatılmaz)
 - İlk takılma: 6 meyve dökülür, 2 sn içinde geri toplanabilir; kaz yaklaşır.
@@ -28,8 +28,9 @@ MAT.6.1.4, yalnız ortak bölen kısmı: "24 elma ve 36 erik kaç kayığa artı
 ## Öğretim ve ölçme
 - Kural koşuda değil, rıhtımda ölçülür. Süre yok, sayarken saat yok.
 - İlk yanlışta "doğru cevap" söylenmez; gerçek sonuç gösterilir ve kalan yazılır.
-- İpucu yazılıdır; canlı önizleme yoktur (kayık sayısını denemeden sonucu göstermez).
-- Rastgele seçimle geçme olasılığı: iki filo art arda doğru gerekir; birim testi %7'nin altında olduğunu doğrular.
+- İpucu yazılıdır.
+- Dağıtmaya başladıktan sonra kayık sayısını değiştirmek denemedir: o filoda doğru bulmak ustalığa sayılmaz. Dağıtmadan önce sayıyı ayarlamak serbesttir.
+- Rastgele seçimle geçme olasılığı: iki filoda art arda ilk seçiş doğru olmalı; birim testi %7'nin altında olduğunu doğrular.
 - Tepsiler onlu sıralarla dizilir; dizilişten bölen okunmaz.
 
 ## Kontroller

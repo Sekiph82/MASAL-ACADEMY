@@ -14,7 +14,7 @@ MEB sorusu yeri: 5., 10., 15. ve 20. görevden sonra 'liman kulübesi' durağı;
 
 ## 2. Rıhtımda eşit paylaşım (yapıldı)
 - Aşama: guided · Kazanım: G6-MAT-4
-- Oyundaki eylem: − / + ile kayık çağırır, Bölüştür'e dokunur.
+- Oyundaki eylem: − / + ile kayık sayısını seçer; sandığa dokunarak, basılı tutarak ya da sürükleyerek meyveyi tur tur dağıtır; Kayıklar yola! der.
 - Örnek görev: 24 elma, 36 erik, en az 5 kayık
 - Doğru cevap / ölçüt: 6 ya da 12
 - Yanlış nedeni ve kodu: E_ARTAN_KALDI: sayı iki miktarı da bölmüyor; E_AZ_KAYIK: ortak bölen ama filo küçük.

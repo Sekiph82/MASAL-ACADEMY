@@ -4,8 +4,8 @@ Motor: Three.js (WebGL). Ortak kit game/era-graphics.js: profil ve configureRend
 
 | # | Teknik | Durum | Nerede / neden |
 |---|---|---|---|
-| 1 | Soft Directional Shadows | kullanıldı | Güneş ışığı, 2048 gölge haritası, yumuşak yarıçap (dunya.js) |
-| 2 | High Poly Mesh / LOD | kısmen | Yakın nesneler yeterli ayrıntıda; LOD yok (tek parkur, üçgen ölçümü raporda) |
+| 1 | Soft Directional Shadows | kullanıldı | Güneş ışığı, 1536 gölge haritası (dunya.js); yalnız yakın nesneler gölge düşürür |
+| 2 | High Poly Mesh / LOD | kullanıldı | Uzak ev kutuya döner, uzak eşya çizilmez; tüy katları yalnız yakın sahnelerde |
 | 3 | Clearcoat | kullanıldı | Meyveler ve mandalina |
 | 4 | Planar Reflection | kullanıldı | Islak taşta yansıma (dunya.js mirror) |
 | 5 | Volumetric Fog | mesafe sisi | Doğrusal sis; gerçek hacimsel sis tablet maliyeti için yok |
@@ -30,9 +30,9 @@ Motor: Three.js (WebGL). Ortak kit game/era-graphics.js: profil ve configureRend
 | 24 | Coyote Time | kullanıldı | 0,1 sn; zıplama basışı 0,12 sn hatırlanır |
 | 25 | Hitstop + Impact | yerine ağır çekim | Çarpmada 1,6 sn yavaşlama; beyaz çakma yok |
 | 26 | Decals | N/A | İz bırakmak gerekmiyor |
-| 27 | GPU Instancing | kullanıldı | Bütün meyveler iki InstancedMesh |
+| 27 | GPU Instancing | kullanıldı | Bütün meyveler iki InstancedMesh; sabit sahne yol dilimi başına birleştirilmiş tek çizim |
 | 28 | Vertex Wind | N/A | Bayrak ve flamalar sabit; sonraki adım |
 | 29 | Gerstner Waves | N/A | Liman suyu durgun; dalga normalden verilir |
 | 30 | Secondary Motion | kullanıldı | Kuyruk, atkı, sallanan meyve kulesi |
 
-Önce/sonra karşılaştırması: yeni oyundur, "önce" karesi yoktur. Gerçek tablette (SM-X810) başarım ölçülmedi.
+Koşu bütçesi (bilgisayarda, 1400×876, bütün geçişler birlikte): en çok 296 bin üçgen ve 224 çizim (şimdiki samur), 255 bin ve 167 (aday samur). İlk ölçüm 1,1 milyon üçgen ve 700 çizimdi. Gerçek tablette (SM-X810) başarım ölçülmedi.
