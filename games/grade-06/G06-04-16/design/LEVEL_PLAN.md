@@ -9,11 +9,11 @@ Sayım: **20 farklı görev** (her satır başka bir iş). Tekrarlar (aynı böl
 |03|kuş|140,146|Cümledeki sorunu uçup bulur|"We are wasting water."|açık musluk|başka sorun (E_PROBLEM)|4 sorun|duman, damla, kütükler|
 |04|insan|149,153|Aracı seçer, çözer, cümle kurar|"We must put out the campfire."|kova, su, cümle|araç (E_SOLUTION), kutu (E_BIN), cümle (E_SENTENCE)|çöp/ateş/fidan|alev söner, fidan büyür|
 |05|sincap|141,146|Üç ipuçlu sırayı izler: first, then, finally|"First take the rope, then …"|sıra|sıra sözcüğü (E_ORDER)|eşya sırası|ip, matara, harita|
-|06|sincap|145,148|Etkinliğe göre çantaya iki eşya taşır|"We are going camping at night."|tent + torch|etkinliğe uymayan (E_THING)|etkinlik|açık sırt çantası|
-|07|sincap|146|under / behind / between ile saklı şeyi bulur|"It is behind the mushroom."|yer|edat (E_PREP)|edat ve nesne|mantar, kök, taş|
-|08|kuş|146,142|İki kamp yerinden kurala uyanı seçer|"You mustn't light a fire near dry leaves."|güvenli yer|kural (E_RULE)|kural cümlesi|iki açıklık|
-|09|kuş|141,148|Sincabın doğa etkinliğini yapan kişiyi bulur|"She is hiking with a map."|yürüyüşçü|etkinlik sözcüğü (E_ACTIVITY)|etkinlik|üç kişi, ayrı eşya|
-|10|kuş|146|Nedenden sonuca: sorunu seçer|"…so the fish are dying."|kirli dere|neden–sonuç (E_CAUSE)|sonuç cümlesi|dere|
+|06|sincap|141,146|**Atmaca avda:** İngilizce yer sözüne göre saklanır, sonra yerini söyler|"Hide under the big leaf!" → "I am under the big leaf."|yer + cümle|edat (E_PREP), cümle (E_SENTENCE)|under/behind/between/in, yer sırası|büyük yaprak, mantar, iki kaya, içi boş kütük, atmaca|
+|07|sincap|145,148|**Baykuş avda (gece):** ihtiyaca uyan eşyayı kapar, nedenini söyler|"We need light." → "We need a torch because it is dark."|eşya + cümle|ihtiyaç (E_NEED), cümle|ışık/bağlamak/balık/yol|el feneri, ip, olta, harita, baykuş|
+|08|sincap|146,142|**Güvenli yer:** yasakları eler, kalan yere saklanır, kuralı söyler|"You mustn’t go near the fire…" → "You mustn’t hide near the fire."|güvenli yer + kural|kural (E_RULE), cümle|üç farklı güvenli yer|ateş, su, fidanlar, kayalar|
+|09|sincap|141,146|**Yavruyu kurtar:** civcivin yapabildiğine göre yer seçer, İngilizce tarif eder; civciv oraya yürür|"She can’t climb…" → "Hide in the log."|uygun yer + emir cümlesi|uygunsuz yer (E_RESCUE), cümle|kütük/yaprak/mantar|civciv|
+|10|sincap|141,146|**İki adımlı kaçış:** first/then sırasıyla saklanır, eşyayı alır, yaptığını anlatır|"First hide behind the mushroom. Then take the rope." → "First I hid. Then I took the rope."|iki adım + cümle|yer (E_ESCAPE), eşya (E_NEED), cümle|yer ve eşya|atmaca, eşyalar|
 |11|kuş|141,140|Sesli duyurudaki iki sorunu sırayla bildirir|kısa anons (yazı gizli, "göster" yardımı)|iki yer|ayrıntı kaçırma (E_DETAIL)|anons|tahta levha|
 |12|insan|149|should / shouldn't levhasını doğru yere diker|"You shouldn't pick wild flowers."|çiçeklik|olumsuzluk (E_NEG)|levha cümlesi|levhalar|
 |13|insan|149,152|must / mustn't ile iki davranışı ayırıp düzeltir|"We mustn't leave the tap running."|musluğu kapatır|kip (E_MODAL)|davranış|musluk çevrilir|
@@ -25,7 +25,7 @@ Sayım: **20 farklı görev** (her satır başka bir iş). Tekrarlar (aynı böl
 |19|insan|152,155|Poster kurar: başlık, sorun, iki öneri, ormana asar|kendi seçimi|ölçüt: sorun–öneri uyumlu|uyumsuz öneri (E_MATCH)|tema|poster|
 |20|üçü|141,146,149,153|Bağımsız bitiriş: yeni anonsu dinle, bul, çöz, anlat (yardım yok)|yeni kamp|üç adım|adım koduna göre ilgili bölüme döner|yeni durum|tüm orman|
 
-Uygulamada plandan farklar: L06 iki eşyayı sırayla değil istediği sırada alır (çanta çizimi yok, eşya kaybolur); L08 dört kamp yeri (yaprak, su, genç ağaç, taş); L04 dört alet ve dört kutu (el feneri ve metal kutusu eklendi); L12 dört levhadan birini eline alır, dört yerden birine diker; L13 ve L15 dört sorundan birini bulur, dört aletten birini alır, işi kendisi yapar (musluk/ateş/çöp/kesik ağaç) ve cümleyi kurar; L14 dört atıktan birini dört kutudan/saksıdan birine götürür; L16 dört levha (sessizlik, yol, yuva, besleme) ve her ipucunun tek doğru levhası vardır; L18 dört şeyden rahatsız edeni kendisi durdurur; L19 dört başlık ve altı öneriden poster diker; L17 bilgi tablosu yerine ipucu kartındaki not okunur; L19 posteri ormana dikili levhalardan kurar, yazma yoktur; L18 yazmak yerine parçalarla cümle kurar.
+Uygulamada plandan farklar: L06–L10 2027-01-02’de «atmaca avda» bloğu olarak yeniden kuruldu (yukarıdaki satırlar güncel); L04 dört alet ve dört kutu (el feneri ve metal kutusu eklendi); L12 dört levhadan birini eline alır, dört yerden birine diker; L13 ve L15 dört sorundan birini bulur, dört aletten birini alır, işi kendisi yapar (musluk/ateş/çöp/kesik ağaç) ve cümleyi kurar; L14 dört atıktan birini dört kutudan/saksıdan birine götürür; L16 dört levha (sessizlik, yol, yuva, besleme) ve her ipucunun tek doğru levhası vardır; L18 dört şeyden rahatsız edeni kendisi durdurur; L19 dört başlık ve altı öneriden poster diker; L17 bilgi tablosu yerine ipucu kartındaki not okunur; L19 posteri ormana dikili levhalardan kurar, yazma yoktur; L18 yazmak yerine parçalarla cümle kurar.
 Zayıf yan: sözcük listesi ve İngilizce cümleler öğretmenle doğrulanmalı. 154–161 (konuşma/yazma üretimi) kısmen: makine konuşma puanlamaz.
 
 ## 2027-01-01 — L1–L5 ikinci inceleme sonrası (oyundaki hâl; yukarıdaki tabloyla ayrıştığı yerde bu geçerli)
@@ -35,3 +35,10 @@ Zayıf yan: sözcük listesi ve İngilizce cümleler öğretmenle doğrulanmalı
 - **L2:** iz sürme **süzülerek**: ağaca dön, «Süzül», rüzgâra karşı parmağı ters sürükle; dengelemezse düşer. Yanlıştan sonra yalnız kaçan adım, yeni ipucuyla; bir yardımlı + bir yardımsız doğru.
 - **L4:** üç sorun yeri birlikte durur, yeri cümle belirler; yanlış yere iş yapılırsa ayrı kart. Cümle yanlışında aynı cümle + yeni bir yasak cümlesi. Her yanlış türünün ayrı nedeni (must/mustn’t, fiil biçimi, a/an, yer sözü, içerik, sıra). Bölümden önce should/must/mustn’t örneği.
 - **L5:** notu **rüzgârda** taşır (uyarı gelince dur; yürürsen not uçar), kampçıyla İngilizce konuşur; karar yalnız must/mustn’t değil, fiil ve içerik çeldiricili.
+
+## 2027-01-02 — L06–L10 «atmaca avda» bloğu
+
+- Blok eylemi: avcı gökte döner, yalnız sincap açıkta yürürken yaklaşır (yaklaşık 12 sn yürüme); durup okurken bekler. Yakalarsa sincap başlangıca döner, cevaplar silinmez.
+- Her bölüm: dünyada seçim (4 seçenek) + İngilizce cümle kurma (çeldiricili); yanlışta seri sıfırlanır, iki temiz tur gerekir.
+- Kayıt sürümü 4: L06 ve sonrasındaki eski kayıtlar o bölümün başından açılır; L01–L05 kayıtları aynen sürer.
+- L11–L20 hâlâ eski görevler; sonraki adımda her dörtlü/beşli blok kendi yeni eylemiyle yeniden kurulacak (ör. rüzgârla süzülme, gece sesleri, dere geçişi).
