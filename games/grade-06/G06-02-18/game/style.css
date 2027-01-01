@@ -142,6 +142,6 @@ button.mark.sign{background:#17706a;border-color:#fff;font-size:20px}
 .cheer.show{opacity:1;transform:translateX(-50%) scale(1)}
 button.mark.on:disabled{opacity:1}
 /* Çizgiye dokunma: dar ama uzun düğmeler yan yana durur. */
-button.mark.tick2{min-width:52px;width:52px;height:76px;min-height:76px;padding:0;border-radius:10px;font-size:18px;background:rgba(58,42,72,.86);border-width:2px;touch-action:none}
+button.mark.tick2{min-width:56px;width:56px;height:76px;min-height:76px;padding:0;border-radius:10px;font-size:18px;background:rgba(58,42,72,.86);border-width:2px;touch-action:none}
 button.mark.tick2.on{background:#ff6a2a;border-color:#fff;color:#180a08}
 button.mark.zone.small{min-width:96px;max-width:128px;font-size:17px;padding:4px 6px}
