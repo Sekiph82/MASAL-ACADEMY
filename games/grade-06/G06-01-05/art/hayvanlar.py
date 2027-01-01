@@ -1,4 +1,4 @@
-# Tarçın (su samuru) ve kaz: kendi modelimiz. Blender 5 arka planda çalışır:
+# Kaz: kendi modelimiz (samur için samur_ovm.py). Blender 5 arka planda çalışır:
 #   blender --background --python hayvanlar.py -- <çıktı klasörü>
 # Her parça ayrı nesne, kökü ekleminde: oyun parçaları kendisi oynatır.
 import bpy, bmesh, sys, math
@@ -100,109 +100,6 @@ def plain(c):
 def noise(co):
     return (math.sin(co.x * 37.1 + co.z * 21.7) * math.sin(co.y * 29.3 - co.z * 43.9) + math.sin(co.x * 71 + co.y * 67) * 0.5) / 1.5
 
-# ---------------------------------------------------------------- samur
-BROWN, DARK, CREAM = (148, 88, 48), (96, 56, 34), (244, 214, 168)
-
-def fur_body(front_y, zlo, zhi, width):
-    def f(co, n):
-        c = mix(BROWN, DARK, (co.y - 0.05) * 3 + noise(co) * 0.25)
-        inx = 1 - (abs(co.x) / width) ** 2
-        inz = min((co.z - zlo) * 7, (zhi - co.z) * 7, 1)
-        k = (front_y - co.y) * 9 * max(0, inx) * max(0, inz)
-        return mix(c, CREAM, k + noise(co) * 0.12)
-    return f
-
-def otter():
-    clear()
-    bm = bmesh.new()
-    ico(bm, (0, 0.02, 0.62), (0.29, 0.27, 0.25))
-    ico(bm, (0, 0.0, 0.80), (0.30, 0.26, 0.32))
-    ico(bm, (0, -0.02, 1.00), (0.24, 0.21, 0.23))
-    chain(bm, (0, -0.02, 1.05), (0, -0.04, 1.24), 0.19, 0.17, 5)
-    body = finish('body', bm, (0, 0, 0.6), fur_body(-0.07, 0.42, 1.25, 0.29), tris=6000)
-
-    bm = bmesh.new()
-    ico(bm, (0, -0.03, 1.45), (0.31, 0.27, 0.26))
-    for s in (-1, 1):
-        ico(bm, (s * 0.15, -0.14, 1.36), (0.17, 0.15, 0.14))
-        ico(bm, (s * 0.255, 0.02, 1.64), (0.085, 0.05, 0.09))
-        ico(bm, (s * 0.075, -0.275, 1.345), (0.105, 0.09, 0.085))
-    ico(bm, (0, -0.24, 1.40), (0.12, 0.11, 0.09))
-    ico(bm, (0, -0.22, 1.27), (0.10, 0.09, 0.05))
-    def head_col(co, n):
-        c = mix(BROWN, DARK, (co.z - 1.6) * 3 + noise(co) * 0.2)
-        muzzle = 1 - ((co.x / 0.27) ** 2 + ((co.z - 1.31) / 0.125) ** 2)
-        k = muzzle * 2.4 if co.y < -0.13 else 0
-        c = mix(c, CREAM, k)
-        for s in (-1, 1):
-            if (co - Vector((s * 0.255, -0.03, 1.64))).length < 0.06 and co.y < 0.01:
-                c = (214, 140, 110)
-        return c
-    head = finish('head', bm, (0, -0.02, 1.22), head_col, voxel=0.017, tris=9000, smooth=4)
-
-    bits = []
-    for s, side in ((-1, 'L'), (1, 'R')):
-        bm = bmesh.new(); ico(bm, (s * 0.128, -0.258, 1.475), (0.074, 0.05, 0.084))
-        eye = finish('eye' + side, bm, (s * 0.128, -0.258, 1.475), plain((16, 10, 8)), voxel=0, rough=0.08, material='gloss')
-        bm = bmesh.new()
-        ico(bm, (s * 0.128 - 0.022, -0.305, 1.506), (0.021, 0.012, 0.022), 2)
-        ico(bm, (s * 0.128 + 0.018, -0.307, 1.453), (0.010, 0.008, 0.010), 2)
-        glint = finish('glint' + side, bm, (s * 0.128, -0.258, 1.475), plain((255, 255, 255)), voxel=0, rough=0.2, material='gloss')
-        parent(glint, eye)
-        bm = bmesh.new(); chain(bm, (s * 0.075, -0.285, 1.578), (s * 0.185, -0.245, 1.588), 0.017, 0.012, 7)
-        brow = finish('brow' + side, bm, (s * 0.128, -0.27, 1.58), plain(DARK), voxel=0.006, tris=240, smooth=2)
-        bits += [eye, brow]
-        bm = bmesh.new()
-        for k, (dz, dy) in enumerate(((0.022, 0.0), (-0.008, 0.01), (-0.036, 0.02))):
-            strand(bm, (s * 0.13, -0.345 + dy, 1.35 + dz), (s * 0.40, -0.27 + dy, 1.35 + dz * 2.2), 0.0044, 0.0022)
-        bits.append(finish('whisk' + side, bm, (s * 0.13, -0.33, 1.35), plain((250, 240, 224)), voxel=0, material='gloss'))
-    bm = bmesh.new(); ico(bm, (0, -0.368, 1.392), (0.062, 0.038, 0.044)); ico(bm, (0, -0.372, 1.368), (0.03, 0.022, 0.025))
-    bits.append(finish('nose', bm, (0, -0.368, 1.39), plain((38, 24, 22)), voxel=0.008, tris=600, rough=0.25, material='gloss'))
-    bm = bmesh.new(); ico(bm, (0, -0.302, 1.262), (0.058, 0.035, 0.028))
-    bits.append(finish('mouth', bm, (0, -0.29, 1.275), plain((96, 38, 38)), voxel=0, material='gloss'))
-    for b in bits: parent(b, head)
-
-    arms, legs = [], []
-    for s, side in ((-1, 'L'), (1, 'R')):
-        bm = bmesh.new()
-        chain(bm, (s * 0.21, -0.02, 1.03), (s * 0.37, -0.06, 0.88), 0.105, 0.078)
-        chain(bm, (s * 0.37, -0.06, 0.88), (s * 0.40, -0.23, 0.80), 0.078, 0.062)
-        ico(bm, (s * 0.40, -0.265, 0.79), (0.082, 0.085, 0.062))
-        for k in (-1, 0, 1):
-            ico(bm, (s * 0.40 + k * 0.045, -0.335, 0.778), (0.028, 0.035, 0.028), 2)
-        arms.append(finish('arm' + side, bm, (s * 0.21, -0.02, 1.03), lambda co, n: mix(BROWN, DARK, (-co.y - 0.2) * 12), voxel=0.013, tris=2200, smooth=3))
-        bm = bmesh.new()
-        chain(bm, (s * 0.17, 0.02, 0.60), (s * 0.19, -0.03, 0.34), 0.165, 0.10)
-        chain(bm, (s * 0.19, -0.03, 0.34), (s * 0.19, 0.02, 0.12), 0.095, 0.07)
-        ico(bm, (s * 0.20, -0.07, 0.07), (0.12, 0.18, 0.065))
-        for k in (-1, 0, 1):
-            ico(bm, (s * 0.20 + k * 0.068, -0.235, 0.05), (0.038, 0.05, 0.036), 2)
-        legs.append(finish('leg' + side, bm, (s * 0.17, 0.02, 0.58), lambda co, n: mix(BROWN, DARK, (0.22 - co.z) * 9), voxel=0.014, tris=2600, smooth=3))
-
-    tail = []
-    pts = [((0, 0.18, 0.58), 0.17), ((0, 0.45, 0.40), 0.135), ((0, 0.72, 0.27), 0.10), ((0, 0.97, 0.20), 0.066), ((0, 1.20, 0.22), 0.028)]
-    for i in range(4):
-        (a, ra), (b, rb) = pts[i], pts[i + 1]
-        bm = bmesh.new(); chain(bm, a, b, ra, rb, 10)
-        tail.append(finish('tail%d' % i, bm, a, lambda co, n: mix(BROWN, DARK, 0.4 + n.z * 0.4), voxel=0.016, tris=1400, smooth=2))
-    for i in range(3, 0, -1): parent(tail[i], tail[i - 1])
-
-    # Boyun atkısı: kırmızı, krem çizgili.
-    bm = bmesh.new()
-    n = 44
-    for i in range(n):
-        a = i / n * math.tau
-        p = (math.cos(a) * 0.20, -0.035 + math.sin(a) * 0.188, 1.185 + math.sin(a) * 0.035)
-        ico(bm, p, (0.052, 0.052, 0.047), 2)
-    chain(bm, (0.09, -0.21, 1.16), (0.17, -0.27, 0.93), 0.05, 0.062, 12)
-    def scarf_col(co, n):
-        stripe = (co.z < 1.06 and int(co.z * 38) % 2 == 0) or (co.z >= 1.06 and int((math.atan2(co.y, co.x) + 4) * 4.5) % 4 == 0)
-        return (248, 226, 180) if stripe else (214, 58, 46)
-    scarf = finish('scarf', bm, (0, -0.03, 1.18), scarf_col, voxel=0.011, tris=2600, smooth=2, material='cloth')
-
-    for o in (head, scarf, *arms): parent(o, body)
-    export(OUT + '/samur.glb')
-
 # ---------------------------------------------------------------- kaz
 def goose():
     clear()
@@ -245,6 +142,5 @@ def goose():
     parent(head, neck1); parent(neck1, neck0); parent(neck0, body)
     export(OUT + '/kaz.glb')
 
-otter()
 goose()
 print('TAMAM')

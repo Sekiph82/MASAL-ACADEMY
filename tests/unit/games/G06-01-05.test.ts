@@ -159,7 +159,8 @@ describe('G06-01-05 kayıt', () => {
     expect(after.q).toBe(1); expect(after.screen).toBe('title'); expect(after.reached).toBe(true);
   });
   it('bozuk kayıt reddedilir ya da sınırlanır', () => {
-    expect(R.migrate(null)).toBeNull(); expect(R.migrate({ v: 99 })).toBeNull(); expect(R.migrate({ v: 2 })).toBeNull();
+    expect(R.migrate(null)).toBeNull(); expect(R.migrate({ v: 99 })).toBeNull(); expect(R.migrate({ v: 1 })).toBeNull();
+    expect(R.migrate({ v: 2, q: 1, streak: 1, reached: true })).toMatchObject({ lv: 0, q: 1, streak: 1, reached: true });
     const m = R.migrate({ v: 3, ea: 99, n: 999, streak: -4, q: 'x', right: 5, tries: 1 });
     expect(m.n).toBe(2); expect(m.ea).toBe(0); expect(m.streak).toBe(0); expect(m.q).toBe(0); expect(m.right).toBe(0);
   });

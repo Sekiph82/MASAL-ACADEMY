@@ -90,15 +90,15 @@ export function createShare(scene) {
   return {
     root, boats, trays, state,
     // İki samur tepsilerin solunda, kaz sağında: uzatışları, sevinçleri ve telaşları görünür.
-    GOOSE: new THREE.Vector3(5.5, 0, -(END - 1.4)),
-    HERO: new THREE.Vector3(-5.1, 0, -(END - 2.8)),
-    FRIEND: new THREE.Vector3(-5.8, 0, -(END - 0.9)),
-    SIZE: 1.4,
+    GOOSE: new THREE.Vector3(4.3, 0, -(END - 0.5)),
+    HERO: new THREE.Vector3(-5.6, 0, -(END - 2.6)),
+    FRIEND: new THREE.Vector3(5.6, 0, -(END - 2.6)),
+    SIZE: 1.75,
     /** Görünen köşe noktaları: kamera bunları ekranın boş alanına sığdırır. */
     corners() {
       const n = Math.max(2, state.n), k = size(n);
-      const far = boatSpot(n - 1, n).z - 1.4 * k, near = -(END - 3.4), w = Math.max(6.1, perRow(n) * 1.04 * k + 0.1);
-      return [[-w, 0.9 * k, far], [w, 0.9 * k, far], [-6.2, 0.1, near], [6.1, 0.1, near], [-6.2, 2.5, -(END - 0.9)], [6.1, 1.9, -(END - 1.4)]].map((p) => new THREE.Vector3(...p));
+      const far = boatSpot(n - 1, n).z - 1.4 * k, near = -(END - 3.4), w = Math.max(6.5, perRow(n) * 1.04 * k + 0.1);
+      return [[-w, 0.9 * k, far], [w, 0.9 * k, far], [-6.4, 0.1, near], [6.4, 0.1, near], [-6.4, 3.0, -(END - 2.6)], [6.4, 3.0, -(END - 2.6)]].map((p) => new THREE.Vector3(...p));
     },
     /** Tepsinin dört köşesi: dokunma alanı bunun ekrandaki izdüşümüdür. */
     trayCorners(kind) {

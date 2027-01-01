@@ -15,7 +15,7 @@ Motor: Three.js (WebGL). Ortak kit game/era-graphics.js: profil ve configureRend
 | 9 | Ambient Occlusion | N/A | Pişmiş ya da ekran uzayı AO yok; gölge ve yarımküre ışığı |
 | 10 | Screen Space Reflections | N/A | Düzlemsel yansıma yeterli |
 | 11 | Normal Mapping | N/A | Taş dokusu renk haritasında; normal haritası üretilmedi |
-| 12 | Procedural Noise | kullanıldı | Su dalgacığı, su birikintisi, samur tüyü |
+| 12 | Procedural Noise | kullanıldı | Su dalgacığı, su birikintisi, samur kürkü (boyalı doku) |
 | 13 | HDRI Lighting | kullanıldı | Gökyüzü görselinden PMREM ortam ışığı |
 | 14 | PBR Materials | kullanıldı | Standard/Physical malzemeler |
 | 15 | Subsurface Scattering | yaklaşık | Meyvede kendi renginden hafif iç ışık |
@@ -35,4 +35,4 @@ Motor: Three.js (WebGL). Ortak kit game/era-graphics.js: profil ve configureRend
 | 29 | Gerstner Waves | N/A | Liman suyu durgun; dalga normalden verilir |
 | 30 | Secondary Motion | kullanıldı | Kuyruk, atkı, sallanan meyve kulesi |
 
-Koşu bütçesi (bilgisayarda, 1400×876, bütün geçişler birlikte): en çok 296 bin üçgen ve 224 çizim (şimdiki samur), 255 bin ve 167 (aday samur). İlk ölçüm 1,1 milyon üçgen ve 700 çizimdi. Gerçek tablette (SM-X810) başarım ölçülmedi.
+Koşu bütçesi (bilgisayarda, 1400×876, bütün geçişler birlikte): en çok yaklaşık 265 bin üçgen ve 250 çizim (iskeletli samur, 2027-01-02). İlk ölçüm 1,1 milyon üçgen ve 700 çizimdi. Gerçek tablette (SM-X810) başarım ölçülmedi.

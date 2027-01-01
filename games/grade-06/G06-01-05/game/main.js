@@ -49,17 +49,10 @@ const camera = new THREE.PerspectiveCamera(60, 1.6, 0.2, 1600);
 camera.layers.enable(1); // 1: aynada görünmeyenler
 const pool = fruitPool(scene);
 const pile = tower();
-const HERO = params.get('kahraman') === 'ovm' ? 'ovm' : 'kod';
-const hero = createHero(assets, HERO);
+const hero = createHero(assets);
 scene.add(hero.root);
 const goose = createGoose(assets); scene.add(goose.root); const gooseParts = []; goose.root.traverse((o) => { o.layers.set(1); if (o.isMesh) gooseParts.push(o); });
-const friend = createHero(assets, 'kod', { carry: false, fur: false }); scene.add(friend.root); friend.root.traverse((o) => { o.layers.set(1); o.castShadow = false; });
-{ // Köpük'ün gemici şapkası
-  const cap = new THREE.Group();
-  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.12, 20), new THREE.MeshStandardMaterial({ color: '#f8f4ea', roughness: 0.6 }));
-  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.05, 20), new THREE.MeshStandardMaterial({ color: '#1e4f8f', roughness: 0.6 })); rim.position.y = -0.07;
-  cap.add(top, rim); cap.position.set(0, 1.74, 0); cap.rotation.z = 0.18; friend.body.add(cap);
-}
+const friend = createHero(assets, { sailor: true, carry: false }); scene.add(friend.root); friend.root.traverse((o) => { o.layers.set(1); o.castShadow = false; });
 const share = createShare(scene);
 const friendBoat = bake(rowboat(0, '#1f7f86'), { cast: false }); friendBoat.scale.setScalar(1.45); scene.add(friendBoat);
 // Yere basan temas gölgeleri.
@@ -554,7 +547,7 @@ function tickFrame(dt) {
     // Başlıkta ve yakalanınca yüzü bize dönük.
     if (S.screen === 'crash') hero.root.rotation.y = Math.PI - 0.5 * clamp((sceneTime - crashAt) * 2, 0, 1);
     if (S.screen === 'title') hero.root.rotation.y = Math.PI * 0.86;
-    hero.update(dt * slow, { mode, close: S.screen === 'title' || S.screen === 'crash', speed: w ? w.v : 0, phase, u: clamp((sceneTime - bankAt) / 1.2, 0, 1), lean: w ? (w.lane * KOS.LANE - w.x) * -0.14 : 0, air: w && w.air ? w.vy : 0 });
+    hero.update(dt * slow, { mode, speed: w ? w.v : 0, lean: w ? (w.lane * KOS.LANE - w.x) * -0.14 : 0, air: w && w.air ? w.vy : 0 });
     hero.mouth.visible = !(S.screen === 'crash' && sceneTime - crashAt > 2.6);
     hero.root.updateMatrixWorld(true);
     hero.anchor.getWorldPosition(anchor);
@@ -649,7 +642,7 @@ function tickFrame(dt) {
     const pose = { mode: out ? 'happy' : sad ? 'sad' : hand ? 'throw' : 'idle', u: clamp((clock - throwAt) / 0.5, 0, 1) };
     hero.root.position.copy(share.HERO); hero.root.rotation.y = -2.45; hero.root.scale.setScalar(share.SIZE);
     hero.update(dt, pose);
-    friend.root.position.copy(share.FRIEND); friend.root.rotation.y = -2.2; friend.root.scale.setScalar(share.SIZE);
+    friend.root.position.copy(share.FRIEND); friend.root.rotation.y = 2.45; friend.root.scale.setScalar(share.SIZE * 0.92);
     friend.update(dt, pose);
     goose.root.position.copy(share.GOOSE); goose.root.rotation.y = 1.9; goose.root.scale.setScalar(1.3);
     goose.update(dt, { run: false, eat: share.rolling() ? 1 : 0 });
@@ -734,7 +727,7 @@ K.api.reset(Number(params.get('seed')) || 1);
 window.__OLCUM__ = {
   frames: () => meter.slice(-300), info: () => ({ triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, software }),
   heavy: () => { const out = []; scene.traverseVisible((o) => { if (!o.isMesh) return; const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3; out.push([Math.round(n * (o.isInstancedMesh ? o.count : 1)), `${o.name || o.parent?.name || ''}:${o.material.name || o.geometry.type}${o.userData.shell ? ':tuy' : ''}`]); }); const sum = new Map(); for (const [n, k] of out) { const v = sum.get(k) || [0, 0]; sum.set(k, [v[0] + n, v[1] + 1]); } return { meshes: out.length, top: [...sum].sort((a, b) => b[1][0] - a[1][0]).slice(0, 14) }; },
-  state: () => K.S, act, rules: R, pile, share, gfx: { renderer, scene, camera, world, hero: HERO },
+  state: () => K.S, act, rules: R, pile, share, gfx: { renderer, scene, camera, world },
 };
 await document.fonts.load('700 30px Atkinson', 'ığşİ').catch(() => {});
 KOS.COURSE.forEach((c, id) => { if (BUILD[c.type]) obstacle({ ...c, id }).visible = true; });

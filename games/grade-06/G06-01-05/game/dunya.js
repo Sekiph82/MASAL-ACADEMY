@@ -17,8 +17,7 @@ const FOG = new THREE.Color('#c3d8e6');
 
 export async function loadAll(progress) {
   const loader = new GLTFLoader(), tl = new THREE.TextureLoader();
-  // İskeletli (OpenVibeModel) samur yalnız ?kahraman=ovm ile yüklenir; sahip seçene kadar ikisi de durur.
-  const names = new URLSearchParams(location.search).get('kahraman') === 'ovm' ? ['samur', 'kaz', 'samur_ovm'] : ['samur', 'kaz'];
+  const names = ['samur_ovm', 'kaz'];
   const poly = {
     house1: 'amsterdam-canal-house-13522b', house2: 'barcelona-old-town-narrow-176f84', house3: 'barrio-lastarria-neoclassical-townhouse-cb0e8b',
     stall2: 'market-stall-94937d', barrel: 'barrel-8d63c4', fish: 'fish-crate-3c3f7b', crate: 'produce-crate-960973',

@@ -1,38 +1,7 @@
-// Kahraman Tarçın ve kaz. İki samur seçilebilir: OpenVibeModel yöntemiyle iskeletli model (ovm)
-// ya da kodla parça parça üretilen model (kod). Sahip seçene kadar ikisi de çalışır.
+// Kahraman Tarçın, kardeşi Köpük ve kaz. Samur: OpenVibeModel yöntemiyle üretilen iskeletli model
+// (art/samur_ovm.py).
 import * as THREE from './assets/three/three.module.js';
 import { clone as cloneSkinned } from './assets/three/addons/utils/SkeletonUtils.js';
-
-const FUR = /* glsl */`
-float fh(vec3 p){p=fract(p*0.3183099+0.1);p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-`;
-/** Birkaç kabuk kat: yakında tüylü görünüm. */
-function shellMaterial(base, k, h, len) {
-  const m = base.clone();
-  m.onBeforeCompile = (sh) => {
-    sh.uniforms.uLen = { value: len * h };
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nuniform float uLen; varying vec3 vFur;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvFur = position; transformed += normalize(objectNormal) * uLen; transformed.y -= uLen*0.5;');
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vFur;\n${FUR}`)
-      .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>\n{ vec3 c = vFur*95.0; c.y *= 0.45; if (fh(floor(c)) < ${(0.3 + h * 0.62).toFixed(3)}) discard; }\ndiffuseColor.rgb *= ${(0.92 + h * 0.3).toFixed(3)};`);
-  };
-  m.customProgramCacheKey = () => 'fur' + k;
-  return m;
-}
-function addFur(root, names, layers, len) {
-  const list = [];
-  root.traverse((o) => { if (o.isMesh && names(o)) list.push(o); });
-  for (const o of list) for (let k = 1; k <= layers; k++) {
-    const mat = shellMaterial(o.material, k, k / layers, len);
-    let s;
-    if (o.isSkinnedMesh) { s = new THREE.SkinnedMesh(o.geometry, mat); s.bind(o.skeleton, o.bindMatrix); s.morphTargetInfluences = o.morphTargetInfluences; s.morphTargetDictionary = o.morphTargetDictionary; }
-    else s = new THREE.Mesh(o.geometry, mat);
-    s.frustumCulled = false; s.receiveShadow = false; s.userData.shell = true; s.layers.set(1); // aynada çizilmez
-    o.add(s);
-  }
-}
 
 function basket() {
   const g = new THREE.Group();
@@ -60,43 +29,62 @@ function tangerine() {
   return g;
 }
 
-/** Ortak yüz: root dünyada -Z'ye bakar; update(durum) hareketi oynatır. */
-export function createHero(assets, kind, { fur = true, carry = true } = {}) {
+/** Köpük'ün atkısı mavi: dokudaki kırmızı pikseller çevrilir. Tek kez hazırlanır. */
+let blueFur = null;
+function blueScarf(mat) {
+  if (blueFur) return blueFur;
+  const img = mat.map.image, c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, c.width, c.height), a = d.data;
+  for (let i = 0; i < a.length; i += 4) {
+    const r = a[i], g = a[i + 1];
+    if (r > 110 && r > g * 2.2) { a[i] = g * 0.5; a[i + 1] = r * 0.56; a[i + 2] = r * 0.9; }
+  }
+  x.putImageData(d, 0, 0);
+  const map = mat.map.clone();
+  map.source = new (THREE.TextureSource || THREE.Source)(c); map.needsUpdate = true;
+  blueFur = mat.clone(); blueFur.map = map;
+  return blueFur;
+}
+/** Gemici şapkası. */
+function cap() {
+  const g = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.12, 20), new THREE.MeshStandardMaterial({ color: '#f8f4ea', roughness: 0.6 }));
+  const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.05, 20), new THREE.MeshStandardMaterial({ color: '#1e4f8f', roughness: 0.6 })); rim.position.y = -0.07;
+  g.add(top, rim);
+  return g;
+}
+
+/** Ortak yüz: root dünyada -Z'ye bakar; update(durum) hareketi oynatır. sailor: Köpük (mavi atkı, şapka). */
+export function createHero(assets, { sailor = false, carry = true } = {}) {
   const root = new THREE.Group(), turn = new THREE.Group(), body = new THREE.Group();
   root.add(turn); turn.add(body); turn.rotation.y = Math.PI;
-  const model = cloneSkinned(assets.models[kind === 'ovm' ? 'samur_ovm' : 'samur']);
+  const model = cloneSkinned(assets.models.samur_ovm);
   body.add(model);
   model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; o.frustumCulled = false; if (o.material.metalness !== undefined) o.material.metalness = 0; } });
   const anchor = new THREE.Object3D(), mouth = tangerine(), pack = basket();
   anchor.position.set(0, 0.02, 0);
   pack.add(anchor);
   pack.position.set(0, 0.99, -0.46);
-  mouth.position.set(0, kind === 'ovm' ? 1.215 : 1.31, kind === 'ovm' ? 0.37 : 0.41);
-  if (kind === 'ovm') mouth.scale.setScalar(0.85);
+  mouth.position.set(0, 1.215, 0.37); mouth.scale.setScalar(0.85);
   if (carry) body.add(pack, mouth);
-  let mixer = null, actions = {}, current = null, nodes = {};
-  model.updateMatrixWorld(true); body.updateMatrixWorld(true);
-  if (kind === 'ovm') {
-    // Kabuk tüy yok: kürk dokuda boyalı; kabuklar yüzü kumlu gösteriyor ve üçgeni dört katına çıkarıyor.
-    mixer = new THREE.AnimationMixer(model);
-    for (const c of assets.clips.samur_ovm) actions[c.name] = mixer.clipAction(c);
-    if (carry) {
-      const chest = model.getObjectByName('spine'), head = model.getObjectByName('head');
-      root.updateMatrixWorld(true);
-      chest.attach(pack); head.attach(mouth);
-    }
-  } else {
-    if (fur) addFur(model, (o) => o.material.name === 'fur', 3, 0.022);
-    model.traverse((o) => { if (!o.userData.shell) nodes[o.name] = o; });
-    for (const o of Object.values(nodes)) o.userData.rest = { p: o.position.clone(), r: o.rotation.clone(), s: o.scale.clone() };
-    if (carry) { root.updateMatrixWorld(true); nodes.body.attach(pack); nodes.head.attach(mouth); }
+  const mixer = new THREE.AnimationMixer(model), actions = {};
+  let current = null;
+  for (const c of assets.clips.samur_ovm) actions[c.name] = mixer.clipAction(c);
+  const head = model.getObjectByName('head');
+  root.updateMatrixWorld(true);
+  if (carry) { model.getObjectByName('spine').attach(pack); head.attach(mouth); }
+  if (sailor) {
+    model.traverse((o) => { if (o.isMesh && o.material.map) o.material = blueScarf(o.material); });
+    const hat = cap(); hat.position.set(0.03, 1.74, 0.02); hat.rotation.z = -0.2; body.add(hat);
+    root.updateMatrixWorld(true); head.attach(hat);
   }
 
   const morphs = [];
-  model.traverse((o) => { if (o.morphTargetDictionary && !o.userData.shell) morphs.push(o); });
+  model.traverse((o) => { if (o.morphTargetDictionary) morphs.push(o); });
   const setMorph = (name, v) => { for (const o of morphs) { const i = o.morphTargetDictionary[name]; if (i !== undefined) o.morphTargetInfluences[i] = v; } };
 
-  let t = 0, blinkAt = 2, land = 0;
+  let t = 0, land = 0;
   function play(name, fade = 0.12, once = false) {
     const a = actions[name];
     if (!a || current === a) return;
@@ -106,52 +94,19 @@ export function createHero(assets, kind, { fur = true, carry = true } = {}) {
     if (current) current.crossFadeTo(a, fade, false);
     current = a;
   }
-  const R = (name, x = 0, y = 0, z = 0) => { const n = nodes[name]; if (n) n.rotation.set(n.userData.rest.r.x + x, n.userData.rest.r.y + y, n.userData.rest.r.z + z); };
 
-  function partsPose(mode, phase, k) {
-    const s = Math.sin(phase), run = mode === 'run';
-    body.position.y = 0; body.rotation.set(0, 0, 0);
-    if (mode === 'slide') { body.rotation.x = 1.38; body.position.y = 0.34; body.position.z = -0.55; }
-    else body.position.z = 0;
-    for (const [side, ph, m] of [['L', 0, -1], ['R', Math.PI, 1]]) {
-      const a = Math.sin(phase + ph);
-      R('leg' + side, run ? -a * 0.85 : mode === 'jump' ? -1.0 : mode === 'slide' ? 0.2 : 0);
-      if (mode === 'slide') R('arm' + side, -2.3, 0, 0);
-      else if (mode === 'jump') R('arm' + side, -1.1, 0, m * 0.6);
-      else if (mode === 'happy') R('arm' + side, -0.4, 0, m * 2.0);
-      else if (mode === 'throw') R('arm' + side, -2.4 * k, 0, 0);
-      else R('arm' + side, run ? a * 0.8 : 0);
-    }
-    const bounce = run ? Math.abs(Math.cos(phase)) * 0.07 : mode === 'happy' ? Math.abs(s) * 0.15 : Math.sin(t * 2.4) * 0.01;
-    body.position.y += bounce;
-    R('body', run ? 0.16 : mode === 'sad' ? 0.25 : 0, 0, run ? s * 0.05 : 0);
-    R('head', mode === 'slide' ? -1.2 : run ? -0.15 : mode === 'sad' ? 0.3 : 0, mode === 'idle' ? Math.sin(t * 0.9) * 0.15 : 0);
-    for (let i = 0; i < 4; i++) R('tail' + i, i === 0 && mode === 'slide' ? -0.9 : 0, 0, Math.sin(phase * (run ? 1 : 0.4) - i * 0.8) * (run ? 0.22 : 0.12));
-  }
-
-  const shells = [];
-  model.traverse((o) => { if (o.userData.shell) shells.push(o); });
   return {
-    kind, root, body, turn, anchor, pack, mouth, model,
-    /** mode: idle|run|slide|jump|throw|happy|sad; u: atış ilerlemesi, phase: adım evresi */
-    update(dt, { mode = 'idle', speed = 9, phase = 0, u = 0, lean = 0, air = 0, smile = 0, close = true } = {}) {
+    root, body, turn, anchor, pack, mouth, model,
+    /** mode: idle|run|slide|jump|throw|happy|sad */
+    update(dt, { mode = 'idle', speed = 9, lean = 0, air = 0, smile = 0 } = {}) {
       t += dt;
-      // Tüy katları yalnız yakın sahnelerde (başlık, yakalanma, liman); koşuda uzaktan seçilmez.
-      for (const o of shells) o.visible = close;
-      if (mixer) {
-        const name = { idle: 'bekle', run: 'kos', slide: 'kay', jump: 'zipla', throw: 'at', happy: 'sevin', sad: 'uzul' }[mode];
-        play(name, mode === 'slide' ? 0.08 : 0.14, mode === 'jump' || mode === 'throw');
-        if (name === 'kos' && current) current.timeScale = speed / 6.6;
-        if (name === 'zipla' && current) current.timeScale = 0.95;
-        mixer.update(dt);
-        const blink = (t % 3.4) < 0.12 ? 1 : 0;
-        setMorph('kirp', mode === 'happy' ? 0.85 : blink);
-        setMorph('gul', Math.max(smile, mode === 'happy' ? 1 : mode === 'sad' ? 0 : 0.6));
-      } else {
-        partsPose(mode, phase, u);
-        const blink = (t % 3.4) < 0.12 || mode === 'happy';
-        for (const s of ['L', 'R']) { const e = nodes['eye' + s]; if (e) e.scale.y = e.userData.rest.s.y * (blink ? 0.15 : 1); }
-      }
+      const name = { idle: 'bekle', run: 'kos', slide: 'kay', jump: 'zipla', throw: 'at', happy: 'sevin', sad: 'uzul' }[mode];
+      play(name, mode === 'slide' ? 0.08 : 0.14, mode === 'jump' || mode === 'throw');
+      if (name === 'kos' && current) current.timeScale = speed / 6.6;
+      if (name === 'zipla' && current) current.timeScale = 0.95;
+      mixer.update(dt);
+      setMorph('kirp', (t % 3.4) < 0.12 ? 1 : 0);
+      setMorph('gul', Math.max(smile, mode === 'happy' ? 1 : mode === 'sad' ? 0 : 0.6));
       turn.rotation.z = THREE.MathUtils.clamp(lean, -0.35, 0.35);
       land = Math.max(0, land - dt * 5);
       const stretch = air > 0 ? Math.min(0.12, Math.abs(air) * 0.02) : -land * 0.14;

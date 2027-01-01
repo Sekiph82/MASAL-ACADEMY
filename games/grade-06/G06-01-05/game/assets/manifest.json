@@ -29,7 +29,7 @@
    "path": "assets/era/dunya.jpg",
    "kind": "image",
    "source": {
-    "sha256": "2ba734a381a9450baf2218011fb6446f293f1bcb06904609a9a84729846e78a2",
+    "sha256": "36a497a71ca731212ce026901be74c6770110a204b07b668b3e416b1ae631cfa",
     "at": "2027-01-01T00:00:00.000Z",
     "kind": "original",
     "url": "oyunun kendi karesi",
@@ -82,18 +82,6 @@
     "kind": "generated",
     "url": "art/imagegen.json",
     "author": "Codex ImageGen (proje üretimi)",
-    "license": "project-original"
-   }
-  },
-  {
-   "path": "assets/img/samur.glb",
-   "kind": "model",
-   "source": {
-    "sha256": "a0a953db0f340736cf6bd85bafcc6165ebbdad7eaa0c5195eb05bfd68b6444db",
-    "at": "2027-01-01T00:00:00.000Z",
-    "kind": "original",
-    "url": "art/hayvanlar.py",
-    "author": "MASAL Academy (Blender betiği)",
     "license": "project-original"
    }
   },

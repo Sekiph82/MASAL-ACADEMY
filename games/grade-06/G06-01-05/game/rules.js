@@ -60,7 +60,7 @@
   const int = (x, lo, hi, other) => (Number.isInteger(x) && x >= lo && x <= hi ? x : other);
   /** Cihaz kaydı alan alan doğrulanır. Yarım koşu baştan başlar; rıhtıma varılmışsa paylaşımdan sürer. */
   function migrate(snap) {
-    if (!snap || typeof snap !== 'object' || snap.v !== SAVE_V) return null;
+    if (!snap || typeof snap !== 'object' || ![2, SAVE_V].includes(snap.v)) return null;   // 2: yalnız ilk görevli eski kayıt; aynen sürer
     const seed = int(snap.seedNo, 1, 4294967295, 1), S = init(seed);
     S.crashes = int(snap.crashes, 0, 1e6, 0); S.q = int(snap.q, 0, 1e6, 0); S.n = int(snap.n, BOATS.min, BOATS.max, BOATS.min);
     S.streak = int(snap.streak, 0, NEEDED, 0); S.tries = int(snap.tries, 0, 1e6, 0); S.right = int(snap.right, 0, S.tries, 0); S.alone = int(snap.alone, 0, S.right, 0);
