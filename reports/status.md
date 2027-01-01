@@ -1,3 +1,10 @@
+# 2027-01-02 — Takım Menajeri (futbol) yayında
+- G06-10-04 f0f784e6 ilk kez yayınlandı (canlı sürüm 118e1c38, 33 oyun). Bağımsız inceleme 76/100 (e5da98b6; önce 71), ağır hata yok. İncelemeden sonra rastgele dokunma (20 denemede 0), kopan grafik bağlantısı, kesilen oyuncular ve forma rengi düzeltildi; bu düzeltmeler yapımcı testleriyle denetlendi, yeniden puanlanmadı. Birim 36/36, pakette ve canlıda sayfa hatası yok; robot süre sınırında 16. levele ulaştı. Öğrenci kartı denetlendi. MEB sorusu yok.
+- Basketbol 10-02 (325872fb): 55/100. Yama bırakıldı; canlı oyun `game-v2/` içinde iki küçük parçayla deneniyor. Canlıdaki eski sürüm duruyor.
+- Orman Kâşifi 04-16: ilk 5 level ara sınavı geçti (71/100, eecdbf27); 6–20 yapılıyor. İyilik Şehri 06-07 (dfec0749) incelemede.
+- Hazine Paylaşımı 01-05: OpenVibeModel yöntemiyle yeni samur hazır (84f56548); seçim sahibin. Harita Kaptanı 05-08: ilk atlayış oynanıyor, dalış geliştiriliyor.
+- Yapılmadı: gerçek tablet, duyulan ses, öğrenci ve öğretmen denemesi.
+
 # 2027-01-01 — Termal Mühendis yayında
 - G06-02-18 c0d6ad54 ilk kez yayınlandı (canlı sürüm 6fa8a111, 32 oyun). Bağımsız inceleme 76/100 (8dd48c85; önce 65). İncelemeden sonra yalnız tanecik resmi düzeltildi: soğuma anlatılırken "Isınınca" gösteriyordu. Birim 45/45, dört cevapta ekranda görüldü. Yeni kart resmi oyundan. Robot pakette 525 adım oynadı, sayfa hatası yok; süre sınırı nedeniyle sona kadar gitmedi.
 - Kalan kusurlar: 20. levelin sorusu zenginleştirme sayılan "boya göre miktar" bilgisini de istiyor; 14. levelde düğmeler 1280x560 boyunda 11–18 piksel birbirine biniyor; 2, 3, 4, 6 ve 19. levellerde rastgele dokunmayla geçme 40 denemede 2–6. MEB sorusu yok.
