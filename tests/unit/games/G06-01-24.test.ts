@@ -529,7 +529,7 @@ describe('G06-01-24 ekrandaki söz ekrandaki şeyle aynıdır', () => {
   });
   it('yanlışta kaldırılan kule için neden, kaldırılan denemeyi anlattığını söyler', () => {
     let n = 0;
-    for (const id of C.STOPS.N.ids) for (let v = 0; v < 70; v++) for (const s of C.stop('N', id, v)) for (const bag of [s.solution.slice(1), [...s.solution, 0]]) { const t = C.diagnose(id, 0, s, bag).text; if (!/Birimi/.test(t)) { expect(t, s.big).toMatch(/^Yaptığın kule /); n++; } }
+    for (const id of C.STOPS.N.ids) for (let v = 0; v < 70; v++) for (const s of C.stop('N', id, v)) for (const bag of [s.solution.slice(1), [...s.solution, 0]]) { const t = C.diagnose(id, 0, s, bag).text; if (!/Birimi/.test(t)) { expect(t, s.big).toMatch(/^Yaptığın kule .* Bloklar geri gitti\.$/); const d = t.match(/([\d,]+ (?:mm|cm|m|km)) /)![1]; expect(mm(d), t).toBe(Math.abs(mm(C.towerBar(s, [], true).left.replace('Kalan: ', '')) - mm(C.towerBar(s, bag, true).now.match(/Kulen: ([\d,]+ \S+)/)![1]) + mm(C.towerBar(s, [], true).now.match(/Kulen: ([\d,]+ \S+)/)![1]))); n++; } }
     expect(n).toBeGreaterThan(100);
   });
   it('yöntem tahtası yalnız kartta duran sorudan çizilir (tarayıcıda her karede de bakılır)', () => {

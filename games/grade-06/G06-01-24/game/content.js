@@ -119,14 +119,15 @@
       if (wrong !== undefined) { const n = st.items[wrong].v, d = [2, 3, 5, 7].find((x) => n % x === 0 && n !== x); return E('BILESIK', d ? `${n} asal değil: ${d}'e bölünür.` : `${n} asal sayı değildir.`); }
       return E('EKSIK', `${st.items[st.solution.find((i) => !chosen.includes(i))].v} de asal; sandığı kapalı kaldı.`);
     }
-    const v = value(st, chosen), w = st.want, more = v > w, diff = show(st, Math.abs(w - v));
+    const v = value(st, chosen), w = st.want, more = v > w, diff = st.target === 'tower' ? len(Math.abs(w - v), st.unit || 'cm') : show(st, Math.abs(w - v)); // kule: karttaki “Kalan” ile aynı birim
     if (id === 'T01') {
       const raw = chosen.reduce((n, i) => n + num(st.items[i].label.split(' ')[0]), 0);
       if (Math.abs(raw - num(st.head.split(' ')[0])) < 0.001) return E('BIRIM', 'Birimi çevirmeden topladın: 1 m = 100 cm.');
     }
-    const mine = st.target === 'tower' ? 'Yaptığın kule' : st.target === 'gap' ? 'Yaptığın köprü' : 'Yaptığın dizi'; // yanlışta parçalar kaldırılır: cümle kaldırılan denemeyi anlatır
-    if (id === 'T01' || id === 'T11' || id === 'T17') return E(more ? 'UZUN' : 'KISA', more ? `${mine} ${diff} uzun oldu.` : `${mine} ${diff} kısa kaldı.`);
-    if (id === 'T05') return E('KALAN', more ? `${mine} gereken boydan ${diff} uzun oldu.` : `${mine} ${diff} kısa kaldı.`);
+    const mine = st.target === 'tower' ? 'Yaptığın kule' : st.target === 'gap' ? 'Yaptığın köprü' : 'Yaptığın dizi';
+    const gone = st.target === 'tower' ? ' Bloklar geri gitti.' : ''; // “Kalan” yeniden baştan sayar; kart bunu söyler // yanlışta parçalar kaldırılır: cümle kaldırılan denemeyi anlatır
+    if (id === 'T01' || id === 'T11' || id === 'T17') return E(more ? 'UZUN' : 'KISA', more ? `${mine} ${diff} uzun oldu.${gone}` : `${mine} ${diff} kısa kaldı.${gone}`);
+    if (id === 'T05') return E('KALAN', more ? `${mine} gereken boydan ${diff} uzun oldu.${gone}` : `${mine} ${diff} kısa kaldı.${gone}`);
     if (id === 'T06' && st.way === 'carry') {
       const [a, b] = st.times, l = lcm(a, b), one = [a, b].find((x) => v === Math.floor(st.end / x));
       if (one) return E('TEK', `${v}, yalnız ${one} saniyelik fenerin yanma sayısı. İkisinin birlikte yandığı anları say.`);
@@ -145,8 +146,8 @@
     if (id === 'T15') return E('GRUP', `${st.n}×${v}+${st.k} = ${st.n * v + st.k} kg, ${st.t} değil.`);
     if (id === 'T16') return E('UCRET', more ? `${diff} mücevher fazla.` : `${diff} mücevher eksik.`);
     if (id === 'T18') return E('BOY', `${st.n} parça × ${v} cm = ${st.n * v} cm eder.`);
-    if (id === 'T19') return E('KM', more ? `${mine} toplam yoldan ${diff} uzun oldu.` : `${mine} toplam yoldan ${diff} kısa kaldı.`);
-    if (id === 'T31') return E('ADET', more ? `${mine} ${diff} fazla uzadı.` : `${mine} ${diff} kısa kaldı.`);
+    if (id === 'T19') return E('KM', more ? `${mine} toplam yoldan ${diff} uzun oldu.${gone}` : `${mine} toplam yoldan ${diff} kısa kaldı.${gone}`);
+    if (id === 'T31') return E('ADET', more ? `${mine} ${diff} fazla uzadı.${gone}` : `${mine} ${diff} kısa kaldı.${gone}`);
     return E(k ? 'PAY' : 'YUZDE', k ? `${st.k}×${v} = ${st.k * v}; kalanla aynı değil.` : `Ayrılan %${st.p}; kalan bu değil.`);
   }
 
