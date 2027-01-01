@@ -6,8 +6,8 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 26 |
-| 🟠 Yapılıyor | 7 |
+| 🟢 Oynanıyor, geliştiriliyor | 27 |
+| 🟠 Yapılıyor | 6 |
 | 📝 Görevleri yazıldı | 10 |
 | 💡 Fikri seçildi | 46 |
 | ⚪ Başlanmadı | 58 |
@@ -59,7 +59,7 @@
 | [Yaşam Bahçesi](https://era-academy.eraacademy.workers.dev/games/G06-02-09/game/) | Bitkilerde üreme, büyüme ve çimlenme | 🟢 Oynanıyor, geliştiriliyor | Yayında. Son inceleme 73,5/100; büyütülecek. |
 | Beyin Komuta Merkezi | Sinir sistemi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Vücut Kontrolü | İç salgı bezleri, ergenlik ve sistem sağlığı | 💡 Fikri seçildi | Örnek oyun seçildi: Theme Hospital. Tasarımı ve yapımı başlamadı. |
-| Işık Dedektifi | Yansıma ve yansıma kanunları | 🟠 Yapılıyor | Yayında değil. Solstice Crypt (MIT) üstünde 20 level oynanıyor (dee8eda8); üçüncü inceleme 73/100 (önce 71), bir ağır hata: ifade sınamalarında cevap yeri baştan görünüyor. Düzeltiliyor. |
+| [Işık Dedektifi](https://era-academy.eraacademy.workers.dev/games/G06-02-12/game/) | Yansıma ve yansıma kanunları | 🟢 Oynanıyor, geliştiriliyor | 1 Ocak'ta yayınlandı (142d2454): 20 level, inceleyen ajan yaklaşık 30 farklı görev saydı, 76/100. MEB sorusu yok. 21–180. levellerin planı `design/KALAN_LEVELLER.md` dosyasında. |
 | [Aynalar Sarayı](https://era-academy.eraacademy.workers.dev/games/G06-02-13/game/) | Düz, çukur ve tümsek aynalar | 🟢 Oynanıyor, geliştiriliyor | Oynanıyor. İlk inceleme 68/100; ışın çizimi baştan yazıldı, yapımı sürüyor. |
 | [Renk Laboratuvarı](https://era-academy.eraacademy.workers.dev/games/G06-02-14/game/) | Soğurma, beyaz ışık ve cisimlerin renkleri | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık: 0f737b6, 9 bölüm, 93 geçit; 76/100. MEB sorusu yok. 20 leveli geçti: kalan levellerin planı yazılacak. |
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |

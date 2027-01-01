@@ -1,3 +1,10 @@
+# 2027-01-01 — Işık Dedektifi yayında
+- G06-02-12 142d2454 ilk kez yayınlandı (canlı sürüm bf60fe42, 30 oyun). Dördüncü bağımsız inceleme 76/100 (3336e6be; önce 73), ağır hata yok. İncelemeden sonra yalnız bulduğu mantık hatalı cümleler, kanıt panosundaki "Sözü ışığa uymadı" işareti ve son kartların yeri değişti; ekranlar iki boyutta görüldü. Birim 28/28, ön kontrol 7 geçti, 4 uyarı, 0 hata. Yeni kart resmi oyunun kendi haritası.
+- Kalan kusurlar: durakların dizilişi doğru yeri biraz belli ediyor (açı okumadan %13–21); "parıltı" iki anlamda; 12. levelde tablo üç satırla başlıyor. MEB sorusu yok.
+- Yapımda: Basketbol 71 (yeniden inceleniyor), My Daily Adventure 71, Futbol 68, Matematik Adası 64, Termal Mühendis 73 (ilk 8 level; 9–14 yapıldı, sahneleri düzeltiliyor), Orman Kâşifi 63 (ilk 5 level, yeniden inceleniyor), İyilik Şehri (sahip yeni görünümü onayladı, kusurlar düzeltiliyor).
+- tests/unit/games.test.ts tek hata: G06-04-16 `fb.ok.L5` anahtarı (yayında olmayan oyun; yapımcısında).
+- Yapılmadı: gerçek tablet, duyulan ses, öğrenci ve öğretmen denemesi.
+
 # 2027-01-01 — Gölge Atölyesi yayında
 - G06-08-05 50ce5fe8 ilk kez yayınlandı (canlı sürüm af2e852a, 29 oyun). İnceleme 80/100 (07f5d5ec); sonra iki küçük kusur düzeltildi (doğru parça seçilince değerlendirme, numara rozeti). Birim 29/29. Canlıda robot 854 adım oynadı, sayfa hatası yok; süre sınırı nedeniyle sona kadar gitmedi. 20 level iki ekran boyunda dokunarak yapımcı ajan tarafından bitirildi.
 - İncelemeden geçemeyenler, düzeltmede: Futbol 67, My Daily Adventure 61, Işık Dedektifi 71 (önce 58), Termal Mühendis 61 (önce 50, ilk 8 level), Matematik Adası 49. My Daily Adventure düzeltildi (0950fe6a), yeniden inceleniyor.
