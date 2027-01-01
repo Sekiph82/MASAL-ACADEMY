@@ -415,7 +415,8 @@ describe('G06-01-24 yöntem resmi: çizilen adet söylenen adettir', () => {
       const no = (why: string) => bad.push(`${tid} ${title}: ${why}`);
       if (tid === 'T07') { if (n !== 21) no(`21 yerine ${n}`); }
       else if (tid === 'T12') { if (n !== Number(right)) no(`cevap ${right}, çizilen ${n}`); }
-      else if (tid === 'T13' || tid === 'T18') { const [a, b] = right.match(/\d+/g)!.map(Number); if (n !== a) no(`${a} bütün yerine ${n}`); if (!html.includes(`--n:${b}"`)) no(`parça sayısı ${b} değil`); }
+      else if (tid === 'T18') { const [a, b] = right.match(/\d+/g)!.map(Number); if ((html.match(/<span/g) || []).length !== a || n !== a * b || !html.includes(`--c:${b}"`) || html.includes('pies')) no(`${a} tane 1 metrelik şerit, her biri ${b} parça değil`); }
+      else if (tid === 'T13') { const [a, b] = right.match(/\d+/g)!.map(Number); if (n !== a) no(`${a} bütün yerine ${n}`); if (!html.includes(`--n:${b}"`)) no(`parça sayısı ${b} değil`); }
       else if (vis.k === 'bar') { const frac = title.match(/(\d+)\/(\d+)/), p = title.match(/%(\d+)/), want = frac ? [Number(frac[2]), Number(frac[1])] : [10, Number(p![1]) / 10]; const fill = [...html.matchAll(/--f:(\d+)%/g)].reduce((a, m) => a + Number(m[1]), 0) / 100; if (n !== want[0] || Math.abs(fill - want[1]) > 0.01) no(`çubuk ${fill}/${n}, beklenen ${want[1]}/${want[0]}`); }
       else if (vis.k === 'table') { const row = tid === 'T30' ? tableRow(title) : null, cells = [...html.split('sayı</th>')[1].matchAll(/<td>(-?\d+)<\/td>/g)].map((m) => Number(m[1])); if (!cells.every((v) => title.includes(String(v))) || (row && row.join() !== cells.join())) no(`tablo ${cells}`); }
       else if (vis.k === 'scale') { if (!ints(title).includes(Number(vis.r))) no(`terazi ${vis.r}`); for (const x of ints(vis.l)) if (!ints(title).includes(x)) no(`terazi ${vis.l}`); }
@@ -503,5 +504,29 @@ describe('G06-01-24 tuşlanan cevapta listede olmayan yanlış', () => {
       expect(t, s.title).not.toContain('undefined');
       if (/eşitlik/.test(t)) expect(/adım|Örüntü|Tablo|Değeri|kaç eder/.test(s.title), `${s.title} :: ${t}`).toBe(false);
     }
+  });
+});
+
+describe('G06-01-24 ekrandaki söz ekrandaki şeyle aynıdır', () => {
+  it('doğru cevaptan sonraki başlık boş “60 → 60” olmaz; çarpımda kurulan işlem yazar', () => {
+    let n = 0;
+    for (const { s } of everyMonster() as any[]) {
+      const chosen = s.product ? s.solution : [s.items.findIndex((i: any) => i.v === s.want)], t: string = C.flash(s, chosen);
+      expect(t, s.big).not.toMatch(/^(\S+) → \1$/);
+      if (s.product) { expect(t).toMatch(/×.*= \d+$/); expect(t.split(' = ')[0].split(' × ').reduce((a, x) => a * Number(x), 1)).toBe(s.want); n++; }
+    }
+    expect(n).toBeGreaterThan(20);
+  });
+  it('yanlışta kaldırılan kule için neden, kaldırılan denemeyi anlattığını söyler', () => {
+    let n = 0;
+    for (const id of C.STOPS.N.ids) for (let v = 0; v < 70; v++) for (const s of C.stop('N', id, v)) for (const bag of [s.solution.slice(1), [...s.solution, 0]]) { const t = C.diagnose(id, 0, s, bag).text; if (!/Birimi/.test(t)) { expect(t, s.big).toMatch(/^Yaptığın kule /); n++; } }
+    expect(n).toBeGreaterThan(100);
+  });
+  it('yöntem tahtası yalnız kartta duran sorudan çizilir (tarayıcıda her karede de bakılır)', () => {
+    const fn = stageSrc.match(/function methodBoard\(\) \{[\s\S]*?\r?\n\}/)![0];
+    expect(fn).toContain('st.board');
+    expect(fn).not.toMatch(/stepOf|C\.method/);
+    expect(stageSrc).toMatch(/function drawCard\(\) \{[\s\S]{0,160}st\.board = null/);
+    expect(stageSrc).toMatch(/export function card\(\) \{ drawCard\(\); if \(K\) methodBoard\(\); \}/);
   });
 });

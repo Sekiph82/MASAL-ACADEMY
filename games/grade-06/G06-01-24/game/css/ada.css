@@ -244,6 +244,13 @@ body:has(#ask:not([hidden])) #banner { display: none; }
 #method .pies{gap:4px}
 #method .pies i{width:34px;height:34px}
 #method .rows{grid-template-columns:repeat(var(--c),14px)}
+#method .strips{display:flex;flex-direction:column;gap:3px}
+#method .strips span{display:grid;grid-template-columns:repeat(var(--c),1fr);width:140px;height:11px;border:2px solid #8a5a35;border-radius:3px;overflow:hidden}
+#method .strips i{background:#ffe3a8;border-right:1px solid #8a5a35}
+#method .strips i:first-child{background:#ff8a3d}
+#method .strips i:last-child{border-right:0}
+#spots .spot.moving,#use.moving{pointer-events:none}
+#spots .spot.moving{opacity:.6}
 #method .rows i{width:14px;height:14px}
 #ask .stones{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:2px 0}
 #ask .stones span{display:flex;align-items:center;gap:5px;font-size:14px}

@@ -124,8 +124,9 @@
       const raw = chosen.reduce((n, i) => n + num(st.items[i].label.split(' ')[0]), 0);
       if (Math.abs(raw - num(st.head.split(' ')[0])) < 0.001) return E('BIRIM', 'Birimi çevirmeden topladın: 1 m = 100 cm.');
     }
-    if (id === 'T01' || id === 'T11' || id === 'T17') return E(more ? 'UZUN' : 'KISA', more ? `${diff} taştı.` : `${diff} kısa kaldı.`);
-    if (id === 'T05') return E('KALAN', more ? `Gereken boydan ${diff} uzun oldu.` : `${diff} daha gerek.`);
+    const mine = st.target === 'tower' ? 'Yaptığın kule' : st.target === 'gap' ? 'Yaptığın köprü' : 'Yaptığın dizi'; // yanlışta parçalar kaldırılır: cümle kaldırılan denemeyi anlatır
+    if (id === 'T01' || id === 'T11' || id === 'T17') return E(more ? 'UZUN' : 'KISA', more ? `${mine} ${diff} uzun oldu.` : `${mine} ${diff} kısa kaldı.`);
+    if (id === 'T05') return E('KALAN', more ? `${mine} gereken boydan ${diff} uzun oldu.` : `${mine} ${diff} kısa kaldı.`);
     if (id === 'T06' && st.way === 'carry') {
       const [a, b] = st.times, l = lcm(a, b), one = [a, b].find((x) => v === Math.floor(st.end / x));
       if (one) return E('TEK', `${v}, yalnız ${one} saniyelik fenerin yanma sayısı. İkisinin birlikte yandığı anları say.`);
@@ -144,8 +145,8 @@
     if (id === 'T15') return E('GRUP', `${st.n}×${v}+${st.k} = ${st.n * v + st.k} kg, ${st.t} değil.`);
     if (id === 'T16') return E('UCRET', more ? `${diff} mücevher fazla.` : `${diff} mücevher eksik.`);
     if (id === 'T18') return E('BOY', `${st.n} parça × ${v} cm = ${st.n * v} cm eder.`);
-    if (id === 'T19') return E('KM', more ? `Toplam yoldan ${diff} fazla.` : `Toplam yoldan ${diff} eksik.`);
-    if (id === 'T31') return E('ADET', more ? `Kule ${diff} fazla uzadı.` : `Kule ${diff} kısa kaldı.`);
+    if (id === 'T19') return E('KM', more ? `${mine} toplam yoldan ${diff} uzun oldu.` : `${mine} toplam yoldan ${diff} kısa kaldı.`);
+    if (id === 'T31') return E('ADET', more ? `${mine} ${diff} fazla uzadı.` : `${mine} ${diff} kısa kaldı.`);
     return E(k ? 'PAY' : 'YUZDE', k ? `${st.k}×${v} = ${st.k * v}; kalanla aynı değil.` : `Ayrılan %${st.p}; kalan bu değil.`);
   }
 
@@ -175,6 +176,8 @@
   const MONSTER_HINT = { T02: (s) => `${s.head.replace(' ve ', ' ile ')}: büyük sayının katlarını say, ötekine bölünen ilkini bul.`, T04: (s, k) => (k ? 'Elmayı ve armudu sepet sayısına ayrı ayrı böl, sonra topla.' : 'İki sayıyı da artansız bölen sayıları dene; en büyüğünü al.'), T09: (s) => `${ek(s.want, 'acc')} önce 2’ye, sonra 3’e, 5’e bölmeyi dene.`, T06: () => 'Birlikte yandıkları ilk anı bul, sonra o aralıkla say.' };
   /** Kule kartındaki çubuk: hazır duran parça da kulenin boyudur; "Kalan" hep hedeften kule boyu çıkınca kalandır. */
   const towerBar = (st, bag, showLeft) => { const built = st.built || 0, total = built + st.want, now = built + value(st, bag), u = st.unit || 'cm'; return { pct: Math.min(100, (now / total) * 100), now: `Kulen: ${len(now, u)}${built ? ` (${len(built, u)} hazırdı)` : ''}`, left: `Kalan: ${showLeft ? len(Math.max(0, total - now), u) : 'sen hesapla'}` }; };
+  /** Doğru cevaptan sonraki başlık: çarpımda çocuğun kurduğu işlem yazar (“60 → 60” boş bir satırdır). */
+  const flash = (st, chosen) => (st.product ? `${chosen.map((i) => st.items[i].v).join(' × ')} = ${st.want}` : `${st.head || ''} → ${show(st, st.want)}`);
   const value2 = (st, bag) => (st.product ? bag.reduce((n, i) => n * st.items[i].v, bag.length ? 1 : 0) : value(st, bag));
   // ---- Türkçe ekler: sayının okunuşundaki son sözcüğe göre (40’ı, 42’yi, 56’yı, %20’si, 6’nın). ----
   const ONES = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], TENS = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
@@ -325,7 +328,7 @@
     T16: (n) => { const [c, p] = q16(n); return M_([`Fiyat ${c} ₺, %100 demek.`, `%10 = ${c / 10} ₺.`, `Şimdi sen: %${p} indirimi bul, fiyattan çıkar.`], { k: 'bar', part: p }); },
     T20: (m) => { const [n, p, k] = q20(m); return M_([`Önce ayrılan: ${n} sayısının %${ek(p, 'poss')} = ${(n * p) / 100}.`, `Kalanı bul: ${n} − ${(n * p) / 100}.`, `Şimdi sen: kalanı ${ek(k, 'dat')} böl.`], { k: 'bar', part: p }); },
     T12: (n) => { const [l, d] = p12(n); return M_([`1 litre = ${d} bardak.`, `${l} litre: her litreden ${d} bardak.`, 'Şimdi sen: hepsini say.'], { k: 'rows', r: l, c: d }); },
-    T18: (n) => { const [m, k] = p18(n); return M_([`Her metreyi ${k} eş parçaya böl: her parça 1/${k} m.`, `Bir parçaya her metreden bir tane düşer; ${m} metre var.`, 'Şimdi sen: o küçük parçaları topla.'], { k: 'pie', n: k, pies: m }); },
+    T18: (n) => { const [m, k] = p18(n); return M_([`Her metreyi ${k} eş parçaya böl: her parça 1/${k} m.`, `Bir parçaya her metreden bir tane düşer; ${m} metre var.`, 'Şimdi sen: o küçük parçaları topla.'], { k: 'strips', n: k, strips: m }); },
     T27: (n) => { const [t, a, b] = p27(n); return M_([`Bütünü ${b} eş parçaya böl.`, `Bir parça: ${t} ÷ ${b} = ${t / b}.`, `Şimdi sen: ${a} parçayı al.`], { k: 'bar', of: b, part: a }); },
     T28: (n) => { const [t, p] = p28(n); return M_([`%100 = ${t}.`, `%10 = ${String(t / 10).replace('.', ',')}.`, `Şimdi sen: %${p} kaç eder?`], { k: 'bar', part: p }); },
     T14: (n) => { const [a, x, b] = p14(n), t = x / a + b; return M_([`Son işlem “+ ${b}”. Geri al: ${t} − ${b} = ${t - b}.`, `Demek ? ÷ ${a} = ${t - b}.`, `Şimdi sen: bölmeyi geri al.`], { k: 'scale', l: `? ÷ ${a} + ${b}`, r: String(t) }); },
@@ -409,5 +412,5 @@
     if (key === 'P') { const mix = BOSS_MIX[id]; return [tagged(BOSS, id, v * 3), ...[0, 1].map((r) => { const [make, t] = mix[(v + r) % mix.length], q = tagged(make, t, 1000 + v * 3 + r); /* ödünç soruda da iş aynıdır: küp Burpo’ya verilir (taş yok) */ return { ...q, title: noStone(q.title), big: q.big && noStone(q.big), ask: 'Cevabın yazdığı küpü Burpo’ya ver.' }; }), ]; }
     return Array.from({ length: k }, (_, r) => ({ ...STOPS[key].make[id](v * k + r), tid: id, n: v * k + r }));
   };
-  window.MA_CONTENT = { towerBar, mini, method, TASKS, monster, value2, stop, STOPS, MONSTERS: ['T02', 'T09', 'T04'], ERROR_CODES, ek, len, factors, ISLANDS: ['Güneşli Kuleler', 'Şapır Koyu'], gcd, lcm, rnd, shuffle, mm, cm, value, show, sumLine, diagnose };
+  window.MA_CONTENT = { towerBar, mini, method, TASKS, monster, value2, stop, STOPS, MONSTERS: ['T02', 'T09', 'T04'], ERROR_CODES, ek, len, factors, ISLANDS: ['Güneşli Kuleler', 'Şapır Koyu'], gcd, lcm, rnd, shuffle, mm, cm, value, show, flash, sumLine, diagnose };
 })();

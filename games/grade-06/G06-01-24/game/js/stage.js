@@ -694,9 +694,12 @@ function context(q) {
   return null;
 }
 let shownCtx = null;
+let ctxAt = 0;
 function useButton() {
   const c = st && !st.free ? context(cur_()) : null, b = document.getElementById('use'), key = c ? `${c.id}|${c.text}` : '';
-  if (key === shownCtx) return; shownCtx = key; b.hidden = !c;
+  // yürürken “Patlat/Aç/Ver” başka eşyaya geçer: yeni yazan düğme kısa süre dokunulmaz
+  b.classList.toggle('moving', performance.now() - ctxAt < 350);
+  if (key === shownCtx) return; shownCtx = key; ctxAt = performance.now(); b.hidden = !c; b.classList.add('moving');
   if (c) { b.textContent = c.text; b.setAttribute('data-ga-action', c.id); b.setAttribute('data-ga-prompt', c.id); } else { b.removeAttribute('data-ga-action'); b.removeAttribute('data-ga-prompt'); }
 }
 /** Kahraman parçanın önündeyken yazı başının üstüne çıkar. */
@@ -747,7 +750,7 @@ function waveStep(q, a, before, res) {
   sfx('yes', H.combo);
   if (done) {
     H.combo++; H.wild = Math.min(1, H.wild + 0.34); ui.combo(H.combo);
-    const sp = st.last || {}; st.flash = { text: `${sp.head || ''} → ${C.show(sp, sp.want)}`, until: G.t + 2.6 };
+    const sp = st.last || {}; st.flash = { text: C.flash(sp, res.chosen), until: G.t + 2.6 };
     wait(2.7).then(() => { if (st) card(); });
   }
   card(); prog();
@@ -938,11 +941,13 @@ function bigCard(q, sp) {
   if (sp.stones) row = stones(sp.stones) + row;
   return `<div class="head"><button class="say" data-ga-action="listen" aria-label="Sesli oku">${I.say}</button><div class="mid">${flash ? `<b class="done">${esc(st.flash.text)}</b>` : `<b>${R.modeled(s) ? '<i>Örnek</i> ' : ''}${esc(big)}</b>`}<p class="${say_?.tone || 'info'}" data-ga-goal${conf}>${esc(flash ? (R.level(s).wave ? 'Harika! Sıradaki canavar.' : 'Harika!') : sub_)}</p>${expl}${s.why ? `<small class="why">${esc(s.why)}</small>` : ''}${stateRow(q, sp)}</div>${hint ? `<button class="bulbx" data-ga-action="hint" aria-label="İpucu">${I.bulb}</button>` : '<span></span>'}</div>${row}`;
 }
-export function card() {
-  if (!K) return; const e = document.getElementById('ask');
+/** Kart ile yöntem tahtası aynı anda yazılır: bir kare bile eski sorunun tahtası kalmaz. */
+export function card() { drawCard(); if (K) methodBoard(); }
+function drawCard() {
+  if (!K) return; const e = document.getElementById('ask'); if (st) st.board = null; // tahta yalnız kartta duran sorunun yöntemini gösterir
   const s = K.S; if (s.done || !st || st.free || (st.cine && st.open !== 'W')) { ui.ask(null); return; }
   const far = st.open !== skey();
-  if (!far) { const sp = R.stepOf(s), q = st.stations[skey()]; st.last = sp; if (q.praise) { ui.ask(`<div class="head"><div class="mid"><b class="done">Harika!</b><p class="ok" data-ga-goal${lastAct ? ` data-ga-confirmed="${lastAct}"` : ''}>Sıradaki soru geliyor.</p></div></div>`); e.dataset.tone = 'ok'; e.classList.add('big'); return; } if (s.mini) { ui.ask(miniCard(s.mini)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } if (q.wave || q.g || q.soccer || q.room) { ui.ask(bigCard(q, sp)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } }
+  if (!far) { const sp = R.stepOf(s), q = st.stations[skey()]; st.last = sp; if (q.praise) { ui.ask(`<div class="head"><div class="mid"><b class="done">Harika!</b><p class="ok" data-ga-goal${lastAct ? ` data-ga-confirmed="${lastAct}"` : ''}>Sıradaki soru geliyor.</p></div></div>`); e.dataset.tone = 'ok'; e.classList.add('big'); return; } if (s.mini) { ui.ask(miniCard(s.mini)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } if (q.wave || q.g || q.soccer || q.room) { if (!(st.flash && G.t < st.flash.until) && (R.modeled(s) || s.wrong >= 1)) st.board = C.method(sp); ui.ask(bigCard(q, sp)); e.dataset.tone = s.say?.tone || 'info'; e.classList.add('big'); return; } }
   e.classList.remove('big');
   const m = far ? { text: 'Sıradaki durağa yürü.', tone: 'info' } : sentence();
   const hint = R.actions(s).some((a) => a.id === 'hint');
@@ -1026,7 +1031,8 @@ function spotList(q) {
   if (m && s.hold !== null) add('put', up(m.p, 1.5), { w: 130, h: 130, aria: 'Küpü canavara ver' });
   return out;
 }
-let spotKey = '';
+let spotKey = '', camAt = {};
+const stillAt = new Map();
 /** Küçük adımın cevapları da dünyada durur: çocuğun başının üstünde üç sayı bloğu. */
 function miniSpots() { const at = new V3(H.pos.x, H.pos.y + 2.4, H.pos.z); return K.S.mini.options.map((text, i) => ({ id: `mini-${i}`, at, on: true, w: 104, h: 66, dx: (i - 1) * 122, dy: 0, cls: `num b${i}`, text, aria: `Küçük adımın cevabı: ${text}` })); }
 function spotsUpdate() {
@@ -1048,7 +1054,11 @@ function spotsUpdate() {
   const placed = at.map((p) => { const g = shift[p.k]; return { x: p.x + move(g.x0, g.x1, left, innerWidth - 8), y: p.y + move(g.y0, g.y1, 92, floor - 6), o: p.o }; });
   // yaklaşan canavarın dokunma alanı küplerinkine binmez: küpün üstüne çekilir
   for (const m of placed) if (m.o.id.startsWith('meet-')) for (const t of placed) if (t.o.id.startsWith('take-') && Math.abs(m.x - t.x) < (m.o.w + t.o.w) / 2 && Math.abs(m.y - t.y) < (m.o.h + t.o.h) / 2) m.y = t.y - (m.o.h + t.o.h) / 2 - 2;
-  placed.forEach((p, i) => { const e = box_.children[i]; const x = Math.round(p.x), y = Math.round(p.y); if (!e.style.left || p.o.id.startsWith('meet-') || Math.abs(x - parseFloat(e.style.left)) > 3 || Math.abs(y - parseFloat(e.style.top)) > 3) { e.style.left = `${x}px`; e.style.top = `${y}px`; } /* küçük kamera kıpırtısında düğme yerinde durur */ });
+  // kayan düğmeye dokunma sayılmaz: düğme yerinde tutulur; yeri (ya da kamera) değiştiyse kısa süre dokunulmaz, komşuya basılmaz
+  const now = performance.now(), cam = G.view.cam.position; if (!camAt.p || camAt.p.distanceTo(cam) > 0.12) camAt = { p: cam.clone(), t: now };
+  placed.forEach((p, i) => { const e = box_.children[i]; let r = stillAt.get(p.o.id); if (!r || Math.abs(p.x - r.x) > 6 || Math.abs(p.y - r.y) > 6) stillAt.set(p.o.id, r = { x: p.x, y: p.y, t: now });
+    const dead = !p.o.id.startsWith('meet-') && (now - camAt.t < 400 || (p.o.id !== 'put' && now - r.t < 400)); if (dead !== e.classList.contains('moving')) e.classList.toggle('moving', dead);
+    const x = Math.round(r.x), y = Math.round(r.y); if (e.style.left !== `${x}px` || e.style.top !== `${y}px`) { e.style.left = `${x}px`; e.style.top = `${y}px`; } /* küçük kamera kıpırtısında düğme yerinde durur */ });
 }
 
 // ---------- gitmek gerek: uzaktaki şeye dokunmak yalnız oraya koşturur; iş yanında yapılır ----------
@@ -1132,6 +1142,7 @@ function picture(v) {
   if (!v) return '';
   const cell = (on) => `<i class="${on ? 'on' : ''}"></i>`;
   if (v.k === 'rows') return `<div class="rows" style="--c:${v.c}">${Array.from({ length: v.r * v.c }, () => cell(true)).join('')}</div>`;
+  if (v.k === 'strips') return `<div class="strips">${Array.from({ length: v.strips }, () => `<span style="--c:${v.n}">${'<i></i>'.repeat(v.n)}</span>`).join('')}</div>`;
   if (v.k === 'pie') return `<div class="pies">${Array.from({ length: v.pies }, () => `<i style="--n:${v.n}"></i>`).join('')}</div>`;
   if (v.k === 'bar') { const n = v.of || 10, on = v.of ? v.part : v.part / 10; return `<div class="pbar" style="--c:${n}">${Array.from({ length: n }, (_, k) => `<i style="--f:${Math.round(clamp(on - k, 0, 1) * 100)}%"></i>`).join('')}</div>`; }
   if (v.k === 'scale') return `<div class="beam"><b>${esc(v.l)}</b><s>=</s><b>${esc(v.r)}</b></div>`;
@@ -1143,7 +1154,7 @@ function stones(row) { return `<div class="stones">${row.map((v, k) => `<span><b
 function methodBoard() {
   const e = document.getElementById('method'); let html = '';
   const q = st && !st.free ? cur_() : null;
-  if (q && st.open === skey() && !q.attacking && !q.wait && !q.praise) { /* cevap oynarken tahta yeni sorunun yöntemini göstermez */ const s = K.S, sp = R.stepOf(s); if (R.modeled(s) || s.wrong >= 1) { const m = C.method(sp); if (m) html = `<h3>Nasıl yapılır?</h3>${picture(m.vis)}<ol>${m.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`; } }
+  if (q && st.open === skey() && !q.attacking && !q.wait && !q.praise && st.board) { const m = st.board; html = `<h3>Nasıl yapılır?</h3>${picture(m.vis)}<ol>${m.steps.map((x) => `<li>${esc(x)}</li>`).join('')}</ol>`; }
   if (e.dataset.html !== html) { e.dataset.html = html; e.innerHTML = html; e.hidden = !html; }
   G.sideShift = html ? 150 : 0; // tahta solda durur, dünya sağa kayar: sayıların üstü örtülmez
 }
