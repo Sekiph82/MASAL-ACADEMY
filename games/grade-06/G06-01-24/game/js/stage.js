@@ -359,7 +359,7 @@ function friend(x, y, z) {
 /** Rehberli asal canavarda örneği önce Dot adım adım oynar: 2 → 2 × 2 → … = 60. */
 function demo(sp) {
   st.demoDone = true; // gösterim hep 30 üstünden: sorudaki sayının çözümü gösterilmez
-  const list = [2, 3, 5], lines = list.map((_, k) => `Örnek 30: ${list.slice(0, k + 1).join(' × ')} = ${list.slice(0, k + 1).reduce((a, b) => a * b, 1)}`);
+  const list = [2, 3, 5], lines = list.map((_, k) => (k ? `Örnek 30: ${list.slice(0, k + 1).join(' × ')} = ${list.slice(0, k + 1).reduce((a, b) => a * b, 1)}` : 'Örnek 30: önce 2 ver')); // tek sayıyla “2 = 2” boş bir satırdır
   st.demo = { text: lines[0], until: G.t + 1.6 * lines.length + 0.4 };
   lines.forEach((text, k) => wait(1.6 * k).then(() => { if (st?.demo) { st.demo.text = text; sfx('tick'); card(); } }));
   wait(1.6 * lines.length + 0.5).then(() => { if (st) { st.demo = null; card(); } });
