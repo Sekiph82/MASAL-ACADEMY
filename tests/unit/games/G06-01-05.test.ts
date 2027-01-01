@@ -19,7 +19,8 @@ const fresh = (seed = 1) => { const H = GAKernel(R); H.api.reset(seed); return H
 const events = (H: any, type?: string) => H.S.events.splice(0).filter((e: any) => !type || e.type === type);
 const atShare = () => { const H = fresh(); R.jumpTo(H.S); events(H); return H; };
 const setBoats = (H: any, n: number) => { while (H.S.n < n) H.api.step('cok'); while (H.S.n > n) H.api.step('az'); };
-const deal = (H: any, n: number) => { setBoats(H, n); H.api.step('bolustur'); return H.S.result; };
+const pour = (H: any) => { while (H.api.step('elma')); while (H.api.step('erik')); };
+const deal = (H: any, n: number) => { setBoats(H, n); pour(H); H.api.step('bolustur'); return H.S.result; };
 
 /** Kurallardan bağımsız çözüm: iki sayıyı da kalansız bölen sayılar, tek tek deneyerek. */
 const commonDivisors = (a: number, b: number) => { const out: number[] = []; for (let d = 1; d <= Math.min(a, b); d++) if (a % d === 0 && b % d === 0) out.push(d); return out; };
@@ -84,6 +85,36 @@ describe('G06-01-05 paylaşım kuralı', () => {
   });
 });
 
+describe('G06-01-05 elle dağıtma', () => {
+  it('her dokunuş her kayığa birer meyve verir; tur yetmeyince artan iskelede kalır', () => {
+    const H = atShare(); setBoats(H, 7);
+    expect(H.api.step('bolustur')).toBe(false);
+    H.api.step('elma');
+    expect(R.onPier(H.S)).toEqual({ a: 17, p: 36 });
+    pour(H);
+    expect(R.onPier(H.S)).toEqual({ a: 3, p: 1 });
+    expect(H.api.step('elma')).toBe(false); expect(H.api.step('erik')).toBe(false);
+    expect(events(H, 'attempt')).toMatchObject([{ payload: { correct: false, errorCode: 'E_ARTAN_KALDI', response: '7' } }]);
+  });
+  it('dağıttıktan sonra sayıyı değiştirip bulmak ustalığa sayılmaz', () => {
+    const H = atShare();
+    setBoats(H, 7); pour(H); setBoats(H, 6);
+    expect(R.onPier(H.S)).toEqual({ a: 24, p: 36 });
+    pour(H); H.api.step('bolustur');
+    expect(H.S.result).toMatchObject({ ok: true, tried: true }); expect(H.S.streak).toBe(0); expect(H.S.alone).toBe(0);
+  });
+  it('dağıtmadan önce sayıyı ayarlamak serbesttir; bir turdan sonra değiştirmek denemedir', () => {
+    const H = atShare(); setBoats(H, 8); setBoats(H, 6); expect(H.S.spoiled).toBe(false);
+    H.api.step('elma'); setBoats(H, 5); setBoats(H, 6); expect(H.S.spoiled).toBe(true);
+  });
+  it('yarım dağıtım kaydedilip geri yüklenir', () => {
+    const H = atShare(); setBoats(H, 4); H.api.step('elma'); H.api.step('elma'); H.api.step('erik');
+    const H2 = fresh(); H2.api.restore(JSON.parse(JSON.stringify(H.api.snapshot())));
+    expect(R.migrate(H.api.snapshot())).toMatchObject({ n: 4, ea: 2, ep: 1 });
+    expect(R.onPier(H2.S)).toEqual({ a: 16, p: 32 });
+  });
+});
+
 describe('G06-01-05 liman koşusu', () => {
   const ride = (input: (w: any) => any, max = 60 * 60) => { const w = KOS.make(); for (let i = 0; i < max && !w.dead && !w.banked; i++) KOS.tick(w, input(w)); return w; };
   it('doğru oyuncu yaklaşık 30 saniyede kayığa atar; meyve 24 ve 36 olur', () => {
@@ -117,7 +148,7 @@ describe('G06-01-05 kayıt', () => {
   it('paylaşım ekranında kaydet–yükle aynı durumu verir', () => {
     const H = atShare(); deal(H, right(R.fleet(H.S))[0]); H.api.step('devam'); setBoats(H, 5);
     const H2 = round(H);
-    for (const k of ['screen', 'q', 'n', 'streak', 'tries', 'right', 'alone', 'done', 'reached']) expect(H2.S[k]).toEqual(H.S[k]);
+    for (const k of ['screen', 'q', 'n', 'ea', 'ep', 'streak', 'tries', 'right', 'alone', 'done', 'reached']) expect(H2.S[k]).toEqual(H.S[k]);
   });
   it('yarım koşu baştan başlar; sonuç ekranı sıradaki filoyla açılır', () => {
     const H = fresh(); H.api.step('basla'); H.api.step('bekle');
@@ -128,9 +159,9 @@ describe('G06-01-05 kayıt', () => {
     expect(after.q).toBe(1); expect(after.screen).toBe('title'); expect(after.reached).toBe(true);
   });
   it('bozuk kayıt reddedilir ya da sınırlanır', () => {
-    expect(R.migrate(null)).toBeNull(); expect(R.migrate({ v: 99 })).toBeNull();
-    const m = R.migrate({ v: 1, n: 999, streak: -4, q: 'x', right: 5, tries: 1 });
-    expect(m.n).toBe(2); expect(m.streak).toBe(0); expect(m.q).toBe(0); expect(m.right).toBe(0);
+    expect(R.migrate(null)).toBeNull(); expect(R.migrate({ v: 99 })).toBeNull(); expect(R.migrate({ v: 1 })).toBeNull();
+    const m = R.migrate({ v: 2, ea: 99, n: 999, streak: -4, q: 'x', right: 5, tries: 1 });
+    expect(m.n).toBe(2); expect(m.ea).toBe(0); expect(m.streak).toBe(0); expect(m.q).toBe(0); expect(m.right).toBe(0);
   });
 });
 
@@ -145,7 +176,7 @@ describe('G06-01-05 sözleşme', () => {
     expect(R.ERROR_TO_LEVEL).toEqual(manifest.errorToLevel);
     for (const f of ['main.js', 'index.html']) {
       const src = readFileSync(join(dir, f), 'utf8');
-      for (const [, key] of src.matchAll(/['"]((?:ui|cue|crash|share|res|done)\.[A-Za-z.]+)['"]/g)) expect(texts, key).toHaveProperty([key]);
+      for (const [, key] of src.matchAll(/['"]((?:ui|cue|crash|share|try|crate|res|done)\.[A-Za-z.]+)['"]/g)) expect(texts, key).toHaveProperty([key]);
     }
     for (const k of ['kaz', 's', 'v', 'b']) { expect(texts).toHaveProperty([`crash.title.${k}`]); expect(texts).toHaveProperty([`crash.${k}`]); }
   });

@@ -77,8 +77,9 @@ export function createShare(scene) {
     }
     root.add(tray); trays.push(tray);
   }
-  const state = { fleet: null, n: 0, result: null, time: 0, moves: [], eaten: false };
+  const state = { fleet: null, n: 0, time: 0, moves: [], ea: 0, ep: 0, left: false, sent: null, eaten: false };
   const v = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
+  const clear = () => { state.moves = []; state.ea = 0; state.ep = 0; state.sent = null; state.eaten = false; state.left = false; };
 
   return {
     root, boats, trays, state,
@@ -89,42 +90,49 @@ export function createShare(scene) {
       const far = -(END + (state.n > 6 ? 8.0 : 4.6)), near = -(END - 3.4);
       return [[-6.3, 1.9, far], [6.3, 1.9, far], [-6.2, 0.1, near], [6.2, 0.1, near], [-5.5, 1.6, -(END - 1.4)], [5.7, 1.4, -(END - 1.6)]].map((p) => new THREE.Vector3(...p));
     },
-    set(fleet, n) {
-      if (state.fleet !== fleet) { state.fleet = fleet; state.result = null; state.moves = []; }
+    /** Tepsinin dört köşesi: dokunma alanı bunun ekrandaki izdüşümüdür. */
+    trayCorners(kind) {
+      const t = TRAY[kind];
+      return [[-1.7, -0.8], [1.7, -0.8], [-1.7, 0.8], [1.7, 0.8]].map(([x, z]) => new THREE.Vector3(t.x + x, 0.25, t.z + z));
+    },
+    /** Kural durumunu sahneye yansıtır: yeni her tur için her kayığa bir meyve uçar. */
+    sync(fleet, n, ea, ep) {
+      if (state.fleet !== fleet || state.n !== n || ea < state.ea || ep < state.ep) clear();
+      state.fleet = fleet;
       for (let i = 0; i < 12; i++) {
         const on = i < n;
         if (on && !boats[i].mesh.visible) boats[i].t = 0;
         boats[i].mesh.visible = on;
       }
       state.n = n;
-    },
-    reset() { state.result = null; state.moves = []; state.time = 0; state.eaten = false; },
-    /** Sırayla her kayığa bir meyve; tur tamamlanamayacak kadar azsa tepside kalır. */
-    deal(result) {
-      state.result = result; state.time = 0; state.eaten = false; state.moves = [];
-      const rounds = result.eachA + result.eachP, gap = Math.min(0.36, 3.2 / Math.max(1, rounds));
-      let t = 0.15;
-      for (const [kind, each] of [['a', result.eachA], ['p', result.eachP]]) {
-        for (let r = 0; r < each; r++) {
-          for (let i = 0; i < result.n; i++) state.moves.push({ kind, index: r * result.n + i, boat: i, slot: r, at: t + (i * gap * 0.6) / result.n });
-          t += gap;
-        }
+      const gap = Math.min(0.045, 0.3 / n);
+      for (const [kind, key, rounds] of [['a', 'ea', ea], ['p', 'ep', ep]]) {
+        for (let r = state[key]; r < rounds; r++) for (let i = 0; i < n; i++) state.moves.push({ kind, index: r * n + i, boat: i, slot: r, at: state.time + i * gap });
+        state[key] = rounds;
       }
-      state.length = t + 0.6;
-      state.leftover = result.leftA + result.leftP;
-      return state.length + (state.leftover ? 2.4 : 0.4);
+      // Tur yetmiyorsa tepside kalan meyve zıplayıp kendini gösterir.
+      state.left = fleet.a - ea * n < n && fleet.p - ep * n < n && (fleet.a - ea * n > 0 || fleet.p - ep * n > 0);
     },
-    /** 0 dağıtım sürüyor, 1 bitti. */
-    dealt() { return !state.result || state.time >= state.length; },
-    rolling() { return !!state.result && state.leftover > 0 && state.time > state.length; },
+    reset() { clear(); state.fleet = null; state.time = 0; },
+    /** Filo yola çıkar; artan varsa kaz kapar. Sonuç yazısının görüneceği saniyeyi verir. */
+    send(result) {
+      const leftover = result.leftA + result.leftP;
+      state.sent = { at: state.time, leftover, ok: result.ok, show: leftover ? 2.5 : 1.1 };
+      return state.sent.show;
+    },
+    /** Sonuç görünme zamanı geldi mi? */
+    dealt() { return !state.sent || state.time - state.sent.at >= state.sent.show; },
+    rolling() { return !!state.sent && state.sent.leftover > 0; },
     draw(pool, dt, clock, onLand) {
       const f = state.fleet;
       if (!f) return;
       state.time += dt;
+      const sent = state.sent, since = sent ? state.time - sent.at : 0;
       boats.forEach((bt, i) => {
         bt.t = Math.min(1, bt.t + dt * 2.6);
         const e = 1 - (1 - bt.t) ** 3;
         bt.mesh.position.copy(boatSpot(i)); bt.mesh.position.z -= (1 - e) * 3.5; bt.mesh.position.y += Math.sin(clock * 1.7 + i * 1.3) * 0.028;
+        if (sent?.ok) bt.mesh.position.z -= 0.7 * Math.min(1, since / 1.6) ** 2;
         bt.mesh.rotation.z = Math.sin(clock * 1.2 + i) * 0.015;
       });
       const moved = { a: new Map(), p: new Map() };
@@ -136,17 +144,18 @@ export function createShare(scene) {
           const m = moved[kind].get(total - 1 - i);
           traySpot(kind, i, total, a);
           if (!m) {
-            if (state.result && state.time > state.length) {
-              // Artanlar vurgulanır, sonra kaza doğru yuvarlanır.
-              const u = Math.max(0, state.time - state.length - 0.9 - i * 0.03);
+            v.copy(a);
+            if (sent?.leftover) {
+              // Artanlar kaza doğru yuvarlanır.
+              const u = Math.max(0, since - 0.5 - i * 0.03);
               if (u > 0) {
                 b.copy(this.GOOSE); b.x -= 0.75; b.y = RAD[kind];
                 const k = Math.min(1, u / 0.9);
                 v.lerpVectors(a, b, k); v.y = RAD[kind] + Math.abs(Math.sin(k * 11)) * 0.25 * (1 - k);
-                if (k >= 1) { state.eaten = true; if (state.time > state.length + 2.1) continue; }
-              } else { v.copy(a); v.y += Math.abs(Math.sin(state.time * 9)) * 0.16; }
-              pool.add(kind, v, undefined, 1.38);
-            } else pool.add(kind, a, undefined, 1.38);
+                if (k >= 1) { state.eaten = true; if (since > 1.9) continue; }
+              }
+            } else if (state.left) v.y += Math.abs(Math.sin(clock * 5 + i)) * 0.16;
+            pool.add(kind, v, undefined, 1.38);
             continue;
           }
           const u = (state.time - m.at) / 0.42;

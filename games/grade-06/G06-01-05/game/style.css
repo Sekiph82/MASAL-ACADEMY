@@ -48,9 +48,22 @@ i.plum{background:radial-gradient(circle at 34% 30%,#d6c6ff 0,#6a35a8 34%,#2d0f5
 #labels div span{display:inline-flex;align-items:center;gap:4px}
 #labels.stack div{flex-direction:column;gap:0;padding:2px 6px;line-height:1.15}
 body.side #card{left:10px;transform:none;width:330px;padding:10px 14px}
-body.side #bar{left:calc(50% + 170px)}
+body.side #bar{left:auto;right:10px;transform:none;flex-direction:column;align-items:stretch;width:150px}
+body.side #bar button.step{align-self:center}
+body.side #bar button:not(.step){padding:0 8px;white-space:normal;line-height:1.15}
 body.side #panel.result{left:calc(50% + 170px);width:calc(100% - 370px);bottom:8px}
 #say{position:fixed;left:-9999px;top:0}
+/* Meyve sandıkları: tepsinin tamamı dokunma alanı; yazı tepsinin altında, meyvenin üstünü örtmez. */
+#crates .crate{position:fixed;z-index:2;background:transparent;border:3px dashed rgba(255,246,228,.9);border-radius:14px;min-height:64px;padding:0}
+#crates .crate.on{background:rgba(255,199,90,.25)}
+#crates .crate.still{border-color:transparent;cursor:default}
+#crates .tag{position:absolute;left:50%;top:100%;transform:translate(-50%,-6px);display:flex;gap:8px;align-items:baseline;white-space:nowrap;background:#fff6e4;border:3px solid #e2a94f;border-radius:999px;padding:0 16px;box-shadow:0 4px 10px rgba(40,18,4,.3);color:#3a2013}
+#crates .tag b{font-size:30px;font-variant-numeric:tabular-nums}
+#crates .tag small{font-size:19px;font-weight:700}
+#crates .crate.left .tag{background:#ffe0d8;border-color:#c43522}
+#drag{position:fixed;z-index:6;width:46px;height:46px;margin:-23px;pointer-events:none}
+#card p.now{font-weight:700}
+#card p.now.good{color:#146c63}#card p.now.bad{color:#a32c1f}
 #loading{position:fixed;inset:0;z-index:9;background:#123c47}
 #loading .shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #loading .logo{position:absolute;left:20px;top:16px;width:min(240px,26vw);height:auto;background:rgba(255,255,255,.92);border-radius:16px;padding:8px}

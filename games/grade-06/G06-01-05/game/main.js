@@ -213,17 +213,70 @@ function act(id) {
   const S = K.S;
   if (S.screen === 'run' && ['sol', 'sag', 'zipla', 'kay'].includes(id)) { queued[{ sol: 'left', sag: 'right', zipla: 'jump', kay: 'slide' }[id]] = true; return; }
   if (S.screen === 'result' && sceneTime < dealEnd && id === 'devam') return;
-  SES.play('tap');
+  const deal = id === 'elma' || id === 'erik';
+  if (deal && !R.can(S, id === 'elma' ? 'a' : 'p')) return;
+  SES.play(deal ? 'throw' : 'tap');
   K.api.step(id);
-  if (id === 'bolustur') { dealEnd = sceneTime + share.deal(K.S.result); say(t('share.dealing'), id); }
+  if (deal) after(id);
+  if (id === 'bolustur') { dealEnd = sceneTime + share.send(K.S.result); say(t('share.going'), id); }
   if (id === 'cok') SES.play('boat');
   if (id === 'ipucu') say(t('share.hint', R.fleet(K.S)), id);
   if (id === 'bitir') { closed = true; say(t('done.closed'), id); }
   barKey = '';
 }
 
+/** Bir tur dağıtıldı: ekran okuyucuya söylenir; tur bittiyse sonuç sesi gelir. */
+function after(id) {
+  const S = K.S, left = R.onPier(S);
+  say(t('share.left', left), id);
+  if (R.ended(S)) { const ok = R.share(R.fleet(S), S.n).ok; setTimeout(() => SES.play(ok ? 'good' : 'bad'), 650); }
+}
+
+// ---------------------------------------------------------------- sandıklar: dokun, basılı tut ya da kayığa sürükle
+const crates = ['a', 'p'].map((kind) => {
+  const id = kind === 'a' ? 'elma' : 'erik', b = el('button', 'crate', null, $('crates'));
+  b.type = 'button'; b.dataset.kind = kind;
+  const tag = el('span', 'tag', null, b), left = el('b', '', null, tag), what = el('small', '', null, tag);
+  let hold = 0, start = null, dealt = 0;
+  const stop = () => { clearTimeout(hold); hold = 0; start = null; $('drag').hidden = true; b.classList.remove('on'); };
+  const deal = () => { if (b.dataset.gaAction) { act(id); dealt += 1; } };
+  const repeat = () => { deal(); hold = setTimeout(repeat, 230); };
+  b.addEventListener('pointerdown', (e) => {
+    e.preventDefault(); SES.unlock(); b.setPointerCapture(e.pointerId); b.classList.add('on');
+    start = { x: e.clientX, y: e.clientY, drag: false }; dealt = 0; hold = setTimeout(repeat, 420);
+  });
+  b.addEventListener('pointermove', (e) => {
+    if (!start || dealt) return;
+    if (!start.drag && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 30) return;
+    start.drag = true; clearTimeout(hold);
+    const g = $('drag'); g.hidden = false; g.className = kind === 'a' ? 'apple' : 'plum'; g.style.left = `${e.clientX}px`; g.style.top = `${e.clientY}px`;
+  });
+  // Dokunup bırakmak ya da kayığa sürükleyip bırakmak: her kayığa birer tane.
+  b.addEventListener('pointerup', () => { if (start && !dealt) deal(); stop(); });
+  b.addEventListener('pointercancel', stop);
+  b.addEventListener('click', (e) => { e.stopPropagation(); if (!e.detail) deal(); }); // klavye
+  return { b, kind, id, left, what };
+});
+function crateView(S) {
+  $('crates').hidden = !(S.screen === 'share' || (S.screen === 'result' && sceneTime < dealEnd));
+  if ($('crates').hidden) return;
+  const left = R.onPier(S), over = R.ended(S);
+  for (const c of crates) {
+    const live = S.screen === 'share' && R.can(S, c.kind);
+    if (live) c.b.dataset.gaAction = c.id; else delete c.b.dataset.gaAction;
+    c.b.classList.toggle('still', !live);
+    c.b.classList.toggle('left', over && left[c.kind] > 0);
+    const n = String(left[c.kind]), word = t(c.kind === 'a' ? (live ? 'crate.apples' : over ? 'crate.appleOver' : 'crate.appleShort') : (live ? 'crate.plums' : over ? 'crate.plumOver' : 'crate.plumShort'));
+    if (c.left.textContent !== n) c.left.textContent = n;
+    if (c.what.textContent !== word) c.what.textContent = word;
+    const pts = share.trayCorners(c.kind).map((p) => p.project(camera));
+    const xs = pts.map((p) => (p.x * 0.5 + 0.5) * innerWidth), ys = pts.map((p) => (-p.y * 0.5 + 0.5) * innerHeight);
+    Object.assign(c.b.style, { left: `${Math.min(...xs)}px`, top: `${Math.min(...ys)}px`, width: `${Math.max(...xs) - Math.min(...xs)}px`, height: `${Math.max(...ys) - Math.min(...ys)}px` });
+  }
+}
+
 // ---------------------------------------------------------------- dokunma
-document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-ga-action]'); if (b && !b.disabled) act(b.dataset.gaAction); });
+document.addEventListener('click', (e) => { const b = e.target.closest?.('[data-ga-action]'); if (b && !b.disabled && !b.classList.contains('crate')) act(b.dataset.gaAction); });
 for (const b of document.querySelectorAll('#pad button, #acts button')) {
   // Koşuda gecikme olmasın: basar basmaz.
   b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.classList.add('on'); if (b.dataset.gaAction === 'kay') holdSlide = true; SES.unlock(); act(b.dataset.gaAction); });
@@ -256,19 +309,26 @@ const dot = (kind, parent) => el('i', kind === 'a' ? 'apple' : 'plum', null, par
 const button = (label, action, parent, cls = '') => { const b = el('button', cls, label, parent); b.type = 'button'; if (action) b.dataset.gaAction = action; return b; };
 function panel(cls) { const p = $('panel'); p.hidden = false; p.className = cls; p.textContent = ''; return p; }
 function card(S) {
-  const c = $('card'), f = R.fleet(S);
+  const c = $('card'), f = R.fleet(S), left = R.onPier(S), over = R.ended(S), r = over ? R.share(f, S.n) : null;
   c.hidden = false; c.textContent = '';
   el('h2', '', t('share.title'), c);
   el('p', '', t('share.want', f), c).dataset.gaGoal = '';
-  if (S.screen === 'share') el('p', '', t('share.do'), c).dataset.gaPrompt = 'bolustur';
+  if (S.screen === 'share') {
+    // Yapılacak iş ve olan biten tek satırda: dağıt → kalanı gör → yola çık ya da kayık sayısını değiştir.
+    const next = over ? 'bolustur' : R.can(S, 'a') ? 'elma' : 'erik';
+    const line = !over ? t(S.ea || S.ep ? 'share.more' : 'share.do')
+      : r.ok ? t(S.spoiled ? 'try.goodTried' : 'try.good', { n: S.n })
+        : r.code === 'E_AZ_KAYIK' ? t('try.few', { n: S.n, min: f.min }) : t('try.left', { n: S.n, ra: left.a, rp: left.p });
+    el('p', over ? (r.ok ? 'now good' : 'now bad') : 'now', line, c).dataset.gaPrompt = next;
+  }
   const have = el('div', 'have', null, c);
   for (const k of ['a', 'p']) { const s = el('span', '', null, have); dot(k, s); s.append(t(k === 'a' ? 'share.apples' : 'share.plums', { n: f[k] })); }
   el('span', '', t('share.progress', { done: Math.min(S.streak, R.NEEDED), need: R.NEEDED }), have);
   if (S.hint && S.screen === 'share') el('p', '', t('share.hint', f), c);
-  else if (S.screen === 'share') el('p', 'term', (S.q ? `${t('share.stock')} ` : '') + t('share.term'), c);
+  else if (S.screen === 'share' && !over) el('p', 'term', (S.q ? `${t('share.stock')} ` : '') + t('share.term'), c);
 }
 function render() {
-  const S = K.S, key = [S.screen, S.n, S.q, S.hint, S.streak, closed, S.screen === 'result' && sceneTime >= dealEnd, S.screen === 'crash' && sceneTime - crashAt > 0.9].join('|');
+  const S = K.S, key = [S.screen, S.n, S.q, S.ea, S.ep, S.spoiled, S.hint, S.streak, closed, S.screen === 'result' && sceneTime >= dealEnd, S.screen === 'crash' && sceneTime - crashAt > 0.9].join('|');
   if (key === barKey) return;
   barKey = key;
   const run = S.screen === 'run';
@@ -295,14 +355,14 @@ function render() {
     const less = button('−', 'az', bar, 'step'); less.setAttribute('aria-label', t('ui.fewer')); less.disabled = S.n <= R.BOATS.min;
     const count = el('div', 'count', null, bar); el('b', '', String(S.n), count); count.append(t('ui.boats'));
     const more = button('+', 'cok', bar, 'step'); more.setAttribute('aria-label', t('ui.more')); more.disabled = S.n >= R.BOATS.max;
-    button(t('ui.deal'), 'bolustur', bar, 'go');
+    if (R.ended(S)) button(t('ui.send'), 'bolustur', bar, 'go');
     button(t('ui.hint'), 'ipucu', bar).disabled = S.hint;
   } else if (S.screen === 'result') {
     card(S);
     if (sceneTime >= dealEnd) {
       const r = S.result, f = R.fleet(S), v = { n: r.n, ea: r.eachA, ep: r.eachP, a: f.a, p: f.p, min: f.min };
       panel('result');
-      if (r.ok) { el('h2', 'good', t('res.good'), p); el('p', '', t('res.goodWhy', v), p); if (!S.done) el('p', '', t('res.more'), p); }
+      if (r.ok) { el('h2', 'good', t('res.good'), p); el('p', '', t('res.goodWhy', v), p); if (!S.done) el('p', '', t(r.tried ? 'res.tried' : 'res.more'), p); }
       else if (r.code === 'E_AZ_KAYIK') { el('h2', '', t('res.few'), p); el('p', '', t('res.fewWhy', v), p); }
       else {
         el('h2', '', t('res.left'), p);
@@ -325,11 +385,9 @@ const CUES = { f: 'cue.jump', n: 'cue.slide', b: 'cue.gap', s: 'cue.hard', v: 'c
 const labelEls = [];
 function labels(S) {
   const list = [];
-  if (S.screen === 'result' && share.dealt()) {
-    const r = S.result;
-    for (let i = 0; i < r.n; i++) list.push({ p: share.boats[i].mesh.position.clone().add(new THREE.Vector3(0, 0.75, -1.15)), parts: [['a', r.eachA], ['p', r.eachP]] });
-    if (r.leftA && sceneTime < dealEnd) list.push({ p: share.trays[0].position.clone().add(new THREE.Vector3(0, 0.6, -0.7)), parts: [['a', r.leftA]], cls: 'left' });
-    if (r.leftP && sceneTime < dealEnd) list.push({ p: share.trays[1].position.clone().add(new THREE.Vector3(0, 0.6, -0.7)), parts: [['p', r.leftP]], cls: 'left' });
+  const n = share.state.n;
+  if ((S.screen === 'share' && (S.ea || S.ep)) || S.screen === 'result') {
+    for (let i = 0; i < n; i++) list.push({ p: share.boats[i].mesh.position.clone().add(new THREE.Vector3(0, 0.75, -1.15)), parts: [['a', S.ea], ['p', S.ep]] });
   }
   while (labelEls.length < list.length) labelEls.push(el('div', '', null, $('labels')));
   // Kayıklar sık görünüyorsa sayılar alt alta yazılır.
@@ -369,9 +427,11 @@ function fitShare() {
   const side = H <= 640 && !$('card').hidden;
   const top = side || $('card').hidden ? 20 : $('card').offsetTop + $('card').offsetHeight + 8;
   const left = side ? $('card').offsetLeft + $('card').offsetWidth + 6 : 10;
-  const low = !$('panel').hidden ? H - $('panel').offsetHeight - 26 : H - ($('bar').offsetHeight || 80) - 24;
-  const k = Math.min((W - 10 - left) / (x1 - x0), Math.max(120, low - top) / (y1 - y0));
-  camera.setViewOffset(W, H, (x0 + x1) / 2 - (left + W - 10) / 2 / k, (y0 + y1) / 2 - (top + low) / 2 / k, W / k, H / k);
+  // Alçak ekranda düğmeler sağ sütunda: kayıklara ve meyvelere yer kalır. Sandık yazıları altta kalır.
+  const right = side && !$('bar').hidden ? W - $('bar').offsetWidth - 14 : W - 10;
+  const low = !$('panel').hidden ? H - $('panel').offsetHeight - 26 : side ? H - 38 : H - ($('bar').offsetHeight || 80) - 62;
+  const k = Math.min((right - left) / (x1 - x0), Math.max(120, low - top) / (y1 - y0));
+  camera.setViewOffset(W, H, (x0 + x1) / 2 - (left + right) / 2 / k, (y0 + y1) / 2 - (top + low) / 2 / k, W / k, H / k);
 }
 
 const meter = [];
@@ -519,10 +579,10 @@ function tickFrame(dt) {
     } else if (S.screen !== 'title' && S.screen !== 'bank') $('cue').hidden = true;
   } else {
     hero.root.visible = true; goose.root.visible = true;
-    share.set(R.fleet(S), S.screen === 'done' ? (S.result?.n ?? S.n) : S.n);
+    share.sync(R.fleet(S), S.n, S.ea, S.ep);
     share.draw(pool, dt, clock, () => SES.play('plop'));
-    const out = S.screen === 'done' || (S.screen === 'result' && share.dealt() && S.result.ok);
-    const sad = S.screen === 'result' && share.dealt() && !S.result.ok;
+    const out = S.screen === 'done' || (S.screen === 'result' && share.dealt() && S.result.ok) || (S.screen === 'share' && R.ended(S) && R.share(R.fleet(S), S.n).ok);
+    const sad = (S.screen === 'result' && share.dealt() && !S.result.ok) || (S.screen === 'share' && R.ended(S) && !R.share(R.fleet(S), S.n).ok);
     // Tarçın arkadaşının yanında; Köpük kayıkları bekler; kaz artanı gözler.
     hero.root.position.copy(share.FRIEND).x += 0.15; hero.root.position.z += 2.0; hero.root.rotation.y = -2.6; hero.root.scale.setScalar(0.92);
     hero.update(dt, { mode: out ? 'happy' : sad ? 'sad' : 'idle' });
@@ -540,6 +600,7 @@ function tickFrame(dt) {
   spray.step(dt * slow);
   camera.updateMatrixWorld();
   labels(S);
+  crateView(S);
   world.update(clock, onPath ? heroPos : vec.set(0, 0, -(KOS.END - 1)));
   renderer.shadowMap.needsUpdate = true;
   renderer.info.autoReset = false; renderer.info.reset();
@@ -552,7 +613,7 @@ function tickFrame(dt) {
 function relay() { const ev = K.S.events || []; for (const e of ev) bridge.emit(e.type, e.payload); ev.length = 0; }
 function save(force) {
   if (!bridge.embedded || !restored) return;
-  const S = K.S, sig = [S.screen, S.q, S.n, S.streak, S.tries, S.done, S.crashes, S.hint, S.finished].join('|');
+  const S = K.S, sig = [S.screen, S.q, S.n, S.ea, S.ep, S.spoiled, S.streak, S.tries, S.done, S.crashes, S.hint, S.finished].join('|');
   if (sig === saved && !force) return;
   saved = sig; bridge.emit('save', { snapshot: K.api.snapshot() });
 }
@@ -566,7 +627,7 @@ bridge.on('set_muted', (p) => { SES.set(p.muted); muteFace(); });
 bridge.on('pause', () => { paused = true; SES.pause(); save(true); });
 bridge.on('resume', () => { paused = false; SES.resume(); frame.last = performance.now(); });
 K.api.structureWitness = () => R.structureWitness();
-const agentApi = { ...K.api, step: (id) => { driven = Infinity; const r = K.api.step(id); if (id === 'bolustur') dealEnd = sceneTime + share.deal(K.S.result); barKey = ''; return r; } };
+const agentApi = { ...K.api, step: (id) => { driven = Infinity; const r = K.api.step(id); if (id === 'bolustur' && r) dealEnd = sceneTime + share.send(K.S.result); else if (id === 'elma' || id === 'erik') after(id); barKey = ''; return r; } };
 K.api.reset(Number(params.get('seed')) || 1);
 // Ölçüm ve deneme yardımcıları (oyuncuya görünmez).
 window.__OLCUM__ = {
