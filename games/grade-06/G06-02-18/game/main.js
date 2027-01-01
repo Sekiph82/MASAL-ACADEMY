@@ -141,7 +141,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       else if (e.k === 'bonus') { SES.play('bonus'); toast(t(`hud.bonus.${e.key}`), 1100); }
       else if (e.k === 'bombWarn') { SES.play('bombWarn'); toast(t('hud.bomb'), 1300); }
       else if (e.k === 'treeWarn') { SES.play('bombWarn'); toast(t('hud.tree'), 1300); }
-      else if (e.k === 'treeDown') { SES.play('land'); const tx = D.centre(C, e.s); puff(tx, D.surface(C, tx, e.s), -e.s, 40, w); }
+      else if (e.k === 'treeDown') { SES.play('land'); const C = D.COURSES[w.c], tx = D.centre(C, e.s); puff(tx, D.surface(C, tx, e.s), -e.s, 40, w); }
       else if (e.k === 'boom') {
         SES.play('boom');
         const C = D.COURSES[w.c], bx = D.centre(C, e.s) + e.x, by = D.surface(C, bx, e.s);
@@ -509,6 +509,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   const viewT = () => (hold > 0 ? holdLen - hold : 99);
   /** Değişim ekranda başladı mı (limanda hangi yerlerde: bit maskesi). */
   const viewOpened = () => (R.job(K.S).phase === 'exam' ? [0, 1, 2].reduce((m, i) => m | (viewT() > 0.9 + i * DOCK_T ? 1 << i : 0), 0) : viewT() > 0.7);
+  const COOLS = new Set(['kablo', 'levha']); // tanecik resmi "soğuyunca" gösterilen işler
   const viewPhase = () => (hold > 0 ? (R.job(K.S).phase === 'exam' ? Math.floor((viewT() - 0.3) / DOCK_T) * 2 + (viewT() > 1.9 + Math.floor((viewT() - 0.3) / DOCK_T) * DOCK_T ? 1 : 0) : viewT() > 2.1 ? 1 : 0) : -9);
   const bench = () => world.group.userData.bench;
   const local = (name, ...args) => () => { const b = bench(); return b ? spot2.copy(b.group.position).add(b.anchors[name](...args)) : null; };
@@ -757,7 +758,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     } else if (S.step === 'deney') {
       el('p', 'q', S.sample ? t(`${k}.obs${S.sample}`) : t(`${k}.test`), p).dataset.gaGoal = '';
       // İlk gözlemde terim tek cümleyle açıklanır ve nesnenin taneciklerine bakılır.
-      if (S.sample) { el('p', 'term', t(`${k}.term`), p); particleCanvas(p, PART[J.id], J.id === 'kablo'); el('p', 'small', t(`part.${PART[J.id]}`), p); }
+      if (S.sample) { el('p', 'term', t(`${k}.term`), p); particleCanvas(p, PART[J.id], COOLS.has(J.id)); el('p', 'small', t(`part.${PART[J.id]}`), p); }
       if (R.seen(S)) button(p, 'anladim', t('ui.seen'), 'big');
       else button(p, 'isit', t(`${k}.heat`), 'big').addEventListener('click', () => SES.play('heat'));
     } else if (S.step === 'rehber') {
@@ -1000,7 +1001,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     }
     tag(S.gap ? t(`${k}.val`, { n: S.gap }) : t(`${k}.drag`), local(J.id === 'levha' ? 'stock' : 'name'), 0, 0, 'gap').setAttribute('role', 'status');
     if (J.id === 'levha') { tag(t('ui.fixed'), local('fixed'), 20, -14, 'soft'); tag(t('job.levha.zone'), local('zone'), -30, -14, 'soft'); }
-    else { tag(t('job.termo.mark0'), local('zero'), -60, 180, 'soft'); tag(t('job.termo.mark50'), local('fifty'), 40, 180, 'soft'); tag(t('job.termo.flag'), local('flag'), 0, -6, 'hot'); }
+    else { tag(t('job.termo.mark0'), local('zero'), -60, 180, 'soft'); tag(t('job.termo.mark50'), local('fifty'), 40, 180, 'soft'); if (S.gap > 0) tag(t('job.termo.flag'), local('flag'), 0, -6, 'hot'); }
   }
   /** Ray işinin sayıları: her parçanın ısınması ve yanındaki boşluk. */
   function facts(c, local) {
@@ -1150,7 +1151,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       // Limanda üç iş var: hangisinin yanlış olduğu söylenir.
       if (['karanlik', 'kapi', 'yakit', 'tasti', 'baca', 'ray_dar', 'tel_koptu', 'delik', 'cikinti', 'cokme', 'buhar', 'kazan'].includes(why) && S.built?.code) el('p', 'q bad', t(`why.${S.built.code}`, c), d);
       d.classList.add('side');
-      if (why !== 'liman') el('p', '', t(`why.${why}`, bridgeWhy ? { need: c.dT / 10 * (c.kat || 1), built: S.built.built } : {}), d);
+      if (why !== 'liman') el('p', '', t(why === 'kapi' && R.job(S).id === 'mandal' ? 'job.mandal.shut' : `why.${why}`, bridgeWhy ? { need: c.dT / 10 * (c.kat || 1), built: S.built.built } : {}), d);
       if (why === 'liman' && S.built) {
         // Denemeden sonra: hangi işler yanlıştı, ne seçildi, ne gerekiyordu.
         const have = window.ISLER.digits(S.built.built, 32, 3), need = window.ISLER.digits(R.job(S).right(c), 32, 3);
@@ -1160,7 +1161,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
         const state = ['kati', 'sivi', 'gaz'][wrong[0] || 0];
         particleCanvas(d, state, true); el('p', 'small', t(state === 'kati' ? 'part.kati' : `part.${state}.cold`), d);
       } else if (bridgeWhy && (why === 'bukuldu' || why === 'aralik')) { particleCanvas(d); el('p', '', t('why.particles'), d); }
-      else if (PART[R.job(S).id] && S.built && !S.built.ok) { particleCanvas(d, PART[R.job(S).id], R.job(S).id === 'kablo'); el('p', 'small', t(`part.${PART[R.job(S).id]}`), d); }
+      else if (PART[R.job(S).id] && S.built && !S.built.ok) { particleCanvas(d, PART[R.job(S).id], COOLS.has(R.job(S).id)); el('p', 'small', t(`part.${PART[R.job(S).id]}`), d); }
       else if (S.built && S.built.ok) el('p', '', t(`job.${R.job(S).id}.kept`), d);
       button(d, 'devam', t(bridgeWhy ? `job.${R.job(S).id}.back` : !S.built && R.carried(S) ? 'why.carry' : 'why.again'), 'big');
     } else if (S.screen === 'passed') {

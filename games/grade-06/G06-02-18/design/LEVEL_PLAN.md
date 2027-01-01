@@ -4,7 +4,7 @@ Kazanım: **FB.6.5.1** "Isının maddeleri genleştirip büzdüğüne dair gözl
 
 Her seviye: sürüş parçası → sığınak (saat yok, kül bekler) → tahmin → gözlem → kurma → kurduğunun üstünden geçme. Yanlışın sonucu dünyada görülür, ardından tanecik açıklaması gelir: tanecikler büyümez, sayısı artmaz; aralarındaki uzaklık değişir. Yeniden kurarken koşul değişir. Sürüş becerisi ustalığı belirlemez: doğru kurulumla üç düşüşte ders sayılır.
 
-**Seviye 1–8 oynanır** (8 farklı iş; hedef 20, kalan 12 plandır). Seviye içi yeni koşullu turlar tekrar sayılır, 20’ye eklenmez. 1–7’de üç tur: 1. tur deneme kaydı ve ipucuyla, 2. tur yalnız hatırlatmayla, 3. tur tek başına; ustalık ancak 3. tur yardımsız geçilince. Yanlış cevap yardımı geri getirir. Her turda bir “neden” sorusu vardır. 8. seviye baştan yardımsız ve gözlemsiz.
+**Seviye 1–14 oynanır** (14 farklı iş; hedef 20, kalan 6 plandır). Seviye içi yeni koşullu turlar tekrar sayılır, 20’ye eklenmez. 1–7’de üç tur: 1. tur deneme kaydı ve ipucuyla, 2. tur yalnız hatırlatmayla, 3. tur tek başına; ustalık ancak 3. tur yardımsız geçilince. Yanlış cevap yardımı geri getirir. Seviye 10 ve 13 dışında her turda ikinci bir soru vardır: 2. seviyede sayılı, ötekilerde ders nesnesi olmayan yazılı yeni bir durum (köprü ek yeri, bahçe kapısı, yüzük, su şişesi, balon, elektrik teli, çit, menteşe, kavanoz kapağı, ince borulu termometre). 8. seviye baştan yardımsız ve gözlemsiz.
 
 | # | Yer | Seviye | Çocuğun yaptığı | Örnek görev | Doğru ölçüt | Hata kodları | Tekrarda ne değişir | Aşama |
 |---:|---|---|---|---|---|---|---|---|
@@ -16,12 +16,12 @@ Her seviye: sürüş parçası → sığınak (saat yok, kül bekler) → tahmin
 | 6 | Yandan kül | Balon tıkaç (oynanır) | Taş sıcak, soğuk ya da aynı sıcaklıkta; bacaya konunca deliği tam kapatacak balonu (küçük / delik kadar / büyük) seçer. | Taş kızgın: balon ısınacak. | Kızgın taşta küçük, buz gibi taşta büyük, aynı sıcaklıkta delik kadar balon. | E_GAZ_YON, E_AZ_SIS, E_COK_SIS | Taşın sıcaklığı değişir; doğru cevap değişir. | independent |
 | 7 | Gece vadisi | Tel seçimi (oynanır) | Dört maddenin şeridini soğutup gözler; gece vadisine gerilecek üç teli büzülme miktarına göre dokunarak sıralar. Madde farkı zenginleştirmedir. | Alüminyum, cam, bakır: en çok büzülenden en aza. | Gözlemdeki sıra; yanlışta tel direği söker. | E_SOGUMA_YON, E_TEL_SIRA_TERS, E_TEL_SIRA | Maddeler ve istenen sıra yönü değişir. | independent |
 | 8 | Gece limanı | Yardımsız son sığınak (oynanır) | İskelede üç yere yürür: kiriş ucuna levha, bidona yakıt, şamandıraya balon; sonra gözlemsiz, yazılı yeni bir durumu cevaplar (termometre, elektrik teli, şişedeki balon). İpucu yalnız iki başarısız turdan sonra ve o tur sayılmaz. | Gece: üçü de soğur. | Üç ayar birlikte doğru ve yeni durum doğru. | E_LIMAN_KAPAK, E_LIMAN_SIVI, E_LIMAN_BALON | Üç sıcaklık ve yeni durum değişir. | exam |
-| 9 | Boş köy | Gece köprüsü levhası | Soğuyan kirişin açacağı yeri kapatacak levhayı iki uç arasında sürükleyip keser. | Öğlen tam değen kiriş gece 20 °C soğuyacak. | 2 cm’lik levha. | E_SOGUMA_YON, E_KAPAK_KISA | Levha yeri ve düşüş değişir. | partial |
-| 10 | Boş köy | Uzun kiriş, kısa kiriş | Aynı ısınan iki boyda kirişi yan yana ısıtır; hangisine daha büyük aralık gerektiğini karşı kayaları sürükleyerek kurar. | Boyu iki katı olan kiriş. | Uzun kirişe daha çok yer. (zenginleştirme) | E_BOY_ETKISI | Boy oranı ve yerler değişir. | partial |
-| 11 | Boş köy | Perçin ustası | Sıcak perçin mi soğuk perçin mi takacağını seçip çekiçler. | İki çelik levha gevşek kalmamalı. | Sıcak perçin; soğuyunca büzülüp sıkar. | E_PERCIN_SOGUK, E_SOGUMA_YON | Levha yerine tekerlek çemberi. | independent |
-| 12 | Krater kenarı | Hangi çubuk açar | Çelik, alüminyum ve tahta çubuğu ısıtır, hareketi gözler; kapağı açacak çubuğu yuvasına koyar. | Kapak için 2 mm itme gerekir. | Gözlemde en az 2 mm uzayan çubuk. | E_MADDE_AYNI | Gereken itme ve sıra değişir. | independent |
-| 13 | Krater kenarı | Dirsekli boru | Sıcak buhar borusunu düz ya da kıvrımlı parçalarla döşer. | İki duvar arasında uzayacak boru. | Uzamaya yer veren kıvrım. | E_DUZ_BORU | Duvar aralığı ve yön değişir. | independent |
-| 14 | Ak orman | Termometreni yap | Sıvılı borunun ısıtılınca nerede duracağına işaret koyar, sonra ısıtır. | İki gözlem işareti verilmiş boru. | Sıvı yükselir; işaret gözleme uygun. | E_SIVI_INER, E_OLCEK | İnce ve kalın boru; soğutma. | independent |
+| 9 | Boş köy | Gece levhası (oynanır) | Testereyi parmağıyla santimetre çizgisine götürüp levhayı keser; levha gece açılan boşluğa yatar. | Öğlen tam değen 80 m kiriş gece 20 °C soğuyacak. | 2 cm. Kısa levha delik bırakır, uzun levha kayaya biner. | E_GECE_YON, E_KAPAK_KISA, E_KAPAK_UZUN | Soğuma değişir; yazılı yeni durum: bahçe çiti. | partial |
+| 10 | Köy boğazı | Uzun ve kısa kiriş (oynanır) | 40, 80 ve 160 m kirişleri tutup dört yuvadan boşluğu uzaması kadar olanlara koyar; bir yuva boş kalır. | Üçü de 20 °C ısınacak; yuvalar 4, 1, 3, 2 cm. | 1, 2, 4 cm’lik yuvalar (zenginleştirme: boy etkisi). | E_BOY_YON, E_BOY_ETKISI, E_BOY_ORAN | Isınma ve yuva boşlukları değişir. | partial |
+| 11 | Atölye sırtı | Perçin ustası (oynanır) | İki parçayı ocağa, buz kovasına ya da örse götürür, üç kez çekiçler. | Perçin levhaları sıkacak; kalın pim dar deliğe girecek. | Saracak ve sıkacak parça ısıtılır, içeri girecek parça soğutulur, tam ölçülü olana dokunulmaz. | E_PERCIN_SOGUK, E_PARCA_YON, E_GEREKSIZ_ISI | Perçin, tekerlek çemberi, pim, takoz ikişer ikişer değişir; yazılı yeni durum. | independent |
+| 12 | Krater kenarı | Krater mandalı (oynanır) | İki yuvaya birer çubuk koyar, ortak ocak sayısını seçer; iki sürgü de çentiğe gelmelidir. | Sol 2 mm, sağ 1 mm. | Alüminyum ve çelik, bir ocak (zenginleştirme: madde farkı). | E_MADDE_AYNI, E_ISI_AZ, E_ISI_COK | İki çentik değişir; yazılı yeni durum. | independent |
+| 13 | Buhar mağarası | Dirsekli boru (oynanır) | İki boruda sekiz yuvaya dokunarak düz parça, küçük (1 cm) ya da büyük (3 cm) dirsek döşer. | Üst boru 40 °C, alt boru 10 °C ısınacak. | 4 cm ve 1 cm yer veren dirsekler (zenginleştirme: genleşmeye yer payı). | E_BORU_YON, E_DUZ_BORU, E_FAZLA_DIRSEK | İki boru sıcaklığı değişir. | independent |
+| 14 | Ak orman | Termometreni yap (oynanır) | 0 ve 50 °C gözlem çizgilerine bakıp bayrağı sıvının duracağı çizgiye diker; suya koyup izler. | Kazan 30 °C olunca sıvı hangi çizgide? | 8. çizgi (0 °C 2. çizgide, her 10 °C iki çizgi). | E_SIVI_INER, E_OLCEK, E_OLCEK_KAYDI | Sıcaklık değişir; yazılı yeni durum: ince ve kalın boru. | independent |
 | 15 | Ak orman | Tramvay derzi | Kışın döşenmiş rayın yaz günündeki hâlini sürükleyip çizer. | Soğukta 3 cm olan derz. | Boşluk daralır, ray uzar. | E_DERZ_ACILIR | Yazın döşeyip kışı çizmek. | independent |
 | 16 | Ak orman | Yanlış onarım | Ustanın üç onarımından genleşmeye yer bırakmayanı bulup düzeltir. | Derzi taşla doldurulmuş köprü. | Taşı söküp boşluğu açmak. | E_HATAYI_BULAMADI | Gergin tel, dolu bidon; hata yeri değişir. | diagnostic |
 | 17 | Deniz yarı | Mile sıkışan halka | Meşaleyi halkaya ya da mile sürükler; önce hangisinin açacağını söyler. | Mile sıkışmış halka kapıyı tutuyor. | Yalnız halkayı ısıtmak: delik büyür. | E_MILI_ISITTI, E_DELIK_KUCULUR | Halka yerine yuva; soğutma spreyiyle mil. | transfer |
@@ -34,6 +34,18 @@ MEB soruları: seviye aralarındaki durakta (ortak köprü); bu konu için soru 
 Ödül: her biten seviyeden sonra 10 dakika serbest iniş (bütün kurallar açık). Zorla seri, rastgele ödül, satın alma yok.
 
 6, 8, 12 ve 18 gibi seviyelerin madde ve sıcaklık aralıkları yapımdan önce bir fen öğretmenince onaylanmalıdır.
+
+## Plandan sapmalar (seviye 9–14) ve nedeni
+
+- 10: “karşı kayaları sürükle” yerine kirişleri yuvalara koyma. Kaya sürüklemek 1. ve 9. seviyeyle aynı iş (bir aralık ayarlamak) olurdu.
+- 11: yalnız “sıcak mı soğuk mu perçin” iki seçenekli kalırdı; iki parça ve üç yer (ocak, buz, örs) tahmini %11’e indirir, ikinci soruyla %4’e.
+- 12: üç çubuktan birini seçmek yerine iki yuva + ocak sayısı (üç seçenekten biri istenmedi; tahmin 1/27).
+- 13: tek boru yerine iki boru (tahmin tur başına %2’nin altında).
+- 10, 12, 13 zenginleştirmedir: `masal.json`’da `enrichment: true`, `masteryCounted: false`. Genleşme katsayısı sayısı yoktur.
+
+## Yeni iniş parçaları (seviye 9–14)
+
+Boş köy (ev sıraları, çatı rayları, düşmüş kirişler) · köy boğazı (yol boşluğa açılır, yalnız ray ya da sıçrama) · atölye sırtı (soldan kül) · krater kenarı (lav gölü, yalnız kaya salları güvenli) · buhar mağarası (karanlık, alçak boru ve yarık) · ak orman (beyaz gövdeler, yola devrilen ağaçlar).
 
 ## Ortak ekranlar (seviye 9–20 de bunları kullanır)
 

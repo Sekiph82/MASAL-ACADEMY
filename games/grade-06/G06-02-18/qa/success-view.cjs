@@ -8,7 +8,7 @@ const { chromium } = require('@playwright/test');
 
 const dir = resolve(__dirname, '..', 'game');
 const out = process.argv[2] ? resolve(process.argv[2]) : null;
-const levels = process.argv.slice(3).length ? process.argv.slice(3).map(Number) : [1, 2, 3, 4, 5, 6, 7, 8];
+const levels = process.argv.slice(3).length ? process.argv.slice(3).map(Number) : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.png': 'image/png' };
 
 (async () => {
@@ -43,11 +43,26 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applica
   const at = async (t, ms) => { await run((t) => __TM.view.set(t), t); await wait(ms); return page.screenshot(); };
 
   for (const n of levels) {
-    await run((n) => { const K = __TM.K; __TM.view.freeze(false); K.api.reset(1); K.S.coached = true; K.S.done = Array(8).fill(false).map((_, k) => k < n - 1); __GA__.step(`level-${n}`); }, n);
+    await run((n) => { const K = __TM.K; __TM.view.freeze(false); K.api.reset(1); K.S.coached = true; K.S.done = Array(GAME_RULES.LEVELS.length).fill(false).map((_, k) => k < n - 1); __GA__.step(`level-${n}`); }, n);
     await wait(800);
     await run(() => { const S = __TM.K.S; for (let k = 0; k < 4000 && S.screen !== 'shelter'; k++) __GA__.step(GAME_RULES.bot(S)); });
     await wait(700);
-    await run(() => { const S = __TM.K.S; __TM.view.freeze(true); for (let k = 0; k < 300 && S.screen === 'shelter'; k++) __GA__.step(GAME_RULES.bot(S)); });
+    // Kural: hiçbir soru artık ekranda olmayan bir sayıya dayanmaz. Kurma ekranındaki sayılı etiketler soru sorulurken de görünmeli.
+    await run(() => { const S = __TM.K.S; __TM.view.freeze(true); for (let k = 0; k < 60 && S.screen === 'shelter' && S.step !== 'ayar' && S.step !== 'rehber'; k++) __GA__.step(GAME_RULES.bot(S)); });
+    await wait(900);
+    const numbers = () => run(() => [...document.querySelectorAll('#screen .tag')].filter((e) => { const r = e.getBoundingClientRect(), panel = document.querySelector('.panel')?.getBoundingClientRect(); return /\d/.test(e.textContent) && r.width > 0 && r.x >= 0 && r.right <= innerWidth && r.y >= 0 && r.bottom <= innerHeight && !(panel && r.right > panel.left && r.left < panel.right && r.bottom > panel.top && r.top < panel.bottom); }).map((e) => e.textContent));
+    const atWork = await numbers();
+    await save(`L${n}-is`);
+    await run(() => { const S = __TM.K.S; for (let k = 0; k < 200 && S.screen === 'shelter' && S.step !== 'sor'; k++) __GA__.step(GAME_RULES.bot(S)); });
+    if (await run(() => __TM.K.S.screen === 'shelter' && __TM.K.S.step === 'sor')) {
+      await wait(900);
+      const q = await run(() => document.querySelector('#screen .panel .q')?.textContent || ''), now = await numbers();
+      await save(`L${n}-soru`);
+      // Sayı isteyen soru ("kaç"), kendi metninde geçmeyen her sayıyı ekranda bulmalı.
+      const lost = /kaç/i.test(q) ? atWork.filter((x) => !now.includes(x)) : [];
+      rows.push({ level: n, name: `soru ekranı: kayıp sayı ${JSON.stringify(lost)}`, ok: !lost.length });
+      await run(() => { __GA__.step(GAME_RULES.bot(__TM.K.S)); });
+    }
     const id = await run(() => GAME_RULES.job(__TM.K.S).id);
     // Limanda görünüm sırayla üç yere bakar (2,2 s): değişimden önce ve sonra, kamera aynı yerdeyken.
     const steps = id === 'liman' ? [0, 1, 2].map((i) => [0.5 + i * 2.2, 2.4 + i * 2.2]) : [[0.15, 9]];

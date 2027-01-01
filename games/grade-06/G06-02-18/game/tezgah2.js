@@ -73,16 +73,16 @@ function coverBench(K) {
 
 // ------------------------------------------------------------------ 10: uzun kiriş, kısa kiriş
 function lengthBench(K) {
-  const g = new THREE.Group(), U = 0.16, LEN = [1.3, 2.0, 2.9], ROW = [1.45, 0.5, -0.45], BAY = [1.6, 0.65, -0.3, -1.25], WALL = 3.35, LEFT = -3.7;
+  const g = new THREE.Group(), U = 0.16, LEN = [1.3, 2.0, 2.9], ROW = [1.45, 0.5, -0.45], BAY = [1.6, 0.65, -0.3, -1.25], WALL = 3.35, LEFT = -3.2;
   K.table(g, 0, -2.3, 8.2);
   const beams = [0, 1, 2].map((i) => { const m = K.M.steel.clone(); const o = K.box(g, 1, 0.4, 0.55, m, 0, 0, 0.2); const tag = K.box(g, 0.12, 0.46, 0.6, [K.M.mark, K.M.yellow, K.M.rubber][i], 0, 0, 0.2); return { o, m, tag, x: LEFT + LEN[i] / 2, y: ROW[i] }; });
   // Dört yuva: solda sabit dayanak, sağda karşı taş.
   const bays = new THREE.Group(); g.add(bays);
   BAY.forEach((y) => { K.box(bays, 0.4, 0.62, 0.8, K.M.stone, WALL + 0.2, y, 0); K.box(bays, 2.9, 0.08, 0.7, K.M.dark, WALL - 1.45, y - 0.27, 0); });
   // Deney: aynı çelikten 40 m ve 80 m, yan yana ısıtılır.
-  const demo = new THREE.Group(); g.add(demo);
+  const demo = new THREE.Group(); demo.position.x = 0.4; g.add(demo);
   const pair = [[1.2, 2.4], [-0.4, 4.8]].map(([y, len]) => { const m = K.M.steel.clone(); const o = K.box(demo, 1, 0.5, 0.6, m, 0, y, 0.2); K.box(demo, 0.4, 0.9, 0.8, K.M.dark, -3.65, y, 0.2); const tip = K.box(demo, 0.06, 0.75, 0.65, K.M.mark, 0, y, 0.2); const old = K.box(demo, 0.04, 0.9, 0.05, K.M.yellow, -3.45 + len, y, 0.6); return { o, m, tip, old, y, len }; });
-  const fire = [flames(), flames()]; fire.forEach((f, i) => { f.position.set(-2.2, pair[i].y - 0.62, 0.3); f.scale.setScalar(0.7); demo.add(f); });
+  const fire = [flames(), flames()]; fire.forEach((f, i) => { f.mesh.position.set(-2.2, pair[i].y - 0.55, 0.45); f.mesh.rotation.y = Math.PI / 2; f.mesh.scale.set(0.45, 0.6, 1.4); demo.add(f.mesh); });
   const marks = [0, 1, 2].map(() => ringMark(K, g));
   let grow = 0, heat = 0;
   const slot = (v, i) => Math.floor(v / 5 ** i) % 5;
@@ -91,7 +91,7 @@ function lengthBench(K) {
     parts: () => ({ beam0: beams[0].o, beam1: beams[1].o, beam2: beams[2].o }),
     anchors: {
       beam: (i) => V(beams[i].x, beams[i].y, 0.6), bay: (k) => V(WALL - 0.55, BAY[k], 0.7), gap: (k) => V(WALL + 0.25, BAY[k] + 0.3, 0.7),
-      demoName: (i) => V(-2.6, pair[i].y + 0.5, 0.5), demoEnd: (i) => V(-3.45 + pair[i].len + heat * U * 4 * (i + 1) * 0.5, pair[i].y - 0.1, 0.6), ask: () => V(0, -2.0, 0.9), name: () => V(0.5, -1.4, 0.9),
+      demoName: (i) => V(-2.2, pair[i].y + 0.5, 0.5), demoEnd: (i) => V(-3.05 + pair[i].len + heat * U * 4 * (i + 1) * 0.5, pair[i].y - 0.1, 0.6), ask: () => V(0, -2.0, 0.9), name: () => V(0.5, -1.4, 0.9),
     },
     update({ step, sample, v, cond, digits, dt, time, opened, tried }) {
       const observing = step === 'tahmin' || step === 'deney', result = step === 'kanit';
@@ -99,7 +99,7 @@ function lengthBench(K) {
       beams.forEach((b) => { b.o.visible = b.tag.visible = !observing; });
       grow = ease(grow, result && opened ? 1 : 0, dt, 1.6); heat = ease(heat, observing ? sample / 10 : 0, dt, 1.8);
       pair.forEach((p, i) => { const len = p.len + heat * U * 4 * (i + 1) * 0.5; p.o.scale.x = len; p.o.position.x = -3.45 + len / 2; p.tip.position.x = -3.45 + len; heatTint(p.m, heat / 3); });
-      fire.forEach((f) => { f.visible = sample > 0; if (f.visible) f.userData.update(time, dt); });
+      fire.forEach((f) => f.set(time, sample > 0 ? 0.6 : 0));
       const grows = window.ISLER.JOBS.find((j) => j.id === 'kiris').grows;
       const held = window.__TM?.K?.S.hand;
       beams.forEach((b, i) => {
@@ -129,7 +129,7 @@ function rivetBench(K) {
   K.table(g, 0, -2.2, 8.2);
   // Üç yer: ocak, buz kovası, örs (olduğu gibi).
   K.box(g, 1.7, 0.5, 1.2, K.M.stone, AT[0].x, -1.75, 0.2); K.box(g, 1.2, 0.12, 0.8, K.M.ink, AT[0].x, -1.47, 0.25);
-  const fire = flames(); fire.position.set(AT[0].x, -1.45, 0.3); fire.scale.setScalar(1.1); g.add(fire);
+  const fire = flames(); fire.mesh.position.set(AT[0].x, -1.45, 0.35); fire.mesh.rotation.y = Math.PI / 2; fire.mesh.scale.set(0.5, 0.75, 0.9); g.add(fire.mesh);
   K.cyl(g, 0.72, 0.62, K.M.alu, AT[1].x, -1.72, 0.2);
   for (const [a, b] of [[-0.35, 0.1], [0.05, -0.2], [0.35, 0.18], [-0.05, 0.3]]) K.box(g, 0.34, 0.3, 0.34, K.M.ice, AT[1].x + a, -1.42 + b * 0.25, 0.25 + b).rotation.set(a * 2, b * 3, a + b);
   K.box(g, 1.5, 0.28, 1.0, K.M.dark, AT[2].x, -1.55, 0.2); K.box(g, 0.8, 0.5, 0.7, K.M.dark, AT[2].x, -1.85, 0.2);
@@ -166,7 +166,7 @@ function rivetBench(K) {
     anchors: { item: (i) => V(pos[i].x, pos[i].y + 0.1, 0.8), home: (i) => V(HOME[i].x, 1.85, 0.5), station: (k) => V(AT[k].x, -2.15, 1.0), hammer: () => V(AT[2].x + 1.15, -0.2, 0.8), seat: (i) => V(HOME[i].x, 0.25, 0.8), ask: () => V(0, -2.5, 0.9), name: () => V(0, 2.1, 0.9) },
     update({ step, sample, v, cond, dt, time, opened, set }) {
       const observing = step === 'tahmin' || step === 'deney', result = step === 'kanit';
-      fire.userData.update(time, dt);
+      fire.set(time, 0.6);
       fit = ease(fit, result && opened ? 1 : 0, dt, 1.7);
       const parts = observing ? ['percin'] : cond.parts;
       for (const [id, o] of Object.entries(all)) { o.part.visible = o.seat.visible = parts.includes(id); }
@@ -174,7 +174,7 @@ function rivetBench(K) {
       if (hits !== last) { if (hits > last) swing = 1; last = hits; }
       swing = Math.max(0, swing - dt * 3.2);
       hammer.visible = !observing;
-      hammer.position.set(1.35, 0.15 - 0.3 * swing, 1.0); hammer.rotation.z = 0.55 - 1.4 * swing;
+      hammer.position.set(swing ? 1.35 : 3.5, swing ? 0.15 - 0.3 * swing : -0.35, 1.0); hammer.rotation.z = 0.55 - 1.4 * swing;
       parts.forEach((id, i) => {
         const o = all[id];
         if (observing) {
@@ -211,20 +211,20 @@ function latchBench(K) {
   K.table(g, 0, -2.35, 8.2);
   // İki yuva: solda sabit dayanak, çubuk sağdaki sürgüyü iter; yeşil çentik gereken yer.
   const slots = [0, 1].map((k) => {
-    const y = 1.2 - k * 1.35, x0 = -3.3;
+    const y = 1.2 - k * 1.35, x0 = -2.95;
     K.box(g, 0.4, 0.75, 0.9, K.M.dark, x0 - 0.2, y, 0); K.box(g, 6.6, 0.12, 0.8, K.M.stone, x0 + 3.1, y - 0.36, 0);
     const empty = K.box(g, 3.6, 0.3, 0.4, K.M.ink, x0 + 1.8, y, -0.15);
     const m = K.M.steel.clone(), rod = K.box(g, 1, 0.34, 0.45, m, x0 + 1.8, y, 0.1);
     const bolt = K.box(g, 0.55, 0.52, 0.6, K.M.brass.clone(), 0, y, 0.1);
     const notch = K.box(g, 0.14, 0.95, 0.2, new THREE.MeshBasicMaterial({ color: GREEN }), 0, y + 0.1, -0.35);
     const ticks = Array.from({ length: 10 }, (_, n) => K.box(g, 0.03, n % 5 ? 0.14 : 0.26, 0.04, K.M.yellow, x0 + 3.6 + 0.55 + n * UMM, y - 0.25, 0.5));
-    const burners = [0, 1, 2].map((n) => { const f = flames(); f.position.set(x0 + 0.6 + n * 1.05, y - 0.62, 0.55); f.scale.setScalar(0.55); g.add(f); return f; });
+    const burners = [0, 1, 2].map((n) => { const f = flames(); f.mesh.position.set(x0 + 0.6 + n * 1.05, y - 0.55, 0.55); f.mesh.rotation.y = Math.PI / 2; f.mesh.scale.set(0.4, 0.55, 0.45); g.add(f.mesh); return f; });
     return { y, x0, empty, rod, m, bolt, notch, ticks, burners };
   });
   const rack = [0, 1, 2].map((r) => { const x = -2.5 + r * 2.1; K.box(g, 1.75, 0.2, 0.6, K.M.dark, x, -2.05, 0.35); const o = K.box(g, 1.6, 0.3, 0.4, ROD[r], x, -1.82, 0.35); return { o, x }; });
   // Deney: üç çubuk tek ocakla ısıtılır, uçları cetvele karşı izlenir.
   const demo = new THREE.Group(); g.add(demo);
-  const test = [0, 1, 2].map((r) => { const y = 1.35 - r * 1.15; K.box(demo, 0.4, 0.7, 0.8, K.M.dark, -3.5, y, 0.2); const o = K.box(demo, 1, 0.34, 0.45, ROD[r].clone(), 0, y, 0.2); const tip = K.box(demo, 0.06, 0.6, 0.5, K.M.mark, 0, y, 0.2); K.box(demo, 2.2, 0.2, 0.06, K.M.yellow, 1.6, y - 0.36, 0.35); for (let n = 0; n <= 6; n++) K.box(demo, 0.025, 0.16, 0.02, K.M.ink, 1.0 + n * UMM, y - 0.34, 0.4); const f = flames(); f.position.set(-1.6, y - 0.55, 0.45); f.scale.setScalar(0.6); demo.add(f); return { o, tip, y, f }; });
+  const test = [0, 1, 2].map((r) => { const y = 1.35 - r * 1.15; K.box(demo, 0.4, 0.7, 0.8, K.M.dark, -3.5, y, 0.2); const o = K.box(demo, 1, 0.34, 0.45, ROD[r].clone(), 0, y, 0.2); const tip = K.box(demo, 0.06, 0.6, 0.5, K.M.mark, 0, y, 0.2); K.box(demo, 2.2, 0.2, 0.06, K.M.yellow, 1.6, y - 0.36, 0.35); for (let n = 0; n <= 6; n++) K.box(demo, 0.025, 0.16, 0.02, K.M.ink, 1.0 + n * UMM, y - 0.34, 0.4); const f = flames(); f.mesh.position.set(-1.6, y - 0.45, 0.45); f.mesh.rotation.y = Math.PI / 2; f.mesh.scale.set(0.4, 0.5, 1.3); demo.add(f.mesh); return { o, tip, y, f }; });
   const work = new THREE.Group();
   const marks = [ringMark(K, g), ringMark(K, g)];
   let push = 0, heat = 0;
@@ -237,7 +237,7 @@ function latchBench(K) {
       const [a, b, n] = [v % 4, Math.floor(v / 4) % 4, Math.floor(v / 16)];
       demo.visible = observing;
       heat = ease(heat, observing ? sample / 10 : 0, dt, 1.7);
-      test.forEach((t, r) => { const end = 1.0 + heat * [2, 1, 0][r] * UMM; t.o.scale.x = end + 3.3; t.o.position.x = (end - 3.3) / 2; t.tip.position.x = end; t.f.visible = sample > 0; if (sample) t.f.userData.update(time, dt); });
+      test.forEach((t, r) => { const end = 1.0 + heat * [2, 1, 0][r] * UMM; t.o.scale.x = end + 3.3; t.o.position.x = (end - 3.3) / 2; t.tip.position.x = end; t.f.set(time, sample > 0 ? 0.6 : 0); });
       rack.forEach((r, i) => { r.o.visible = !observing && !result; r.o.position.y = -1.82 + (window.__TM?.K?.S.hand === i ? 0.18 : 0); });
       push = ease(push, result && opened ? 1 : 0, dt, 1.4);
       const PUSH = [2, 1, 0];
@@ -249,7 +249,7 @@ function latchBench(K) {
         if (which < 3) { s.rod.material = ROD[which]; s.rod.scale.x = len; s.rod.position.x = s.x0 + len / 2; }
         s.bolt.position.x = s.x0 + (which < 3 ? len : 3.6) + 0.29;
         s.notch.position.x = s.x0 + 3.6 + need * UMM + 0.55;
-        s.burners.forEach((f, i) => { f.visible = !observing && i < n; if (f.visible) f.userData.update(time + i, dt); });
+        s.burners.forEach((f, i) => f.set(time + i, !observing && i < n ? 0.6 : 0));
         // Sonuç: sürgünün çentiğe göre yeri; eksikse kırmızı, tamsa yeşil.
         marks[k](result && opened && push > 0.9 ? mm === need : null, s.bolt.position.x, s.y, 0.8, time, 0.9);
       });
@@ -322,10 +322,10 @@ function pipeBench(K) {
 
 // ------------------------------------------------------------------ 14: termometreni yap
 function gaugeBench(K) {
-  const g = new THREE.Group(), U = 0.47, X0 = -3.75, at = (n) => X0 + n * U;
+  const g = new THREE.Group(), U = 0.43, X0 = -3.3, at = (n) => X0 + n * U;
   K.table(g, 0.1, -2.3, 8.4);
-  K.box(g, 8.3, 1.25, 0.2, K.std({ color: 0xf3e6c8, roughness: 0.8 }), at(8), 0.25, -0.25);
-  const tube = K.cyl(g, 0.17, 7.9, K.M.glass, at(8), 0.42, 0.05, 24); tube.rotation.z = Math.PI / 2;
+  K.box(g, 7.6, 1.25, 0.2, K.std({ color: 0xf3e6c8, roughness: 0.8 }), at(8), 0.25, -0.25);
+  const tube = K.cyl(g, 0.17, 7.2, K.M.glass, at(8), 0.42, 0.05, 24); tube.rotation.z = Math.PI / 2;
   const red = K.std({ color: 0xe0311f, emissive: 0x5a0a04, roughness: 0.35 });
   K.ball(g, 0.42, red, X0 - 0.25, 0.42, 0.05);
   const column = K.box(g, 1, 0.15, 0.15, red, 0, 0.42, 0.05);
