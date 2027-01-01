@@ -9,7 +9,7 @@
   const FREE = ['E_GOLGE', 'E_DIP_DIBE', 'E_YAKIN', 'E_UZAK'];
   const THROUGH = ['E_AYAGINA', 'E_PAS_TUR', 'E_ERKEN_ARA', 'E_UZAK_SUT', 'E_GEC_SUT'];
   const RESTART = ['E_ATIS_TURU', 'E_ATIS_TAKIM', 'E_ATIS_YERI'];
-  const KICKOFF = ['E_RAKIP_YARI', 'E_DAIRE', 'E_GERIDE_YOK', 'E_KANAT_BOS', 'E_ARKA_BOS', 'E_ILERIDE_AZ', 'E_TOPUN_ONUNDE', 'E_TOPA_YAKIN_YOK', 'E_KALE_ONU_BOS'];
+  const KICKOFF = ['E_RAKIP_YARI', 'E_DAIRE', 'E_PAS_ALACAK_YOK', 'E_GERIDE_YOK', 'E_KANAT_BOS', 'E_ARKA_BOS', 'E_ILERIDE_AZ', 'E_TOPUN_ONUNDE', 'E_TOPA_YAKIN_YOK', 'E_KALE_ONU_BOS'];
   const ATTACK_CHOICE = ['E_SUT_YOLU_KAPALI', 'E_SUT_KACTI', 'E_ADAMA_SURDU', ...PASS];
   const level_ = (no, phase, errors) => ({ id: `${G}-L${String(no).padStart(2, '0')}`, no, drill: no === 1 || no === 4 ? no : 'g', phase, rounds: 3, errors });
   // Seviyeler: 1 ve 4 top sürme/şut alıştırması (saha.js), ötekiler karar görevleri (gorev.js).
@@ -34,7 +34,7 @@
   /** Seviyenin bitmesi için yardımsız art arda gereken doğru sayısı: çok yanlış yapıldıkça artar (deneme yanılma yetmez). */
   const need = (S) => (S.w?.drill?.need || S.base || 2) + Math.min(8, Math.floor((S.miss || 0) / 2));
 
-  const VERSION = 3; // kayıt sürümü: görevlerin yapısı değişince artar
+  const VERSION = 4; // kayıt sürümü: görevlerin yapısı değişince artar
   function init(seed) {
     return { v: VERSION, screen: 'menu', li: 0, round: 0, fails: 0, open: LEVELS.map((_, i) => i === 0), done: LEVELS.map(() => false), part: 0, streak: 0, stats: { tasks: 0, ok: 0, alone: 0 }, strength: 'orta', size: 4, free: 0, miss: 0, w: null, matches: 0, seedNo: seed, events: [], last: null, finished: false };
   }

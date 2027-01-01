@@ -365,4 +365,43 @@ describe('G06-10-04 mola ve maç kuralları', () => {
     expect(w.ball.y).toBeLessThan(0.05);
     expect(w.ball.x).toBeLessThan(SAHA.L);
   });
+
+  it('ara pası yalnız arkadaş ileri koşarken geçer (dönerken geçmez)', () => {
+    const w = GOREV.build(3, 0), q = w.players[1];
+    q.vx = -2.3; q.vz = 0;
+    expect(GOREV.levels[3].running(w)).toBe(false);
+    q.vx = 2.3;
+    expect(GOREV.levels[3].running(w)).toBe(true);
+  });
+
+  it('ikiye birde beklemek her durumda "geç kaldın" olur', () => {
+    for (let r = 0; r < 4; r++) {
+      const w = GOREV.build(13, r);
+      for (let i = 0; i < 60 * 12 && !w.drill.result; i++) GOREV.tick(w, {});
+      expect(w.drill.code).toBe('E_GEC_VER');
+    }
+  });
+
+  it('başlama yerleşiminde tek ezber diziliş birden çok durumu geçmez; rakip vuruşunda daireye girmek yanlış', () => {
+    const all = new Map<string, number[]>();
+    for (let r = 0; r < 4; r++) for (const s of GOREV.build(15, r).drill.spots) all.set(`${s.x},${s.z}`, [s.x, s.z]);
+    const keys = [...all.keys()];
+    const seen = new Set<string>();
+    let best = 0;
+    for (let a = 0; a < keys.length; a++) for (let b = a + 1; b < keys.length; b++) for (let c = b + 1; c < keys.length; c++) {
+      const set = [keys[a]!, keys[b]!, keys[c]!];
+      let passed = 0;
+      for (let r = 0; r < 4; r++) {
+        const w = GOREV.build(15, r);
+        if (!set.every((k) => w.drill.spots.some((s: any) => `${s.x},${s.z}` === k))) continue;
+        set.forEach((k, i) => { const p = w.players[w.drill.data.movable[i]]; [p.x, p.z] = all.get(k) as [number, number]; });
+        GOREV.levels[15].ready(w);
+        if (w.drill.result) seen.add(w.drill.code); else passed += 1;
+      }
+      best = Math.max(best, passed);
+    }
+    expect(best).toBeLessThanOrEqual(2);
+    expect(seen.has('E_DAIRE')).toBe(true);
+    expect(seen.has('E_PAS_ALACAK_YOK')).toBe(true);
+  });
 });

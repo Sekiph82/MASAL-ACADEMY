@@ -217,7 +217,7 @@
       { me: [4, 0], mates: [{ a: [8, 4], b: [14.5, 3], T: 2.8, wait: 0.9 }], foes: [[9, 2.2], [9, -3]], keeper: 1 },
       { me: [1, 3], mates: [{ a: [7, -2], b: [13, -2.5], T: 2.2, wait: 1.8 }], foes: [[6.5, 0]], keeper: -1 },
     ],
-    running(w) { const q = w.players[1]; return Math.hypot(q.vx, q.vz) > 1; },
+    running(w) { const q = w.players[1]; return q.vx > 1; }, // yalnız ileri koşu; geri dönerken ara pası sayılmaz
     press(w, k, input) {
       const d = w.drill;
       if (d.step === 1) { if (k === 'sut') strike(w, true, 'E_GEC_SUT'); else d.note = 'ui.lv.3.shootNow'; return; }
@@ -452,10 +452,10 @@
   G[13] = {
     codes: ['BES.6.5.4'], btn: { pas: 'pass', havadan: 'ask' },
     variants: [
-      { me: [0, 0], mates: [[4, 5]], foes: [{ a: [8, 0], b: [2.2, 0], T: 4.5, once: true }] },
-      { me: [2, 2], mates: [[6, -3]], foes: [{ a: [10, 2], b: [4.2, 2], T: 4, once: true }] },
-      { me: [-4, -2], mates: [[0, 3]], foes: [{ a: [4, -2.5], b: [-1.8, -2], T: 5, once: true }] },
-      { me: [5, 0], mates: [[9, -5]], foes: [{ a: [13, 1], b: [7.2, 0], T: 4.2, once: true }] },
+      { me: [0, 0], mates: [[4, 5]], foes: [{ a: [8, 0], b: [0.9, 0], T: 5.5, once: true }] },
+      { me: [2, 2], mates: [[6, -3]], foes: [{ a: [10, 2], b: [2.9, 2], T: 4.9, once: true }] },
+      { me: [-4, -2], mates: [[0, 3]], foes: [{ a: [4, -2.5], b: [-3.1, -2], T: 6.1, once: true }] },
+      { me: [5, 0], mates: [[9, -5]], foes: [{ a: [13, 1], b: [5.9, 0], T: 5.1, once: true }] },
     ],
     press(w, k, input) {
       const d = w.drill, f = foes(w)[0];
@@ -601,10 +601,10 @@
 
   // Başlamadan yerleş: dört ayrı durum, dört ayrı doğru yer. Kurala uyan her diziliş kabul edilir.
   // spots: dokunulabilen halkalar; move: çocuğun yerleştireceği üç oyuncu; plan: botun kullandığı bir çözüm.
-  const KICK_SPOTS = [[-15, 0], [-10, -7], [-10, 7], [-4, -2], [-4, 6], [-15, -7], [5, -5], [5, 5]];
+  const KICK_SPOTS = [[-15, 0], [-10, -7], [-10, 7], [-4, -2], [-4, 6], [-15, -7], [5, -5], [5, 5], [-2.8, 1.6]]; // sonuncusu orta dairenin içinde
   const wings = (list) => list.some((p) => p.z <= -5) && list.some((p) => p.z >= 5);
   const CHECK = {
-    ours: (list) => (list.some((p) => p.x > 0) ? 'E_RAKIP_YARI' : !list.some((p) => p.x <= -13) ? 'E_GERIDE_YOK' : !wings(list) ? 'E_KANAT_BOS' : null),
+    ours: (list) => (list.some((p) => p.x > 0) ? 'E_RAKIP_YARI' : !list.some((p) => Math.hypot(p.x, p.z) < 4.2) ? 'E_PAS_ALACAK_YOK' : !list.some((p) => p.x <= -13) ? 'E_GERIDE_YOK' : !list.some((p) => Math.abs(p.z) >= 5) ? 'E_KANAT_BOS' : null),
     theirs: (list) => (list.some((p) => p.x > 0) ? 'E_RAKIP_YARI' : list.some((p) => Math.hypot(p.x, p.z) < 4.2) ? 'E_DAIRE' : !list.some((p) => p.x <= -13) ? 'E_GERIDE_YOK' : !wings(list) ? 'E_KANAT_BOS' : null),
     attack: (list) => {
       const front = list.filter((p) => p.x > 0);
@@ -619,7 +619,7 @@
   G[15] = {
     codes: ['BES.6.5.4'], board: true, sides: true, btn: {},
     variants: [
-      { kind: 'ours', me: [-1, 0], mates: [[9, -2], [10, 3], [2, 1.5]], foes: [[5, -8], [6, 0], [5, 8]], keepers: true, move: [1, 2, 3], spots: KICK_SPOTS, plan: [0, 1, 2] },
+      { kind: 'ours', me: [-1, 0], mates: [[9, -2], [10, 3], [2, 1.5]], foes: [[5, -8], [6, 0], [5, 8]], keepers: true, move: [1, 2, 3], spots: KICK_SPOTS, plan: [8, 0, 2] },
       { kind: 'theirs', me: [-6, 2], mates: [[1.5, -2.5], [2, 2], [-9, 2]], foes: [[0.8, 0], [6, -6], [6, 6]], keepers: true, move: [0, 1, 2], spots: KICK_SPOTS, plan: [0, 1, 2] },
       { kind: 'attack', me: [-7, -2], mates: [[-8, 3], [-2, 1], [6, 2]], foes: [[10, -3], [11, 4], [14, 0]], keepers: true, move: [0, 1, 2], holder: 3,
         spots: [[-10, 0], [-4, -7], [-4, 0], [4, 7], [8, -7], [8, 8], [13, 0], [12, -4]], plan: [2, 4, 5] },
@@ -649,7 +649,7 @@
       const code = CHECK[d.V.kind](list, w);
       if (code) return finish(w, false, code);
       d.data.done = true; fx(w, 'whistle', w.ball);
-      if (d.V.kind === 'ours') { const me = w.players[0]; me.x = -0.7; me.z = 0; give(w, me); d.data.to = list.find((p) => p.z >= 5).id; later(w, 0.4, ['l15']); }
+      if (d.V.kind === 'ours') { const me = w.players[0]; me.x = -0.7; me.z = 0; give(w, me); d.data.to = list.find((p) => Math.hypot(p.x, p.z) < 4.2).id; later(w, 0.4, ['l15']); }
       else later(w, 1.2, ['ok']);
     },
     solve(w) {
@@ -737,10 +737,10 @@
   G[17] = {
     codes: ['BES.6.5.1'], board: true, btn: {},
     variants: [
-      { me: [-6, 8], items: [item('bags', -3, -2, true), item('puddle', 4, 3, true), item('glass', 9, -5, true), item('cone', -9, 9, true), item('bench', 2, -14.5, false), item('cone', -8, -14.5, false), item('goal', 13, 0, true)] },
-      { me: [6, 8], items: [item('bike', 1, -11.8, true), item('stone', -6, 2, true), item('rug', 8, 8.5, true), item('cone', 9, -14.5, false), item('bottle', 5, -1, true), item('bench', -5, -14.5, false)] },
-      { me: [0, 8], items: [item('rake', -8, -3, true), item('puddle', -2, 4, true), item('bags', 6, -14.5, false), item('goal', 11, -1, true), item('cone', -10, 11.8, true), item('glass', 3, -6, true)] },
-      { me: [-3, 8], items: [item('stone', 7, -2, true), item('bike', -7, -5, true), item('bench', 4, -11.8, true), item('rug', -7, -14.5, false), item('cone', 10, -14.5, false), item('bags', 0, 1, true)] },
+      { me: [-6, 8], items: [item('bags', -3, -2, true), item('puddle', 4, 3, true), item('glass', 9, -10, true), item('cone', -9, 11.8, true), item('bench', 2, -14.5, false), item('cone', -8, 14.5, false), item('goal', 13, 0, true)] },
+      { me: [6, 8], items: [item('bike', 1, -11.8, true), item('stone', -6, 2, true), item('rug', 8, 8.5, true), item('cone', 23, -4, false), item('bottle', 5, -1, true), item('bench', -5, 14.5, false)] },
+      { me: [0, 8], items: [item('rake', -8, -3, true), item('puddle', -2, 4, true), item('bags', 23, 5, false), item('goal', 11, -1, true), item('cone', -10, 11.8, true), item('glass', 3, -6, true), item('bench', -4, -14.5, false)] },
+      { me: [-3, 8], items: [item('stone', 7, -2, true), item('bike', -7, -5, true), item('bench', 4, -11.8, true), item('rug', -23, 3, false), item('cone', 10, 14.5, false), item('bags', 0, 1, true)] },
     ],
     init(w) { const d = w.drill; d.items = d.V.items.map((o, i) => ({ ...o, id: i, fixed: false })); Object.assign(w.ball, { owner: null, x: -1, z: 9 }); },
     pick(w, i) {

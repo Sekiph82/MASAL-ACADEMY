@@ -154,7 +154,7 @@ body.cele #buttons > *, body.cele #stick { pointer-events: none; }
 .steps li.done::before { content: "\2713  "; color: #1f7a5a; }
 
 /* seviye içinde yapılan / kalan */
-#card .pips { margin: 0 0 4px; display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 700; color: #17233f; }
+#card .pips { margin: 0 0 3px; display: flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 700; color: #17233f; }
 #card .pips i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid #17233f; box-sizing: border-box; }
 #card .pips i.on { background: #17948f; }
 #hud .chip.onward { min-height: 48px; padding: 0 16px; font-weight: 800; background: #ffd326; }
@@ -164,3 +164,10 @@ body.cele #buttons > *, body.cele #stick { pointer-events: none; }
   #card.side #goal { font-size: 16px; }
   #card.side #feedback { font-size: 14px; }
 }
+body.flying #buttons { opacity: 0.22; }
+body.flying #stick { opacity: 0.35; }
+#buttons, #stick { transition: opacity 0.15s; }
+/* görev kartı üstte (gökyüzünde) durur: sorunun andığı oyuncular ve top altta açıkta kalır */
+#card:not(.side):not(.wide) { top: 18px; bottom: auto; }
+/* kısa ekranda düğmeler küçülür: hücum edilen kaledeki kaleciyi örtmez */
+@media (max-height: 620px) { #buttons { grid-template-columns: repeat(3, 84px); grid-auto-rows: 84px; gap: 8px; } #buttons button { font-size: 15px; } #buttons button svg { width: 28px; height: 28px; } }

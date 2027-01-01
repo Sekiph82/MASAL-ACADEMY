@@ -228,6 +228,7 @@
    "errorCodes": [
     "E_RAKIP_YARI",
     "E_DAIRE",
+    "E_PAS_ALACAK_YOK",
     "E_GERIDE_YOK",
     "E_KANAT_BOS"
    ]
@@ -307,6 +308,7 @@
    "errorCodes": [
     "E_RAKIP_YARI",
     "E_DAIRE",
+    "E_PAS_ALACAK_YOK",
     "E_GERIDE_YOK",
     "E_KANAT_BOS",
     "E_ATIS_TURU",
@@ -362,6 +364,7 @@
   "E_ADAMA_SURDU": "G06-10-04-L14",
   "E_RAKIP_YARI": "G06-10-04-L15",
   "E_DAIRE": "G06-10-04-L15",
+  "E_PAS_ALACAK_YOK": "G06-10-04-L15",
   "E_GERIDE_YOK": "G06-10-04-L15",
   "E_KANAT_BOS": "G06-10-04-L15",
   "E_ARKA_BOS": "G06-10-04-L15",

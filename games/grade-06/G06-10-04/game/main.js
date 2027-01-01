@@ -337,7 +337,7 @@ import * as ERA from './era-graphics.js';
       const bar = el('div', 'bar', null, screenEl), items = el('div', 'items', null, bar);
       const next = S.done.indexOf(false);
       if (S.free > 0) actionButton(items, 'hizli', t('ui.quick'), 'item');
-      else { const b = el('button', 'item lock', t('ui.quickLocked'), items); b.type = 'button'; b.disabled = true; }
+      else { const b = el('button', 'item lock', t(S.done.some(Boolean) ? 'ui.quickDone' : 'ui.quickLocked'), items); b.type = 'button'; b.disabled = true; }
       const at = next < 0 ? 1 : next + 1;
       const one = actionButton(items, `level-${at}`, t('ui.play', { n: at, name: t(`lv.${at}.name`) }), 'item main');
       if (at === 1) { el('span', 'tag', t('ui.startHere'), one); one.dataset.gaPrompt = 'level-1'; }
@@ -454,10 +454,14 @@ import * as ERA from './era-graphics.js';
     if (no) {
       const S = K.S, lv = R.level(S), pips = document.createElement('p');
       pips.className = 'pips';
-      const extra = S.round >= lv.rounds, total = extra ? R.need(S) : lv.rounds, filled = extra ? S.streak : S.round + (S.last?.ok && S.w?.drill?.result ? 1 : 0);
-      pips.textContent = extra ? t('ui.task.extra', { s: S.streak, n: total }) : t('ui.task.round', { r: S.round + 1, n: total });
-      for (let i = 0; i < total; i++) { const d = document.createElement('i'); if (i < filled) d.className = 'on'; pips.append(d); }
-      num.after(pips);
+      // gerçek koşul baştan yazılır: (varsa) bir gösterilen örnek, sonra art arda yardımsız doğrular
+      const example = lv.no !== 20, ok = !!(S.last?.ok && S.w?.drill?.result);
+      const total = Math.max(R.need(S), S.streak + lv.rounds - S.round - (ok ? 1 : 0), 1);
+      const first = example && S.round === 0;
+      pips.textContent = first ? t('ui.task.first', { n: total }) : t('ui.task.mine', { s: S.streak, n: total });
+      if (first) { const d = document.createElement('i'); d.className = ok ? 'ex on' : 'ex'; pips.append(d); }
+      for (let i = 0; i < total; i++) { const d = document.createElement('i'); if (i < S.streak) d.className = 'on'; pips.append(d); }
+      card.querySelector('.text').prepend(pips); // sayaç cümlenin üstünde: cümleye tam genişlik kalır
     }
     fbEl.textContent = text;
     // başlık kartın boşta kalan genişliğine göre satıra bölünür
@@ -691,115 +695,104 @@ import * as ERA from './era-graphics.js';
     if (p.act === 'kafa') return act(9, { hop: Math.sin(Math.min(1, (0.45 - p.t) / 0.45) * Math.PI) * 0.6 });
     if (p.act === 'vole') return act(10, { hop: 0.15 });
     if (p.act === 'kick') return { sheet: 'kid', n: p.t > 0.15 ? 5 : 6, flip: a.face < 0 };
+    if (p.keeper) return keeperFrame(p, w, v, a.phase);
     if (p.act === 'pass') return act(11);
     if (p.act === 'receive') return act(8);
-    if (p.keeper) { const f = keeperFrame(p, w); if (f) return f; }
     if (v > 0.9) {
       if (Math.abs(p.vz) > Math.abs(p.vx) * 3) return kid((p.vz < 0 ? 8 : 10) + (Math.floor(a.phase / 2.5) % 2), { hop: Math.abs(Math.sin(a.phase * 0.63)) * 0.07 });
       return { sheet: 'act', n: Math.floor(a.phase) % 8, flip: p.vx < 0 };
     }
-    if (p.keeper) return { sheet: 'gk', n: 0, flip: p.x > 0 };
     const toBall = w.ball.x - p.x;
     if (Math.abs(toBall) < 1.3 && w.ball.z < p.z - 1.5) return kid(12);
     if (Math.abs(toBall) < 1.3 && w.ball.z > p.z + 1.5) return kid(13);
     if (w.ball.owner !== p.id && Math.abs(toBall) > 0.5) a.face = toBall > 0 ? 1 : -1;
     return { sheet: 'kid', n: 4, flip: a.face < 0 };
   }
-  // gk sayfası: 0 hazır, 1 itiş, 2 alçak uzanış, 3 yüksek uzanış, 4 yere iniş, 5 yerde arkaya bakar, 6 kalkış, 7 ayakta arkaya bakar.
-  // Uzanış resimleri sağa bakar. Kale çizgisi ekranda derinlik yönünde uzanır: uzak direğe (z azalır) giden eller saha ortasına ve yukarı bakar.
-  function keeperFrame(p, w) {
-    const goal = p.x > 0 ? 1 : -1, d = p.dv, age = d ? w.t - d.at : 99, beaten = p.act === 'beaten';
-    const flip = d ? (d.side < 0) === (goal > 0) : goal > 0;
-    if (age < 0.08) return { sheet: 'gk', n: 1, flip };
-    if (age < 0.5) return { sheet: 'gk', n: d.high ? 3 : 2, along: true, lying: true };
-    // gol yediyse yerde kalıp topa bakar; yediği sırada uzanmadıysa diz çöker, başı önde
-    if (beaten) return d ? { sheet: 'gk', n: age < 0.75 ? 4 : 5, along: true, lying: true } : { sheet: 'gk', n: 6, flip: goal > 0 };
-    if (age < 0.8) return { sheet: 'gk', n: 4, along: true, lying: true };
-    if (age < 1.15) return { sheet: 'gk', n: 6, flip };
-    return null;
+  // gk sayfası (4×4, resimler sağa = sahaya bakar): 0 hazır, 1 yana adım, 2 alçak dalış (uzağa), 3 alçak dalış (yakına), 4 yüksek (uzağa), 5 yüksek (yakına),
+  // 6 ayakta tutuş, 7 sıçrayıp tutuş, 8 yere indi (uzağa), 9 yere indi (yakına), 10 yerde top kucakta, 11 doğrulma, 12 çömelme, 13 diz üstünde (yedi), 14 oturur, 15 rahat duruş.
+  // Dalışlar derinliğe doğru boyandı (kısaltımlı): resim döndürülmez. Uzak direk = z azalan yön.
+  function keeperFrame(p, w, v, phase) {
+    const flip = p.x > 0, d = p.dv, age = d ? w.t - d.at : 99, beaten = p.act === 'beaten';
+    const gk = (n, mode = 'stand') => ({ sheet: 'gk', n, flip, mode });
+    if (d && (age < 1.6 || beaten)) {
+      const away = d.side < 0, land = away ? 8 : 9;
+      if (age < 0.08) return gk(1);
+      if (age < 0.5) return gk(d.high ? (away ? 4 : 5) : away ? 2 : 3, 'dive');
+      if (beaten) return age < 1.15 ? gk(land, 'ground') : age < 1.7 ? gk(11, 'ground') : gk(13);
+      if (d.met !== undefined) { if (age < 1.05) return gk(10, 'ground'); if (age < 1.3) return gk(11, 'ground'); if (age < 1.5) return gk(12); }
+      else { if (age < 0.9) return gk(land, 'ground'); if (age < 1.2) return gk(11, 'ground'); if (age < 1.4) return gk(12); }
+    }
+    if (beaten) return gk(13);
+    if (p.act === 'kick') return { sheet: 'kid', n: p.t > 0.15 ? 5 : 6, flip };
+    if (w.ball.owner === p.id) return gk(p.met !== undefined && w.t - p.met < 0.4 && d === null && w.ball.y > 1.2 ? 7 : 6);
+    if (v > 0.9) return gk(Math.floor(phase) % 2);
+    return gk(0); // hazır duruş: dizler bükük, sahaya bakar
   }
   const CELL = 2.34; // hücrenin dünyadaki boyu: ayakta çocuk ≈ 1.83 m
   const TUFTS = Array.from({ length: 190 }, (_, i) => ({ x: hill(i * 3 + 1) * 2 * (L + 4) - L - 4, z: hill(i * 7 + 2) * 2 * PW - PW + 0.5, s: 0.15 + hill(i + 11) * 0.18, k: i % 3, flip: i % 2 === 0 }));
-  // Kalecinin uzanan ve yatan resimleri ekran uzayında çizilir: gövde kale çizgisi boyunca, eller direğin iç tarafında.
+  // Kaleci her duruşta ekran uzayında, döndürülmeden çizilir: eller ve gövde iki direğin arasında kalır.
   const PLANE = 0.3;
   const poses = {};
-  /** Atlas hücresindeki el ucu, ayak ucu ve gövde noktaları (piksel). */
+  /** Atlas hücresindeki gövde noktaları ve kutu ortası (piksel). */
   function pose(kid, n) {
     const key = `${kid}-${n}`;
     if (poses[key]) return poses[key];
     const c = canvas(256, 256, (x) => x.drawImage(IMG[`gk_${'abcd'[kid]}`], (n % 4) * 256, Math.floor(n / 4) * 256, 256, 256, 0, 0, 256, 256));
     const d = c.getContext('2d').getImageData(0, 0, 256, 256).data, pts = [];
     for (let y = 0; y < 256; y += 3) for (let x = 0; x < 256; x += 3) if (d[(y * 256 + x) * 4 + 3] > 60) pts.push([x, y]);
-    const x0 = Math.min(...pts.map((q) => q[0])), x1 = Math.max(...pts.map((q) => q[0]));
-    const mean = (list) => [list.reduce((s, q) => s + q[0], 0) / list.length, list.reduce((s, q) => s + q[1], 0) / list.length];
-    return (poses[key] = { pts, tip: mean(pts.filter((q) => q[0] > x1 - 14)), tail: mean(pts.filter((q) => q[0] < x0 + 14)) });
+    const mid = (i) => (Math.min(...pts.map((q) => q[i])) + Math.max(...pts.map((q) => q[i]))) / 2;
+    return (poses[key] = { pts, mid: [mid(0), mid(1)] });
   }
+  // Eldivenlerin (topun tutulduğu yerin) hücre içindeki noktası.
+  const GLOVE = {
+    a: [[147, 153], [133, 147], [185, 147], [100, 217], [173, 87], [94, 107], [145, 131], [152, 84], [188, 140], [40, 205], [148, 211], [110, 225], [145, 175], [150, 215], [90, 225], [120, 180]],
+    c: [[147, 157], [122, 153], [191, 111], [100, 220], [187, 81], [87, 97], [141, 117], [149, 77], [196, 150], [40, 220], [165, 201], [160, 225], [150, 172], [150, 220], [90, 225], [125, 175]],
+  };
   const mouthOf = (gs) => { const a = D.project(gs * L, 0, -SAHA.GOAL).x, b = D.project(gs * L, 0, SAHA.GOAL).x; return [Math.min(a, b) + 3, Math.max(a, b) - 3]; };
   const inside = (x0, x1, [lo, hi]) => (x1 - x0 > hi - lo ? (lo + hi - x0 - x1) / 2 : x0 < lo ? lo - x0 : x1 > hi ? hi - x1 : 0);
   const clampZ = (z) => Math.max(-SAHA.GOAL + 0.15, Math.min(SAHA.GOAL - 0.15, z));
   const BALL_R = 0.2;
   /** Ekranda kale çizgisinin eğimi: çizgi boyunca yana kayan gövde yerden kopmaz. */
   const lineSlope = (gs) => { const a = D.project(gs * L, 0, -SAHA.GOAL), b = D.project(gs * L, 0, SAHA.GOAL); return (b.y - a.y) / (b.x - a.x || 1); };
-  /** Uzanış/yatış yerleşimi: köşeler (ekran), eldiven noktası ve ekrandaki gövde kutusu.
-   *  Boy her karede aynıdır. Gövde ve top iki direğin arasına sığmıyorsa uzanış dikleşir, başlangıç ortaya kayar. */
-  function lying(p, f, w, big = 1) {
-    const d = p.dv, age = w.t - d.at, gs = p.x > 0 ? 1 : -1, x = gs * (L - PLANE), held = d.met !== undefined;
-    const low = f.n >= 4, k = held || p.act === 'beaten' ? 1 : Math.max(0, Math.min(1, (age - 0.08) / 0.22));
-    const hz = clampZ(p.z + d.side * 0.7 + (d.hz - p.z - d.side * 0.7) * k);
-    // havadayken yerçekimiyle iner; yere iniş ve yatış resimleri hep yerdedir
-    const fall = Math.max(0, age - 0.3), hy = low ? 0.25 : Math.max(0.3, Math.min(1.9, d.hy) - 7 * fall * fall);
-    const H = D.project(x, hy, hz), F = D.project(x, low ? 0.2 : Math.max(0.15, hy * 0.3), hz - d.side * 1.9);
-    const a0 = Math.atan2(H.y - F.y, H.x - F.x), up = Math.atan2(Math.sin(-Math.PI / 2 - a0), Math.cos(-Math.PI / 2 - a0));
-    const flip = Math.cos(a0) < 0, q = pose(p.kid, f.n), m = (pt) => (flip ? [256 - pt[0], pt[1]] : pt);
-    const tip = m(q.tip), tail = m(q.tail), s = (CELL * big / 256) * D.project(x, 0, hz - d.side * 0.95).s; // ayaktakiyle aynı ölçek
-    const [lo, hi] = mouthOf(gs), r = BALL_R * H.s;
-    const place = (lambda) => {
-      const a = a0 + up * lambda, turn = a - Math.atan2(tip[1] - tail[1], tip[0] - tail[0]), c = Math.cos(turn) * s, sn = Math.sin(turn) * s;
-      const map = (pt) => [H.x + (pt[0] - tip[0]) * c - (pt[1] - tip[1]) * sn, H.y + (pt[0] - tip[0]) * sn + (pt[1] - tip[1]) * c];
-      const body = q.pts.map((pt) => map(m(pt))), glove = [H.x - Math.cos(a) * 10 * s, H.y - Math.sin(a) * 10 * s];
-      let x0 = glove[0] - r, x1 = glove[0] + r, y0 = Infinity, y1 = -Infinity;
-      for (const [vx, vy] of body) { x0 = Math.min(x0, vx); x1 = Math.max(x1, vx); y0 = Math.min(y0, vy); y1 = Math.max(y1, vy); }
-      return { map, body, glove, x0, x1, y0, y1 };
-    };
-    const room = hi - lo - 10;
-    let at = place(0);
-    const floor = at.y1;
-    for (let i = 1; i <= 20 && at.x1 - at.x0 > room; i++) at = place(i / 20);
-    const dx = inside(at.x0, at.x1, [lo + 4, hi - 4]), dy = dx * lineSlope(gs) + Math.min(0, floor - at.y1); // ayaklar yere batmaz
-    const corners = [[0, 0], [256, 0], [256, 256], [0, 256]].map((pt) => { const v = at.map(pt); return [v[0] + dx, v[1] + dy, 0]; });
-    const glove = { x: at.glove[0] + dx, y: at.glove[1] + dy, s: H.s };
-    const near = Math.min(...at.body.map(([vx, vy]) => Math.hypot(vx - at.glove[0], vy - at.glove[1])));
-    return { corners, flip, glove, box: { x0: at.x0 + dx, x1: at.x1 + dx, y0: at.y0 + dy, y1: at.y1 + dy, touch: near <= r, ratio: s / ((CELL * big / 256) * D.project(x, 0, hz - d.side * 0.95).s) }, mouth: [lo, hi] };
-  }
-  /** Ayaktaki kaleci de ağzın içinde durur: sığmıyorsa çizgi boyunca ortaya doğru kayar. */
-  function upright(p, f, size, squash, met) {
-    const gs = p.x > 0 ? 1 : -1, mouth = mouthOf(gs), sheet = f.sheet === 'gk' ? pose(p.kid, f.n) : null;
-    const pts = sheet ? sheet.pts : [[128 - 56, 40], [128 + 56, 246]]; // öbür sayfalarda dik gövde
-    const mx = (v) => (f.flip ? 256 - v : v) - 128;
-    const hand = sheet ? [mx(sheet.tip[0] - 10), sheet.tip[1] - 246] : [f.flip ? -45 : 45, -109];
-    const place = (z) => {
-      const at = D.project(p.x, 0, z), s = (CELL * size / 256) * at.s, wide = s * (1 + squash), tall = s * (1 - squash);
-      const xs = pts.map((pt) => at.x + mx(pt[0]) * wide), ys = pts.map((pt) => at.y + (pt[1] - 246) * tall);
-      const glove = { x: at.x + hand[0] * wide, y: at.y + hand[1] * tall, s: at.s };
-      if (met) { xs.push(glove.x - BALL_R * at.s, glove.x + BALL_R * at.s); }
-      return { z, at, glove, x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
-    };
-    let r = place(clampZ(p.z));
-    while (inside(r.x0, r.x1, mouth) && Math.abs(r.z) > 0.01) r = place(r.z - Math.sign(r.z) * Math.min(0.1, Math.abs(r.z)));
-    // ağız çok dar görünüyorsa aynı boyda daha dar duruş (eller belde)
-    if (sheet && f.n !== 7 && r.x1 - r.x0 > mouth[1] - mouth[0]) return upright(p, { ...f, n: 7 }, size, squash, met);
-    const shift = inside(r.x0, r.x1, mouth); // ortada sığmazsa yana
-    r.x = p.x + shift / r.at.s; r.glove.x += shift; r.x0 += shift; r.x1 += shift; r.mouth = mouth; r.n = f.n;
-    return r;
+  /** Duruşun ekran yerleşimi: köşeler, eldiven noktası, gövde kutusu ve kalecinin yerdeki z'si. Boy her karede aynıdır. */
+  function keeperPlace(p, f, w, size, met) {
+    const gs = p.x > 0 ? 1 : -1, d = p.dv, mouth = mouthOf(gs), sheet = f.sheet === 'gk';
+    const q = sheet ? pose(p.kid, f.n) : { pts: [[72, 40], [184, 246]], mid: [128, 143] }; // öbür sayfalarda dik gövde
+    const glovePx = sheet ? GLOVE['abcd'[p.kid]][f.n] : [165, 150];
+    const mx = (v) => (f.flip ? 256 - v : v);
+    let px = p.x, z = clampZ(p.z), anchor = [128, 246], target;
+    if (f.mode === 'dive') {
+      const age = w.t - d.at, k = d.met !== undefined || p.act === 'beaten' ? 1 : Math.max(0, Math.min(1, (age - 0.08) / 0.22));
+      z = clampZ(p.z + d.side * 0.7 + (d.hz - p.z - d.side * 0.7) * k); px = gs * (L - PLANE);
+      // yüksek topa yüksek, alçak topa alçak dalış; sonra yerçekimiyle iner
+      const fall = Math.max(0, age - 0.32), hy = Math.max(0.35, (d.high ? Math.max(1.25, Math.min(1.9, d.hy)) : 0.45) - 6 * fall * fall);
+      anchor = glovePx; target = D.project(px, hy, z);
+    } else if (f.mode === 'ground') {
+      z = clampZ(d.hz - d.side * 0.75); px = gs * (L - PLANE); anchor = q.mid; target = D.project(px, 0.25, z);
+    } else target = D.project(px, f.hop || 0, z);
+    const at = D.project(px, 0, z), s = (CELL * size / 256) * at.s;
+    const map = (pt) => [target.x + (mx(pt[0]) - mx(anchor[0])) * s, target.y + (pt[1] - anchor[1]) * s];
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const pt of q.pts) { const [vx, vy] = map(pt); x0 = Math.min(x0, vx); x1 = Math.max(x1, vx); y0 = Math.min(y0, vy); y1 = Math.max(y1, vy); }
+    const g = map(glovePx), r = BALL_R * at.s;
+    if (met) { x0 = Math.min(x0, g[0] - r); x1 = Math.max(x1, g[0] + r); }
+    // direklerin arasına: çizgi boyunca ortaya kayar; gövde yere gömülmez
+    const nearGoal = Math.abs(Math.abs(p.x) - (L - PLANE)) < 1.6 || f.mode !== 'stand';
+    const dx = nearGoal ? inside(x0, x1, mouth) : 0;
+    const floor = Math.max(at.y, f.mode === 'dive' ? D.project(px, 0, clampZ(z - d.side * 1.1)).y : at.y) + 6;
+    const dy = dx * lineSlope(gs) + (f.mode === 'stand' ? 0 : Math.min(0, floor - y1 - dx * lineSlope(gs)));
+    const corners = [[0, 0], [256, 0], [256, 256], [0, 256]].map((pt) => { const v = map([f.flip ? 256 - pt[0] : pt[0], pt[1]]); return [v[0] + dx, v[1] + dy, 0]; });
+    return { corners, glove: { x: g[0] + dx, y: g[1] + dy, s: at.s }, z, mouth, near: nearGoal, x0: x0 + dx, x1: x1 + dx, y0: y0 + dy, y1: y1 + dy };
   }
   let gloveBall = null;
   const cellUv = (n) => { const col = n % 4, row = Math.floor(n / 4), e = 0.5 / 1024; return [[col / 4 + e, row / 4 + e], [(col + 1) / 4 - e, row / 4 + e], [(col + 1) / 4 - e, (row + 1) / 4 - e], [col / 4 + e, (row + 1) / 4 - e]]; };
   function actors(w, dt, items, time) {
     gloveBall = null;
-    if (window.__KB) window.__KB = {};
+    if (window.__KB) { window.__KB = {}; window.__PR = (x, y, z) => D.project(x, y, z); } // sınama kancası
     // uzaktan bakılan görevlerde çocuklar biraz büyütülür (tahta görevinde taş gibi daha da iri)
     const task = w.drill?.id === 'g' ? GOREV.levels[w.drill.no] : null;
-    const big = task ? Math.max(1, Math.min(task.board || task.close ? 1.9 : 2.25, cam.camZ / (task.board || task.close ? 14 : 12))) : 1;
+    const late = task && (w.drill.no === 19 || w.drill.no === 20); // son iki seviyede geniş çerçeve: figürler büyütülür
+    const big = task ? Math.max(1, Math.min(task.board || task.close ? 1.9 : late ? 2.7 : 2.25, cam.camZ / (task.board || task.close ? 14 : late ? 10.5 : 12))) : 1;
     for (const p of w.players) {
       const f = frameOf(p, w, dt), tx = atlas(p.kid, kitOf(p), f.sheet);
       const uv = cellUv(f.n);
@@ -811,27 +804,20 @@ import * as ERA from './era-graphics.js';
       const a = anim.get(p.id), hop = f.hop || 0;
       if (hop > 0.12) a.air = true; else if (a.air) { a.air = false; a.land = w.t; dust(p.x, p.z, 7); }
       const land = a.land !== undefined && w.t >= a.land ? Math.max(0, 1 - (w.t - a.land) / 0.18) : 0;
-      const squash = reduced || f.lying ? 0 : land * 0.12 - (hop > 0.12 ? 0.05 : 0);
+      const squash = reduced || p.keeper ? 0 : land * 0.12 - (hop > 0.12 ? 0.05 : 0);
       const size = p.keeper ? Math.min(big, 1.3) : big; // kaleci kale direğinden uzun görünmez
       let wide = CELL * size * (1 + squash), tall = CELL * size * (1 - squash);
       const look = { alpha, uv, flip: f.flip, ay: 246 / 256, y: hop, tint: [0.08, 0.17, 0.22, dark * 0.42] };
-      const d = p.keeper ? p.dv : null, met = p.keeper && p.met !== undefined && w.t - p.met < 0.5 && (w.ball.owner === p.id || w.t - p.met < 0.1);
-      if (f.along) {
-        const g = lying(p, f, w, size);
-        items.push({ z: p.z, draw: () => D.quad(tx, g.corners, { ...look, flip: g.flip, screen: true }) });
-        if (met) gloveBall = { ...g.glove, z: p.z };
-        if (window.__KB) window.__KB[p.id] = { ...g.box, lo: g.mouth[0], hi: g.mouth[1], n: f.n, held: met };
+      const d = p.keeper ? p.dv : null, met = p.keeper && (w.ball.owner === p.id || (p.met !== undefined && w.t - p.met < 0.1)); // tutulan top her duruşta eldivende
+      if (p.keeper) {
+        const u = keeperPlace(p, f, w, size, met);
+        items.push({ z: u.z, draw: () => D.quad(tx, u.corners, { ...look, screen: true }) });
+        if (met) gloveBall = { ...u.glove, z: u.z };
+        if (window.__KB) window.__KB[p.id] = u.near ? { x0: u.x0, x1: u.x1, y0: u.y0, y1: u.y1, lo: u.mouth[0], hi: u.mouth[1], n: f.sheet === 'gk' ? f.n : 'kid', mode: f.mode, ratio: 1, touch: true, held: met } : undefined;
         continue;
       }
-      let x = p.x, z = p.z;
-      if (p.keeper && Math.abs(Math.abs(p.x) - (L - PLANE)) < 1.6) {
-        const u = upright(p, f, size, squash, met);
-        x = u.x; z = u.z;
-        if (u.n !== undefined && u.n !== f.n && f.sheet === 'gk') look.uv = cellUv(u.n);
-        if (met) gloveBall = { ...u.glove, z };
-        if (window.__KB) window.__KB[p.id] = { x0: u.x0, x1: u.x1, y0: u.y0, y1: u.y1, lo: u.mouth[0], hi: u.mouth[1], n: f.sheet === 'gk' ? u.n : 'kid', ratio: 1, touch: true, held: met };
-      } else if (met) gloveBall = { x: D.project(p.x, 0, p.z).x + (f.flip ? -0.35 : 0.35) * D.project(p.x, 0, p.z).s, y: D.project(p.x, 0.85, p.z).y, s: D.project(p.x, 0, p.z).s, z: p.z };
-      items.push({ z, draw: () => D.stand(tx, x, z, wide, tall, look) });
+      if (met) gloveBall = { x: D.project(p.x, 0, p.z).x, y: D.project(p.x, 0.85, p.z).y, s: D.project(p.x, 0, p.z).s, z: p.z };
+      items.push({ z: p.z, draw: () => D.stand(tx, p.x, p.z, wide, tall, look) });
     }
     const b = w.ball;
     ballSpin += Math.hypot(b.vx, b.vz) * dt * 3 * (b.vx < 0 ? -1 : 1);
@@ -841,21 +827,47 @@ import * as ERA from './era-graphics.js';
     const at = (dx, dy) => [hand.x + (dx * cs - dy * sn) * r * hand.s, hand.y - (dx * sn + dy * cs) * r * hand.s, 0];
     items.push({ z: hand ? hand.z + 0.03 : b.z + 0.02, draw: () => D.quad(tex.ball, [[-1, 1], [1, 1], [1, -1], [-1, -1]].map(([i, j]) => (hand ? at(i, j) : corner(i, j))), hand ? { screen: true } : {}) });
   }
+  const flying = (w) => !!w.ball.shot || w.players.some((p) => p.keeper && p.dv && w.t - p.dv.at < 1.6);
+  /** Görev cümlesi kaleyi ya da şutu anıyorsa rakip kale de ekranda olur. */
+  const goalNamed = (d) => (d.no === 3 && d.step >= 1) || d.no === 9 || d.no === 14 || (d.no === 19 && d.step >= 2) || (d.no === 20 && d.step >= 2);
+  /** Yön topunun ve düğmelerin ekranda kapladığı kenar genişliği (kale bunların dışında durur). */
+  const padLeft = () => (stickEl.hidden ? 0 : stickEl.getBoundingClientRect().right + 16);
+  const padRight = () => {
+    if (buttonsEl.hidden) return 0;
+    let x = VW;
+    for (const b of buttonsEl.children) { const r = b.getBoundingClientRect(); if (r.width) x = Math.min(x, r.left); }
+    return x < VW ? VW - x + 16 : 0;
+  };
+  /** Kamera kale tarafında, direk düğmelerin (genişliği pad) önünde kalacak kadar ileri gidebilir. */
+  const endAt = (camZ, pad, lim) => Math.max(lim, L - (VW / 2 - pad) * (camZ - GOAL) / cam.f);
   function world(time, dt, now) {
     const S = K.S, w = S.w;
     const view = VIEWS[prefs.view];
     const b = w.ball, half = (VW / 2) * view.camZ / cam.f, lim = Math.max(0, L + 2.8 - half);
     let target = b.x + b.vx * 0.22;
-    if (w.drill?.id === 4) target = (b.x + L) / 2 + 1;
+    if (w.drill?.id === 4) target = Math.max((b.x + L) / 2 + 1, endAt(view.camZ, padRight(), 0)); // iki direk de ekranda
     if (w.drill?.id === 1) target = (w.players[0].x * 2 + w.drill.mark.x) / 3;
-    let wantZ = view.camZ + Math.max(-PW, Math.min(PW, b.z)) * 0.8, ease = 3.2, wantX = Math.max(-lim, Math.min(lim, target));
+    let wantZ = view.camZ + Math.max(-PW, Math.min(PW, b.z)) * 0.8, ease = 3.2, wantX = Math.max(-endAt(wantZ, padLeft(), lim), Math.min(endAt(wantZ, padRight(), lim), target));
     const task = w.drill?.id === 'g' ? GOREV.levels[w.drill.no] : null;
+    if (!task && w.drill?.id !== 1) {
+      // top kaleye yaklaşınca kamera kaleyi düğmelerin içeri tarafında tam gösterir; top da ekranda kalır
+      const gs = b.x >= 0 ? 1 : -1, t = Math.max(0, Math.min(1, (Math.abs(b.x) - 5) / 6));
+      // şut uçarken ve golde düğmeler soluktur: kale kenara açılır, ağzı geniş görünür (kaleci direklerin içine sığar)
+      const open = w.mode === 'gol' || flying(w), pad = open ? 80 : gs > 0 ? padRight() : padLeft(), goalX = gs * (L - (VW / 2 - pad - 12) * (wantZ - GOAL) / cam.f);
+      wantX += ((open ? goalX : gs * Math.max(gs * wantX, gs * goalX)) - wantX) * t; // canlı oyunda en az bu kadar, şutta tam bu kadar
+      const keep = ((VW / 2 - 90) * (wantZ - b.z)) / cam.f; // top kenardan içeride
+      wantX = Math.max(b.x - keep, Math.min(b.x + keep, wantX));
+      if (open) ease = 7;
+    }
     if (task) {
       // Karar görevinde bütün ilgili oyuncular ve yerler ekranda kalır.
       // atış görevinde yalnız topun çıktığı uç çerçevelenir
       const end = task.close ? Math.sign(w.drill.V.out[0]) || 1 : 0;
+      // sorunun adını andığı rakip kale: direkler ve kaleci de çerçevede (şut kararı kale görülmeden verilemez)
+      const goal = goalNamed(w.drill);
       const pts = task.close ? [...w.players.filter((p) => !p.keeper), { x: end * L, z: -PW }, { x: end * L, z: PW }, { x: end * 9, z: 0 }]
-        : [...w.players.filter((p) => !(task.sides && p.keeper)), b, ...(w.drill.spots || []), ...(w.drill.items || []),
+        : [...w.players.filter((p) => !(task.sides && p.keeper && !(goal && p.team)) && !(goal && w.drill.no === 20 && p.team === 1 && p.x < b.x - 10)), b, ...(w.drill.spots || []), ...(w.drill.items || []), // karar anında geride kalan (devrilen) rakip çerçeveyi germez
+          ...(goal ? [{ x: L + 0.6, z: -GOAL }, { x: L + 0.6, z: GOAL }] : []),
           // yerleşim görevinde ilgili kale de görünür (hangi yarı kimin belli olsun)
           ...(w.drill.V.kind ? [{ x: w.drill.V.kind === 'attack' ? L + 2 : -L - 2, z: 0 }] : [])];
       const xs = pts.map((q) => q.x), lo = Math.min(...xs), hi = Math.max(...xs), zs = pts.map((q) => q.z);
@@ -875,8 +887,35 @@ import * as ERA from './era-graphics.js';
         const near = wantZ - Math.max(...zs), far = wantZ - Math.min(...zs);
         cam.camH = (VH - 180) / (cam.f * (1 / near - 1 / far));
         cam.yh = VH - 70 - (cam.camH * cam.f) / near;
+      } else {
+        // dikey sığdırma: hiçbir oyuncu, top, nesne üstteki kartın altında ya da alt kenarın dışında kalmaz
+        const box = card.classList.contains('side') || card.hidden ? null : card.getBoundingClientRect();
+        const roof = box ? box.bottom + 6 : 8;
+        for (let i = 0; i < 12; i++) {
+          const camH = task.board ? wantZ * 0.46 : view.camH, yh = VH * (task.board ? 0.56 : 0.64) - (camH * cam.f) / wantZ, cx = mid - ((left / 2) * wantZ) / cam.f;
+          const tall = task.board ? 0.8 : 1.9 * Math.max(1, Math.min(2.25, wantZ / 12));
+          let top = 0, low = 0; // taşma miktarları
+          for (const q of pts) {
+            const k = cam.f / (wantZ - q.z), x = VW / 2 + (q.x - cx) * k;
+            low = Math.max(low, yh + camH * k - (VH - 10));
+            if (box && x > box.left - 30 && x < box.right + 30) top = Math.max(top, roof - (yh + (camH - (q.z === undefined ? 0 : tall)) * k));
+          }
+          if (top <= 0 && low <= 0) { cam.yh = yh; break; }
+          // yer varsa görüş kaydırılır, yoksa kamera geri çekilir
+          if (top > 0 && low <= -top) { cam.yh = yh + top; break; }
+          if (low > 0 && top <= -low) { cam.yh = yh - low; break; }
+          cam.yh = yh; wantZ *= 1.05; cam.camH = task.board ? wantZ * 0.46 : view.camH;
+        }
+        wantX = mid - ((left / 2) * wantZ) / cam.f;
+        // kale sahnedeyse kenara doğru itilir (ağzı geniş görünür, kaleci direklerin içine sığar); hiçbir şey ekrandan çıkmadan
+        if (goal) {
+          const out = L - ((VW / 2 - padRight() - 12) * (wantZ - GOAL)) / cam.f;
+          const need = Math.max(...pts.map((q) => q.x - ((VW / 2 - padRight() - 4) * (wantZ - q.z)) / cam.f)); // sağ kenar sınırı
+          wantX = Math.min(wantX, Math.max(out, need));
+        }
       }
-    } else if (cam.camH !== view.camH || task !== lastTask) frame();
+    } else if (w.drill?.id === 4) { frame(); cam.yh -= 22; } // şut alıştırmasında yakın direğin dibi de görünür
+    else if (cam.camH !== view.camH || task !== lastTask) frame();
     lastTask = task;
     // yeni bir durum açılınca kamera kayarak değil doğrudan yerine geçer (dokunma yerleri hemen ekranda olur)
     const fresh = w !== lastWorld || !!window.__SNAP; lastWorld = w;
@@ -888,8 +927,8 @@ import * as ERA from './era-graphics.js';
     // yerdeki gölgeler ve halkalar
     for (const q of marksOnGrass) D.flat(tex.shadow, q.x, q.z, 0.9, 0.32, { alpha: 0.7 * (1 - (now - q.at) / 6000) });
     for (const p of w.players) {
-      const stretched = p.keeper && p.dv && (w.t - p.dv.at < 0.8 || p.act === 'beaten');
-      if (stretched) D.flat(tex.shadow, (p.x > 0 ? 1 : -1) * (L - PLANE), clampZ(p.dv.hz - p.dv.side * 0.75), 0.9, 1.8);
+      const age = p.keeper && p.dv ? w.t - p.dv.at : 99, stretched = age < 1.3; // uzanırken ve yerde yatarken gölge gövdenin altında
+      if (stretched) D.flat(tex.shadow, (p.x > 0 ? 1 : -1) * (L - PLANE), clampZ(p.dv.hz - p.dv.side * (age < 0.5 ? 0.5 : 0.75)), 1.1, 1.9);
       else D.flat(tex.shadow, p.x + (p.act === 'slide' || p.act === 'down' ? 0 : 0.12), p.z, p.act === 'slide' || p.act === 'down' ? 1.9 : 1.15, 0.6);
     }
     if (task?.sides) { // kimin yarısı: zemine çok hafif takım rengi
@@ -939,10 +978,12 @@ import * as ERA from './era-graphics.js';
     g.fillStyle = '#17233f'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, cx, cy);
   }
   function sideSigns() {
-    const left = card.hidden ? 0 : card.getBoundingClientRect().right;
+    const left = card.hidden || !card.classList.contains('side') ? 0 : card.getBoundingClientRect().right;
     for (const [sx, key, fill] of [[-L, 'ui.goal.mine', '#7ce8df'], [L, 'ui.goal.theirs', '#ffb27a']]) {
       const at = D.project(sx, BAR + 0.7, 0);
-      if (at.x > 0 && at.x < VW - 10) sign(t(key), Math.max(left + 90, at.x), at.y, fill); // yazı görev kartının altında kalmaz
+      // tabela yalnız kendi kalesinin üstünde durur: kale ekranda değilse (ya da kartın altındaysa) gizlenir
+      const x = Math.max(at.x, left + 90);
+      if (at.x > 40 && at.x < VW - 40 && x - at.x <= 60) sign(t(key), x, at.y, fill);
     }
     const a = D.project(0, 0, PW + 0.2);
     sign(`${t('ui.attack')}  →`, Math.max(left + 110, Math.min(VW - (buttonsEl.hidden ? 140 : 340), a.x)), Math.min(VH - 28, a.y + 24), '#7ce8df');
@@ -1094,6 +1135,8 @@ import * as ERA from './era-graphics.js';
     clockT += dt;
     const S = K.S;
     document.body.classList.toggle('cele', !!S.w && S.w.mode === 'gol' && !S.w.drill?.result);
+    // şut uçarken ve kurtarışta düğmeler solar: kaleci örtülmez (dokunmaya devam eder)
+    document.body.classList.toggle('flying', !!S.w && flying(S.w));
     if (now < stopUntil) acc = 0; // vuruş anında saha bir an durur
     else if (!FAST && !driven && S.w && !paused && !document.hidden && (S.screen === 'drill' || S.screen === 'match')) {
       acc += dt * (slow && S.screen === 'drill' ? 0.55 : 1);

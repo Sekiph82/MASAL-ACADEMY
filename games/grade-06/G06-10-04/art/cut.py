@@ -147,15 +147,15 @@ for sheet, cols, rows, names in (('hazards', 3, 1, ['cone', 'puddle', 'glass']),
         im.thumbnail((384, 384), Image.LANCZOS)
         save(im, f'{names[i]}.webp', f'{sheet}.png')
 
-# Kaleci sayfaları: 4×2 → 1024×1024 atlasın üst iki sırası. Ölçek hazır duruştan; uçan pozlar hücrede ortalanır.
+# Kaleci sayfaları: iki 4×2 sayfa (dalışlar, yerdeki duruşlar) → 1024×1024 atlas, 16 poz. Hepsi aynı ölçekte: ölçek hazır duruştan.
 for kid in 'ac':
-    if not (D / f'gk_{kid}.png').exists():
+    if not (D / f'gkdive_{kid}.png').exists():
         continue
-    cells = parts(f'gk_{kid}', 4, 2)
+    cells = [c for name in ('gkdive', 'gkdown') for _, c in sorted(parts(f'{name}_{kid}', 4, 2).items())]
     bx = bbox(cells[0])
     s = 172 / (bx[3] - bx[1])  # diz bükük duruş, ayakta boydan (200) kısadır
     atlas = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
-    for i, a in cells.items():
+    for i, a in enumerate(cells):
         x0, y0, x1, y1 = bbox(a)
         part = Image.fromarray(a[y0:y1, x0:x1], 'RGBA')
         k = min(s, 252 / part.width, 250 / part.height)
@@ -163,7 +163,7 @@ for kid in 'ac':
         cell = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
         cell.paste(part, (128 - part.width // 2, max(1, 246 - part.height)))
         atlas.paste(cell, ((i % 4) * 256, (i // 4) * 256))
-    save(atlas, f'gk_{kid}.webp', f'gk_{kid}.png', 90)
+    save(atlas, f'gk_{kid}.webp', f'gkdive_{kid}.png', 90)
 
 if (D / 'far_v2.png').exists():
     for n, w in (('far', 2048), ('cafe', 1024)) if not (D / 'far_low.png').exists() else (('cafe', 1024),):
