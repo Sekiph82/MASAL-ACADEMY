@@ -207,10 +207,12 @@ export const dot = () => (DOT ??= radial([[0, 'rgba(255,255,255,1)'], [0.5, 'rgb
 /** Lamba parıltısı: tam ekran geçişi yerine toplamalı küçük resim; yalnız lambalarda. */
 export function halos(parent, points) {
   const m = new THREE.SpriteMaterial({ map: radial([[0, 'rgba(255,236,180,1)'], [0.25, 'rgba(255,196,96,.55)'], [1, 'rgba(255,170,60,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 });
-  for (const p of points) { const s = new THREE.Sprite(m); s.position.set(...p); s.scale.setScalar(2.1); parent.add(s); }
+  m.userData.sprites = points.map((p) => { const s = new THREE.Sprite(m); s.position.set(...p); s.scale.setScalar(2.1); parent.add(s); return s; });
   return m;
 }
 let shade;
+/** Ayak altı yumuşak gölge resmi. */
+export const softShadow = () => radial([[0, 'rgba(22,26,8,.55)'], [0.45, 'rgba(22,26,8,.3)'], [1, 'rgba(22,26,8,0)']]);
 /** Evlerin ve ağaçların dibindeki yumuşak gölge (ortam kapanması): tek örnekli ağ. */
 export function contact(parent, spots) {
   shade ??= radial([[0, 'rgba(28,30,12,.5)'], [0.55, 'rgba(28,30,12,.32)'], [1, 'rgba(28,30,12,0)']]);

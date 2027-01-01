@@ -5,11 +5,11 @@ Durum: **K** kullanıldı, **~** yerine hafif karşılığı kullanıldı, **N/A
 | # | Teknik | Durum | Nerede / neden |
 |---|--------|-------|----------------|
 | 1 | Prosedürel gürültü | K | `grafik.js:60` noiseTexture (ERA noiseField), `grafik.js:69` zemin lekeleri, su köpüğü ve kostik |
-| 2 | Normal haritası | K | `grafik.js:44` relief; `world.js:106` çimen, kum, yol, duvar, kiremit, tahta, taş; su yüzeyinde kıpırtı `grafik.js:113` |
+| 2 | Normal haritası | K | `grafik.js:44` relief; `world.js:107` çimen, kum, yol, duvar, kiremit, tahta, taş; su yüzeyinde kıpırtı `grafik.js:113` |
 | 3 | Pürüz haritası | K | `grafik.js:44` relief (aynı desenden); karakterde yüzey türüne göre `kid.js:18` |
-| 4 | Ortam kapanması | K | `world.js:63` yere yakın koyulma; `grafik.js:215` + `world.js:383` ev ve ağaç dibi; `kid.js:16` aşağı bakan yüzeyler. Tam ekran SSAO yok (maliyet) |
+| 4 | Ortam kapanması | K | `world.js:65` yere yakın koyulma; `grafik.js:217` + `world.js:446` ev ve ağaç dibi; `kid.js:16` aşağı bakan yüzeyler. Tam ekran SSAO yok (maliyet) |
 | 5 | Yumuşak yönlü gölge | K | `main.js:73` 2048 harita, radius 3.5 |
-| 6 | Yüksek çokgen / LOD | ~ | Lamba, çalı, servi, taş, tekne yuvarlatıldı; oyuncu tam, komşular az köşeli (`kid.js` `low`). Uzaklığa göre değişen LOD yok: sahne tek ağlarda birleşik |
+| 6 | Yüksek çokgen / LOD | ~ | Lamba, yaprak kütleleri, çalı, servi, ev köşeleri, taş, tekne yuvarlatıldı; oyuncu tam, komşular az köşeli (`kid.js` `low`). Uzaklığa göre değişen LOD yok: sahne tek ağlarda birleşik |
 | 7 | Clearcoat | K | `world.js` glossy tekne boyası, şamandıra, ırmak taşları; `world.js` ıslak kum ıslak kum |
 | 8 | Düzlemsel yansıma | ~ | Ortam haritasından yansıma (`grafik.js:113`, envMapIntensity). Ayrı yansıma geçişi sahneyi iki kez çizerdi |
 | 9 | Hacimsel sis | ~ | Uzaklık sisi `main.js:52`. Gerçek hacimsel sis yok: tam ekran geçişi ister, küçük adada öğretime katkısı yok |
@@ -18,21 +18,21 @@ Durum: **K** kullanıldı, **~** yerine hafif karşılığı kullanıldı, **N/A
 | 12 | ACES ton eşleme | K | ERA configureRenderer, pozlama `main.js:46` |
 | 13 | HDRI ortam ışığı | ~ | `grafik.js:25` kodla üretilen yüksek dinamikli gündüz/akşam gökyüzü (PMREM). İndirilmiş HDRI yok (indirme/lisans yok) |
 | 14 | PBR malzeme | K | Bütün yüzeyler MeshStandard/Physical + 2, 3, 13 |
-| 15 | Yüzey altı saçılım | ~ | Yaprak arkadan ışık `world.js:89`; deri sıcak kenar `kid.js:96` |
+| 15 | Yüzey altı saçılım | ~ | Yaprak arkadan ışık `world.js:90`; deri sıcak kenar `kid.js:96` |
 | 16 | Kostik | K | `grafik.js:113` sığ deniz ve ırmak kenarı |
 | 17 | GPU parçacık | K | `grafik.js:175`, `main.js:79` polen, ateş böceği, baca dumanı, su serpintisi |
 | 18 | Renk tonu | K | `grafik.js:10`, `main.js:48` malzemenin son adımında sıcak ada havası |
 | 19 | Küresel aydınlatma | ~ | 13 + yeşil zeminli yarımküre ışığı. Işın izleme/probe ızgarası yok |
-| 20 | Fresnel kenar ışığı | K | Karakter `kid.js:301`; dokunulan eşyalar `grafik.js:88`, `main.js:156` |
+| 20 | Fresnel kenar ışığı | K | Karakter `kid.js:301`; dokunulan eşyalar `grafik.js:88`, `main.js:161` |
 | 21 | Alan derinliği | N/A | Görev eşyaları ve yazılar her zaman net olmalı; tam ekran geçişi ister |
-| 22 | Kamera yumuşatma | K | `main.js:704` (önceden vardı) |
-| 23 | Ez-uzat | K | `main.js:611` doğru bir iş yapılınca |
+| 22 | Kamera yumuşatma | K | `main.js:741` (önceden vardı) |
+| 23 | Ez-uzat | K | `main.js:645` doğru bir iş yapılınca |
 | 24 | Coyote süresi | N/A | Oyunda zıplama yok |
-| 25 | Vuruş duraklaması | K | `main.js:597` 70 ms + yıldız serpintisi `grafik.js:239` |
-| 26 | İz ve leke (decal) | K | `grafik.js:223` ayak izi; ıslak kum; yumuşak gölge lekeleri |
-| 27 | GPU örnekleme | K | `world.js:246` ot, ince yaprak, çakıl, çiçek; gölge lekeleri |
+| 25 | Vuruş duraklaması | K | `main.js:631` 70 ms + yıldız serpintisi `grafik.js:241` |
+| 26 | İz ve leke (decal) | K | `grafik.js:225` ayak izi; ıslak kum; yumuşak gölge lekeleri; insanların altında yumuşak temas gölgesi |
+| 27 | GPU örnekleme | K | `world.js:296` beş ince yapraklı ot tutamı (yol kenarında sık), çakıl, çiçek; gölge lekeleri; insanların altında yumuşak temas gölgesi |
 | 28 | Köşe rüzgârı | K | `world.js:38` yaprak, ot, bayrak, çamaşır |
-| 29 | Gerstner dalgası | K | `grafik.js:113` deniz; `grafik.js:106` aynı formülle tekne ve şamandıra (`world.js:390`) |
+| 29 | Gerstner dalgası | K | `grafik.js:113` deniz; `grafik.js:106` aynı formülle tekne ve şamandıra (`world.js:453`) |
 | 30 | İkincil hareket | K | `kid.js` update sırt çantası, nefes, başın çocuğa dönmesi |
 
 Hareketi azalt açıkken: rüzgâr 0, parçacık yok, ez-uzat ve vuruş duraklaması yok. Kamera sallanması zaten yok.

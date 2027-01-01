@@ -18,9 +18,12 @@ const ICON = {
 /** Halkanın altındaki kısa söz: hangi hareket. */
 export const WORD = { drag: 'Sürükle', offer: 'Usulca uzat', hold: 'Basılı tut', balance: 'Dengede tut', fill: 'Doldur', circle: 'Çevir', beat: 'Vur', shake: 'Salla', lift: 'Kaldır', pull: 'Çek', strokes: 'Çapala' };
 export const icon = (hand) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[hand]}</svg>`;
+const HINT = { hold: 'Parmağını kaldırma.', fill: 'Dolana kadar basılı tut.', balance: 'Parmağını sağa sola oynat: ibre ortada kalsın.', circle: 'Parmağınla daire çiz.', shake: 'Sağa sola salla.', lift: 'Yavaşça yukarı kaldır.', pull: 'Aşağı doğru çek.', strokes: 'Yukarı aşağı sür.', beat: 'Halka kapanırken vur.' };
 export const ringHtml = (hand) => `<i class="ring">${icon(hand)}<u></u></i><span>${WORD[hand]}</span>`;
 
 const NEEDS_DRAG = new Set(['drag', 'offer']);
+// Eldeki eşyanın tutma halkası: ortası boş, eşya görünür.
+const GRIP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 1v3M12 20v3M1 12h3M20 12h3"/></svg>';
 
 /**
  * ctx: { root, step(id) → boolean, toast(text), play(name), holding() → {label} | null, playerScreen() → {x,y} }
@@ -29,12 +32,12 @@ const NEEDS_DRAG = new Set(['drag', 'offer']);
 export function makeHands(ctx) {
   const layer = document.createElement('div'); layer.id = 'hands'; ctx.root.append(layer);
   const held = document.createElement('button'); held.type = 'button'; held.id = 'held'; held.hidden = true; layer.append(held);
-  const meter = document.createElement('div'); meter.id = 'balance'; meter.hidden = true; meter.innerHTML = '<p></p><i><u></u><b></b></i>'; layer.append(meter);
+  const meter = document.createElement('div'); meter.id = 'balance'; meter.hidden = true; meter.innerHTML = '<p></p><i><u></u><b></b><s></s></i>'; layer.append(meter);
   let g = null; // süren hareket
   const centre = (el) => { const r = el.getBoundingClientRect(), o = layer.getBoundingClientRect(); return { x: r.left + r.width / 2 - o.left, y: r.top + r.height / 2 - o.top }; };
   const at = (e) => { const o = layer.getBoundingClientRect(); return { x: e.clientX - o.left, y: e.clientY - o.top }; };
-  const fill = (k) => { const u = g?.el.querySelector('u'); if (u) u.style.setProperty('--k', Math.max(0, Math.min(1, k))); };
-  const end = () => { if (!g) return; fill(0); g.el?.classList.remove('busy'); held.classList.remove('moving'); held.style.transform = ''; meter.hidden = true; g = null; };
+  const fill = (k) => { meter.querySelector('s').style.width = `${Math.max(0, Math.min(1, k)) * 100}%`; };
+  const end = () => { if (!g) return; fill(0); g.el?.classList.remove('busy'); held.classList.remove('moving'); held.style.transform = ''; meter.hidden = true; ctx.root.classList.remove('acting'); g = null; };
   /** Bir tekrar oldu: kurala bildir. */
   const done = () => { const id = g.id; ctx.play('pop'); end(); ctx.step(id); };
 
@@ -42,7 +45,9 @@ export function makeHands(ctx) {
     const hand = el.dataset.hand, p = at(e);
     g = { el, id: el.dataset.id, hand, pid: e.pointerId, p0: p, last: p, c: centre(el), t: 0, turn: 0, flips: 0, dir: 0, path: 0, value: 0, needle: 0.35, drift: 0.25, born: performance.now() };
     el.classList.add('busy');
-    if (hand === 'balance') { meter.hidden = false; meter.querySelector('p').textContent = 'Parmağını sağa sola oynat: ibre ortada kalsın.'; }
+    // Hareket sürerken ekranda yalnız görev satırı ve ilerleme çubuğu kalır.
+    ctx.root.classList.add('acting');
+    meter.hidden = !HINT[hand]; meter.classList.toggle('needle', hand === 'balance'); meter.querySelector('p').textContent = HINT[hand] || '';
   }
   function move(e) {
     if (!g || e.pointerId !== g.pid) return;
@@ -76,8 +81,9 @@ export function makeHands(ctx) {
     if (!g || e.pointerId !== g.pid) return;
     if (g.hand === 'held') {
       const p = at(e);
-      let best = null, d = 110;
-      for (const el of ctx.root.querySelectorAll('.mk.hand')) if (NEEDS_DRAG.has(el.dataset.hand) && el.style.visibility !== 'hidden') { const c = centre(el), k = Math.hypot(c.x - p.x, c.y - p.y); if (k < d) { d = k; best = el; } }
+      // Hedef: yerdeki halka ya da kişinin / şeyin kendisi.
+      let best = null, d = 120;
+      for (const el of ctx.root.querySelectorAll('.mk.hand')) if (NEEDS_DRAG.has(el.dataset.hand) && el.style.visibility !== 'hidden') { const c = centre(el), k = Math.min(Math.hypot(c.x - p.x, c.y - p.y), Math.hypot(+el.dataset.tx - p.x, +el.dataset.ty - p.y)); if (k < d) { d = k; best = el; } }
       const fast = (g.fast || 0) > 2.4;
       if (!best) return end();
       if (best.dataset.hand === 'offer' && fast) { ctx.toast('Birden uzattın; elin havada kaldı. Daha usulca.'); return end(); }
@@ -100,7 +106,7 @@ export function makeHands(ctx) {
     const el = e.target.closest?.('.mk.hand, #held');
     if (!el) return;
     e.preventDefault();
-    if (el.id === 'held') { start(el, e); g.hand = 'held'; g.el = el; el.classList.add('moving'); return; }
+    if (el.id === 'held') { start(el, e); g.hand = 'held'; g.el = el; el.classList.add('moving'); ctx.root.classList.add('acting'); meter.hidden = true; return; }
     if (NEEDS_DRAG.has(el.dataset.hand)) { ctx.toast('Elindekini tutup buraya sürükle.'); return; }
     start(el, e);
   }, { capture: true });
@@ -113,16 +119,8 @@ export function makeHands(ctx) {
       const item = ctx.holding(), wants = !!ctx.root.querySelector('.mk.hand[data-hand="drag"], .mk.hand[data-hand="offer"]');
       held.hidden = !(item && wants);
       if (!held.hidden) {
-        if (held.dataset.label !== item.label) { held.dataset.label = item.label; held.innerHTML = `<small>Elinde</small><b></b>`; held.querySelector('b').textContent = item.label; }
-        const s = ctx.playerScreen(); held.style.left = `${s.x}px`; held.style.top = `${s.y}px`;
-      }
-      // Eldeki, hiçbir hareket halkasının üstünü örtmez: çakışırsa yana ya da aşağı kayar.
-      if (!held.hidden && !g) {
-        const rings = [...ctx.root.querySelectorAll('.mk.hand')].filter((e) => e.style.visibility !== 'hidden').map((e) => e.getBoundingClientRect());
-        const s = ctx.playerScreen(), W = layer.clientWidth, H = layer.clientHeight, w = held.offsetWidth, h = held.offsetHeight, o = layer.getBoundingClientRect();
-        const free = ([x, y]) => x - w / 2 > 8 && x + w / 2 < W - 8 && y + h < H - 8 && !rings.some((r) => x - w / 2 < r.right - o.left + 8 && x + w / 2 > r.left - o.left - 8 && y < r.bottom - o.top + 8 && y + h > r.top - o.top - 8);
-        const spot = [[0, 0], [0, 80], [-170, 0], [170, 0], [-170, 90], [170, 90], [-300, 0], [300, 0]].map(([dx, dy]) => [s.x + dx, s.y + dy]).find(free) || [s.x, H - h - 12];
-        held.style.left = `${spot[0]}px`; held.style.top = `${spot[1]}px`;
+        if (held.dataset.label !== item.label) { held.dataset.label = item.label; held.innerHTML = GRIP; held.setAttribute('aria-label', `${item.label}: tut ve sürükle`); }
+        if (!g) { const s = ctx.heldScreen(); held.style.left = `${s.x}px`; held.style.top = `${s.y}px`; }
       }
       if (!g) return;
       if (g.hand !== 'held' && !g.el.isConnected) return end();

@@ -73,7 +73,7 @@ const sun = new THREE.DirectionalLight(0xfff0cc, 2.1); sun.castShadow = true; su
 Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 80 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3.5;
 scene.add(sun, sun.target);
 scene.background = skyTex; sky(0);
-const island = W.buildIsland(scene, Object.values(SPOTS).map((x) => x.c), [{ x: SPOTS.gazi.c[0], z: SPOTS.gazi.c[1] - 1.2, w: 10.6, d: 5.8 }]);
+const island = W.buildIsland(scene, Object.values(SPOTS).map((x) => x.c), [{ x: SPOTS.gazi.c[0], z: SPOTS.gazi.c[1] - 1.2, w: 10.6, d: 5.8 }], [[3.4, -11.2], [-9.6, 4.2], [-12.2, 11.4], [7.6, 10.6], [18.6, -4.2], [17.6, -10.6], [-9.4, -7.6], [-2, 28]]);
 // Canlılık: polen, ateş böceği, baca dumanı, su serpintisi, lamba parıltısı, ayak izi, yıldız serpintisi.
 const lampGlow = G.halos(scene, island.lamps.map((l) => l.userData.at));
 const pollen = G.particles({ count: 90, color: 0xfff2c4, size: 0.055, mode: 'drift', opacity: 0.8 });
@@ -98,7 +98,7 @@ const LOOKS = {
 const NAME = { nermin: 'Nermin Abla', dede: 'Rafet Dede', deniz: 'Deniz', sevim: 'Sevim Hanım', leyla: 'Leyla Abla', hasan: 'Hasan Usta', kemal: 'Kemal Amca' };
 const HOME = { nermin: [3.4, -11.2, -0.3], dede: [-9.6, 4.2, 0.6], deniz: [-12.2, 11.4, 1.9], sevim: [7.6, 10.6, -2.6], leyla: [18.6, -4.2, -0.8], hasan: [17.6, -10.6, -0.4], kemal: [-9.4, -7.6, 0.5] };
 // Karakterler gölge haritasına girmez (üçgen bütçesi); ayaklarının altında yumuşak bir leke durur.
-const blob = new THREE.Mesh(new THREE.CircleGeometry(0.42, 20).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x1d2a10, transparent: true, opacity: 0.28, depthWrite: false }));
+const blob = new THREE.Mesh(new THREE.PlaneGeometry(1.05, 1.05).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: G.softShadow(), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3 }));
 const person = (key, parent) => { const kid = makeKid({ ...LOOKS[key], low: key !== 'player' }); kid.root.traverse((o) => { o.castShadow = false; }); const b = blob.clone(); b.position.y = 0.04; kid.root.add(b); parent.add(kid.root); return { key, kid, root: kid.root, face: 0 }; };
 const player = person('player', scene);
 player.root.position.set(-0.8, 0, 3.6); player.root.rotation.y = Math.PI * 0.85;
@@ -142,16 +142,21 @@ function needScene(k, vi, S) {
   const task = C.TASKS[k], v = task.variants[vi], g = new THREE.Group();
   // Bitmiş işte tanığın yolu yapılmış sayılır.
   const did = S ? S.did : v.ways[0].need.map((n) => [].concat(n)[0]);
+  g.userData.boxes = [];
   const place = (model, at, o = {}) => {
     const m = itemModel(model, (f) => S && tickers.push({ f, at: clock })), q = local(k, at);
-    m.position.set(q.x, o.y || 0, q.z); if (o.s) m.scale.setScalar(o.s); if (o.ry) m.rotation.y = o.ry; g.add(m); return m;
+    m.position.set(q.x, o.y || 0, q.z); if (o.s) m.scale.setScalar(o.s); if (o.ry) m.rotation.y = o.ry; g.add(m);
+    // Küçük şeylerin kutusu: halka ve etiketler üstlerine konmaz (ev, zemin gibi büyükler sayılmaz).
+    const box = new THREE.Box3().setFromObject(m), size = box.getSize(new THREE.Vector3());
+    if (S && Math.max(size.x, size.y, size.z) < 3.2) g.userData.boxes.push(box);
+    return m;
   };
   for (const p of v.props || []) if (shownBy(p, did) && (S || (p.from && !p.once))) place(p.model, p.at, p);
   if (!S) return g;
   for (const th of v.things) {
     if (S.hold === th.id) {
       if (th.person) continue;
-      const m = itemModel(th.model); m.position.set(0, 0.8, 0.75); m.scale.setScalar(0.6); carried = m; player.root.add(m); continue;
+      const m = itemModel(th.model); m.position.set(0, 0.8, 0.75); m.scale.setScalar(0.85); carried = m; player.root.add(m); continue;
     }
     if (!th.given && !th.person && !(th.id in S.placed)) G.rim(place(th.model, th.at));
   }
@@ -305,13 +310,17 @@ function allMarkers(S) {
     }
     // Yapılacak iş yerinde yazar: uzaktayken küçük el, yaklaşınca adı.
     const stack = {};
+    // Halkalar hedeflerinin durduğu yana konur: soldaki sola, sağdaki sağa.
+    const order = v.deeds.filter((d) => d.hand && legal.has(`do-${d.id}`)).sort((a, b) => (a.stay ? local(S.k, a.at) : posOf(S.k, a)).x - (b.stay ? local(S.k, b.at) : posOf(S.k, b)).x).map((d) => d.id);
+    const OFF = order.length < 2 ? [1.25] : order.length === 2 ? [-1.25, 1.25] : [-2.4, -1.1, 1.1, 2.4];
     for (const d of v.deeds) {
       if (!legal.has(`do-${d.id}`)) continue;
       const q = d.stay ? local(S.k, d.at) : posOf(S.k, d), spot = `${Math.round(q.x * 2)}|${Math.round(q.z * 2)}`, n = (stack[spot] = (stack[spot] || 0) + 1) - 1;
       const count = d.reps && S.reps[d.id] ? ` ${S.reps[d.id]}/${d.reps}` : '';
       if (d.hand) {
         // Yazılı seçenek yok: hareket halkası işin yapılacağı yerde durur; ne yapacağını çocuğun eli seçer.
-        if (dist(q.x, q.z) < 6) add({ id: `do-${d.id}`, x: q.x, z: q.z, y: (d.who ? 1.0 * LOOKS[d.who].scale : 0.5) + n * 0.5, cls: 'hand', hand: d.hand, aria: d.label, html: `${ringHtml(d.hand)}${count ? `<em>${count}</em>` : ''}`, stand: d.stay ? 0.3 : 1.2, act: WORD[d.hand] });
+        // Halka kişinin ya da şeyin üstünde değil, yanındaki yerde durur.
+        if (dist(q.x, q.z) < 6) add({ id: `do-${d.id}`, x: q.x, z: q.z, y: 0.05, px: q.x + OFF[order.indexOf(d.id) % OFF.length], pz: q.z + 0.75, ty: d.who ? 0.9 * LOOKS[d.who].scale : 0.35, cls: 'hand', hand: d.hand, aria: d.label, html: `${ringHtml(d.hand)}${count ? `<em>${count}</em>` : ''}`, stand: d.stay ? 0.3 : 1.2, act: WORD[d.hand] });
         continue;
       }
       const m = { id: `do-${d.id}`, x: q.x, z: q.z, y: (d.who ? 2.15 * LOOKS[d.who].scale + 0.9 : 0.45) + n * 0.6, cls: `put${d.stay ? ' wait' : ''}`, stand: d.stay ? 0.1 : d.who ? 1.4 : 1, dwell: d.stay, act: d.stay ? t('act.wait') : t('act.do') };
@@ -423,10 +432,12 @@ function hud() {
   if (active) {
     if (S.say?.from === 'hint') text = S.say.id;
     else if (S.say?.from === 'soft') { const d = v.deeds.find((x) => x.id === S.say.id).soft; text = `${d.text} ${d.why}`; }
-    else if (S.hold) { const h = v.things.find((i) => i.id === S.hold); text = t(h.person ? 'fb.lead' : 'fb.hold', { item: h.label }); }
-    else text = S.tries ? t('fb.repeat') : v.intro;
+    else if (S.hold && v.things.find((i) => i.id === S.hold).person) text = t('fb.lead', { item: v.things.find((i) => i.id === S.hold).label });
+    // Olayı anlatan kart yalnız işin başında durur; ilk adımdan sonra görev satırı yeter.
+    else if (!S.hold && !S.did.length && !S.notes.length) text = S.tries ? t('fb.repeat') : v.intro;
   } else if (S.stage === 'free') text = t('fb.free');
-  $('feedback').textContent = text; $('say').hidden = !text; $('say').dataset.tone = ['hint', 'soft'].includes(S.say?.from) ? 'hint' : '';
+  $('feedback').textContent = text; $('say').hidden = !text && !R.actions(S).some((a) => a.id === 'hint');
+  $('app').classList.toggle('task', active); $('say').dataset.tone = ['hint', 'soft'].includes(S.say?.from) ? 'hint' : '';
   $('hint').hidden = !R.actions(S).some((a) => a.id === 'hint');
   $('drop').hidden = !(active && S.hold);
   // Sonuç ve söz kartı.
@@ -511,6 +522,15 @@ document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-ga-action]');
   if (b) { begin(); K.api.step(b.dataset.gaAction); }
 });
+/** Sürüklenirken eldeki eşya parmağı izler: halkanın içinde eşyanın kendisi görünür. */
+function carry() {
+  const held = document.getElementById('held');
+  if (!held?.classList.contains('moving')) { carried.position.set(0, 0.8, 0.75); carried.scale.setScalar(0.85); return; }
+  const r = held.getBoundingClientRect(), c = canvas.getBoundingClientRect();
+  ray.setFromCamera({ x: ((r.left + r.width / 2 - c.left) / c.width) * 2 - 1, y: 1 - ((r.top + r.height / 2 - c.top) / c.height) * 2 }, camera);
+  const at = ray.ray.at(camera.position.distanceTo(player.root.position) * 0.9, new THREE.Vector3());
+  carried.position.copy(player.root.worldToLocal(at)); carried.position.y -= 0.25; carried.scale.setScalar(1.15);
+}
 const ray = new THREE.Raycaster(), ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), hitAt = new THREE.Vector3();
 canvas.addEventListener('pointerdown', (e) => {
   if (!started) begin();
@@ -531,10 +551,12 @@ const doNear = () => { if (near) activate(near); };
 $('act').addEventListener('click', doNear);
 
 // ------------------------------------------------------------ el hareketleri
+const screenOf = (x, y, z) => { const s = new THREE.Vector3(x, y, z).project(camera); return { x: ((s.x + 1) / 2) * canvas.clientWidth, y: ((1 - s.y) / 2) * canvas.clientHeight }; };
 const hands = makeHands({
   root: $('app'), step: (id) => K.api.step(id), toast: (x) => toast(x), play: (n) => play(n),
   holding: () => { const S = K.S, th = S.hold && S.stage === 'explore' && R.variant(S).things.find((x) => x.id === S.hold); return th && !th.person ? th : null; },
-  playerScreen: () => { const p = player.root.position; v3.set(p.x, p.y, p.z).project(camera); return { x: ((v3.x + 1) / 2) * canvas.clientWidth, y: Math.min(canvas.clientHeight - 70, ((1 - v3.y) / 2) * canvas.clientHeight + 44) }; },
+  // Tutma halkası eldeki eşyanın üstünde durur.
+  heldScreen: () => { const p = carried ? carried.getWorldPosition(new THREE.Vector3()) : player.root.position.clone().setY(player.root.position.y + 0.8); return screenOf(p.x, p.y + 0.15, p.z); },
 });
 let walked = false;
 
@@ -543,23 +565,35 @@ const shooting = params.has('load'); // yükleme ekranını görmek için
 let drawn = 0, snap = true, clock = 0, last = performance.now(), frames = [];
 const cam = new THREE.Vector3(), aim = new THREE.Vector3(), look = new THREE.Vector3(), v3 = new THREE.Vector3();
 const marks = new Map();
+let mustSee = [];
 function drawMarkers() {
   const S = K.S, W0 = canvas.clientWidth, H0 = canvas.clientHeight, list = $('end').hidden && !fading ? markers(S) : [];
   const keep = new Set(), placed = [];
   for (const id of ['say', 'bubble', 'outcome', 'start', 'wishes', 'side', 'pad', 'act', 'pocket', 'drop', 'sound-caption', 'banter']) { const el = $(id); if (el && !el.hidden) placed.push(el.getBoundingClientRect()); }
   // Balonlar insanların üstüne de binmesin.
+  const panels = placed.length;
   for (const kid of [player, ...Object.values(folk)]) {
     const r = kid.root.position;
     if (!kid.root.visible || dist(r.x, r.z) > 13) continue;
-    const top = v3.set(r.x, 1.9, r.z).project(camera).y, low = v3.set(r.x, 0.2, r.z).project(camera), x = ((low.x + 1) / 2) * W0;
-    if (low.z < 1) placed.push({ left: x - 26, right: x + 26, top: ((1 - top) / 2) * H0, bottom: ((1 - low.y) / 2) * H0 });
+    const top = v3.set(r.x, 2.1, r.z).project(camera).y, low = v3.set(r.x, 0.1, r.z).project(camera), x = ((low.x + 1) / 2) * W0, y0 = ((1 - top) / 2) * H0, y1 = ((1 - low.y) / 2) * H0, half = Math.max(26, (y1 - y0) * 0.22);
+    if (low.z < 1) placed.push({ left: x - half, right: x + half, top: y0, bottom: y1 });
   }
+  const people = placed.length - panels;
+  const things = placed.length;
+  // Görevde adı geçen eşyaların ekrandaki kutuları.
+  for (const box of needGroups.get(S.k)?.userData.boxes || []) {
+    let l = 1e9, r = -1e9, t0 = 1e9, b = -1e9;
+    for (let i = 0; i < 8; i++) { v3.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).project(camera); const x = ((v3.x + 1) / 2) * W0, y = ((1 - v3.y) / 2) * H0; l = Math.min(l, x); r = Math.max(r, x); t0 = Math.min(t0, y); b = Math.max(b, y); }
+    if (v3.z < 1 && (r - l) * (b - t0) < W0 * H0 * 0.1) placed.push({ left: l, right: r, top: t0, bottom: b });
+  }
+  // Örtme denetimi için insanlar ve adı geçen şeyler.
+  mustSee = placed.slice(things - people);
   near = null; let nearD = 2.6;
   for (const m of list) {
     const d = dist(m.x, m.z);
     if (d > 13) continue;
     if (d < nearD && !(m.cls === 'look seen')) { nearD = d; near = m; }
-    v3.set(m.x, m.y, m.z).project(camera);
+    v3.set(m.px ?? m.x, m.y, m.pz ?? m.z).project(camera);
     if (v3.z > 1 || Math.abs(v3.x) > 1.06 || v3.y < -1.04) continue; // görünmeyen şeyin etiketi de görünmez
     const key = m.key || m.id;
     let el = marks.get(key);
@@ -570,7 +604,7 @@ function drawMarkers() {
     if (m.aria) el.setAttribute('aria-label', m.aria); else el.removeAttribute('aria-label');
     if (el.className.replace(' cue', '') !== cls) el.className = cls;
     if (m.run) delete el.dataset.gaAction; else el.dataset.gaAction = m.id;
-    if (m.hand) el.dataset.hand = m.hand; else delete el.dataset.hand;
+    if (m.hand) { el.dataset.hand = m.hand; const s = screenOf(m.x, m.ty, m.z); el.dataset.tx = Math.round(s.x); el.dataset.ty = Math.round(s.y); } else delete el.dataset.hand;
     const w = el.offsetWidth, h = el.offsetHeight;
     let x = Math.max(w / 2 + 6, Math.min(W0 - w / 2 - 6, ((v3.x + 1) / 2) * W0)), y = Math.max(70 + h / 2, Math.min(H0 - h / 2 - 8, ((1 - v3.y) / 2) * H0 + (m.low ? h + 4 : 0)));
     // Etiketler birbirini ve panelleri örtmesin: aşağı, yukarı ya da yana kaydır.
@@ -635,6 +669,7 @@ function frame(now) {
   games.update(clock, dt);
   ambience.update(moving > 0);
   island.see(camera.position, p);
+  if (carried) carry();
   hands.update(dt);
   // Yanına varıp duran çocuk orada olanı görür: ayrıca bir simgeye dokunmaz.
   if (moving > 0) walked = true; else if (walked && !inside && !fading && S.stage === 'explore' && !S.look) { walked = false; const l = R.variant(S).looks.find((o) => !seen(S, o.id) && Math.hypot(posOf(S.k, o).x - p.x, posOf(S.k, o).z - p.z) < 2.2); if (l && started) K.api.step(`look-${l.id}`); }
@@ -685,6 +720,8 @@ function frame(now) {
   sun.color.setHex(0xfff0cc).lerp(SUNSET, dusk); sun.intensity = 2.1 - dusk * 0.35; hemi.intensity = 1.5 - dusk * 0.2;
   for (const l of island.lamps) l.emissiveIntensity = 0.15 + dusk * 1.6;
   lampGlow.opacity = dusk * 0.9;
+  // Lamba direği gizlenmişse parıltısı da gizlenir (gölgelendiricideki sınamanın aynısı).
+  for (const s of lampGlow.userData.sprites) { const c = camera.position, rx = p.x - c.x, rz = p.z - c.z, al = ((s.position.x - c.x) * rx + (s.position.z - c.z) * rz) / Math.max(0.01, rx * rx + rz * rz); s.visible = !(al < 0.97 && Math.hypot(s.position.x - c.x - rx * al, s.position.z - c.z - rz * al) < 5); }
   const eve = dusk > 0.5;
   scene.environment = eve ? env.eve : env.day; scene.environmentIntensity = 0.45 - 0.25 * Math.max(0, 1 - Math.abs(dusk - 0.5) * 4) * 0.6;
   pollen.material.uniforms.uOpacity.value = 0.8 * (1 - dusk); fireflies.material.uniforms.uOpacity.value = dusk;
@@ -732,6 +769,8 @@ const greet = () => { $('start-title').textContent = t('start.hello', { name: ch
 K.api.reset(Number(params.get('seed')) || 1);
 window.__GA__ = K.api;
 window.__IS__ = {
+  /** Bir insanın ya da adı geçen şeyin beşte birinden çoğunu örten düğme. */
+  covered: () => { const out = []; for (const el of [...marks.values(), ...($('bubble').hidden ? [] : [$('bubble')])]) { if (!el.getClientRects().length || el.style.visibility === 'hidden') continue; const m = el.getBoundingClientRect(); for (const r of mustSee) { const w = Math.min(m.right, r.right) - Math.max(m.left, r.left), h = Math.min(m.bottom, r.bottom) - Math.max(m.top, r.top), area = (r.right - r.left) * (r.bottom - r.top); if (w > 0 && h > 0 && area > 400 && (w * h) / area > 0.2) out.push(`${el.getAttribute('aria-label') || el.textContent.slice(0, 20) || el.id} %${Math.round((100 * w * h) / area)}`); } } return out; },
   where: (id) => { const S = K.S, v = R.variant(S), rest = id.slice(id.indexOf('-') + 1); const o = id.startsWith('do-') ? v.deeds.find((x) => x.id === rest) : id.startsWith('take-') ? v.things.find((x) => x.id === rest) : v.looks.find((x) => x.id === rest); if (!o) return [CENTERS[S.k][0], CENTERS[S.k][1] + 2.2]; const q = o.person ? posOf(S.k, { who: o.person }) : posOf(S.k, o); return [q.x, q.z + 1]; },
   sound: () => ambience.running,
   frames: () => { const a = [...frames].sort((x, y) => x - y); return { n: a.length, p50: a[a.length >> 1], p95: a[Math.floor(a.length * 0.95)], tris: renderer.info.render.triangles, calls: renderer.info.render.calls }; },

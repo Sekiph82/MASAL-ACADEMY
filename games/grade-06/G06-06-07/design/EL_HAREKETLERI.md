@@ -1,6 +1,6 @@
 # El hareketleri (kod: game/hands.js)
 
-İşaret: işin yapılacağı yerde yazılı seçenek yerine hareket halkası durur. Doğru da yanlış da aynı biçimde görünür; seçimi çocuğun eli yapar. Düşünme süresi sınırsızdır.
+İşaret: yazılı seçenek yerine, işin yapılacağı kişinin ya da şeyin yanındaki yerde küçük bir hareket halkası durur (üstünü örtmez). Sürükle ve ver işlerinde eldeki eşyanın kendisi tutma halkasının içinde görünür ve parmağı izler. Hareket sürerken ekranda yalnız görev satırı ile ilerleme çubuğu kalır. Doğru da yanlış da aynı biçimde görünür; seçimi çocuğun eli yapar. Düşünme süresi sınırsızdır.
 
 ## Yeni biçime geçen ilk dört iş
 | İş | Hareketler | Sonucu veren davranış |

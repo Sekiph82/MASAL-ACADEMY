@@ -293,7 +293,7 @@ function shoe(o) {
 }
 
 export function makeKid(o) {
-  Q = o.low ? 0.6 : 1;
+  Q = o.low ? 0.56 : 1;
   const root = new THREE.Group(), body = new THREE.Group();
   root.add(body);
   const mesh = (parts, parent) => { const m = new THREE.Mesh(merge(parts), M); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
@@ -309,7 +309,7 @@ export function makeKid(o) {
     { g: new THREE.TorusGeometry(0.063, 0.013, 8, 24), color: trim, p: [0, 0.442, 0.002], r: [Math.PI / 2 - 0.16, 0, 0], s: [1.04, 0.9, 1] },
     { g: lathe([[0.058, 0.4], [0.05, 0.45], [0.052, 0.53]], 16), color: shade(o.skin, 0.93), k: 1 },
   ];
-  for (const x of [-1, 1]) trunk.push({ g: ball(0.074, 16, 12), color: o.shirt, p: [x * 0.112, 0.362, 0], s: [1.5, 0.84, 1.02] });
+  for (const x of [-1, 1]) trunk.push({ g: ball(0.064, 14, 10), color: o.shirt, p: [x * 0.11, 0.356, 0], s: [1.42, 0.86, 0.98] });
   if (o.whistle) {
     const chest = (y) => shirtAt(y) * DEEP + 0.006;
     const cord = new THREE.CatmullRomCurve3([[-0.066, 0.44, 0.01], [-0.058, 0.37, chest(0.37)], [0, 0.245, chest(0.245) + 0.004], [0.058, 0.37, chest(0.37)], [0.066, 0.44, 0.01]].map((q) => new THREE.Vector3(...q)));
@@ -320,7 +320,7 @@ export function makeKid(o) {
   const front = (y) => shirtAt(y) * DEEP + 0.004;
   if (o.buttons) for (const y of [0.06, 0.14, 0.22, 0.3]) trunk.push({ g: ball(0.0125, 8, 6), color: o.buttons, k: 3, p: [0, y, front(y) + 0.004], s: [1, 1, 0.5] });
   if (o.pockets) for (const x of [-1, 1]) trunk.push({ g: cap(0.008, 0.06, 6), color: shade(o.shirt, 0.66), p: [x * 0.075, 0.1, front(0.1) - 0.008], r: [0, 0, Math.PI / 2] });
-  if (o.legs) trunk.push({ g: new THREE.TorusGeometry(0.147, 0.014, 6, 32), color: shade(o.legs, 0.55), k: 3, p: [0, -0.035, 0], r: [Math.PI / 2, 0, 0], s: [1.06, 0.78, 1] });
+  if (o.legs) trunk.push({ g: new THREE.TorusGeometry(0.146, 0.007, 6, 32), color: shade(o.legs, 0.55), k: 3, p: [0, -0.035, 0], r: [Math.PI / 2, 0, 0], s: [1.06, 0.78, 1] });
   mesh(trunk, torso);
   // Sırt çantası ve saç: gövdenin hareketini gecikmeyle izler.
   let bag = null;
