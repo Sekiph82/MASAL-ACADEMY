@@ -384,7 +384,7 @@
       T10: () => half(p10(n)[0]), T29: () => half(p29(n)[0]),
       T03: () => digits(other()), T08: () => digits(other()),
       T23: () => { const x = other(), l = x % 100; return make(`${x} sayısının son iki rakamının oluşturduğu sayı hangisi?`, l, Math.floor(x / 10), l + 10, 'En sağdaki iki rakama bak.'); },
-      T24: () => { const x = p24(n)[0]; return half(x % 2 && x % 3 && x % 5 ? x * 2 : x); },
+      T24: () => div(p24(n)[2], other()), // sorunun sayısı, kalansız bölen bir seçenekle
       T13: () => frac(q13(n)[1], food(n)[0]),
       T11: () => ten(q11(n)[0]), T16: () => ten(q16(n)[0]), T20: () => ten(q20(n)[0]), T28: () => ten(p28(n)[0]),
       T14: () => { const [a, x, b] = p14(n); return minus(x / a + b, b); },

@@ -465,6 +465,7 @@ describe('G06-01-24 tahta, yanlış nedeni ve küçük adım sorulan soruyu anla
     expect([...new Set(bad)].slice(0, 8)).toEqual([]);
   });
   it('sekize bölme sorulmaz', () => {
+    for (const q of everyStop().filter((x: any) => x.s.tid === 'T24')) { const m = C.mini(q.s), big = q.s.title.match(/\d+/)[0]; expect(m.ask, q.s.title).toMatch(new RegExp(`^${big} ÷ \\d+ = \\?`)); expect(Number.isInteger(Number(m.options[m.answer])), m.ask).toBe(true); } // küçük adım sorunun kendi sayısıyla
     for (const q of everyStop().filter((x: any) => x.s.tid === 'T24')) expect(q.s.items.map((i: any) => Number(i.label)), q.s.title).not.toContain(8);
   });
 });

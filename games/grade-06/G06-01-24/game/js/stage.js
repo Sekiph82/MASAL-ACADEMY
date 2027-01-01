@@ -476,6 +476,7 @@ function crossing(g, kind) {
     if (o.mx || o.my) st.upd.push(() => { const t = G.t * 1.3 + sz, dx = Math.sin(t) * (o.mx || 0), dy = Math.sin(t) * (o.my || 0), was = (b.x0 + b.x1) / 2, on = H.on === b; m.position.set(sx + dx, y + dy, sz); b.x0 = sx + dx - w / 2; b.x1 = sx + dx + w / 2; b.top = y + 0.02 + dy; if (on && !H.air) { H.pos.x += sx + dx - was; H.pos.y = b.top; } });
     putGem(sx, y + 1.2, sz);
   };
+  rescue(g, y); // üç düşüşten sonra gökkuşağı köprüsü
   for (let k = 0; k < n; k++) {
     const z = g.za - step * (k + 0.7), w = 2.3, d = step - 0.55;
     if (kind === 'fork') { stone(x - 2.1, z, w, d, { mx: k % 2 ? 0.35 : 0 }); stone(x + 2.1, z, 1.5, step + 0.05, { wood: true }); }

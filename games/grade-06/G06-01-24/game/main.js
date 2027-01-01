@@ -2,7 +2,7 @@
 import { G, H, initView, initInput, readMove, tickCore, view } from './js/core.js';
 import { ui, $, esc } from './js/ui.js';
 import { startAudio, suspend, setMute, voice, audio, sfx } from './js/audio.js';
-import { loadWorld, worldSnapshot, onSave } from './js/save.js';
+import { cur, loadWorld, worldSnapshot, onSave } from './js/save.js';
 import * as ST from './js/stage.js';
 import { U } from './js/gfx.js';
 import { early } from './js/world.js';
@@ -55,7 +55,7 @@ function restart(intro) {
 function replay(g) {
   const S = K.api.snapshot(); R.apply(S, { id: `replay-${g}` }); const events = S.events; S.events = []; K.api.restore(S); relay(events); save();
 }
-function end() {
+function end(delay = 4200) {
   if (endShown) return; endShown = true;
   const games = R.GROUPS.map((g) => [g, g === 'W' ? 'Canavar Meydanı' : window.MA_CONTENT.STOPS[g].name]);
     setTimeout(() => {
@@ -64,8 +64,12 @@ function end() {
     const e = ui.screen(`<div class="panel end" data-ga-end><h1>Birinci dünya tamam!</h1><p>${esc(bye)}</p><p>Yeniden oynamak istediğin oyunu seç.</p><div class="again">${games.map(([g, n]) => `<button class="btn sun sm" data-again="${g}">${n}</button>`).join('')}</div><button class="btn" data-roam>Dünyada gez</button><button class="btn plain sm" data-ga-restart>${esc(t('ui.again'))}</button></div>`, 'dim');
     for (const b of e.querySelectorAll('[data-again]')) b.onclick = () => { ui.screen(null); endShown = false; replay(b.dataset.again); };
     e.querySelector('[data-roam]').onclick = () => { ui.screen(null); ST.roam(); };
-    e.querySelector('[data-ga-restart]').onclick = () => { loadWorld(null); K.api.reset(1); relay(K.S.events); save(); };
-  }, 4200);
+    e.querySelector('[data-ga-restart]').onclick = () => { // tek dokunuşla hiçbir şey silinmez: önce sorulur
+      const w = ui.screen(`<div class="panel end"><h1>Baştan mı başlayalım?</h1><p>Bitirdiğin dünya ve elmasların silinir. Geri gelmez.</p><button class="btn" data-keep>Hayır, kalsın</button><button class="btn plain sm" data-wipe>Evet, sil ve baştan başla</button></div>`, 'dim');
+      w.querySelector('[data-keep]').onclick = () => { ui.screen(null); endShown = false; end(0); };
+      w.querySelector('[data-wipe]').onclick = () => { const { mute, read } = cur(); Object.assign(loadWorld(null), { mute, read }); K.api.reset(1); relay(K.S.events); save(); };
+    };
+  }, delay);
 }
 G.onStageDone = (again) => { if (again) endShown = false; end(); };
 
@@ -79,7 +83,8 @@ const syncMute = () => { setMute(muted); const b = $('#mute'); b.setAttribute('a
 const syncVoice = () => { const b = $('#voice'), on = !!audio.st.voice; b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', on ? 'Sesli okuma açık' : 'Sesli okuma kapalı'); };
 // Ses düğmesi yükleme sırasında da hemen çalışır.
 if ($('#mute').getAttribute('aria-pressed') === 'true') muted = true;
-window.__setMute = (v) => { muted = v; syncMute(); };
+let hostMuted = false, known = !bridge.embedded; // known: kayıt geldi; gelmeden kaydedilmez, eski kayıt ezilmez
+window.__setMute = (v) => { muted = cur().mute = v; syncMute(); if (known) save(); };
 syncMute();
 
 // ---------- yükleme resmi: gerçek adımlar ----------
@@ -137,10 +142,11 @@ window.__WORLD__ = { G, H, ST, view };
 
 // ---------- ana uygulama ----------
 bridge.on('init', (p) => {
-  muted = !!p.muted; childName = String(p.profile?.nickname ?? '').replace(/\s+/g, ' ').trim().slice(0, 24); G.childName = childName;
+  const pressed = !!cur().mute; known = true; hostMuted = !!p.muted; muted = hostMuted || pressed; childName = String(p.profile?.nickname ?? '').replace(/\s+/g, ' ').trim().slice(0, 24); G.childName = childName;
   const snap = p.savedSnapshot;
   const S = snap?.rules && R.migrate(snap.rules);
-  if (S) { loadWorld(snap.world); K.api.restore({ ...K.api.snapshot(), ...S }); }
+  if (S) { loadWorld(snap.world); K.api.restore({ ...K.api.snapshot(), ...S }); } // çocuğun ses seçimi yeniden açılışta kalır
+  if (pressed) cur().mute = true; muted ||= !!cur().mute; if (cur().read) { voice(true); syncVoice(); }
   const li = R.LEVELS.findIndex((l) => l.id === p.startLevelId);
   if (li >= 0 && R.jumpTo(K.S, li)) { relay(K.S.events); if (ready) restart(false); }
   syncMute();
@@ -148,7 +154,8 @@ bridge.on('init', (p) => {
 bridge.on('start', () => setPaused(false));
 bridge.on('pause', () => setPaused(true));
 bridge.on('resume', () => setPaused(false));
-bridge.on('set_muted', (p) => { muted = !!p.muted; syncMute(); });
+// Ana uygulama hazır olunca aynı değeri yeniden yollar: değişmediyse çocuğun oyundaki seçimi bozulmaz.
+bridge.on('set_muted', (p) => { if (!!p.muted === hostMuted) return; hostMuted = muted = cur().mute = !!p.muted; syncMute(); });
 
 async function boot() {
   const c = $('#game');
@@ -163,7 +170,7 @@ async function boot() {
   const [i18n] = await Promise.all([window.GAI18n, document.fonts.load("40px 'Ada Display'").catch(() => {})]);
   t = i18n.t || i18n;
   for (const el of document.querySelectorAll('[data-i18n]')) el.textContent = t(el.dataset.i18n);
-  $('#voice').onclick = () => { voice(!audio.st.voice); syncVoice(); };
+  $('#voice').onclick = () => { voice(!audio.st.voice); cur().read = !!audio.st.voice; syncVoice(); if (known) save(); };
   $('#resume').onclick = () => setPaused(false);
   $('#pause').addEventListener('click', () => setPaused(true));
   $('#use').addEventListener('click', (e) => { const id = e.currentTarget.dataset.gaAction; if (id) ST.press(id); });
