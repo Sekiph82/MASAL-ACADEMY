@@ -24,7 +24,7 @@
  "levels": [
   {
    "levelId": "G06-04-16-L01",
-   "title": "İpucu kütükte",
+   "title": "İpucu dalda",
    "phase": "guided",
    "outcomeIds": [
     "G6-ING-140",
@@ -37,7 +37,7 @@
   },
   {
    "levelId": "G06-04-16-L02",
-   "title": "Dalda mı, yerde mi?",
+   "title": "İzi sür",
    "phase": "partial",
    "outcomeIds": [
     "G6-ING-141",
@@ -45,8 +45,7 @@
     "G6-ING-148"
    ],
    "errorCodes": [
-    "E_THING",
-    "E_PLACE"
+    "E_TRAIL"
    ]
   },
   {
@@ -77,14 +76,17 @@
   },
   {
    "levelId": "G06-04-16-L05",
-   "title": "Önce, sonra, en son",
+   "title": "Bekçinin haberi",
    "phase": "partial",
    "outcomeIds": [
-    "G6-ING-141",
-    "G6-ING-146"
+    "G6-ING-142",
+    "G6-ING-146",
+    "G6-ING-147"
    ],
    "errorCodes": [
-    "E_ORDER"
+    "E_NOTE",
+    "E_CAMP",
+    "E_MODAL"
    ]
   },
   {
@@ -277,11 +279,13 @@
  "errorToLevel": {
   "E_THING": "G06-04-16-L01",
   "E_PLACE": "G06-04-16-L02",
+  "E_TRAIL": "G06-04-16-L02",
   "E_PROBLEM": "G06-04-16-L03",
   "E_SOLUTION": "G06-04-16-L04",
   "E_BIN": "G06-04-16-L04",
   "E_SENTENCE": "G06-04-16-L04",
-  "E_ORDER": "G06-04-16-L05",
+  "E_NOTE": "G06-04-16-L05",
+  "E_CAMP": "G06-04-16-L05",
   "E_PREP": "G06-04-16-L07",
   "E_RULE": "G06-04-16-L08",
   "E_ACTIVITY": "G06-04-16-L09",

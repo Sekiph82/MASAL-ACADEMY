@@ -5,6 +5,7 @@ import { loadAll } from './forest/load.js';
 import { makeShared, build } from './forest/build.js';
 import { World, groundZ, limbAxis, landAxis } from './forest/world.js';
 import { Squirrel } from './forest/squirrel.js';
+import { TREES, mouth, route } from './course.js';
 import { Jay } from './forest/jay.js';
 import { Human } from './forest/human.js';
 import { Paws } from './forest/paws.js';
@@ -16,8 +17,8 @@ import { Pick } from './forest/pick.js';
 import { propKit, particles, onGround } from './props.js';
 import { feeders, BAR, RIM } from './forest/feeders.js';
 import { stream } from './water.js';
-import { buildStep, problem, nearSuggestions, YAW } from './stages.js';
-import { SITES, BRANCH_S, TREE_S, LITTER_AT, BIN_VIEW, onLimb, logPoint, GROUND_SPOTS, SQUIRREL_SPOTS, arenaPoint, riverY, guideArea, glowArea } from './places.js';
+import { buildStep, problem, nearSuggestions, courseProps, YAW } from './stages.js';
+import { SITES, LITTER_AT, BIN_VIEW, FIRST_SPOTS, treeSpot, logPoint, SQUIRREL_SPOTS, arenaPoint, riverY, guideArea, glowArea } from './places.js';
 import { mapView } from './map.js';
 import * as ERA from './era-graphics.js';
 
@@ -50,8 +51,9 @@ function profileFor(renderer) {
   const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
   const name = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
   const software = /swiftshader|llvmpipe|software|basic render/i.test(name);
+  // yazılımla çizen tarayıcı (GPU yok): küçük görüntü, gölge çizimi yok; düğmeler yine hemen yanıt verir
   const p = software
-    ? { name: 'yazilim', leaf: .06, litter: .06, tufts: .15, lodNear: 4, width: 560, samples: 0, shafts: false, canopy: 1024, near: 512 }
+    ? { name: 'yazilim', leaf: .03, litter: .03, tufts: 0, lodNear: 3, width: 320, samples: 0, shafts: false, canopy: 256, near: 256, noShadow: true }
     : { name: 'hafif', leaf: .25, litter: .35, tufts: .45, lodNear: 8, width: 900, samples: 0, shafts: true, canopy: 2048, near: 1024 };
   // ölçüm için: ?q=yaprak,döküntü,genişlik,msaa,ışınlar,gölge,yakınGölge
   const q = (params.get('q') || '').split(',').filter((x) => x !== '').map(Number);
@@ -65,17 +67,14 @@ async function boot() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false });
   renderer.autoClear = false; renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.setClearColor(0x000000, 1); renderer.info.autoReset = false;
   const Q = profileFor(renderer);
-  const images = {};
-  const pictures = Promise.all(['hiker', 'angler', 'photographer'].map((n) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = () => { images[n] = i; ok(); }; i.src = `art/${n}.webp`; })));
   const assets = await loadAll((p) => { $('bar').style.transform = `scaleX(${p})`; });
-  await pictures;
   THREE.Object3D.DEFAULT_UP.set(0, 0, 1);
   const { data: D, img, steps } = assets, U = Object.assign(makeShared(), { uTidy: { value: new THREE.Vector3() } }), B = build(D, img, U, { litter: Q.litter, tufts: Q.tufts, lodNear: Q.lodNear, clear: CLEAR }), world = new World(D, B);
   const animals = { squirrel: new Squirrel(world, calm), jay: new Jay(world, calm), human: new Human(world, calm) };
-  Object.assign(animals.jay, { max: 4.5, edge: 9 });
+  Object.assign(animals.jay, { max: 4.5, edge: 19 }); // bütün sorun yerleri (en uzağı yuvadan ~16 m) sınırın içinde
   const paws = new Paws(D, U, B.scene, world, calm), wings = new Wings(U, B.scene), post = new Post(renderer, U, { samples: Q.samples, shafts: Q.shafts }), sound = new Sound(steps);
   const camera = new THREE.PerspectiveCamera(74, 1, .006, 420);
-  const pick = new Pick(U, B.scene), guide = new Guide($('guide')), kit = propKit(B, U, { bark: img.bark, images }), fx = particles(B);
+  const pick = new Pick(U, B.scene), guide = new Guide($('guide')), kit = propKit(B, U, { bark: img.bark }), fx = particles(B);
   U.uQuality.value = Q.leaf;
 
   let who = 'squirrel', player = animals[who], me = WHO[who];
@@ -89,9 +88,9 @@ async function boot() {
     const half = me.map, S = U.uSun.value, step = half * 2 / Q.canopy; canCam.left = canCam.bottom = -half; canCam.right = canCam.top = half; U.uCanSpan.value = half * 2;
     const x = new THREE.Vector3(0, 0, 1).cross(S).normalize(), y = new THREE.Vector3().crossVectors(S, x), a = canAt.dot(x), b = canAt.dot(y);
     tmp.copy(canAt).addScaledVector(x, Math.round(a / step) * step - a).addScaledVector(y, Math.round(b / step) * step - b); aim(canCam, tmp, 45, U.uCanM.value);
-    U.uLod.value = 9; B.selectForShadow(canCam, 9); renderer.setRenderTarget(canT); renderer.clear(); renderer.render(B.canopy, canCam); U.uLod.value = 0; nearAt.x = 1e9;
+    U.uLod.value = 9; B.selectForShadow(canCam, 9); renderer.setRenderTarget(canT); renderer.clear(); if (!Q.noShadow) renderer.render(B.canopy, canCam); U.uLod.value = 0; nearAt.x = 1e9;
   }
-  function drawNear() { nearAt.copy(U.uEye.value); const w = who === 'human' ? 6 : 2.6; U.uNearSpan.value = w * 2; nearCam.left = nearCam.bottom = -w; nearCam.right = nearCam.top = w; B.sortFerns(); aim(nearCam, nearAt, 7, U.uNearM.value); renderer.setRenderTarget(nearT); renderer.clear(); renderer.render(B.near, nearCam); }
+  function drawNear() { nearAt.copy(U.uEye.value); const w = who === 'human' ? 6 : 2.6; U.uNearSpan.value = w * 2; nearCam.left = nearCam.bottom = -w; nearCam.right = nearCam.top = w; B.sortFerns(); aim(nearCam, nearAt, 7, U.uNearM.value); renderer.setRenderTarget(nearT); renderer.clear(); if (!Q.noShadow) renderer.render(B.near, nearCam); }
   let mode = MODES.day, modeName = 'day';
   function setMode(name) {
     modeName = name; mode = MODES[name] || MODES.day;
@@ -155,7 +154,7 @@ async function boot() {
     // yemliğe konan kuş fıstık yer
     if (who === 'jay' && !pick.busy && player.table?.ready && !emptied.has(player.table.i)) { const i = player.table.i; emptied.add(i); engine.feeding = i; pick.start(i, 'jay', houses.laid[i], houses.put, { what: 'peanut', nut: (n, M) => M.copy(houses.nut[i][n * 6]) }); }
     if (pick.busy && pick.update(real, camera, player, paws, () => sound.play('nut' + pick.i % 3, .7), (i, bites) => houses.fill(i, bites))) engine.picked?.();
-    if (who === 'squirrel') paws.update(Math.min(real, .05) * player.slow, player); else if (who === 'jay') wings.update(real, player);
+    if (who === 'squirrel') { if (player.tumble > 0) paws.hide(); else paws.update(Math.min(real, .05) * player.slow, player); } // takla atarken kendi gövdesi görüntüyü kapatmasın else if (who === 'jay') wings.update(real, player);
     for (const e of player.events) sound.event(e, player.slow); sound.frame(player, real);
     engine.frame?.(real, T);
     fx.update(T, camera.position);
@@ -196,7 +195,7 @@ async function boot() {
 // insanın başladığı yer: sorunun 3,4 m berisinde, yüzü soruna dönük
 const START = { litter: [2.0, -.9], fire: [-.9, .4], stumps: [4.2, .6] };
 // eğreltisiz bırakılan açıklıklar: kütük, yerdeki eşyalar, dört sorun yeri ve insanın yürüdüğü yol
-const CLEAR = [...Object.values(LITTER_AT).map(([x, y]) => [x, y, 1.2]), ...SQUIRREL_SPOTS.map(([x, y]) => [x, y, .75]), [2.4, -.2, 2.2], ...[0, 1.2, 2.4, 3.6].flatMap((f) => [-1.6, 0, 1.6].map((s) => [...arenaPoint(f, s), 1.3])), ...Array.from({ length: 34 }, (_, i) => [-9 + i * .68, riverY(-9 + i * .68), .85]), [2.0, .4, 1.7], [2.9, -.3, 1.3], [2.9, -1.3, 1.0], [3.5, 1.0, 1.0], ...Object.values(SITES).map(([x, y]) => [x, y, 1.9]), [3.2, -1.9, 1.4], [-2.0, 1.3, 1.4], [5.3, 1.6, 1.4]];
+const CLEAR = [...Object.values(LITTER_AT).map(([x, y]) => [x, y, 1.6]), ...Object.values(TREES).map((t) => [...t.at, 2.2]), ...SQUIRREL_SPOTS.map(([x, y]) => [x, y, .75]), [2.4, -.2, 2.2], ...[0, 1.2, 2.4, 3.6].flatMap((f) => [-1.6, 0, 1.6].map((s) => [...arenaPoint(f, s), 1.3])), ...Array.from({ length: 34 }, (_, i) => [-9 + i * .68, riverY(-9 + i * .68), .85]), [2.0, .4, 1.7], [2.9, -.3, 1.3], [2.9, -1.3, 1.0], [3.5, 1.0, 1.0], ...Object.values(SITES).map(([x, y]) => [x, y, 1.9]), [3.2, -1.9, 1.4], [-2.0, 1.3, 1.4], [5.3, 1.6, 1.4]];
 const TOOL_KIND = { bag: 'bag', bucket: 'bucket', sapling: 'youngTree', torch: 'torch' };
 
 function heading(from, to) { const x = to[0] - from[0], y = to[1] - from[1], l = Math.hypot(x, y) || 1; return [x / l, y / l, 0]; }
@@ -230,25 +229,15 @@ function arrange(first) {
     for (const name of show) buildProblem(E, name, site(name));
   }
   if (S.li === 0) {
-    E.become('squirrel');
+    E.become('squirrel'); courseProps(E);
     lay.log.forEach((thing, i) => {
-      const pos = onLimb(TREE_S[i]);
-      // olta dala dik yatar: uçtan bakınca incecik görünmesin
-      E.kit.add(thing, thing, pos, thing === 'rod' ? 1.57 : 1.3 + i * 1.7, { gloss: .5, scale: (thing === 'rod' ? .2 : .13) / E.kit.size(thing), blob: false });
-      scene.cands.push({ id: thing, item: thing, at: [pos[0], pos[1], pos[2] + .03], word: thing });
+      const [tree, inside] = FIRST_SPOTS[i], pos = treeSpot(tree, inside), m = mouth(tree), along = Math.atan2(m.dir[1], m.dir[0]);
+      // olta dal boyunca yatar; öteki eşyalar dala yan durur ki yüzleri gelene görünsün
+      E.kit.add(thing, thing, pos, thing === 'rod' ? along : along + 1.3, { gloss: .5, scale: (thing === 'rod' ? .24 : .15) / E.kit.size(thing), blob: false });
+      scene.cands.push({ id: thing, item: thing, at: [pos[0], pos[1], pos[2] + .03] });
     });
     E.place(null); E.player.pitch = -.28;
-    scene.guide = [scene.cands[1].at];
-  } else if (S.li === 1) {
-    E.become('squirrel');
-    const spots = { branch: BRANCH_S.map((s) => onLimb(s)), ground: GROUND_SPOTS.map(([x, y]) => onGround(x, y, .01)) };
-    for (const where of ['branch', 'ground']) lay[where].forEach((thing, i) => {
-      const id = `${thing}-${where}`, pos = spots[where][i];
-      E.kit.add(id, thing, pos, where === 'branch' ? .6 : 1.2 + i, { gloss: .5, scale: .13 / E.kit.size(thing), blob: where === 'ground' });
-      scene.cands.push({ id, item: id, at: [pos[0], pos[1], pos[2] + .03] });
-    });
-    E.place(null); E.player.pitch = -.12;
-    scene.guide = scene.cands.map((c) => c.at);
+    scene.guide = [TREES[FIRST_SPOTS[lay.log.indexOf(v)][0]].at];
   } else if (S.li === 2) {
     E.become('jay');
     for (const name of R.PROBLEMS) scene.cands.push({ id: name, at: onGround(...site(name), .3), reach: 2.6, air: 3.4 });
@@ -262,10 +251,10 @@ function arrange(first) {
     lay.tools.forEach((tool, i) => { const [f, s] = [[1.7, -1.25], [2.9, -.15], [1.8, 1.05], [3.4, 1.55]][i], pos = pt(f, s); E.kit.add(`tool-${tool}`, TOOL_KIND[tool], pos, Math.atan2(h[1], h[0]) + Math.PI, { gloss: .5, scale: 1.35 }); scene.cands.push({ id: tool, item: `tool-${tool}`, at: pos, reach: .95, label: `obj.${tool}`, dim: .45 }); });
     scene.h = h; scene.side = side; scene.pt = pt; scene.site = to; scene.from3 = [from[0], from[1], 0];
     if (v === 'litter') {
+      courseProps(E);
       // dört çöp ormanın dört ayrı köşesinde; yerlerini ipucundaki yer sözleri söyler
-      E.kit.add('tent', 'tent', onGround(...LITTER_AT.tent, 0), -.55, { scale: 2.4 });
       const logTop = logPoint(E.D.placed.log[1], 1.2);
-      const where = { bottle: onGround(...LITTER_AT.bottle, .01), can: onGround(...LITTER_AT.can, .01), newspaper: onGround(LITTER_AT.tent[0] + 1.45, LITTER_AT.tent[1] - .9, .01), jar: [logTop[0], logTop[1], logTop[2] + .05] };
+      const where = { bottle: onGround(...LITTER_AT.bottle, .01), can: onGround(...LITTER_AT.can, .01), newspaper: onGround(...LITTER_AT.paper, .01), jar: [logTop[0], logTop[1], logTop[2] + .05] };
       const kind = { bottle: 'litterBottle', can: 'litterCan', newspaper: 'newspaper', jar: 'jar' };
       R.LITTER.forEach((thing, i) => E.kit.add(`collect-${i + 1}`, kind[thing], where[thing], 1.1 + i * 1.9, { gloss: .5, scale: thing === 'newspaper' || thing === 'jar' ? 1.3 : 1.2, blob: thing !== 'jar' }));
       const bh = heading(BIN_VIEW.from, BIN_VIEW.to), bs = [-bh[1], bh[0]];
@@ -290,9 +279,12 @@ function arrangeTask(E, S, key, sameScene) {
   if (scene.group !== group) {
     E.kit.clear(); E.fx.clear(); E.water.clear(); E.water.setDirty(0); scene.fxList = []; near = null;
     E.become(who);
+    if (who === 'squirrel' && /^(at_|note_|camp_)/.test(step.opts?.[0] || '')) courseProps(E);
     const built = buildStep(E, { n, who, opts: step.opts ? R.layout(S).opts[step.opts.join()] : null, variantIndex: S.vi, steps: R.steps(S), layout: R.layout(S).opts, fx: scene.fxList });
+    // dal yolunda görev ilerlerken sincap yuvaya ışınlanmaz: gittiği yerden devam eder
+    const goOn = who === 'squirrel' && S.step > 0 && scene.who === 'squirrel';
     scene.group = group; scene.who = who; scene.all = built.cands || null; scene.byId = built.all || null;
-    E.place(built.start.at, built.start.look, built.start.pitch);
+    if (!goOn) E.place(built.start.at, built.start.look, built.start.pitch);
   }
   if (who === 'human') {
     applyWork(E, S);
@@ -300,8 +292,8 @@ function arrangeTask(E, S, key, sameScene) {
     scene.cands = step.opts ? (layout[step.opts.join()] || step.opts).filter((o) => !S.done_work.includes(o)).map((o) => scene.byId[o]).filter(Boolean) : [];
   } else {
     // seçilmiş olan artık aday değil (sincap topladığını yanına alır)
-    for (const c of scene.all || []) if (S.done_work.includes(c.id) && c.item && who !== 'jay') E.kit.remove(c.item);
-    scene.cands = step.opts ? (scene.all || []).filter((c) => !S.done_work.includes(c.id)) : [];
+    for (const c of scene.all || []) if (S.done_work.includes(c.id) && c.item && who !== 'jay' && !/^(feature|drop)-/.test(c.item)) E.kit.remove(c.item);
+    scene.cands = step.opts ? (scene.all || []).filter((c) => step.keep || !S.done_work.includes(c.id)) : [];
   }
   scene.guide = scene.cands.map((c) => c.at);
 }
@@ -421,6 +413,15 @@ function screenBox(x) {
   }
   const w = (x1 - x0) / W;
   screenBox.why = { w: +w.toFixed(3), box: [x0, y0, x1, y1].map(Math.round) };
+  // kuş üstünden bakınca büyük bir yer ekrana sığmaz: ortası görünüyorsa bildirebilir
+  if (E.who === 'jay') {
+    mid.divideScalar(pts.length);
+    const v = V3.copy(mid).project(E.camera), px = (v.x + 1) / 2 * W, py = (1 - v.y) / 2 * H;
+    if (v.z > 1 || w < .08 || px < W * .1 || px > W * .9 || py < H * .12 || py > H * .92) return null;
+    const card = $('card').getBoundingClientRect();
+    if ((px < card.right && py < card.bottom) || blocked(E.camera.position, mid, x.item)) return null;
+    return { w, x0, y0, x1, y1, off: Math.abs(px / W * 2 - 1) + .3 * Math.abs(py / H * 2 - 1) };
+  }
   if (w < .08 || w > .45 || x0 < 4 || y0 < 4 || x1 > W - 4 || y1 > H - 4) return null;
   const rects = UI_BOXES.map((id) => $(id)?.getBoundingClientRect()).filter((r) => r && r.width);
   rects.push({ left: W / 2 - 190, right: W / 2 + 190, top: H - 108, bottom: H }); // iş düğmesinin yeri
@@ -489,13 +490,16 @@ function chooseFocus(E, real) {
     dir.copy(side.multiplyScalar(side.dot(dir) < 0 ? -1 : 1));
   }
   // çadırın ya da gövdenin içine düşen bakış yerine yana dönülür
+  let clear = false;
   for (const turn of [0, .9, -.9, 1.8, -1.8, 3.14]) {
     const side = dir.clone().applyAxisAngle(camUp, turn);
     side.z = E.who === 'squirrel' ? .75 : .95; side.normalize();
     focus.pos.copy(mid).addScaledVector(side, dist);
     for (let n = 0; n < 6 && E.world.query(focus.pos, .02).d < .03; n++) focus.pos.z += .05;
-    if (!blocked(focus.pos, mid, best.item)) break;
+    if (!blocked(focus.pos, mid, best.item)) { clear = true; break; }
   }
+  // hiçbir yandan açık görünmüyorsa sincabın kendi gözünden bakılır (gövdenin içine girilmez)
+  if (!clear) focus.pos.copy(E.player.eye).addScaledVector(camUp, .06);
 }
 function lens(camera, real) {
   focus.k += ((focus.on ? 1 : 0) - focus.k) * Math.min(1, real * 6);
@@ -524,32 +528,26 @@ function frame(E, real) {
   if (R.level(S).task && E.who === 'human') holdCarried(E);
   // sincap kovuğun dibinde ya da ormanın çok uzağında kaybolursa göreve döner
   chooseFocus(E, real);
-  const found = reachTarget();
+  let found = reachTarget();
+  // kuş süzülürken durmaz: gördüğü yerin düğmesi birkaç saniye kalır
+  if (E.who === 'jay') {
+    if (found) found.seen = performance.now();
+    else if (near && E.live && !E.hold && performance.now() - near.seen < 3000 && Math.hypot(E.player.c.x - near.at[0], E.player.c.y - near.at[1]) < FAR.jay + 2) found = near;
+  }
   const id = found?.action || null;
   if (id !== (near?.action || null)) { near = found; E.kit.rim(found?.item || null); renderActions(); }
   else if (found) near = found;
   const used = new Set();
   const want = (key, pos, text, lift) => { used.add(key); label(E, key, pos, text, lift); };
-  if (E.live && S.li === 0 && S.stage === 'find') for (const c of scene.cands) {
-    const d = E.player.c.distanceTo(V3.fromArray(c.at));
-    if (d < .75) { want(c.id, c.at, t(`en.${c.word}`), c.word === 'rod' ? .07 : .11); if (d < .42 && !scene.said?.[c.id]) { (scene.said ||= {})[c.id] = 1; say(t(`en.${c.word}`), 1); } }
-  }
-  if (E.live && S.li === 3 && (S.stage === 'tool' || S.stage === 'bin')) {
-    const list = S.stage === 'tool' ? scene.cands.map((c) => [c.id, c.at, t(`en.${c.id}`), .5]) : R.BINS.map((b) => [`bin-${b}`, E.kit.get(`bin-${b}`).pos.toArray(), t(`en.bin.${b}`), .72]);
-    for (const [key, pos, text, lift] of list) if (Math.hypot(E.player.c.x - pos[0], E.player.c.y - pos[1]) < 7) want(key, pos, text, lift);
-  }
-  // görevler: yanına gelinen şeyin İngilizce adı görünür (kurulum bunu isterse)
-  if (E.live && R.level(S).task && S.stage === 'find') for (const c of scene.cands) {
-    if (!c.label) continue;
-    const d = Math.hypot(E.player.c.x - c.at[0], E.player.c.y - c.at[1]), it = c.item && E.kit.get(c.item);
-    if (d > (E.who === 'human' ? 4.5 : E.who === 'jay' ? 5 : .75)) continue;
-    const top = it ? [it.pos.x, it.pos.y, it.pos.z + it.top * it.o.scale.x] : c.at;
-    want(c.id, top, t(c.label), .05);
-    if (E.who === 'squirrel' && d < .45 && !scene.said?.[c.id]) { (scene.said ||= {})[c.id] = 1; say(t(c.label), 1); }
+  if (E.live && S.li === 3 && S.stage === 'bin') for (const b of R.BINS) {
+    const pos = E.kit.get(`bin-${b}`).pos;
+    if (Math.hypot(E.player.c.x - pos.x, E.player.c.y - pos.y) < 9) want(`bin-${b}`, pos.toArray(), t(`en.bin.${b}`), .72);
   }
   for (const [key, el] of labelEls) if (!used.has(key)) el.hidden = true;
   if (scene.grow?.length) for (const w of scene.grow.slice()) { const it = E.kit.get(w); if (!it) { scene.grow.splice(scene.grow.indexOf(w), 1); continue; } const s = Math.min(1.25, it.o.scale.x + real * 1.2); it.o.scale.setScalar(s); it.s.scale.setScalar(s); if (s >= 1.25) scene.grow.splice(scene.grow.indexOf(w), 1); }
   // kaynaktaki kural: yüksekten düşen sincap yuvadan yeniden başlar (görev durumu korunur)
+  $('whirl').hidden = !(E.live && E.who === 'squirrel' && E.player.tumble > 0);
+  if (downed) return;
   if (E.live && E.who === 'squirrel' && $('fell').hidden) for (const e of E.player.events) if (e.type === 'land' && e.fall > DEADLY) return fallen(E);
   // yol göstergesi: görevde yalnız aranacak alanın yönü (nesne ya da uzaklık değil)
   if (free) { E.guide.quiet = false; return seekAcorns(E); }
@@ -564,10 +562,15 @@ function frame(E, real) {
   E.guide.update(real, E.camera, E.player, far ? [[area.at[0], area.at[1], E.player.c.z]] : [], new Set(), !!far && !near, WHO[E.who]);
 }
 
+// yuvarlanma sürerken yapraklar savrulur; yere varınca önce yer görülür, sonra pano altta açılır
+let downed = null;
 function fallen(E) {
-  E.hold = true; E.letGo(); $('fell').hidden = false;
+  E.letGo(); near = null; E.kit.rim(null); $('do').replaceChildren(); E.player.pitch = -.8; chime([196, 147]); E.sound.play('land', .9, .7);
+  downed = setTimeout(() => showFell(E), 1300);
+}
+function showFell(E) {
+  downed = null; E.hold = true; $('fell').hidden = false;
   $('fell').querySelector('h2').textContent = t('fell.title'); $('fell').querySelector('p').textContent = t('fell.text'); $('fell').querySelector('button').textContent = t('fell.go');
-  $('do').replaceChildren(); near = null; E.kit.rim(null); chime([196, 147]); E.sound.play('land', .9, .7);
 }
 function backToNest() {
   const E = engine; $('fell').hidden = true; E.hold = false; E.place(null); E.player.pitch = -.28; E.fell = (E.fell || 0) + 1; E.tick(.016);
@@ -614,8 +617,8 @@ function syncMute() {
 function wake() { if (engine && !muted && !engine.sound.ctx) engine.sound.start().catch(() => {}); }
 
 // ------------------------------------------------------------ paneller
-const sentenceFor = (S) => t(S.li === 19 ? `clue.L20.${R.variant(S)}.${S.step}` : `clue.L${S.li + 1}.${R.variant(S)}`);
-const helpFor = (S) => { const n = S.li + 1; return t(n === 4 && S.stage === 'tell' ? `help.tell.${R.variant(S)}` : n <= 4 ? `help.L${n}.${R.variant(S)}` : `help.L${n}`); };
+const sentenceFor = (S) => (S.li === 0 ? `${t(`clue.L1.${R.variant(S)}`)} ${t(`clue.at.${FIRST_SPOTS[R.layout(S).log.indexOf(R.variant(S))][0]}`)}` : null) ?? t(S.li === 19 ? `clue.L20.${R.variant(S)}.${S.step}` : `clue.L${S.li + 1}.${R.variant(S)}`);
+const helpFor = (S) => { const n = S.li + 1; return t(n === 4 && S.stage === 'tell' ? `help.tell.${R.variant(S)}` : n <= 4 && !R.level(S).task ? `help.L${n}.${R.variant(S)}` : `help.L${n}`); };
 const wordName = (k) => t(`word.${k}`);
 function vars(v = {}) {
   const o = { ...v };
@@ -698,7 +701,8 @@ function render() {
     card('tell');
     p(t(lv.task ? `tell.L${lv.n}` : `tell.${R.variant(S)}`));
     p(sentenceFor(S), 'said-clue').lang = 'en';
-    { let done = 0, total = 1; if (lv.task) { total = R.steps(S).length; done = S.step; } else { const w = R.FIX[R.variant(S)].works.length, bin = R.variant(S) === 'litter' ? R.LITTER.length : 0; total = 2 + w + bin; done = total - 1; } p(t('hud.steps', { done, left: total - done })); }
+    if (!lv.task && S.li === 3 && R.variant(S) === 'litter') p(t('hud.litter', { done: R.LITTER.length, total: R.LITTER.length }));
+    else { let done = 0, total = 1; if (lv.task) { total = R.steps(S).length; done = S.step; } else { const w = R.FIX[R.variant(S)].works.length, bin = R.variant(S) === 'litter' ? R.LITTER.length : 0; total = 2 + w + bin; done = total - 1; } p(t('hud.steps', { done, left: total - done })); }
     const words = R.sentence(S).words;
     const line = document.createElement('div'); line.className = 'line'; line.lang = 'en';
     line.textContent = S.said.length ? S.said.map((i) => words[i]).join(' ') : '…'; panel.append(line);
@@ -729,7 +733,10 @@ function progress(S, lv, on) {
   let done = 0, total = 1;
   if (lv.task) { total = R.steps(S).length; done = S.step; }
   else if (S.li === 3) { const v = R.variant(S), w = R.FIX[v].works.length, bin = v === 'litter' ? R.LITTER.length : 0; total = 2 + w + bin; done = S.stage === 'tool' ? 0 : S.stage === 'do' ? 1 + S.done_work.length : S.stage === 'bin' ? 1 + w + S.sorted : total - 1; }
-  const label = document.createElement('span'); label.textContent = t('hud.steps', { done, left: total - done }); box.append(label);
+  // çöp işinde sayaç parçaları sayar: önce kaç çöp toplandı, sonra kaçı kutuda
+  let key = 'hud.steps', left = total - done;
+  if (!lv.task && S.li === 3 && R.variant(S) === 'litter' && S.stage !== 'tool') { key = S.stage === 'do' ? 'hud.litter' : 'hud.bins'; done = S.stage === 'do' ? S.done_work.length : S.stage === 'bin' ? S.sorted : R.LITTER.length; total = R.LITTER.length; left = total - done; }
+  const label = document.createElement('span'); label.textContent = t(key, { done, left, total }); box.append(label);
   for (let i = 0; i < total; i++) { const d = document.createElement('i'); d.className = i < done ? 'full' : i === done ? 'now' : ''; box.append(d); }
 }
 
@@ -760,6 +767,9 @@ function onStep(action) {
   if (id === 'listen' || id === 'slow') { if (['find', 'tool', 'do', 'bin'].includes(S.stage)) say(sentenceFor(S), id === 'slow' ? .62 : .92); return; }
   lastAction = id;
   const E = engine;
+  // ad seçmeden önce yazmaz; alınınca İngilizcesi duyulur
+  const took = /^(take|tool)-(.+)$/.exec(id)?.[2];
+  if (took && /^(binoculars|compass|torch|rod|bag|bucket|sapling)$/.test(took)) say(t(`en.${took}`), .85);
   if (E) {
     if (id.startsWith('collect-')) { const it = E.kit.get(id); if (it) { E.pick.stop(); scene.picking = id; it.o.matrixAutoUpdate = false; it.o.updateMatrix(); E.B.near.remove(it.s); E.pick.start(0, 'human', it.o.matrix.clone(), (_, m) => { it.o.matrix.copy(m); it.o.matrixWorldNeedsUpdate = true; }, { what: 'litter' }); E.picked = () => E.kit.remove(id); } E.sound.play('rustle', .5); }
     else if (id === 'pour') { E.sound.whoosh?.(.4); E.sound.play('rustle', .5, .6); }
@@ -810,7 +820,7 @@ window.GAI18n.then((table) => {
   bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });
   K.api.reset(Number(params.get('seed')) || 1);
   render(); syncMute();
-  window.__WX__ = { mapState: () => mapState(), get engine() { return engine; }, get near() { return near; }, get focus() { return focus; }, pickables, screenBox, get scene() { return scene; }, get free() { return free; } };
+  window.__WX__ = { course: { TREES, route, mouth }, mapState: () => mapState(), get engine() { return engine; }, get near() { return near; }, get focus() { return focus; }, pickables, screenBox, get scene() { return scene; }, get free() { return free; } };
   // oyun API'si orman hazır olunca açılır: yükleme ekranı düğmeleri örterken oynanabilir görünmez
   return boot().then(() => { scene.key = ''; arrange(); render(); window.__GA__ = K.api; });
 }).catch((e) => { console.error(e); $('loadnote').textContent = 'Orman açılamadı. Sayfayı yenile.'; });

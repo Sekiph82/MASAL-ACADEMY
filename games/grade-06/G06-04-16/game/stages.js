@@ -1,6 +1,7 @@
 // L05–L20'nin ormandaki kurulumu. Hangi cevabın doğru olduğu burada bilinmez: yalnız yer, nesne ve ad.
 import { groundZ, landAxis } from './forest/world.js';
-import { SITES, NAMED_SITES, JAY_SPOTS, ARENA, LIMB_S, onLimb, arenaPoint, arenaRow, riverY } from './places.js';
+import { SITES, NAMED_SITES, JAY_SPOTS, ARENA, LIMB_S, onLimb, arenaPoint, arenaRow, riverY, treeSpot, LITTER_AT } from './places.js';
+import { TREES, mouth } from './course.js';
 
 const g = (x, y, lift = 0) => [x, y, groundZ(x, y) + lift];
 const rotate = (list, n) => list.map((_, i) => list[(i + n) % list.length]);
@@ -28,6 +29,31 @@ export function problem(E, fx, name, [x, y], scale = 1, dirty = true) {
 }
 
 // ------------------------------------------------------------ sincap
+/** Dal yolundaki kalıcı yerler: üç ağaçta kuş evi, kovuk ve yuva; çadır ağacının altında çadır. Cevaptan bağımsızdır. */
+export function courseProps(E) {
+  const put = (id, kind, key, scale, lift = 0) => { const m = mouth(key); return E.kit.add(id, kind, [m.at[0] + m.dir[0] * .08, m.at[1] + m.dir[1] * .08, m.at[2] + lift], Math.atan2(m.dir[1], m.dir[0]), { scale, blob: false }); };
+  put('feature-river', 'birdbox', 'river', 1.35, -.02); put('feature-oak', 'knot', 'oak', 1.25, -.02); put('feature-tent', 'nest', 'tent', 1.5, -.03);
+  E.kit.add('tent', 'tent', g(...LITTER_AT.tent), -1.9, { scale: 2.6 });
+}
+/** Yer görevleri: gidilecek ağacın ağzı. */
+const PLACE_SPOT = { at_oak: 'oak', at_river: 'river', at_tent: 'tent' };
+const spotCand = (id, key, item) => ({ id, item, at: treeSpot(key, true), reach: .5 });
+function placeSpots(E, ids) {
+  return ids.map((id) => {
+    if (PLACE_SPOT[id]) return spotCand(id, PLACE_SPOT[id], `feature-${PLACE_SPOT[id]}`);
+    // haberci notu: kuş evinde ya da kovukta
+    if (id.startsWith('note_')) {
+      const key = id.slice(5), at = treeSpot(key, true), m = mouth(key);
+      E.kit.add(id, 'note', at, Math.atan2(m.dir[1], m.dir[0]), { scale: 1.15, blob: false });
+      return { id, item: id, at, reach: .5 };
+    }
+    // kampçı: ağacın altında, yerde; sincap notu üstündeki daldan bırakır
+    const key = id.slice(5), m = mouth(key), at = treeSpot(key, false), x = at[0] - m.dir[1] * 1.0, y = at[1] + m.dir[0] * 1.0;
+    E.kit.person(id, key === 'tent' ? 'camper' : 'camper2', g(x, y), { yaw: Math.atan2(at[1] - y, at[0] - x) });
+    E.kit.add(`drop-${id}`, 'nest', [at[0], at[1], at[2] - .012], 0, { scale: .9, blob: false });
+    return { id, item: `drop-${id}`, at, reach: .6 };
+  });
+}
 const SQ_START = { at: [1.45, -.42], look: [2.9, -.22] };
 const SIGN_START = [2.3, -.55];   // levhalar için uzun dalın ötesinden başlanır
 const PREP_LOG = [3.2, -.4];
@@ -159,7 +185,8 @@ function humanScene(E, n, steps, layout, fx) {
 /** Bir adımın nesnelerini kurar; oyuncunun başlayacağı yeri de verir. */
 export function buildStep(E, { n, who, opts, variantIndex, steps, layout, fx }) {
   if (who === 'squirrel') {
-    const cands = n === 7 ? prepSpots(E) : SIGN_TEXT[opts[0]] ? squirrelSigns(E, opts, variantIndex) : squirrelItems(E, n, opts, variantIndex);
+    const course = /^(at_|note_|camp_)/.test(opts[0]);
+    const cands = course ? placeSpots(E, opts) : n === 7 ? prepSpots(E) : SIGN_TEXT[opts[0]] ? squirrelSigns(E, opts, variantIndex) : squirrelItems(E, n, opts, variantIndex);
     const limb = !(n === 7 || SIGN_TEXT[opts[0]]);
     return { cands, start: limb ? { at: null, look: null, pitch: -.3 } : { at: g(...(SIGN_TEXT[opts[0]] ? SIGN_START : SQ_START.at), .04), look: heading(SQ_START.at, SQ_START.look), pitch: -.12 } };
   }

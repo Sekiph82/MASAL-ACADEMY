@@ -6,10 +6,6 @@
   const L = (n) => `${GAME}-L${String(n).padStart(2, '0')}`;
   const CAMP = ['binoculars', 'compass', 'torch', 'rod'];
   const PROBLEMS = ['litter', 'fire', 'stumps', 'tap'];
-  const BRANCH = [
-    { thing: 'torch', place: 'branch' }, { thing: 'torch', place: 'ground' },
-    { thing: 'compass', place: 'branch' }, { thing: 'compass', place: 'ground' },
-  ];
   const BINS = ['paper', 'plastic', 'glass', 'metal'];
   const TOOLS = ['bag', 'bucket', 'sapling', 'torch'];
   // cümle parçaları küçük harfle; baştaki `answer` sayısı kadarı cümlenin kendisi, gerisi gerçek hatalardan yanlış parçalar
@@ -24,11 +20,10 @@
   const sentenceText = (words, ids) => { const x = ids.map((i) => words[i]).join(' '); return x.charAt(0).toUpperCase() + x.slice(1); };
   const LEVELS = [
     { id: L(1), n: 1, mode: 'day', who: 'squirrel', phase: 'guided', variants: CAMP, errorCodes: ['E_THING'], teachHint: true },
-    { id: L(2), n: 2, mode: 'fog', who: 'squirrel', phase: 'partial', variants: BRANCH.map((_, i) => String(i)), errorCodes: ['E_THING', 'E_PLACE'] },
     { id: L(3), n: 3, mode: 'day', who: 'jay', phase: 'partial', variants: PROBLEMS, errorCodes: ['E_PROBLEM'] },
     { id: L(4), n: 4, mode: 'day', who: 'human', phase: 'partial', variants: Object.keys(FIX), errorCodes: ['E_SOLUTION', 'E_BIN', 'E_SENTENCE'] },
   ];
-  const ERROR_TO_LEVEL = { E_THING: L(1), E_PLACE: L(2), E_PROBLEM: L(3), E_SOLUTION: L(4), E_BIN: L(4), E_SENTENCE: L(4) };
+  const ERROR_TO_LEVEL = { E_THING: L(1), E_PLACE: L(2), E_TRAIL: L(2), E_PROBLEM: L(3), E_SOLUTION: L(4), E_BIN: L(4), E_SENTENCE: L(4) };
 
   // ---------------------------------------------------------- L05–L20: veri olarak görevler
   // p(seçenekler, doğru, hata) = tek seçim; any(seçenekler, küme, hata) = kümeden biri (sıra serbest); say = cümle kurma.
@@ -36,7 +31,6 @@
   const any = (opts, set, code, who, verb) => ({ opts, ans: set, code, who, verb });
   const say = (words, answer, code, who) => ({ words, answer, code: code || 'E_SENTENCE', who });
   const times = (n, step) => Array.from({ length: n }, () => step);
-  const KIT5 = ['rope', 'flask', 'paper_map', 'compass'];
   const KIT6 = ['tent', 'torch', 'rod', 'bucket', 'paper_map', 'flask'];
   const PREP = ['on', 'under', 'behind', 'between'];
   const PEOPLE = ['hiker', 'angler', 'photographer'];
@@ -45,7 +39,11 @@
   const CAMPS = ['leaves', 'water', 'saplings', 'stones'];
   const PATHS = ['quiet', 'path', 'nest', 'feed'];
   const FACTS = ['river', 'oak', 'litter', 'tap', 'stumps'];
-  const seq = (order) => order.map((x) => p(KIT5, x, 'E_ORDER'));
+  // iz sürme: aynı üç yer her adımda seçilebilir kalır; sırayı ipucu söyler
+  const PLACES = ['at_oak', 'at_river', 'at_tent'];
+  const trail = (order) => order.map((x) => Object.assign(p(PLACES, `at_${x}`, 'E_TRAIL', null, 'ui.look'), { keep: true }));
+  // haber götürme: notu al, doğru kampçıya bırak, haberciyi kendi cümlenle aktar
+  const message = (note, camp, words) => [p(['note_river', 'note_oak'], `note_${note}`, 'E_NOTE', null, 'ui.takeNote'), p(['camp_tent', 'camp_oak'], `camp_${camp}`, 'E_CAMP', null, 'ui.dropNote'), say(words, [0, 1, 2], 'E_MODAL')];
   const two = (a, b) => times(2, any(KIT6, [a, b], 'E_THING'));
   // insan görevleri: yürü, al (elde taşınır), götür, yap. «use_x» = x'in yanında işi yapmak; «board_n» = posterdeki yer.
   const DISTURB = ['radio', 'lamp', 'balloons', 'book'];
@@ -67,7 +65,11 @@
   const ideas = (title, good) => [lift(TITLES, title, 'E_MATCH'), board(1), Object.assign(any(SUGGEST, good, 'E_MATCH', null, 'ui.lift'), { carry: true }), board(2), Object.assign(any(SUGGEST, good, 'E_MATCH', null, 'ui.lift'), { carry: true }), board(3)];
   const finale = (item, problem, words, answer) => [p(['torch', 'compass', 'rope', 'flask'], item, 'E_THING', 'squirrel'), p(['fire', 'litter', 'river', 'stumps'], problem, 'E_PROBLEM', 'jay', 'ui.report'), say(words, answer, 'E_SENTENCE', 'human')];
   const TASKS = {
-    5: { who: 'squirrel', mode: 'day', variants: { a: seq(['rope', 'flask', 'paper_map']), b: seq(['paper_map', 'rope', 'flask']), c: seq(['flask', 'paper_map', 'rope']) } },
+    2: { who: 'squirrel', mode: 'day', variants: { a: trail(['river', 'tent', 'oak']), b: trail(['tent', 'oak', 'river']), c: trail(['oak', 'river', 'tent']) } },
+    5: { who: 'squirrel', mode: 'day', variants: {
+      a: message('river', 'tent', ['you mustn’t', 'light', 'a fire here', 'you must', 'lights', 'to light']),
+      b: message('oak', 'oak', ['you must', 'take', 'your litter home', 'you mustn’t', 'taking', 'takes']),
+      c: message('river', 'oak', ['you mustn’t', 'feed', 'the animals', 'you must', 'feeds', 'an animals']) } },
     6: { who: 'squirrel', mode: 'night', variants: { a: two('tent', 'torch'), b: two('rod', 'bucket'), c: two('paper_map', 'flask') } },
     7: { who: 'squirrel', mode: 'fog', fixed: true, variants: Object.fromEntries(['behind', 'between', 'under', 'on'].map((x) => [x, [p(PREP, x, 'E_PREP')]])) },
     8: { who: 'jay', mode: 'day', variants: { a: [p(CAMPS, 'stones', 'E_RULE', null, 'ui.camp')], b: [p(CAMPS, 'water', 'E_RULE', null, 'ui.camp')], c: [p(CAMPS, 'saplings', 'E_RULE', null, 'ui.camp')] } },
@@ -99,12 +101,13 @@
       b: finale('rope', 'litter', ['We should', 'pick up', 'picking', 'the litter'], [0, 1, 3]),
       c: finale('flask', 'river', ['We should', 'clean', 'cleans', 'the river'], [0, 1, 3]) } },
   };
-  const TASK_CODES = { E_ORDER: 5, E_PREP: 7, E_RULE: 8, E_ACTIVITY: 9, E_CAUSE: 10, E_DETAIL: 11, E_NEG: 12, E_MODAL: 13, E_3R: 14, E_LINK: 15, E_SIGN: 16, E_TRANSFER: 18, E_MATCH: 19 };
+  const TASK_CODES = { E_TRAIL: 2, E_NOTE: 5, E_CAMP: 5, E_PREP: 7, E_RULE: 8, E_ACTIVITY: 9, E_CAUSE: 10, E_DETAIL: 11, E_NEG: 12, E_MODAL: 13, E_3R: 14, E_LINK: 15, E_SIGN: 16, E_TRANSFER: 18, E_MATCH: 19 };
   for (const [n, task] of Object.entries(TASKS)) {
     const codes = new Set();
     for (const v of Object.values(task.variants)) for (const s of v) codes.add(s.code);
     LEVELS.push({ id: L(Number(n)), n: Number(n), who: task.who, mode: task.mode, hidden: !!task.hidden, fixed: !!task.fixed, task: true, phase: task.phase || 'partial', variants: Object.keys(task.variants), errorCodes: [...codes] });
   }
+  LEVELS.sort((a, b) => a.n - b.n);
   for (const [code, n] of Object.entries(TASK_CODES)) ERROR_TO_LEVEL[code] = L(n);
 
   function shuffle(t, arr) {
@@ -126,8 +129,8 @@
   const step = (S) => (level(S).task ? TASKS[level(S).n].variants[variant(S)][Math.min(S.step, TASKS[level(S).n].variants[variant(S)].length - 1)] : null);
   const steps = (S) => (level(S).task ? TASKS[level(S).n].variants[variant(S)] : null);
   /** Adımda hâlâ seçilebilecekler ve doğru olanlar. */
-  const optsOf = (S) => step(S).opts.filter((o) => !S.done_work.includes(o));
-  const rightOf = (S) => step(S).ans.filter((o) => !S.done_work.includes(o));
+  const optsOf = (S) => step(S).opts.filter((o) => step(S).keep || !S.done_work.includes(o));
+  const rightOf = (S) => step(S).ans.filter((o) => step(S).keep || !S.done_work.includes(o));
   const whoOf = (S) => (level(S).task && step(S).who) || level(S).who;
   const sentence = (S) => (level(S).task ? step(S) : FIX[variant(S)]);
   const stageFor = (S) => (step(S).words ? 'tell' : 'find');
@@ -136,7 +139,6 @@
   function layout(S) {
     const t = lcg(S.shuffleSeed + S.li * 977 + S.vi * 131);
     if (S.li === 0) return { log: shuffle(t, CAMP) };
-    if (S.li === 1) return { branch: shuffle(t, ['torch', 'compass']), ground: shuffle(t, ['torch', 'compass']) };
     if (level(S).task) {
       const all = steps(S), out = { opts: {}, words: [] };
       all.forEach((s, i) => { if (s.opts) { const k = s.opts.join(); out.opts[k] ||= TASKS[level(S).n] && level(S).fixed ? s.opts.slice() : shuffle(t, s.opts); } else out.words[i] = shuffle(t, s.words.map((_, j) => j)); });
@@ -151,14 +153,12 @@
   /** Seçilebilecek aday kimlikleri. */
   function candidates(S) {
     if (S.li === 0) return CAMP.slice();
-    if (S.li === 1) return ['torch-branch', 'compass-branch', 'torch-ground', 'compass-ground'];
     if (S.li === 2) return PROBLEMS.slice();
     if (level(S).task) return step(S).opts ? optsOf(S) : [];
     return [];
   }
   function target(S) {
     if (level(S).task) return step(S).opts ? rightOf(S)[0] : null;
-    if (S.li === 1) { const b = BRANCH[Number(variant(S))]; return `${b.thing}-${b.place}`; }
     return variant(S);
   }
 
@@ -203,7 +203,7 @@
   }
 
   const RULES = {
-    LEVELS, ERROR_TO_LEVEL, CAMP, BRANCH, PROBLEMS, BINS, TOOLS, FIX, TASKS, step, steps, whoOf, sentence,
+    LEVELS, ERROR_TO_LEVEL, CAMP, PROBLEMS, BINS, TOOLS, FIX, TASKS, step, steps, whoOf, sentence,
     level, variant, layout, candidates, target, taskId, choices, need, LITTER, BIN_OF, litterNow, sentenceText,
     /** Kayıttan dönüş: sağlam kısım korunur, bozuk kısım o bölümün başından kurulur; hiç sağlam şey yoksa null. */
     restoreState(snap, fresh) {
@@ -261,7 +261,7 @@
       if (S.hint === 0 && ['find', 'tool', 'bin', 'tell'].includes(s) && lv.phase !== 'independent' && (lv.n <= 2 || lv.hidden || S.missed[S.li])) add('help');
       add('listen', { idle: true });
       // ses yoksa ya da kapalıysa sesli duyuru okunur: yardım sayılmaz, bölüm geçilebilir
-      if (lv.hidden && !S.reading && ['find', 'tool', 'do', 'bin', 'tell'].includes(s)) add('nosound', { idle: true });
+      if (lv.hidden && !S.reading && ['find', 'tool', 'do', 'bin', 'tell'].includes(s)) add('nosound'); // boş eylem yalnız 'listen' (doğrulayıcı her adımda tek boş eylem ister)
       if (['find', 'tool', 'do', 'bin'].includes(s)) add('slow');
       return acts;
     },
@@ -295,11 +295,7 @@
       if (id.startsWith('take-')) {
         const pick = id.slice(5), want = target(S);
         if (S.li === 2) judge(S, pick === want, 'problem', 'E_PROBLEM', pick, pick === want ? `fb.ok.${want}` : 'fb.miss.problem', { here: pick, want });
-        else if (S.li === 1) {
-          const [thing, place] = pick.split('-'), [wt, wp] = want.split('-');
-          const ok = pick === want, code = thing !== wt ? 'E_THING' : 'E_PLACE';
-          judge(S, ok, 'take', code, pick, ok ? 'fb.ok.branch' : thing !== wt ? 'fb.miss.thing' : 'fb.miss.place', { got: thing, want: wt, at: place, wantAt: wp });
-        } else judge(S, pick === want, 'take', 'E_THING', pick, pick === want ? `fb.ok.${want}` : 'fb.miss.thing', { got: pick, want });
+        else judge(S, pick === want, 'take', 'E_THING', pick, pick === want ? `fb.ok.${want}` : 'fb.miss.thing', { got: pick, want });
       } else if (id.startsWith('tool-')) {
         const tool = id.slice(5), ok = tool === FIX[v].tool;
         attempt(S, 'tool', ok, 'E_SOLUTION', tool);

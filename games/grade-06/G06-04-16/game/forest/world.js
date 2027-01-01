@@ -1,6 +1,7 @@
 // Out on a limb (MIT, (c) 2026 the opus-demos authors; wood from Squirrel View, MIT, (c) 2026 Zambrini).
 // The forest as a distance field: how far is a point from the nearest thing a squirrel can stand on, and which way does that surface face?
 import * as THREE from '../vendor/three.module.js';
+import { wood } from '../course.js';
 
 export function groundZ(x, y) {
   const d = Math.hypot(x, y), c = (v) => Math.min(1, Math.max(0, v));
@@ -37,6 +38,8 @@ export class World {
     const h = this.hero = new Segments(), put = (ax, rad, a, b, step, f0, f1, M) => { const P = [], R = [], v = new THREE.Vector3(), k = M ? M.getMaxScaleOnAxis() : 1; for (let s = a; s <= b + 1e-6; s += step) { v.fromArray(ax(s)); if (M) v.applyMatrix4(M); P.push(v.x, v.y, v.z); R.push(rad(s) * k); } h.chain(P, R, 0, f0, f1); };
     h.own = 1; put(limbAxis, limbR, .26, 4.75, .06, 0, 1); h.own = next; put(landAxis, landR, 0, 3.4, .06, 2, 0); h.own = -1; put(landAxis, landR, 0, 3.4, .06, 0, 0, B.log); for (const b of B.boughs) { h.own = b.next ? next : 1; h.chain(b.p, b.r, .012, 0, b.root ? 0 : 1); } h.own = 1;
     h.chain(B.stem.p, B.stem.r);
+    // MASAL: sincabın dal yolu (course.js)
+    for (const w of wood()) { h.own = w.part === 'trunk' ? next + 1 : 1; h.chain(w.p, w.r, 0, w.first, w.last); }
     const v = new THREE.Vector3(); for (const l of B.protos[1].limbs.slice(1)) { const P = new Float32Array(l.p.length); for (let i = 0; i < l.r.length; i++) v.fromArray(l.p, i * 3).applyMatrix4(B.homeM).toArray(P, i * 3); h.chain(P, l.r.map((r) => r * .98), .012, 0, 1); }
     // radius of the hollow trunk around and along its axis, read from its mesh so that paws meet the bark
     const A = 96, Z = 380, zmax = 7.6, S = new Float32Array(A * Z), W = new Float32Array(A * Z), p = D['trunk.v'], n = D['trunk.n'];

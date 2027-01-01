@@ -2,22 +2,6 @@
  "gameId": "G06-04-16",
  "assets": [
   {
-   "path": "art/angler.webp",
-   "license": "project-original",
-   "source": "Codex ImageGen 2026-12-31 (art/source/PROVENANCE.md)",
-   "note": "art/cut.py ile kesildi",
-   "bytes": 53684,
-   "sha256": "249a8145e1da0f570bdb5b2c4050ee15d7cdea2a210bca70f3db4a6a84fba13c"
-  },
-  {
-   "path": "art/hiker.webp",
-   "license": "project-original",
-   "source": "Codex ImageGen 2026-12-31 (art/source/PROVENANCE.md)",
-   "note": "art/cut.py ile kesildi",
-   "bytes": 47206,
-   "sha256": "7b68637651d1134610e250489d8f84bb1d92a3b7db6f8f9c4119ebfc485651a4"
-  },
-  {
    "path": "art/map_branch.webp",
    "license": "project-original",
    "source": "Codex ImageGen 2026-12-31 (art/source/PROVENANCE.md)",
@@ -82,14 +66,6 @@
    "sha256": "27b4479ab361b84b660733417a8324646a3bdbbcd26ff09c36e83e6b83675048"
   },
   {
-   "path": "art/photographer.webp",
-   "license": "project-original",
-   "source": "Codex ImageGen 2026-12-31 (art/source/PROVENANCE.md)",
-   "note": "art/cut.py ile kesildi",
-   "bytes": 45314,
-   "sha256": "2b68b36d81a420379f46c6c940e0611d909630d4d18bdbc5352f0257462e6c3e"
-  },
-  {
    "path": "assets/cover.webp",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
@@ -102,6 +78,13 @@
    "source": "MASAL (bu oyun için yazıldı)",
    "bytes": 80882,
    "sha256": "14716c8614f49183d5f7027e78dd3e7cf469f59f456b34b8ac7c4f8881de3e3c"
+  },
+  {
+   "path": "course.js",
+   "license": "project-original",
+   "source": "MASAL (bu oyun için yazıldı)",
+   "bytes": 3978,
+   "sha256": "cbc2ba03cb32bbf07832047e035f0b94fc3daf07b3c4e175a1f57a931468202d"
   },
   {
    "path": "data/forest.bin",
@@ -127,26 +110,26 @@
    "sha256": "0eaae462e194cdfab67073c09e2a3af7e17ac05f223a178c72c873a70a071b6f"
   },
   {
-   "path": "fonts/figtree-latin-wght-normal.woff2",
+   "path": "fonts/display-latin-ext.woff2",
    "license": "OFL-1.1",
-   "source": "Google Fonts (kaynak paketteki kopya)",
-   "bytes": 20156,
-   "sha256": "4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd"
+   "source": "Atkinson Hyperlegible Next, Google Fonts (depodaki kopya)",
+   "bytes": 7544,
+   "sha256": "cf06258c78c0daa3e2aa904bcb3e3ffc403a0760ae92116eba5a8ea30cf20fcf"
   },
   {
-   "path": "fonts/young-serif-latin-400-normal.woff2",
+   "path": "fonts/display.woff2",
    "license": "OFL-1.1",
-   "source": "Google Fonts (kaynak paketteki kopya)",
-   "bytes": 26992,
-   "sha256": "6ba68b9927ad2a640d32cbea050ffc2b5d0ae6cbaa785afe470da9d6bf0ef39f"
+   "source": "Atkinson Hyperlegible Next, Google Fonts (depodaki kopya)",
+   "bytes": 12672,
+   "sha256": "828f4525c741b6864718e41aa23a4acbc049b35e6271317c0fd86e0702dd5d2e"
   },
   {
    "path": "forest/build.js",
    "license": "MIT",
    "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
    "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
-   "bytes": 47311,
-   "sha256": "ecac5818735efb56d77270d038cf7c62ce20f3abf8ebe632885feb76d0168fac"
+   "bytes": 48674,
+   "sha256": "1f9ecbd329e1a8c0c67528e09d5a3bcace885cbdaddb1d5fb631d16723f7e75d"
   },
   {
    "path": "forest/feeders.js",
@@ -233,24 +216,24 @@
    "license": "MIT",
    "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
    "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
-   "bytes": 17216,
-   "sha256": "b38a1c2e2a8daf4936d17cd05a2138ffdc7ab217683342fe5c874d1e33109ac9"
+   "bytes": 17561,
+   "sha256": "dbf0e60dbdf2ff953f793449c077ebf44ea8ec90d85a90ebbcfc03c45ee08638"
   },
   {
    "path": "forest/wings.js",
    "license": "MIT",
    "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
    "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
-   "bytes": 6587,
-   "sha256": "8be38b09fb11562d70668a8354d940de4b041a088054953f366e739b4273fd40"
+   "bytes": 6860,
+   "sha256": "c8315e6cbdf6eee256cb687bca559ee8f529710aeed775689ea631b34b8b2bc3"
   },
   {
    "path": "forest/world.js",
    "license": "MIT",
    "source": "thom-reilly/opus-demos out-on-a-limb @bd44dc164420d135f05fdd54e08811cfb3ae2d6d page/js",
    "note": "değiştirildi: import yolları; load/build/post ayarlanabilir kalite",
-   "bytes": 11449,
-   "sha256": "577bc0966bdad025141fb440f0d39749204cb9515bfed9dcecfdefacd3d09f71"
+   "bytes": 11645,
+   "sha256": "5771331edf50df19d820bf8b1f791cd97405018c6196b20fe28760b5191e23dd"
   },
   {
    "path": "ga-kernel.js",
@@ -270,8 +253,8 @@
    "path": "i18n/tr.json",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 31733,
-   "sha256": "27b93ac488212b057dbb0a21a1f749e894245f697a83027c2ef532e1b0a71d4a"
+   "bytes": 34048,
+   "sha256": "cb50426f0ba3d38586e022c5fe2e1501dbb92112217d5c50a8a44b18716f608d"
   },
   {
    "path": "img/bark.webp",
@@ -341,22 +324,22 @@
    "path": "index.html",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 2166,
-   "sha256": "8996cde3a52b81eced134e265b893a37a08e26ef80045e66866d414eb1c5ddc0"
+   "bytes": 2313,
+   "sha256": "ab377fea82e8371ef2aaf7a70e11ce01d7a62d76a86eba87eba19a6df0db5718"
   },
   {
    "path": "main.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 61076,
-   "sha256": "b5233405160063fe0ad0def67d8a008b56d79a46ef7392a635e213cdf8f7adef"
+   "bytes": 62335,
+   "sha256": "885802ca5542b44e5bfa80bb2c8788262fa4f18198642116db93854cac7ef1de"
   },
   {
    "path": "map.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 7674,
-   "sha256": "116ece3178934215385574079040647ca52d4f0cea0de4eacee1252b4b140241"
+   "bytes": 8340,
+   "sha256": "78a39eaa45b1f4a89e7b02eef4aa7c464af3703a08307ac093c774ebbee25b82"
   },
   {
    "path": "masal-bridge.js",
@@ -369,22 +352,22 @@
    "path": "places.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 5437,
-   "sha256": "d5e0b27bb6c032233ca25398a04d643670388040aa01c51c0b6149ad58dfb525"
+   "bytes": 6085,
+   "sha256": "57f8da205fed8113e7b6372057b8d70c05d24ba3e2f42820e947af94881996c3"
   },
   {
    "path": "props.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 35042,
-   "sha256": "0e041fca3a97958d996b5013c3ae7e485f3f5d15dc60c387370df0f9122336ed"
+   "bytes": 42287,
+   "sha256": "8b385ed32b3fe8712022f907f986b4e397c069cbceb4fb4848dddff28234a723"
   },
   {
    "path": "rules.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 27332,
-   "sha256": "689e5be373815aeafca37631d7f685f13e8fcffb25fd683c65161001cf178e92"
+   "bytes": 27334,
+   "sha256": "92f9ba4572a4eff8110915e546360780896e799c1a0e358058fdee95d257b7d4"
   },
   {
    "path": "snd/chaffinch0.mp3",
@@ -494,15 +477,15 @@
    "path": "stages.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 12338,
-   "sha256": "fcf62dd8c48bfef904d047e6ff75753008045b4a2cd3c95c860aa1f0a515d930"
+   "bytes": 14265,
+   "sha256": "f58b7dbac4df4fcf61adfc8a255bddde4d156e999265a726cff3a5c93311f7dd"
   },
   {
    "path": "style.css",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 10468,
-   "sha256": "eabfaf2ad43b7f641d6e6aa90e3fce46b242562af608987167ebd74abc4e3b45"
+   "bytes": 12349,
+   "sha256": "db3357f0b0f0677eab16e78325f8158f6bdb3601898a55728311f2536898b82f"
   },
   {
    "path": "vendor/three.core.js",

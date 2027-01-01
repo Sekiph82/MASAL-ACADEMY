@@ -34,7 +34,7 @@
 
 ## Harita ve yol göstergesi (sahip isteği)
 - Köşedeki «Harita» düğmesi kâğıt kâşif haritasını açar; yeniden ya da kâğıdın dışına dokununca kapanır. Açıkken dünya bekler. Sürekli ekranda değildir.
-- Ağaçlar, yuva, uzun dal, devrik kütük ve oyuncunun yeri/yönü dünyayla aynı veriden çizilir (`game/places.js`). Adlar İngilizce (nest, long branch, fallen log); dokununca okunur. Oyun dünyasında ırmak olmadığı için «river» yazılmaz.
+- Ağaçlar, sincabın dal yolları (boşluklar kesik kırmızı), devrik kütük, çadır ve oyuncunun yeri/yönü dünyayla aynı veriden çizilir (`game/places.js`). Adlar İngilizce (old oak, fallen log, tent, river); dokununca okunur. 
 - Hedef ve sorun yerleri işaretlenmez. Aynı görevde iki yanlıştan sonra arama bölgesi ışır (ipucu düzeyi 2, bağımsız sayılmaz); bağımsız/sınav aşamasında ışık yok.
 - Yol göstergesi görevde yalnız alanın yönünü gösterir; nesneyi ve uzaklığı göstermez. Serbest gezide uzaklık ve kalan palamutlar açıktır.
 
@@ -51,3 +51,16 @@ Uygulanan: kare süresi ölçümü (`summarizeFrameTimes`), uyarlanır çözün�
 - L4: dört ayrı çöp (bottle, tin, newspaper, jar) yer sözleriyle bulunur, her biri kendi kutusuna gider. Cümle parçaları küçük harfli; yanlış parçalar gerçek hatalardan (fiil biçimi, mustn't, a/some, yer sözü).
 - Ses yoksa ya da kapalıysa duyuru okunur; yardım sayılmaz.
 - Kanıt: `qa/pick.cjs` (her seçilebilir şeyin düğme anındaki kutusu).
+
+## Adım 4 (L1–L5): beş ayrı iş ve dal yolu
+| Bölüm | İş | Dil |
+|---|---|---|
+| L1 | Amaca göre bul: «Someone wants to…» cümlesinden gereken eşyayı ve ağacı çıkar | amaç, yer |
+| L2 | İz sür: üç yere sözü edilen sırayla git ve bak (kuş evi, kovuk, yuva) | first/then/finally, yer sözleri |
+| L3 | Kuş olup sorunu bul ve bildir | çevre sorunu cümleleri |
+| L4 | Aracı seç, çöpleri topla, kutulara at, cümleni kur | should/must |
+| L5 | Haber götür: notu al, doğru kampçıya bırak, kuralı ona doğrudan söyle | must/mustn't, yer sözü |
+
+- Sincap yolu (`game/course.js`): yuvanın iki dalından üç uzak ağaca (yaşlı meşenin arkası, dere yanı, çadır önü). Her yolda yaklaşık 1 m gerçek boşluk vardır; koşup zıplanır, yanlış açı ya da erken zıplama düşürür, yuvadan yeniden başlanır (çözülen adımlar silinmez).
+- Seçmeden önce hiçbir nesnenin adı yazmaz; alınınca İngilizce adı söylenir. Çöp kutularının levhaları kalır (hangi kutu olduğu oradan okunur).
+- Oyun yalnız ses çalar; konuşmayı dinlemez, telaffuz puanlamaz. İngilizce öğretimde «listen» karşılanır, «say» yalnız sözcük parçalarını sıraya dizmektir.

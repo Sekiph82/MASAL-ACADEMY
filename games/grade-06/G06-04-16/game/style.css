@@ -1,13 +1,13 @@
-@font-face { font-family: 'Young Serif'; src: url(fonts/young-serif-latin-400-normal.woff2) format('woff2'); font-display: swap; }
-@font-face { font-family: 'Figtree'; src: url(fonts/figtree-latin-wght-normal.woff2) format('woff2'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: 'Atkinson'; src: url(fonts/display.woff2) format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+@font-face { font-family: 'Atkinson'; src: url(fonts/display-latin-ext.woff2) format('woff2'); font-weight: 200 800; font-display: swap; unicode-range: U+0100-0130, U+0132-02FF, U+1E00-1EFF; }
 :root { --cream: #f4ead6; --amber: #f0a94a; --bark: #241a10; --glass: rgb(28 21 12 / .78); --edge: rgb(244 234 214 / .22); }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; }
-body { background: #15100a; color: var(--cream); font: 18px/1.45 Figtree, system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
+body { background: #15100a; color: var(--cream); font: 18px/1.45 Atkinson, system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: none; }
 [hidden] { display: none !important; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
-h1, h2 { font-family: 'Young Serif', Georgia, serif; font-weight: 400; }
-button { font: 600 18px/1.2 Figtree, system-ui, sans-serif; color: var(--cream); background: rgb(244 234 214 / .12); border: 1px solid var(--edge); border-radius: 14px; min-height: 52px; min-width: 52px; padding: 10px 18px; cursor: pointer; }
+h1, h2 { font-family: Atkinson, system-ui, sans-serif; font-weight: 800; }
+button { font: 600 18px/1.2 Atkinson, system-ui, sans-serif; color: var(--cream); background: rgb(244 234 214 / .12); border: 1px solid var(--edge); border-radius: 14px; min-height: 52px; min-width: 52px; padding: 10px 18px; cursor: pointer; }
 button:disabled { opacity: .35; }
 button.go { background: var(--amber); color: var(--bark); border-color: transparent; }
 #loading { position: fixed; inset: 0; z-index: 30; display: grid; place-content: center; gap: 14px; text-align: center; background: #15100a; }
@@ -23,7 +23,7 @@ button.go { background: var(--amber); color: var(--bark); border-color: transpar
 #card { padding: 14px 16px; border-radius: 18px; background: var(--glass); border: 1px solid var(--edge); }
 #meta { display: flex; justify-content: space-between; gap: 12px; font-size: 18px; font-weight: 700; color: var(--amber); }
 #goal { margin-top: 4px; font-size: 18px; }
-#clue { margin-top: 8px; font: 400 23px/1.32 'Young Serif', Georgia, serif; padding: 8px 12px; border-left: 4px solid var(--amber); background: rgb(244 234 214 / .08); border-radius: 0 10px 10px 0; }
+#clue { margin-top: 8px; font: 700 23px/1.32 Atkinson, system-ui, sans-serif; padding: 8px 12px; border-left: 4px solid var(--amber); background: rgb(244 234 214 / .08); border-radius: 0 10px 10px 0; }
 #clue-kind { margin-top: 8px; font-size: 18px; font-weight: 800; color: var(--amber); }
 #clue-kind + #clue { margin-top: 2px; }
 #steps { display: flex; align-items: center; gap: 7px; margin-top: 8px; font-size: 18px; font-weight: 700; }
@@ -31,11 +31,30 @@ button.go { background: var(--amber); color: var(--bark); border-color: transpar
 #steps i { width: 17px; height: 17px; border-radius: 50%; border: 2px solid var(--cream); }
 #steps i.full { background: #9fd36a; border-color: #9fd36a; }
 #steps i.now { border-color: var(--amber); box-shadow: 0 0 0 3px rgb(240 169 74 / .4); }
-#fell { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; background: rgb(20 10 6 / .72); animation: fell .35s ease-out; }
+#fell { position: fixed; inset: 0; z-index: 25; display: grid; place-items: end center; padding-bottom: 28px; background: linear-gradient(transparent 35%, rgb(20 10 6 / .6)); animation: fell .35s ease-out; }
 #fell > div { background: var(--glass); border: 2px solid var(--amber); border-radius: 22px; padding: 24px 30px; max-width: min(520px, 92vw); text-align: center; }
 #fell p { margin: 8px 0 16px; }
-@keyframes fell { from { background: rgb(120 20 6 / .9); } }
-.said-clue { font: 400 20px/1.35 'Young Serif', Georgia, serif; }
+@keyframes fell { from { opacity: 0; } }
+/* düşerken savrulan yapraklar */
+#whirl { position: fixed; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
+#whirl[hidden] { display: none; }
+#whirl i { position: absolute; left: calc(var(--x) * 1%); top: 100%; width: var(--s); height: calc(var(--s) * .62); background: linear-gradient(135deg, #8fc24a, #3f6f24 55%, #b98a2c); border-radius: 0 100% 0 100%; animation: whirl var(--d) linear var(--w) infinite; }
+@keyframes whirl { to { transform: translate(var(--drift), -125vh) rotate(760deg); } }
+#whirl i:nth-child(1) { --x: 6; --s: 26px; --d: 0.55s; --w: -0.00s; --drift: -120px; }
+#whirl i:nth-child(2) { --x: 43; --s: 49px; --d: 0.67s; --w: -0.13s; --drift: -67px; }
+#whirl i:nth-child(3) { --x: 80; --s: 28px; --d: 0.79s; --w: -0.26s; --drift: -14px; }
+#whirl i:nth-child(4) { --x: 20; --s: 51px; --d: 0.91s; --w: -0.39s; --drift: 39px; }
+#whirl i:nth-child(5) { --x: 57; --s: 30px; --d: 1.03s; --w: -0.52s; --drift: 92px; }
+#whirl i:nth-child(6) { --x: 94; --s: 53px; --d: 0.55s; --w: -0.65s; --drift: -95px; }
+#whirl i:nth-child(7) { --x: 34; --s: 32px; --d: 0.67s; --w: -0.78s; --drift: -42px; }
+#whirl i:nth-child(8) { --x: 71; --s: 55px; --d: 0.79s; --w: -0.01s; --drift: 11px; }
+#whirl i:nth-child(9) { --x: 11; --s: 34px; --d: 0.91s; --w: -0.14s; --drift: 64px; }
+#whirl i:nth-child(10) { --x: 48; --s: 57px; --d: 1.03s; --w: -0.27s; --drift: 117px; }
+#whirl i:nth-child(11) { --x: 85; --s: 36px; --d: 0.55s; --w: -0.40s; --drift: -70px; }
+#whirl i:nth-child(12) { --x: 25; --s: 59px; --d: 0.67s; --w: -0.53s; --drift: -17px; }
+#whirl i:nth-child(13) { --x: 62; --s: 38px; --d: 0.79s; --w: -0.66s; --drift: 36px; }
+#whirl i:nth-child(14) { --x: 2; --s: 61px; --d: 0.91s; --w: -0.79s; --drift: 89px; }
+.said-clue { font: 400 20px/1.35 Atkinson, system-ui, sans-serif; }
 #help-text { margin-top: 8px; font-size: 18px; color: #ffe1ae; }
 #tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
 #tools button, #panel.tell button { background: var(--glass); }
@@ -60,7 +79,7 @@ html[data-stage="tell"] #card { display: none; }
 #panel.mini { left: 14px; bottom: 14px; top: auto; transform: none; width: auto; display: flex; gap: 14px; align-items: center; padding: 10px 14px; }
 .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 12px; }
 .row:empty { display: none; }
-.line { min-height: 50px; margin-top: 10px; padding: 8px 14px; border-radius: 12px; border: 2px dashed var(--edge); font: 400 24px/1.35 'Young Serif', Georgia, serif; }
+.line { min-height: 50px; margin-top: 10px; padding: 8px 14px; border-radius: 12px; border: 2px dashed var(--edge); font: 400 24px/1.35 Atkinson, system-ui, sans-serif; }
 button.word { font-size: 21px; }
 
 #do { position: fixed; z-index: 9; left: 50%; bottom: 28px; transform: translateX(-50%); }
@@ -76,7 +95,7 @@ button.word { font-size: 21px; }
 #guide > i { display: block; height: 3px; border-radius: 2px; background: rgb(244 234 214 / .35); }
 #mark { position: absolute; left: 0; top: -8px; width: 100%; height: 40px; text-align: center; }
 #mark b { display: block; width: 18px; height: 18px; margin: 0 auto; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--amber); box-shadow: 0 1px 6px rgb(0 0 0 / .5); }
-#far { display: block; font: 700 18px Figtree, sans-serif; text-shadow: 0 1px 4px #000; }
+#far { display: block; font: 700 18px Atkinson, sans-serif; text-shadow: 0 1px 4px #000; }
 #mark.up #far::after { content: ' ↑'; } #mark.down #far::after { content: ' ↓'; }
 [data-ga-run-history] { display: none !important; } /* ortak çekirdeğin İngilizce geçmiş kutusu */
 #speed { position: fixed; left: 8px; bottom: 4px; font-size: 14px; z-index: 9; }
@@ -94,12 +113,12 @@ button.word { font-size: 21px; }
 #map .sheet { position: relative; height: min(94vh, 68vw); aspect-ratio: 5 / 4; box-shadow: 0 12px 40px rgb(0 0 0 / .6); color: #4d3820; }
 #map canvas { display: block; width: 100%; height: 100%; }
 #map h2 { position: absolute; left: 26px; top: 20px; font-size: 24px; }
-#map .place { position: absolute; transform: translate(-50%, -50%); min-height: 50px; white-space: nowrap; background: #fbf2d8; color: #3b2a16; border: 2px solid #4d3820; font: 400 21px 'Young Serif', Georgia, serif; }
+#map .place { position: absolute; transform: translate(-50%, -50%); min-height: 50px; white-space: nowrap; background: #fbf2d8; color: #3b2a16; border: 2px solid #4d3820; font: 400 21px Atkinson, system-ui, sans-serif; }
 #map .map-clue { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: min(64%, 620px); display: flex; gap: 12px; align-items: center; background: #fbf2d8; border: 2px solid #4d3820; border-radius: 16px; padding: 8px 8px 8px 16px; }
-#map .map-clue p { flex: 1; font: 400 19px/1.3 'Young Serif', Georgia, serif; }
+#map .map-clue p { flex: 1; font: 400 19px/1.3 Atkinson, system-ui, sans-serif; }
 #map .map-clue button { background: #4d3820; color: #fbf2d8; }
 #map h2 { background: #fbf2d8; border: 2px solid #4d3820; border-radius: 12px; padding: 2px 14px; z-index: 1; }
-#map .name-card { position: absolute; right: 22px; top: 22px; display: flex; gap: 14px; align-items: center; background: #fbf2d8; border: 2px solid #4d3820; border-radius: 16px; padding: 8px 8px 8px 16px; font: 400 24px 'Young Serif', Georgia, serif; }
+#map .name-card { position: absolute; right: 22px; top: 22px; display: flex; gap: 14px; align-items: center; background: #fbf2d8; border: 2px solid #4d3820; border-radius: 16px; padding: 8px 8px 8px 16px; font: 400 24px Atkinson, system-ui, sans-serif; }
 #map .name-card button { background: #4d3820; color: #fbf2d8; }
 @media (prefers-reduced-motion: reduce) { #guide { transition: none; } }
 

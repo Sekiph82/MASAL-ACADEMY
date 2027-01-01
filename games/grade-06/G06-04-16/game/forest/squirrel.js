@@ -58,8 +58,11 @@ export class Squirrel {
       if (input.jump) this.leap(input);
     }
     if (!this.grounded) this.fly(dt);
+    // boşluğu kaçırıp düşerken (dal yüksekliğinden çok aşağıda) görüntü yuvarlanır
+    this.tumble = !this.grounded && this.high - this.c.z > 2.2 ? (this.tumble || 0) + real : 0;
     input.jump = false;
     this.camera(real, dt);
+    if (this.tumble && !this.calm) this.quat.multiply(this.q.setFromEuler(new THREE.Euler(.55 * Math.sin(this.tumble * 6), 0, this.tumble * 5.2)));
   }
   // Over the side of a branch: beside a trunk the paws go on to the trunk, high up they hold on and only a leap leaves the wood, low down it is a drop. True for a drop.
   clings(h) {

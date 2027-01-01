@@ -6,9 +6,9 @@ import { describe, expect, it } from 'vitest';
 import { gamesDir, loadRules, tools } from '../helpers/game-rules';
 
 // @ts-ignore oyunun saf modülleri (DOM yok)
-import { places, toMap, fromMap, MAP, SITES, CAMP_S, BRANCH_S, LABEL_S, GROUND_SPOTS, logPoint, taskArea, guideArea, glowArea } from '../../../games/grade-06/G06-04-16/game/places.js';
+import { places, toMap, fromMap, MAP, SITES, LABEL_S, logPoint, taskArea, guideArea, glowArea } from '../../../games/grade-06/G06-04-16/game/places.js';
 // @ts-ignore
-import { limbAxis } from '../../../games/grade-06/G06-04-16/game/forest/world.js';
+import { TREES } from '../../../games/grade-06/G06-04-16/game/course.js';
 
 const ID = 'G06-04-16';
 const dir = join(gamesDir, ID);
@@ -82,15 +82,17 @@ describe(`${ID} kurallar`, () => {
     }
   });
 
-  it('yer sözcüğü ve eşya ayrı hata kodu üretir', () => {
+  it('iz sürmede yanlış yer ayrı hata kodu üretir; aynı yerler her adımda seçilebilir kalır', () => {
     const S = fresh(2);
     play(S, (x) => x.li === 1 && x.stage === 'find');
-    const [thing, place] = R.target(S).split('-');
-    const other = thing === 'torch' ? 'compass' : 'torch';
-    const elsewhere = place === 'branch' ? 'ground' : 'branch';
-    const copy = JSON.parse(JSON.stringify(S));
-    expect(act(S, `take-${thing}-${elsewhere}`).at(-1).payload.errorCode).toBe('E_PLACE');
-    expect(act(copy, `take-${other}-${place}`).at(-1).payload.errorCode).toBe('E_THING');
+    const all = ['take-at_oak', 'take-at_river', 'take-at_tent'];
+    const ids = () => R.actions(S).map((a: any) => a.id).filter((id: string) => id.startsWith('take-')).sort();
+    expect(ids()).toEqual(all);
+    act(S, `take-${R.target(S)}`);
+    expect(ids()).toEqual(all); // gidilen yer listeden düşmez: sırayı ipucu söyler
+    const wrong = all.find((id) => id !== `take-${R.target(S)}`)!;
+    expect(act(S, wrong).at(-1).payload.errorCode).toBe('E_TRAIL');
+    expect(tr['fb.miss.E_TRAIL']).toBeTruthy();
   });
 
   it('nesnelerin yeri denemeden denemeye karışır (yer ezberlenemez)', () => {
@@ -119,7 +121,7 @@ describe(`${ID} kurallar`, () => {
     expect(S.stage).toBe('do');
     play(S, (x) => x.stage === 'tell');
     const copy = JSON.parse(JSON.stringify(S));
-    const wrongForm = fix.words.findIndex((_: string, i: number) => !fix.answer.includes(i));
+    const wrongForm = R.layout(S).words.find((i: number) => !fix.answer.includes(i));
     for (const i of fix.answer.map((a: number, k: number) => (k === 1 ? wrongForm : a))) act(S, `word-${i}`);
     act(S, 'say');
     expect(S.last.key).toBe('fb.miss.form');
@@ -195,11 +197,11 @@ describe(`${ID} içerik ve paket`, () => {
     for (const l of R.LEVELS) {
       for (const v of l.variants) {
         for (const k of l.n === 20 ? [0, 1, 2].map((i) => `clue.L20.${v}.${i}`) : [`clue.L${l.n}.${v}`]) expect(tr[k], k).toMatch(/[.?]$/);
-        if (l.n <= 4) expect(tr[`help.L${l.n}.${v}`], `help.L${l.n}.${v}`).toBeTruthy();
+        if (l.n <= 4 && !l.task) expect(tr[`help.L${l.n}.${v}`], `help.L${l.n}.${v}`).toBeTruthy();
         else expect(tr[`fb.ok.L${l.n}.${v}`], `fb.ok.L${l.n}.${v}`).toBeTruthy();
       }
       for (const k of ['intro.title', 'intro']) expect(tr[`${k}.L${l.n}`], `${k}.L${l.n}`).toBeTruthy();
-      if (l.n > 4 && l.phase !== 'independent') expect(tr[`help.L${l.n}`], `help.L${l.n}`).toBeTruthy();
+      if ((l.n > 4 || l.task) && l.phase !== 'independent') expect(tr[`help.L${l.n}`], `help.L${l.n}`).toBeTruthy();
     }
     for (const c of [...R.CAMP, ...R.PROBLEMS]) expect(tr[`fb.ok.${c}`], c).toBeTruthy();
     expect(manifest.levels.map((l: any) => l.levelId)).toEqual(R.LEVELS.map((l: any) => l.id));
@@ -215,7 +217,7 @@ describe(`${ID} içerik ve paket`, () => {
       expect(createHash('sha256').update(readFileSync(p)).digest('hex'), a.path).toBe(a.sha256);
       expect(a.license, a.path).toMatch(/^(MIT|OFL-1\.1|project-original)$/);
     }
-    for (const f of ['opus-demos-MIT.txt', 'squirrel-view-MIT.txt', 'three.js-MIT.txt', 'Figtree-OFL.txt', 'YoungSerif-OFL.txt'])
+    for (const f of ['opus-demos-MIT.txt', 'squirrel-view-MIT.txt', 'three.js-MIT.txt', 'AtkinsonHyperlegibleNext-OFL.txt'])
       expect(statSync(join(dir, 'game', 'licenses', f)).size).toBeGreaterThan(500);
   });
 });
@@ -233,8 +235,7 @@ describe(`${ID} harita ve yol göstergesi`, () => {
 
   it('adı yazan her yer dünyadaki yeriyle aynı; harita dönüşümü geri alınabilir', () => {
     const by = Object.fromEntries(places(log).map((p: any) => [p.name, p.at]));
-    expect(by.nest).toEqual([0, 0]);
-    expect(by['long branch']).toEqual(limbAxis(LABEL_S.branch).slice(0, 2));
+    expect(by['old oak']).toEqual([0, 0]);
     expect(by['fallen log']).toEqual(logPoint(log, LABEL_S.log).slice(0, 2));
     for (const at of [...Object.values(by), ...Object.values(SITES)] as number[][]) {
       const px = toMap(at, 1000, 800);
@@ -248,16 +249,17 @@ describe(`${ID} harita ve yol göstergesi`, () => {
 
   it('haritada sorun yerleri adlandırılmaz; adlar oyundaki İngilizce sözlerdir', () => {
     const names = places(log).map((p: any) => p.name);
-    expect(names).toEqual(['nest', 'long branch', 'fallen log', 'river']);
+    expect(names).toEqual(['old oak', 'fallen log', 'river', 'tent']);
     for (const n of names.slice(1)) expect(Object.entries(tr).some(([k, v]) => /^(clue|en)\./.test(k) && v.includes(n))).toBe(true);
     const map = readFileSync(join(dir, 'game', 'map.js'), 'utf8');
     expect(map).not.toMatch(/SITES|layout|target/);
   });
 
   it('yol göstergesi ve arama alanı hangi nesnenin doğru olduğunu bilmez, tek adaya bakmaz', () => {
+    const trees = Object.values(TREES).map((x: any) => x.at);
     const spots = [
-      CAMP_S.map((s: number) => logPoint(log, s)),
-      [...BRANCH_S.map((s: number) => limbAxis(s)), ...GROUND_SPOTS],
+      [trees[0], trees[1]],
+      trees,
       Object.values(SITES),
     ] as number[][][];
     expect(taskArea.length).toBe(2); // yalnız dünya ve bölüm: doğru cevap girdisi yok

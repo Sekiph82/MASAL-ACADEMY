@@ -1,5 +1,6 @@
 // Resimli kâşif haritası. Simgeler çizim (game/art), konumlar dünyayla aynı veriden (places.js, world.js).
 import { limbAxis } from './forest/world.js';
+import { PATHS, TREES, route } from './course.js';
 import { places, toMap, logPoint, riverY, RIVER, MAP } from './places.js';
 
 const INK = '#4d3820', PAPER = '#eddfba';
@@ -11,7 +12,7 @@ export function mapView({ el, trees, log, say, t }) {
   const art = {}; let last = null;
   for (const n of NAMES) { const i = new Image(); i.onload = () => { if (last && !el.hidden) draw(last); }; i.src = `art/map_${n}.webp`; art[n] = i; }
   // ad düğmeleri yerlerin yanında; çizgiyle yere bağlanır
-  const OFFSET = { nest: [-3.2, 1.9], branch: [2.6, 2.6], log: [-2.6, -2.4], river: [1.2, 1.7] };
+  const OFFSET = { nest: [-3.6, -2.6], log: [3.2, 2.4], river: [-3.4, -1.6], tent: [-4.2, 0] };
   let picked = '';
   for (const p of list) {
     const b = document.createElement('button'); b.type = 'button'; b.className = 'place'; b.lang = 'en'; b.textContent = p.name; b.dataset.place = p.id;
@@ -58,6 +59,13 @@ export function mapView({ el, trees, log, say, t }) {
     // yuva ağacı
     const [nx, ny] = P([0, 0]);
     sprite('nest', nx, ny - unit * .7, unit * 2.5);
+    // sincabın dal yolları: kahverengi çizgi, boşluk olan yerde kesik; uçlarında büyük ağaçlar
+    for (const key of Object.keys(PATHS)) {
+      line(PATHS[key].near, unit * .34, '#7a5a34'); line(PATHS[key].far, unit * .34, '#7a5a34');
+      const [a, b] = [route(key)[PATHS[key].near.length - 1], route(key)[PATHS[key].near.length]];
+      c.setLineDash([3, 5]); line([a, b], 3, '#8f2414'); c.setLineDash([]);
+    }
+    for (const tree of Object.values(TREES)) { const [x, y] = P(tree.at); sprite('oak', x, y - unit * .5, unit * 2.6); c.fillStyle = INK; c.beginPath(); c.arc(x, y, 5, 0, 7); c.fill(); }
     // uzun dal ve devrik kütük: gerçek doğrultularında
     const along = (name, a, b, grow) => { const A = P(a), B = P(b), len = Math.hypot(B[0] - A[0], B[1] - A[1]); sprite(name, (A[0] + B[0]) / 2, (A[1] + B[1]) / 2, len * grow, Math.atan2(B[1] - A[1], B[0] - A[0])); };
     along('log', logPoint(log, 3.4), logPoint(log, 0), 1.45);
@@ -71,7 +79,7 @@ export function mapView({ el, trees, log, say, t }) {
     }
     // pusula gülü
     const rx = w - 66, ry = h - 70; sprite('rose', rx, ry, 92);
-    c.font = '800 18px Figtree, sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = PAPER; c.strokeText('N', rx, ry - 50); c.fillStyle = INK; c.fillText('N', rx, ry - 50);
+    c.font = '800 18px Atkinson, sans-serif'; c.textAlign = 'center'; c.lineWidth = 4; c.strokeStyle = PAPER; c.strokeText('N', rx, ry - 50); c.fillStyle = INK; c.fillText('N', rx, ry - 50);
     c.strokeStyle = INK; c.lineWidth = 3; c.strokeRect(9, 9, w - 18, h - 18); c.lineWidth = 1; c.strokeRect(15, 15, w - 30, h - 30);
     // serbest gezide kalan palamutlar
     for (const q of state.acorns || []) { const [x, y] = P(q); c.fillStyle = '#b86a1c'; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill(); c.lineWidth = 1.5; c.strokeStyle = INK; c.stroke(); }
@@ -81,7 +89,7 @@ export function mapView({ el, trees, log, say, t }) {
     const a = Math.atan2(-state.dir[1], state.dir[0]);
     c.save(); c.translate(ux, uy); c.rotate(a);
     c.beginPath(); c.moveTo(20, 0); c.lineTo(-12, -13); c.lineTo(-5, 0); c.lineTo(-12, 13); c.closePath(); c.fillStyle = '#d63a22'; c.fill(); c.lineWidth = 3; c.strokeStyle = '#fff6e0'; c.stroke(); c.restore();
-    c.font = '800 19px Figtree, sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = PAPER; c.strokeText(t('map.you'), ux, uy + 36); c.fillStyle = '#8f2414'; c.fillText(t('map.you'), ux, uy + 36);
+    c.font = '800 19px Atkinson, sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = PAPER; c.strokeText(t('map.you'), ux, uy + 36); c.fillStyle = '#8f2414'; c.fillText(t('map.you'), ux, uy + 36);
     el.dataset.you = state.you.map((v) => v.toFixed(2)).join(',');
   }
   return {
