@@ -440,7 +440,7 @@ function soccerStep(q, a, before, res) {
   H.combo++; H.wild = Math.min(1, H.wild + 0.34); ui.combo(H.combo); sfx('win'); shake(0.5); ui.banner('GOOOL!', '', 1200, 'gold');
   if (n) { parts.burst(n.x, q.y + 1, q.gz, BC, 40, { up: 9, speed: 7 }); dropGems(n.x, q.y, q.gz + 1.2, 5); }
   H.cheer = 1.1; const lv = R.LEVELS[res.li], done = !!s.completed[lv.id];
-  if (done) { const sp = st.last; st.flash = { text: `${sp.title}: ${sp.items[sp.answer].label}`, until: G.t + 2.4 }; card(); } // tur sürerken kart ve kale yazıları birlikte değişir
+  if (done && st.last?.items?.[st.last.answer]) { const sp = st.last; st.flash = { text: `${sp.title}: ${sp.items[sp.answer].label}`, until: G.t + 2.4 }; card(); } // tur sürerken kart ve kale yazıları birlikte değişir
   prog();
   wait(1.4).then(() => {
     if (!st) return; ballReset(q); q.wait = false; st.flash = null;
