@@ -1045,7 +1045,10 @@ function spotsUpdate() {
   for (const p of at) { const g = (shift[p.k] ||= { x0: 1e9, x1: -1e9, y0: 1e9, y1: -1e9 }); g.x0 = Math.min(g.x0, p.x - p.o.w / 2); g.x1 = Math.max(g.x1, p.x + p.o.w / 2); g.y0 = Math.min(g.y0, p.y - p.o.h / 2); g.y1 = Math.max(g.y1, p.y + p.o.h / 2); }
   const board = document.getElementById('method'), left = board.hidden ? 8 : board.getBoundingClientRect().right + 6;
   const move = (lo, hi, min, max) => (hi > max ? Math.max(min - lo, max - hi) : lo < min ? min - lo : 0);
-  at.forEach((p, i) => { const g = shift[p.k], e = box_.children[i]; const x = Math.round(p.x + move(g.x0, g.x1, left, innerWidth - 8)), y = Math.round(p.y + move(g.y0, g.y1, 92, floor - 6)); if (!e.style.left || Math.abs(x - parseFloat(e.style.left)) > 3 || Math.abs(y - parseFloat(e.style.top)) > 3) { e.style.left = `${x}px`; e.style.top = `${y}px`; } /* küçük kamera kıpırtısında düğme yerinde durur */ });
+  const placed = at.map((p) => { const g = shift[p.k]; return { x: p.x + move(g.x0, g.x1, left, innerWidth - 8), y: p.y + move(g.y0, g.y1, 92, floor - 6), o: p.o }; });
+  // yaklaşan canavarın dokunma alanı küplerinkine binmez: küpün üstüne çekilir
+  for (const m of placed) if (m.o.id.startsWith('meet-')) for (const t of placed) if (t.o.id.startsWith('take-') && Math.abs(m.x - t.x) < (m.o.w + t.o.w) / 2 && Math.abs(m.y - t.y) < (m.o.h + t.o.h) / 2) m.y = t.y - (m.o.h + t.o.h) / 2 - 2;
+  placed.forEach((p, i) => { const e = box_.children[i]; const x = Math.round(p.x), y = Math.round(p.y); if (!e.style.left || p.o.id.startsWith('meet-') || Math.abs(x - parseFloat(e.style.left)) > 3 || Math.abs(y - parseFloat(e.style.top)) > 3) { e.style.left = `${x}px`; e.style.top = `${y}px`; } /* küçük kamera kıpırtısında düğme yerinde durur */ });
 }
 
 // ---------- gitmek gerek: uzaktaki şeye dokunmak yalnız oraya koşturur; iş yanında yapılır ----------
