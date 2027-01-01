@@ -58,7 +58,7 @@ export class Squirrel {
       if (input.jump) this.leap(input);
     }
     // MASAL: yuvanın dip duvarına yürüyen sincap çıkışa döner; ekran kabukla dolmaz
-    if (this.den && my > .1 && this.c.x < .04 && this.f.x < -.2) this.out = true; if (!this.den || my <= .1 || this.f.x > .97) this.out = false; if (this.out) { const th = Math.atan2(this.f.y, this.f.x), d = Math.atan2(-this.c.y * 3, 1) - th, w = Math.atan2(Math.sin(d), Math.cos(d)), nx = th + Math.sign(w) * Math.min(Math.abs(w), 4 * real); // ağzın ortasına this.f.set(Math.cos(nx), Math.sin(nx), 0); this.v.set(0, 0, 0); }
+    if (this.den && my > .1 && this.c.x < .04 && this.f.x < -.2) this.out = true; if (!this.den || my <= .1 || this.f.x > .97) this.out = false; if (this.out) { const th = Math.atan2(this.f.y, this.f.x), d = Math.atan2(-this.c.y * 3, 1) - th, w = Math.atan2(Math.sin(d), Math.cos(d)), nx = th + Math.sign(w) * Math.min(Math.abs(w), 4 * real); /* ağzın ortasına */ this.f.set(Math.cos(nx), Math.sin(nx), 0); this.v.set(0, 0, 0); }
     if (!this.grounded) this.fly(dt);
     // boşluğu kaçırıp düşerken (dal yüksekliğinden çok aşağıda) görüntü yuvarlanır
     this.tumble = !this.grounded && this.high - this.c.z > 2.2 ? (this.tumble || 0) + real : 0;
