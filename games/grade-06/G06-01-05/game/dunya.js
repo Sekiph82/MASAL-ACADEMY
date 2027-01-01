@@ -20,18 +20,21 @@ export async function loadAll(progress) {
   const names = new URLSearchParams(location.search).get('kahraman') === 'ovm' ? ['samur', 'kaz', 'samur_ovm'] : ['samur', 'kaz'];
   const poly = {
     house1: 'amsterdam-canal-house-13522b', house2: 'barcelona-old-town-narrow-176f84', house3: 'barrio-lastarria-neoclassical-townhouse-cb0e8b',
-    stall1: 'london-fruit-and-veg-77cf78', stall2: 'market-stall-94937d', barrel: 'barrel-8d63c4', fish: 'fish-crate-3c3f7b', crate: 'produce-crate-960973',
+    stall2: 'market-stall-94937d', barrel: 'barrel-8d63c4', fish: 'fish-crate-3c3f7b', crate: 'produce-crate-960973',
     lamp: 'dock-lantern-post-5e58a4', bollard: 'mooring-bollard-2d4bc9', rope: 'rope-coil-776dcc', light: 'harbour-lighthouse-b80263',
+    man: 'barcelona-man-with-a-market-bag-base', shopper: 'market-shopper-base', villager: 'villager-40255c',
     sailboat: 'sailboat-3ee283', caique: 'caique-fishing-boat-262c24', crane: 'dock-cargo-crane-ccd97f', gull: 'herring-gull-base',
     longboat: 'ship-s-longboat-f159fd', planter: 'flower-planter-500ed2',
   };
   const out = { models: {}, tex: {}, clips: {} };
   let done = 0;
-  const total = names.length + Object.keys(poly).length + 3;
+  const trees = ['portakal', 'elma'];   // ProcThreeTree (MIT) ile geliştirme bilgisayarında üretildi
+  const total = names.length + Object.keys(poly).length + trees.length + 3;
   const tick = () => progress(10 + (70 * ++done) / total);
   await Promise.all([
     ...names.map(async (n) => { const g = await loader.loadAsync(`assets/img/${n}.glb`); out.models[n] = g.scene; out.clips[n] = g.animations; tick(); }),
-    ...Object.entries(poly).map(async ([k, id]) => { out.models[k] = (await loader.loadAsync(`assets/polyfork/${id}.glb`)).scene; tick(); }),
+    ...Object.entries(poly).map(async ([k, id]) => { const g = await loader.loadAsync(`assets/polyfork/${id}.glb`); out.models[k] = g.scene; out.clips[k] = g.animations; tick(); }),
+    ...trees.map(async (n) => { out.models[n] = (await loader.loadAsync(`assets/agac/${n}.glb`)).scene; tick(); }),
     ...['sky', 'cobble', 'plank'].map(async (n) => {
       const t = await tl.loadAsync(`assets/img/${n}.webp`);
       t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
@@ -52,12 +55,15 @@ function solidGeo(o, matrix) {
   if (!g.attributes.normal) g.computeVertexNormals();
   const { position: p, normal: n, color: src } = g.attributes, c = o.material.color, own = o.material.vertexColors && src;
   const pos = new Float32Array(p.count * 3), nor = new Float32Array(p.count * 3), col = new Float32Array(p.count * 3);
+  const index = o.geometry.index, v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
-    pos.set([p.getX(i), p.getY(i), p.getZ(i)], i * 3); nor.set([n.getX(i), n.getY(i), n.getZ(i)], i * 3);
+    // İskeletli modelde köşe, verilen duruştaki yerinden alınır.
+    if (o.isSkinnedMesh) { o.getVertexPosition(index ? index.getX(i) : i, v); pos.set([v.x, v.y, v.z], i * 3); } else pos.set([p.getX(i), p.getY(i), p.getZ(i)], i * 3); nor.set([n.getX(i), n.getY(i), n.getZ(i)], i * 3);
     col.set(own ? [src.getX(i) * c.r, src.getY(i) * c.g, src.getZ(i) * c.b] : [c.r, c.g, c.b], i * 3);
   }
   const out = new THREE.BufferGeometry();
   out.setAttribute('position', new THREE.BufferAttribute(pos, 3)); out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); out.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (o.isSkinnedMesh) out.computeVertexNormals();
   return out.applyMatrix4(matrix);
 }
 
@@ -83,12 +89,19 @@ export function bake(root, { skip = [], cast = true } = {}) {
 /** Modelin tamamı tek geometri: tabanı yerde, ortalanmış, istenen boyda. */
 function solidModel(model, height) {
   model.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
-  const k = height / size.y;
-  const M = new THREE.Matrix4().makeScale(k, k, k).multiply(new THREE.Matrix4().makeTranslation(-mid.x, -box.min.y, -mid.z));
   const list = [];
-  model.traverse((o) => { if (o.isMesh && plain(o.material)) list.push(solidGeo(o, M.clone().multiply(o.matrixWorld))); });
-  return mergeGeometries(list);
+  model.traverse((o) => { if (o.isMesh && plain(o.material)) list.push(solidGeo(o, o.matrixWorld)); });
+  const geo = mergeGeometries(list);
+  geo.computeBoundingBox();
+  const box = geo.boundingBox, size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3()), k = height / size.y;
+  return geo.applyMatrix4(new THREE.Matrix4().makeScale(k, k, k).multiply(new THREE.Matrix4().makeTranslation(-mid.x, -box.min.y, -mid.z)));
+}
+
+/** İnsan modelini T duruşundan çıkarır: kendi "Idle" hareketinin bir anı. */
+function posed(model, clips, t) {
+  const idle = clips?.find((c) => c.name === 'Idle');
+  if (idle) { const mixer = new THREE.AnimationMixer(model); mixer.clipAction(idle).play(); mixer.setTime(t); }
+  return model;
 }
 
 /** Uzaktaki ve yerdeki yansımadaki ev: renkli kutu, çatı ve pencereler. */
@@ -120,7 +133,7 @@ function scatter(bins, cls, geo, spots) {
 
 function ribbon(s0, s1, xa, xb, y, uv, step = 2) {
   const pos = [], uvs = [], idx = [], nor = [];
-  const n = Math.ceil((s1 - s0) / step), cols = 8;
+  const n = Math.ceil((s1 - s0) / step), cols = 4;
   for (let i = 0; i <= n; i++) {
     const s = s0 + ((s1 - s0) * i) / n, c = curve(s);
     for (let j = 0; j <= cols; j++) {
@@ -181,7 +194,7 @@ float wetness(vec3 p){
 {
   vec2 rip = vec2(vn(vW.xz*3.0+uTime*0.7), vn(vW.xz*3.0-uTime*0.6))-0.5;
   vec2 uvR = vRef.xy/vRef.w + rip*mix(0.03,0.006,wet);
-  vec3 ref = texture2D(uMirror, uvR).rgb;
+  vec3 ref = texture2D(uMirror, uvR).rgb * vec3(1.14, 1.0, 0.84);
   vec3 V = normalize(cameraPosition - vW);
   float fres = 0.12 + 0.88*pow(1.0-clamp(V.y,0.,1.),3.0);
   float lum = dot(diffuseColor.rgb, vec3(0.33));
@@ -321,7 +334,7 @@ export function createWorld(renderer, assets, { puddles }) {
 
   const pud = Array.from({ length: 8 }, () => new THREE.Vector4());
   puddles.forEach((p, i) => { if (i < 8) pud[i].set(curve(p.s + p.len / 2) + p.x, -(p.s + p.len / 2), p.len / 2 + 0.6, 1.25); });
-  const cobble = wetMaterial(assets.tex.cobble, mirror, pud);
+  const cobble = wetMaterial(assets.tex.cobble, mirror, pud); cobble.color.set('#ffe2c2');
   const road = new THREE.Mesh(ribbon(-24, QUAY, -4.4, 15, 0, 3.4), cobble); road.receiveShadow = true; scene.add(road);
   const plankMat = wetMaterial(assets.tex.plank, mirror, pud);
   const pier = new THREE.Mesh(ribbon(QUAY, END, -7.6, 7.6, 0, 4), plankMat); pier.receiveShadow = true; scene.add(pier);
@@ -359,7 +372,7 @@ export function createWorld(renderer, assets, { puddles }) {
   H.forEach((h, k) => { const full = solidModel(h, [11.5, 10.4, 10.8][k]); scatter(bins, 'house', full, houses[k]); scatter(bins, 'far', farHouse(full), houses[k]); });
   // 'left': yolun deniz yanı (gölge düşürür, yansır); 'right': dükkân yanı (gölgesi yoldan uzağa düşer, çizilmez).
   const put = (cls, model, h, list) => scatter(bins, cls, solidModel(model, h), list);
-  put('right', M.stall1, 3.0, spots(6, 246, 24, 6.3, 3, -Math.PI / 2));
+  put('right', M.stall2, 3.0, spots(6, 246, 24, 6.3, 3, -Math.PI / 2));
   put('right', M.stall2, 2.9, spots(18, 246, 24, 6.2, 3, -Math.PI / 2));
   put('right', M.crate, 0.62, [...spots(2, 250, 8.4, 4.55, 2, 0.2), ...spots(3, 250, 16.8, 4.6, 2, -0.3, 0.6)]);
   put('low', M.crate, 0.62, spots(12, 250, 21, -3.75, 3, 0.5));
@@ -370,6 +383,41 @@ export function createWorld(renderer, assets, { puddles }) {
   put('low', M.bollard, 0.7, spots(0, QUAY, 7, -3.9, 0, 0));
   put('low', M.rope, 0.28, spots(4, 250, 21, -3.55, 5, 0));
   put('left', M.lamp, 3.7, spots(9, 256, 22, -3.9, 0, Math.PI / 2));
+  // Dolu tezgâh kasaları ve balkon çiçekleri: az köşeli toplar, dilimlere işlenir.
+  const ball = new THREE.IcosahedronGeometry(1, 0), tint = (c) => new THREE.MeshStandardMaterial({ color: c });
+  const dab = (geo, color, x, y, z, k = 1) => solidGeo(new THREE.Mesh(geo, tint(color)), new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(k, k, k)));
+  const heap = (color) => {
+    const list = [];
+    for (let i = 0; i < 16; i++) { const layer = i < 9 ? 0 : i < 13 ? 1 : 2, n = i - [0, 9, 13][layer], w = [3, 2, 2][layer]; list.push(dab(ball, color, ((n % w) - (w - 1) / 2) * 0.2, 0.64 + layer * 0.13, (Math.floor(n / w) - (layer ? 0.5 : 1)) * 0.2, 0.11)); }
+    return mergeGeometries([solidModel(M.crate, 0.62), ...list]);
+  };
+  ['#f08a1d', '#d92d25', '#8cbf3a', '#f3c322'].forEach((c, i) => scatter(bins, 'right', heap(c), spots(7 + i * 12, 246, 48, 5.25, 1.5, -0.2 + i * 0.1)));
+  const flowerBox = (c) => mergeGeometries([
+    solidGeo(new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.24, 0.3), tint('#8a4a2c')), new THREE.Matrix4()),
+    ...[-0.45, -0.22, 0, 0.22, 0.45].flatMap((x, i) => [dab(ball, '#3f8a36', x, 0.17, 0, 0.14), dab(ball, i % 2 ? '#fff1d6' : c, x + 0.05, 0.28, 0.08, 0.085)]),
+  ]);
+  const boxes = ['#e23d6b', '#e8493f', '#f5a623'].map(flowerBox);
+  H.forEach((h, k) => {
+    const full = solidModel(h, [11.5, 10.4, 10.8][k]); full.computeBoundingBox();
+    const front = full.boundingBox.max.z;
+    houses[k].forEach(([x, , z], i) => {
+      const at = [[-1.5, 4.25], [1.5, 7.05]];
+      at.forEach(([dz, y], n) => scatter(bins, 'house', boxes[(i + n + k) % 3], [[x - front - 0.02, y, z + dz, -Math.PI / 2, 1]]));
+    });
+  });
+  // Pazar halkı ve saksıda meyve ağaçları: yolun dükkân yanında, şeritlerin dışında.
+  const folk = [['man', 2.3, 0.4], ['shopper', 2.2, 1.3], ['villager', 2.3, 2.1]].map(([n, h, t]) => solidModel(posed(M[n], assets.clips[n], t), h));
+  const near = [];   // [nesne, yol yeri, görünme uzaklığı]
+  for (let s = 13, i = 0; s < 250; s += 24, i++) {
+    const m = new THREE.Mesh(folk[i % 3], SOLID); m.position.copy(place(s, 5.35 + (i % 2) * 0.35)); m.rotation.y = -Math.PI / 2 + [0.5, -0.6, 0.15][i % 3]; m.layers.set(1);
+    scene.add(m); near.push([m, s, 32]);
+  }
+  for (let s = 1, i = 0; s < 250; s += 24, i++) {
+    const t = M[i % 2 ? 'elma' : 'portakal'].clone(true), box = new THREE.Box3().setFromObject(t), k = 3.3 / (box.max.y - box.min.y);
+    const g = new THREE.Group(); t.scale.setScalar(k); t.position.y = 0.45 - box.min.y * k; g.add(t);
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.34, 0.55, 10), tint('#b5603c')); pot.position.y = 0.27; g.add(pot);
+    g.position.copy(place(s, 5.5)); g.rotation.y = i * 1.9; g.traverse((n) => n.layers.set(1)); scene.add(g); near.push([g, s, 30]);
+  }
   const slices = [...bins].map(([key, list]) => {
     const [cls, k] = key.split(':');
     const m = new THREE.Mesh(mergeGeometries(list), SOLID); m.receiveShadow = cls !== 'far'; m.castShadow = cls === 'left' || cls === 'low';
@@ -432,13 +480,15 @@ export function createWorld(renderer, assets, { puddles }) {
   }
   { const o = bake(fit(M.crane, 7.5), { cast: false }); o.position.copy(place(150, 8.5, o.userData.base)); o.rotation.y = -Math.PI / 2; o.traverse((n) => n.layers.set(1)); scene.add(o); bob.push({ o, a: 0, f: 0, p: 150, y: o.position.y }); }
   {
-    const o = bake(fit(M.light, 34), { cast: false }); o.traverse((n) => n.layers.set(1)); o.position.set(-26, -1.4 + o.userData.base, -392); scene.add(o);
-    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(13, 1), std('#8a7566', 0.95, { flatShading: true })); rock.scale.set(1.5, 0.28, 1); rock.position.set(-26, -1.6, -392); scene.add(rock);
+    const o = bake(fit(M.light, 40), { cast: false }); o.traverse((n) => n.layers.set(1));
+    const beam = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTexture('255,236,170'), blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
+    beam.position.set(-24, 33, -344); beam.scale.setScalar(16); beam.layers.set(1); scene.add(beam); o.position.set(-24, -1.4 + o.userData.base, -345); scene.add(o);
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(13, 1), std('#8a7566', 0.95, { flatShading: true })); rock.scale.set(1.5, 0.28, 1); rock.position.set(-24, -1.6, -345); scene.add(rock);
   }
   {
     const hill = std('#7f9a74', 1), hill2 = std('#9a9a86', 1);
     for (const [x, z, r, h, m] of [[95, -430, 80, 38, hill], [200, -380, 110, 46, hill2], [40, -520, 70, 24, hill2], [-230, -560, 120, 30, hill2], [150, -220, 60, 22, hill], [150, -60, 70, 24, hill2]]) {
-      const geo = mergeVertices(new THREE.IcosahedronGeometry(r, 3)), p = geo.attributes.position;
+      const geo = mergeVertices(new THREE.IcosahedronGeometry(r, 2)), p = geo.attributes.position;
       for (let i = 0; i < p.count; i++) { const n = 1 + (Math.sin(p.getX(i) * 0.11) + Math.sin(p.getZ(i) * 0.17)) * 0.08; p.setXYZ(i, p.getX(i) * n, p.getY(i) * n, p.getZ(i) * n); }
       geo.computeVertexNormals();
       const o = new THREE.Mesh(geo, m); o.scale.y = h / r; o.position.set(x, -2, z); o.layers.set(1); scene.add(o);
@@ -476,11 +526,12 @@ export function createWorld(renderer, assets, { puddles }) {
     // Uzaktaki dilimler ve tekneler çizilmez; uzak evler kutuya döner.
     const at = -focus.z;
     for (const { m, cls, from } of slices) {
-      const ahead = from - at, behind = at - (from + SLICE), near = ahead < 48 && behind < 10;
+      const ahead = from - at, behind = at - (from + SLICE), near = ahead < 39 && behind < 10;
       if (cls === 'house') m.visible = near;
       else if (cls === 'far') { m.visible = behind < 10; m.layers.set(near ? 2 : 0); }
-      else { m.visible = ahead < 40 && behind < 8; if (cls === 'left' || cls === 'low') m.castShadow = ahead < 12; }
+      else { m.visible = ahead < 36 && behind < 8; if (cls === 'left' || cls === 'low') m.castShadow = ahead < 12; }
     }
+    for (const [o, s, far] of near) o.visible = s - at < far && at - s < 6;
     for (const b of bob) b.o.visible = Math.abs(b.p - at) < (b.near ?? 130) || b.p > 250 && at > 200;
     for (const b of bob) { b.o.position.y = b.y + Math.sin(t * b.f + b.p) * b.a; b.o.rotation.z = Math.sin(t * b.f * 0.8 + b.p) * 0.015; }
     motes.position.set(focus.x, 0, focus.z + 6 + ((t * 0.4) % 2));

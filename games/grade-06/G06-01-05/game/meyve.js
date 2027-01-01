@@ -2,7 +2,7 @@
 import * as THREE from './assets/three/three.module.js';
 import { mergeGeometries } from './assets/three/addons/utils/BufferGeometryUtils.js';
 
-export const RAD = { a: 0.115, p: 0.1 };
+export const RAD = { a: 0.135, p: 0.118 };
 const paint = (geo, fn) => {
   const p = geo.attributes.position, col = new Float32Array(p.count * 3), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) { fn(c, p.getX(i), p.getY(i), p.getZ(i)); col.set([c.r, c.g, c.b], i * 3); }
@@ -16,7 +16,7 @@ function stem(h, lean) {
   return [s, leaf];
 }
 export function appleGeometry() {
-  const r = RAD.a, g = new THREE.SphereGeometry(r, 13, 10), p = g.attributes.position;
+  const r = RAD.a, g = new THREE.SphereGeometry(r, 11, 8), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ny = y / r;
     const dimple = Math.exp(-Math.pow((1 - Math.abs(ny)) / 0.16, 2)) * (ny > 0 ? 0.2 : 0.12);
@@ -33,7 +33,7 @@ export function appleGeometry() {
   return mergeGeometries([g.toNonIndexed(), ...stem(r * 0.86, -0.25).map((s) => s.toNonIndexed())]);
 }
 export function plumGeometry() {
-  const r = RAD.p, g = new THREE.SphereGeometry(r, 13, 10), p = g.attributes.position;
+  const r = RAD.p, g = new THREE.SphereGeometry(r, 11, 8), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     const crease = 1 - 0.09 * Math.exp(-Math.pow(x / (r * 0.16), 2)) * (z > 0 ? 1 : 0);
@@ -54,7 +54,7 @@ export function fruitPool(scene, max = 240) {
   mat.emissive = new THREE.Color('#ffffff'); mat.emissiveIntensity = 0.0;
   // Güneşe karşı meyve kararmasın: kendi renginden hafif ışık.
   mat.onBeforeCompile = (sh) => {
-    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.16;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += diffuseColor.rgb * 0.24;');
   };
   const geos = { a: appleGeometry(), p: plumGeometry() }, meshes = {};
   for (const k of ['a', 'p']) {
@@ -76,9 +76,9 @@ export function fruitPool(scene, max = 240) {
 // Sepette dizilis: her katta 5 yer, katlar döndürülmüş.
 function slot(i) {
   const layer = Math.floor(i / 5), k = i % 5, turn = layer * 0.65;
-  const r = k === 0 ? 0 : 0.19 - Math.min(0.045, layer * 0.005);
+  const r = k === 0 ? 0 : 0.22 - Math.min(0.05, layer * 0.005);
   const a = turn + ((k - 1) * Math.PI) / 2;
-  return new THREE.Vector3(Math.cos(a) * r, 0.03 + layer * 0.168 + (k === 0 ? 0.07 : 0), Math.sin(a) * r * 0.9);
+  return new THREE.Vector3(Math.cos(a) * r, 0.03 + layer * 0.196 + (k === 0 ? 0.08 : 0), Math.sin(a) * r * 0.9);
 }
 
 export function tower() {

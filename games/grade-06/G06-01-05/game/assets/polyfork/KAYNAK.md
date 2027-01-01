@@ -4,7 +4,6 @@ Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Değişiklik y
 
 - Amsterdam Canal House by Polyfork (https://polyfork.dev/asset/amsterdam-canal-house-13522b), CC BY 4.0
 - Barcelona Old Town Narrow House with Shop by Polyfork (https://polyfork.dev/asset/barcelona-old-town-narrow-176f84), CC BY 4.0
-- London Fruit and Veg Market Stall by Polyfork (https://polyfork.dev/asset/london-fruit-and-veg-77cf78), CC BY 4.0
 - Market Stall by Polyfork (https://polyfork.dev/asset/market-stall-94937d), CC BY 4.0
 - Barrel by Polyfork (https://polyfork.dev/asset/barrel-8d63c4), CC BY 4.0
 - Fish Crate by Polyfork (https://polyfork.dev/asset/fish-crate-3c3f7b), CC BY 4.0
@@ -20,3 +19,6 @@ Lisans: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . Değişiklik y
 - Ship's Longboat by Polyfork (https://polyfork.dev/asset/ship-s-longboat-f159fd), CC BY 4.0
 - Barrio Lastarria Neoclassical Townhouse by Polyfork (https://polyfork.dev/asset/barrio-lastarria-neoclassical-townhouse-cb0e8b), CC BY 4.0
 - Flower Planter by Polyfork (https://polyfork.dev/asset/flower-planter-500ed2), CC BY 4.0
+- Barcelona man with a market bag by Polyfork (https://polyfork.dev/asset/barcelona-man-with-a-market-bag-base), CC BY 4.0
+- Market shopper by Polyfork (https://polyfork.dev/asset/market-shopper-base), CC BY 4.0
+- Male Villager by Polyfork (https://polyfork.dev/asset/villager-40255c), CC BY 4.0

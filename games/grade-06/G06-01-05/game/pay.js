@@ -155,15 +155,15 @@ export function createShare(scene) {
                 if (k >= 1) { state.eaten = true; if (since > 1.9) continue; }
               }
             } else if (state.left) v.y += Math.abs(Math.sin(clock * 5 + i)) * 0.16;
-            pool.add(kind, v, undefined, 1.38);
+            pool.add(kind, v, undefined, 1.18);
             continue;
           }
           const u = (state.time - m.at) / 0.42;
-          if (u <= 0) { pool.add(kind, a, undefined, 1.38); continue; }
+          if (u <= 0) { pool.add(kind, a, undefined, 1.18); continue; }
           holdSpot(boats[m.boat].mesh.position, kind, m.slot, b);
-          if (u >= 1) { if (!m.landed) { m.landed = true; onLand?.(m); } pool.add(kind, b, undefined, 1.24); continue; }
+          if (u >= 1) { if (!m.landed) { m.landed = true; onLand?.(m); } pool.add(kind, b, undefined, 1.06); continue; }
           v.lerpVectors(a, b, u); v.y += Math.sin(u * Math.PI) * 1.7;
-          pool.add(kind, v, undefined, 1.3);
+          pool.add(kind, v, undefined, 1.12);
         }
       }
     },
