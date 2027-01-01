@@ -391,7 +391,8 @@ bridge.on('pause', () => store());
 new ResizeObserver(() => { if (hall.sync()) follow(); }).observe($('world'));
 hall.onFrame(follow);
 hall.onSound(blip);
-$('coach-face').src = hall.portrait();
+// Drawn onto a canvas: the picture never sits in the page as a long data address.
+const face = new Image(); face.onload = () => $('coach-face').getContext('2d').drawImage(face, 0, 0, 96, 96); face.src = hall.portrait();
 render();
 await window.GAI18n;
 window.__GA__ = K.api;

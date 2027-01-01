@@ -45,7 +45,7 @@ button[hidden]{display:none!important}
 .tag.ours{background:#1f6fe0}.tag.rival{background:#c4351f}
 .tag.next{background:#ffd447;color:#14213d;outline:3px solid #14213d}
 #dock{display:flex;align-items:center;gap:12px;padding:10px 14px;height:128px;background:#2f6fbf}
-#coach-face{flex:none;border-radius:50%;border:5px solid #fff;background:#bfe3ff}
+#coach-face{flex:none;width:96px;height:96px;border-radius:50%;border:5px solid #fff;background:#bfe3ff}
 #bubble{flex:1 1 0;min-width:0;margin:0;align-self:stretch;display:flex;align-items:center;padding:8px 18px;border-radius:22px;border:5px solid #fff;background:#fff;font-weight:700;font-size:22px;line-height:1.3;overflow:auto}
 #bubble[data-tone="success"]{border-color:#3fae5a}#bubble[data-tone="error"]{border-color:#e4572e}
 #bubble.pulse{animation:pulse .5s}
