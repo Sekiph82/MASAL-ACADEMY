@@ -280,7 +280,7 @@ export const PROPS = {
   box: (g) => { box(g, 0.9, 0.06, 0.6, 0xb98a50, 0, 0.03, 0); box(g, 0.9, 0.18, 0.05, 0xd9a96a, 0, 0.09, 0.29); box(g, 0.9, 0.42, 0.05, 0xc99a5c, 0, 0.23, -0.29); for (const x of [-0.44, 0.44]) box(g, 0.05, 0.42, 0.6, 0xcfa060, x, 0.23, 0); for (const [z, a] of [[-0.4, -0.9]]) box(g, 0.86, 0.03, 0.24, 0xe0b878, 0, 0.46, z).rotation.x = a; },
   bag: (g) => backpack(g, 0x3577d4, true),
   chair: (g) => { box(g, 0.6, 0.07, 0.55, 0xf2a02c, 0, 0.45, 0, 0.5); box(g, 0.6, 0.55, 0.07, 0xf2a02c, 0, 0.78, -0.24, 0.5); for (const x of [-0.25, 0.25]) for (const z of [-0.22, 0.22]) box(g, 0.06, 0.44, 0.06, 0x58667a, x, 0.22, z); },
-  desk: table(0xc47f45, 1.1),
+  desk: table(0xdfe8f5, 1.1),
   books: (g) => { stool(g, 0.3); books(g, 0, 0.3, 0, 4); },
   door: (g) => {
     box(g, 0.1, 1.5, 0.14, 0x6d4a2f, -0.44, 0.75, 0); box(g, 0.1, 1.5, 0.14, 0x6d4a2f, 0.44, 0.75, 0); box(g, 0.98, 0.1, 0.14, 0x6d4a2f, 0, 1.52, 0);

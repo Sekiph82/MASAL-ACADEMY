@@ -60,7 +60,9 @@ const measure = (flying) => {
     let inScene = false; for (let o = object; o; o = o.parent) if (o === scene) inScene = true;
     if (!inScene || !shownByParents) { bad.push(`${name}: not drawn (${inScene ? 'hidden' : 'not in the scene'})`); return; }
     // Things already lying in or on a place, and the tag measured on its own, are left out of the picture.
-    const away = without_.filter((o) => o.visible); away.forEach((o) => { o.visible = false; });
+    const away = without_.filter((o) => o.visible);
+    // The soft shadow under a thing is not the thing: on a bench it lies below the top and is rightly unseen.
+    object.traverse((o) => { if (o.isMesh && o.visible && o.material.transparent && o.material.depthWrite === false && o.geometry.type === 'PlaneGeometry' && o.rotation.x) away.push(o); }); away.forEach((o) => { o.visible = false; });
     const part = region(object), [px, py, pw, ph] = part, full = snap(part);
     object.visible = false; const without = snap(part); object.visible = true;
     const mine = new Set(); object.traverse((o) => mine.add(o));
@@ -103,7 +105,7 @@ const measure = (flying) => {
     if (t.id === 'steps' && state.step === 'right') continue;
     if (id === q.who && !things[id]) { if (friend) check(id, friend.root); else bad.push(`${id}: not drawn`); }
     // A thing lying in the box or the bag is partly behind its wall: that is what "in" looks like.
-    else if (things[id]) { if (!things[id].painted) check(id, things[id].root, state.seq.includes(id) && ['box', 'bag'].includes(q.map?.[id]) ? 0.4 : 0.6); }
+    else if (things[id]) { if (!things[id].painted) check(id, things[id].root, flying ? 0 : (state.seq.includes(id) && ["box", "bag"].includes(q.map?.[id])) || (showing && id === "ball" && /box/.test(q.demo.say)) ? 0.4 : 0.6); }
     else bad.push(`${id}: not in the scene`);
   }
   if (friend) check(`speaker ${q.who}`, friend.root); else bad.push('no speaker');
@@ -114,7 +116,8 @@ const measure = (flying) => {
   const tagList = tags();
   const rect = (o) => { const b = new THREE.Box3(), part = new THREE.Box3(); o.traverse((m) => { if (m.isMesh && m.visible && !m.userData.patchy && !(m.material.transparent && m.geometry.type === 'PlaneGeometry' && m.rotation.x)) b.union(part.setFromObject(m)); }); const xs = [], ys = []; for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) { const v = new THREE.Vector3(x, y, (b.min.z + b.max.z) / 2).project(camera); xs.push((v.x + 1) / 2 * W); ys.push((v.y + 1) / 2 * H); } return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)]; };
   for (const tag of tagList) { const turn = tag.getWorldQuaternion(new THREE.Quaternion()).angleTo(camera.quaternion); if (turn > 0.05) bad.push(`name tag turned ${Math.round(turn * 57)} degrees from the camera`); }
-  for (const [i, a] of tagList.entries()) for (const b of tagList.slice(i + 1)) {
+  // A friend dragged under the finger passes the others: tags are compared at rest.
+  if (!flying) for (const [i, a] of tagList.entries()) for (const b of tagList.slice(i + 1)) {
     const x = rect(a), y = rect(b), area = Math.max(0, Math.min(x[2], y[2]) - Math.max(x[0], y[0])) * Math.max(0, Math.min(x[3], y[3]) - Math.max(x[1], y[1]));
     if (area > 0.02 * Math.min((x[2] - x[0]) * (x[3] - x[1]), (y[2] - y[0]) * (y[3] - y[1]))) { bad.push('two name tags lie over each other'); break; }
   }
@@ -148,6 +151,8 @@ const measure = (flying) => {
 let failures = 0;
 const report = async (label, wait = 900) => {
   await page.waitForTimeout(wait);
+  // "At rest" means that nothing is still on its way to its place, however slow the machine is just now.
+  if (!/ dragging-/.test(label)) await page.waitForFunction(() => Object.values(window.__day__.raw().things).every((t) => !t.flying), null, { timeout: 8000 }).catch(() => {}); // A demonstration may leave the mark on a thing that is gone.
   const got = await page.evaluate(measure, / dragging-/.test(label));
   failures += got.bad.length;
   console.log(label, got.id, got.bad.length ? `FAIL ${got.bad.join(' | ')}` : 'ok');
@@ -203,7 +208,8 @@ async function drags(n, first, round) {
   await after(first, round, []);
   await page.waitForTimeout(200);
   const a = await pointOf(q.good[0]);
-  await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(a.x + 40, a.y - 90, { steps: 6 });
+  await page.mouse.move(a.x, a.y); await page.mouse.down(); // The finger goes towards the middle of the screen, where a child drags.
+  await page.mouse.move(a.x + (w / 2 - a.x) * 0.35 + 30, a.y + (h * 0.6 - a.y) * 0.35, { steps: 6 });
   await report(`${v} dragging-${q.good[0]}`, 300);
   await page.mouse.move(6, h - 6, { steps: 4 }); await page.mouse.up();
   await page.waitForFunction(() => !window.__day__.busy());

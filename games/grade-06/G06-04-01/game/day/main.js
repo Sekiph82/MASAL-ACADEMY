@@ -198,7 +198,8 @@ function toWall(list, lift, size = 1.5) {
   for (const thing of list) {
     const far = (REACH - 1 + 3.02) / (REACH - 1 - thing.z);
     thing.x *= far; thing.z = -3.02; thing.wall = true; thing.root.scale.setScalar(size);
-    thing.lift = lift - (thing.root.userData.base ?? 0) * size;
+    // A scarf hangs below its fold: on the wall its ends stay above the plank, clear of the name tags under it.
+    thing.lift = lift - (thing.id === 'scarf' ? 0.1 : thing.root.userData.base ?? 0) * size;
     if (thing.root.userData.stool) thing.root.userData.stool.visible = false;
     thing.root.children.at(-1).visible = false;
     thing.root.position.set(thing.x, thing.lift, thing.z); thing.homeAt = [thing.x, thing.z];
@@ -721,7 +722,7 @@ function answer(action, id, before, after, right) {
     to.anim = { can: 'push', sponge: 'wave', books: 'hug', paper: 'point' }[before.held] ?? to.anim;
     if (before.held === 'can' && things.plants) water(things.plants.root.position.x, things.plants.root.position.z + 0.3);
     else if (before.held === 'can') { const g = new THREE.Group(); PROPS.plants(g); g.userData.stool.visible = false; g.position.set(to.x + 0.55, -0.3, to.z + 0.45); g.scale.setScalar(0.8); place.add(g); water(to.x + 0.5, to.z + 0.5); setTimeout(() => g.userData.water(), 900); }
-    if (before.held === 'sponge') { const g = new THREE.Group(); PROPS.board(g); g.position.set(to.x + 0.75, 0, to.z - 0.25); g.scale.setScalar(0.62); place.add(g); setTimeout(() => g.userData.wipe(), 900); }
+    if (before.held === 'sponge') { const g = new THREE.Group(); PROPS.board(g); g.position.set(to.x + 0.75, 0, -2.4); g.scale.setScalar(0.9); place.add(g); setTimeout(() => g.userData.wipe(), 900); }
   }
 }
 
