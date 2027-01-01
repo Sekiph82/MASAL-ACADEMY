@@ -156,7 +156,7 @@ export function house(parent, { x, z, ry = 0, w = 4.4, d = 3.6, h = 2.6, wall = 
     box(w + 0.6, 0.1, slope + 0.12, roofMat, 0, -0.03, 0, side);
     // Üst üste binen kiremit sıraları (alt sıra saçaktan taşar).
     const rows = 6, step = (slope + 0.12) / rows;
-    for (let i = 0; i < rows; i++) { const tile = box(w + 0.66, 0.09, step + 0.07, roofMat, 0, 0.06, s * (-(slope + 0.12) / 2 + step * (i + 0.5)), side); tile.rotation.x = -s * 0.07; }
+    for (let i = 0; i < rows; i++) { const tile = box(w + 0.66, 0.09, step + 0.07, roofMat, 0, 0.06, s * (-(slope + 0.12) / 2 + step * (i + 0.5)), side); tile.rotation.x = -s * 0.07; const uv = tile.geometry.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, (uv.getY(k) + i) / 8); /* her sırada dokunun tek kiremit dizisi; yoksa ince çizgiye sıkışır */ }
     box(w + 0.7, 0.14, 0.1, trim, 0, -0.06, s * (slope / 2 + 0.07), side);
     for (const sx of [-1, 1]) soft(0.14, 0.17, slope + 0.16, 0.05, trim, sx * (w / 2 + 0.34), 0.02, 0, side, 2);
   }
@@ -180,11 +180,11 @@ export function house(parent, { x, z, ry = 0, w = 4.4, d = 3.6, h = 2.6, wall = 
     const q = group(px, pz, g, turn); q.position.y = py;
     box(0.76, 0.76, 0.06, windowMat(), 0, 0, 0, q);
     for (const s of [-1, 1]) { box(0.11, 0.9, 0.18, cream, s * 0.43, 0, 0.03, q); box(0.97, 0.11, 0.18, cream, 0, s * 0.43, 0.03, q); }
-    soft(1.16, 0.09, 0.3, 0.035, stone, 0, -0.5, 0.08, q, 2); soft(1.14, 0.14, 0.2, 0.05, trim, 0, 0.55, 0.05, q, 2);
+    soft(1.08, 0.07, 0.2, 0.03, cream, 0, -0.49, 0.04, q, 2); soft(1.14, 0.14, 0.2, 0.05, trim, 0, 0.55, 0.05, q, 2);
     box(0.78, 0.07, 0.12, mat(0xfdf6e6), 0, 0, 0, q); box(0.07, 0.78, 0.12, mat(0xfdf6e6), 0, 0, 0, q);
     for (const s of [-1, 1]) { soft(0.24, 0.92, 0.09, 0.03, mat(0x5f9e8f, { map: T.wood }), s * 0.64, 0, 0.04, q, 2); for (let k = -2; k <= 2; k++) box(0.18, 0.035, 0.03, mat(0x4b8274), s * 0.64, k * 0.16, 0.09, q); }
-    soft(1.0, 0.18, 0.24, 0.05, mat(0x9a6a46), 0, -0.64, 0.12, q, 2);
-    for (let i = 0; i < 5; i++) ball(0.09, mat([0xef6a6a, 0xffd25c, 0xf59ac0][i % 3]), -0.36 + i * 0.18, -0.52, 0.15, q, 6).castShadow = false;
+    soft(1.0, 0.18, 0.22, 0.05, mat(0x9a6a46), 0, -0.68, 0.24, q, 2);
+    for (let i = 0; i < 5; i++) ball(0.09, mat([0xef6a6a, 0xffd25c, 0xf59ac0][i % 3]), -0.36 + i * 0.18, -0.54, 0.27, q, 8).castShadow = false;
   };
   for (const s of [-1, 1]) { if (!bare) pane(s * (w / 2 - 0.85), base + 1.45, d / 2 + 0.03, 0); pane(s * (w / 2 + 0.03), base + 1.45, -0.2, s * Math.PI / 2); }
   if (sign) { const t = canvasTex(256, (c, S) => { c.fillStyle = '#7a4d2c'; c.fillRect(0, 0, S, S); c.fillStyle = '#fff3d6'; c.font = 'bold 62px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; sign.split(' ').forEach((word, i, a) => c.fillText(word, S / 2, S / 2 + (i - (a.length - 1) / 2) * 70)); }); mesh(new THREE.PlaneGeometry(1.3, 0.7), mat(0xffffff, { map: t }), 0, base + 2.2, d / 2 + 0.1, g); }
