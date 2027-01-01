@@ -719,7 +719,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     for (const p of pins) {
       const v = p.at(); if (!v) continue;
       const q = onScreen(v), bw = p.node.offsetWidth / 2, bh = p.node.offsetHeight / 2;
-      const top = clamp(q.y + p.dy, Math.max(bh + 62, under + bh + 4), H - bh - 8), right = panel && top - bh < panel.bottom + 4 ? panel.left - 4 : W - 8;
+      const top = clamp(q.y + p.dy, Math.max(bh + (p.node.classList.contains('rows') && q.x + p.dx > 130 ? 6 : 62), under + bh + 4), H - bh - 8), right = panel && top - bh < panel.bottom + 4 ? panel.left - 4 : W - 8;
       p.node.style.left = `${clamp(q.x + p.dx, bw + (card ? card.right + 6 : 8), right - bw)}px`; p.node.style.top = `${top}px`;
     }
     // Aynı sıradaki iki cevap düğmesi birbirine değmez: arada en az 14 piksel kalır.
@@ -859,7 +859,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
   const VIEW_TAGS = {
     derz: (S, c) => { c.len.forEach((m, i) => tag(t('seen.derz', { m, n: (m / 80) * (c.dT / 10) }), local('rail', i), 0, -18, 'gap')); tag(t('seen.derz_left', { n: c.g - (c.len[0] + c.len[1]) / 80 * (c.dT / 10) }), local('gap'), 0, 0, 'soft'); },
     onar: (S, c) => { c.bad.forEach((i) => tag(t(`seen.onar_${['derz', 'derz', 'tel', 'tel', 'bidon', 'bidon'][i]}`), local('label', i), 0, 0, 'gap')); },
-    mesale: (S, c) => { c.items.forEach((x, i) => tag(t(`seen.mesale_${x.kind}`), local('state', i), 0, 0, 'gap')); },
+    mesale: (S, c) => { c.items.forEach((x, i) => tag(t(`seen.mesale_${x.kind}`), local('state', i), 0, i * 34, 'gap')); },
     tek: (S, c) => { [0, 1].forEach((i) => tag(t('seen.tek', { n: ((i + 1) * c.up) / 10, m: ((i + 1) * (c.up + c.down)) / 10 }), local('beam', i), 40, -46, 'gap')); },
     kanit: (S, c) => { c.right.forEach((i) => tag(`${t(`job.kanit.card_${c.cards[i]}`)}\n✓ ${t('seen.kanit')}`, local('card', i), 0, 0, 'paper good')); },
     son: (S, c) => { c.parts.forEach((x, i) => tag(t(`seen.son_${x.kind}${x.t > 0 ? 1 : x.t < 0 ? 2 : 3}`), local('label', i), 0, 0, 'gap')); },

@@ -270,7 +270,7 @@ function lastBench(K) {
         const right = x.t > 0 ? 1 : x.t < 0 ? 2 : 3;
         // Halka yalnız değişen yerde durur: çubuk ve borunun serbest ucu, yakıtın yüzü, balonun çevresi.
         const end = x.kind === 'beam' || x.kind === 'pipe';
-        marks[i](result && opened ? d[i] === right : null, AT[i].x + (end ? 1 + c.k * 0.3 : 0), AT[i].y + (x.kind === 'drum' ? -0.52 + c.fuel.scale.y * 0.6 : 0), 0.75, time, x.kind === 'balloon' ? 2.2 * (1 + c.k * 0.35) : x.kind === 'drum' ? 0.65 : 0.9);
+        marks[i](result && opened ? d[i] === right : null, AT[i].x + (end ? 1 + c.k * 0.3 : 0), AT[i].y + (x.kind === 'drum' ? -0.52 + c.fuel.scale.y * 0.6 : 0), x.kind === 'balloon' ? 0.15 : 0.75, time, x.kind === 'balloon' ? 2.2 * (1 + c.k * 0.35) : x.kind === 'drum' ? 0.65 : 0.9);
       });
     },
   };
