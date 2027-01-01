@@ -172,7 +172,8 @@ export function house(parent, { x, z, ry = 0, w = 4.4, d = 3.6, h = 2.6, wall = 
   for (const sx of [-1, 1]) soft(0.14, 1.66, 0.24, 0.05, cream, sx * 0.53, base + 0.83, d / 2 + 0.06, g, 2);
   const arch = mesh(new THREE.TorusGeometry(0.53, 0.08, 6, 14, Math.PI), cream, 0, base + 1.64, d / 2 + 0.1, g); arch.scale.y = 0.55; arch.castShadow = false;
   mesh(new THREE.CircleGeometry(0.47, 20, 0, Math.PI), mat(door, { map: T.wood }), 0, base + 1.62, d / 2 + 0.075, g, false).scale.y = 0.55;
-  for (const py of [0.45, 1.18]) soft(0.6, 0.52, 0.05, 0.02, mat(new THREE.Color(door).multiplyScalar(1.18).getHex(), { map: T.wood }), 0, base + py, d / 2 + 0.085, g, 2);
+  // Tablalar kapıya gömülü: koyu oyuk, içinde kapı renginde düz yüz (dışarı taşmaz).
+  for (const py of [0.45, 1.18]) { box(0.62, 0.54, 0.012, mat(new THREE.Color(door).multiplyScalar(0.72).getHex(), { map: T.wood }), 0, base + py, d / 2 + 0.067, g); box(0.5, 0.42, 0.012, mat(new THREE.Color(door).multiplyScalar(1.06).getHex(), { map: T.wood }), 0, base + py - 0.015, d / 2 + 0.07, g); }
   soft(1.34, 0.13, 0.42, 0.05, stone, 0, base + 0.065, d / 2 + 0.2, g, 2);
   ball(0.06, mat(0xf2c85b, { metalness: 0.5, roughness: 0.3 }), 0.3, base + 0.84, d / 2 + 0.14, g, 8).castShadow = false;
   }
@@ -259,10 +260,18 @@ export function goods(kind) {
   else { const fan = new THREE.SphereGeometry(0.24, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2); const a = fan.attributes.position; for (let i = 0; i < a.count; i++) { const an = Math.atan2(a.getZ(i), a.getX(i)), k = 1 + 0.09 * Math.cos(an * 11); a.setX(i, a.getX(i) * k); a.setZ(i, a.getZ(i) * k); } fan.computeVertexNormals(); mesh(fan, mat(0xf7c6ae, { roughness: 0.4 }), 0, -0.08, 0, g).scale.y = 0.55; ball(0.06, mat(0xe8a58c), 0, -0.06, -0.2, g, 8); }
   return g;
 }
+// Selvi: tek, sivrilen biçim; kenarı yumuşakça girintili.
+const cypressGeo = (() => {
+  const prof = [[0.05, 0], [0.5, 0.22], [0.72, 0.7], [0.74, 1.25], [0.66, 1.85], [0.52, 2.45], [0.36, 3.0], [0.2, 3.45], [0.02, 3.85]].map(([r, y]) => new THREE.Vector2(r, y));
+  const geo = new THREE.LatheGeometry(prof, 12), a = geo.attributes.position;
+  for (let i = 0; i < a.count; i++) { const seg = Math.floor(i / prof.length) % 12, ring = i % prof.length, k = 1 + 0.12 * Math.sin(seg * 2.6 + ring * 2.1) + 0.06 * Math.sin(seg * 5.3 - ring * 3.7); a.setX(i, a.getX(i) * k); a.setZ(i, a.getZ(i) * k); a.setY(i, a.getY(i) + (ring && ring < prof.length - 1 ? 0.09 * Math.sin(seg * 3.9 + ring) : 0)); }
+  geo.computeVertexNormals();
+  return geo;
+})();
 function cypress(parent, x, z, s) {
   const g = group(x, z, parent); g.scale.setScalar(s);
   cyl(0.12, 0.18, 0.9, post(0x8a5f3e), 0, 0.45, 0, g, 8);
-  for (const [y, r, c] of [[1.5, 0.75, 0x3f8a52], [2.5, 0.62, 0x479858], [3.4, 0.45, 0x52a661]]) mesh(leafGeo, leafMat(c, true), 0, y, 0, g).scale.set(r, r * 1.35, r);
+  mesh(cypressGeo, leafMat(0x479255, true), 0, 0.6, 0, g).rotation.y = x * 1.7 + z;
   tagFore(g);
 }
 
@@ -415,7 +424,8 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
   { const [x, z] = shift(3.4, 4.2); well(root, x, z); block(x, z, 1.2); }
   const fount = shift(23.2, 2.4); fountain(root, ...fount); block(...fount, 1.5);
   for (const [x0, z0, ry] of [[-13, 4.6, 0], [6.6, -6, -1.2], [18, 9, 2.6], [-1, 14, 3.1]]) { const [x, z] = shift(x0, z0); bench(root, x, z, ry); block(x, z, 0.8); }
-  const lamps = [[-1.6, 0.4], [7.6, -3.6], [-10.4, 10.6], [18.2, -3.4], [1.4, -6]].map(([x0, z0]) => { const [x, z] = shift(x0, z0); block(x, z, 0.25); return lamp(root, x, z); });
+  // İlk lamba merdivenli evin yanında sabit durur (kapının önüne kaymaz).
+  const lamps = [[-5.6, -2.8, true], [7.6, -3.6], [-10.4, 10.6], [18.2, -3.4], [1.4, -6]].map(([x0, z0, fixed]) => { const [x, z] = fixed ? [x0, z0] : shift(x0, z0); block(x, z, 0.25); return lamp(root, x, z); });
   fence(root, -12.6, -3.6, -10.4, -4.8); fence(root, -20, 3, -20, 9); fence(root, 6, 17.6, 12.6, 17); fence(root, 17, -10.6, 20.4, -11.6);
   // Ağaçlar.
   const fruitTrees = [[-2, 12.5, 'apple'], [-20, -7, 'apple'], [7.5, 6, 'apple'], [9, -6, 'fig'], [19, -13, 'fig'], [-22, 6, 'fig']].map(([x0, z0, k]) => { const [x, z] = shift(x0, z0); block(x, z, 0.6); return fruitTree(root, x, z, k); });
@@ -435,10 +445,20 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
     for (let i = 0; i < n * 2 && k < n; i++) { const { c, width } = roads[i % roads.length], u = rnd(), p = c.getPointAt(u), d = c.getTangentAt(u), off = (width / 2 + 0.14 + rnd() * rnd() * 0.7) * (rnd() < 0.5 ? -1 : 1), x = p.x - d.z * off, z = p.z + d.x * off; if (!clear(x, z) || !roadside(x, z)) continue; const s = 0.8 + rnd() * 0.7; q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); im.setMatrixAt(k++, m.compose(new THREE.Vector3(x, 0.14 * s, z), q, new THREE.Vector3(s, s, s))); }
     im.count = k; im.receiveShadow = true; root.add(im);
   }
-  scatter(new THREE.DodecahedronGeometry(0.085, 0), 0xc9c0ae, 260, 0.02, 0.35, 1.1, 5);
-  for (const c of [0xfff4f0, 0xffd25c, 0xf59ac0, 0x9db4ff]) scatter(new THREE.IcosahedronGeometry(0.09, 0), c, 90, 0.14, 0.7, 1.3, 9);
+  // Yolda hiçbir şey yatmaz: çiçekler çayırda ve yol kenarında.
+  const bud = new THREE.IcosahedronGeometry(0.09, 0);
+  for (const c of [0xfff4f0, 0xffd25c, 0xf59ac0, 0x9db4ff]) scatter(bud, c, 90, 0.14, 0.7, 1.3, 9, roadside);
+  scatter(tuft, 0x6aa844, 260, 0.15, 0.85, 1.4, 6, roadside);
+  {
+    // Yol kıyısı pembe-sarı çiçek, ev çevreleri ot ve çiçek.
+    const put = (geo, color, spots) => { const im = new THREE.InstancedMesh(geo, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.9 }), 'grass'), spots.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(); spots.forEach(([x, y, z, s], i) => { q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); im.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s))); }); im.receiveShadow = true; root.add(im); };
+    const edge = (n) => { const out = []; for (let i = 0; i < n * 4 && out.length < n; i++) { const { c, width } = roads[i % roads.length], u = rnd(), p = c.getPointAt(u), d = c.getTangentAt(u), off = (width / 2 + 0.16 + rnd() * 0.3) * (rnd() < 0.5 ? -1 : 1); for (let k = 0; k < 3 && out.length < n; k++) { const x = p.x - d.z * off + (rnd() - 0.5) * 0.4, z = p.z + d.x * off + (rnd() - 0.5) * 0.4; if (clear(x, z) && roadside(x, z)) out.push([x, 0.11, z, 0.75 + rnd() * 0.45]); } } return out; };
+    const around = (n, y, s0, s1) => { const out = []; for (const [hx, hz] of [[-8.6, -1.6], [-16, -0.5], [2, -15], [9, 15], [-9, 22], [23, -8]]) for (let i = 0, k = 0; i < n * 5 && k < n; i++) { const a = rnd() * Math.PI * 2, r = 2.9 + rnd() * 1.8, x = hx + Math.cos(a) * r * 1.15, z = hz + Math.sin(a) * r; if (!clear(x, z) || !roadside(x, z)) continue; out.push([x, y, z, s0 + rnd() * (s1 - s0)]); k++; } return out; };
+    put(bud, 0xf59ac0, edge(130)); put(bud, 0xffd25c, edge(130));
+    put(tuft, 0x5f9c40, around(46, 0.15, 0.9, 1.35)); put(bud, 0xf59ac0, around(9, 0.14, 0.8, 1.2)); put(bud, 0xffd25c, around(9, 0.14, 0.8, 1.2));
+  }
   // Çalılar: yoldan, iş yerlerinden, komşuların durduğu yerden uzakta; içinden geçilmez.
-  const roomy = (x, z) => clear(x, z) && !taken(x, z) && keepClear.every(([cx, cz]) => Math.hypot(x - cx, z - cz) > 9) && people.every(([px, pz]) => Math.hypot(x - px, z - pz) > 4) && roads.every(({ c }) => c.getSpacedPoints(40).every((q) => Math.hypot(q.x - x, q.z - z) > 3)) && plazas.every(([px, pz, r]) => Math.hypot(x - px, z - pz) > r + 2);
+  const roomy = (x, z) => clear(x, z) && !taken(x, z) && !(x > -3 && x < 12 && z > 6 && z < 15) && keepClear.every(([cx, cz]) => Math.hypot(x - cx, z - cz) > 9) && people.every(([px, pz]) => Math.hypot(x - px, z - pz) > 4) && roads.every(({ c }) => c.getSpacedPoints(40).every((q) => Math.hypot(q.x - x, q.z - z) > 3)) && plazas.every(([px, pz, r]) => Math.hypot(x - px, z - pz) > r + 2);
   for (let i = 0, k = 0; i < 400 && k < 20; i++) { const x = (rnd() - 0.5) * 52, z = (rnd() - 0.5) * 52; if (!roomy(x, z)) continue; k++; block(x, z, 0.55); const c = i % 2 ? 0x56a046 : 0x6ab552; for (const [bx, by, bz, r] of [[0, 0.24, 0, 0.44], [0.34, 0.16, 0.08, 0.3], [-0.3, 0.17, -0.06, 0.32], [0.04, 0.16, 0.3, 0.28]]) { const o = mesh(farLeaf, leafMat(c), x + bx, by, z + bz, root); o.scale.set(r, r * 0.82, r); o.castShadow = false; } }
   // Bulutlar.
   const clouds = Array.from({ length: 7 }, (_, i) => { const c = group(-60 + i * 20, -60 - (i % 3) * 14, root); c.position.y = 14 + (i % 3) * 3; for (let k = 0; k < 4; k++) mesh(farLeaf, mat(0xffffff, { emissive: 0x8899aa }), k * 2 - 3, (k % 2) * 0.7, 0, c, false).scale.set(2, 1.3, 1.4); return c; });

@@ -42,6 +42,17 @@ describe(`${ID} kurallar`, () => {
       for (const n of v.need) expect(v.looks.some((l: any) => l.id === n || l.asks.some((q: any) => q.id === n)), `${t.id} ${n}`).toBe(true);
     }));
   });
+  it('ilk on iki iş el hareketiyle yapılır; her eylemin hareketi var, hiçbir hareket üçten çok işte kullanılmaz', () => {
+    const used: Record<string, Set<number>> = {};
+    for (let k = 0; k < 12; k++) {
+      const S = at(k), task = (R as any).task(S);
+      for (const v of task.variants) for (const d of v.deeds) {
+        expect(d.hand, `iş ${k + 1}: ${d.id}`).toBeTruthy();
+        (used[d.hand] ||= new Set()).add(k);
+      }
+    }
+    for (const [hand, tasks] of Object.entries(used)) expect(tasks.size, `${hand}: ${[...tasks].map((k) => k + 1).join(',')}`).toBeLessThanOrEqual(3);
+  });
   it('her yanlış seçim kendi sonucunu ve gerekçesini gösterir; gerekçe o seçim için doğrudur', () => {
     let tried = 0;
     TASKS.forEach((t, k) => t.variants.forEach((v: any, vi: number) => {

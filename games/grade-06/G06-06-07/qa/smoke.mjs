@@ -101,6 +101,19 @@ async function gesture(el, hand, mid0) {
   else if (hand === 'lift' || hand === 'pull') { await finger('touchStart', c); await slide(c, { x: c.x, y: c.y + (hand === 'lift' ? -170 : 170) }, 16, 30); await finger('touchEnd'); }
   else if (hand === 'strokes') { await finger('touchStart', c); let p = c; for (let i = 0; i < 4; i++) { const down = { x: c.x, y: c.y + 110 }, up = { x: c.x, y: c.y }; await slide(p, down, 6, 25); await slide(down, up, 4, 20); p = up; } await finger('touchEnd'); }
   else if (hand === 'beat') { await frame.waitForFunction(() => (performance.now() % 1100) / 1100 > 0.62 && (performance.now() % 1100) / 1100 < 0.8, null, { polling: 30, timeout: 5000 }).catch(() => {}); await finger('touchStart', c); await page.waitForTimeout(40); await finger('touchEnd'); }
+  else if (hand === 'lead') {
+    // Halkadan yanındaki kişiye (yoksa çocuğa) yol çizilir.
+    const t = await frame.evaluate(() => window.__IS__.follow()), o = await page.locator('iframe').boundingBox();
+    await finger('touchStart', c); await slide(c, { x: o.x + t.x, y: o.y + t.y }, 16, 30); await finger('touchEnd');
+  } else if (hand === 'frame') { await finger('touchStart', c); await slide(c, { x: c.x + (c.x > 700 ? -190 : 190), y: c.y - 130 }, 16, 30); await finger('touchEnd'); }
+  else if (hand === 'push') { await finger('touchStart', c); await slide(c, { x: c.x, y: c.y - 140 }, 10, 30); await page.waitForTimeout(1900); await finger('touchEnd'); }
+  else if (hand === 'pour') { await finger('touchStart', c); await slide(c, { x: c.x + 130, y: c.y + 10 }, 10, 30); await page.waitForTimeout(1900); await finger('touchEnd'); }
+  else if (hand === 'flick') { await moment(); await finger('touchStart', c); await slide(c, { x: c.x + 20, y: c.y - 150 }, 4, 15); await finger('touchEnd'); }
+  else if (hand === 'sweep') { const a = { x: c.x - 40, y: c.y }; await finger('touchStart', a); await slide(a, { x: a.x + 200, y: a.y }, 14, 30); await finger('touchEnd'); }
+  else if (hand === 'dig') { const d = { x: c.x, y: c.y + 100 }; await finger('touchStart', c); await slide(c, d, 8, 30); await slide(d, { x: c.x, y: c.y - 30 }, 8, 30); await finger('touchEnd'); }
+  else if (hand === 'spread') { const l = { x: c.x - 120, y: c.y }; await finger('touchStart', c); await slide(c, l, 8, 30); await slide(l, { x: c.x + 130, y: c.y }, 12, 30); await finger('touchEnd'); }
+  else if (hand === 'steps') { for (let i = 0; i < 3; i++) { const p = (await mid(el)) || c; await finger('touchStart', p); await slide(p, { x: p.x, y: p.y + 60 }, 6, 30); await finger('touchEnd'); await page.waitForTimeout(200); if (i === 0) await moment(); } }
+  else if (hand === 'knock') { for (let i = 0; i < 2; i++) { const p = await mid(el); if (!p) break; await finger('touchStart', p); await page.waitForTimeout(60); await finger('touchEnd'); await page.waitForTimeout(250); if (i === 0) await moment(); } }
   else if (hand === 'balance') {
     let x = c.x; await finger('touchStart', c);
     for (let i = 0; i < 90; i++) {

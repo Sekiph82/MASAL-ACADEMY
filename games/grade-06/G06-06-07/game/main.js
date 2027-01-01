@@ -218,6 +218,8 @@ const plot = new THREE.Group(); scene.add(plot);
 const stones = Array.from({ length: R.GOAL }, (_, i) => { const n = i >> 1; const s = i % 2 ? W.box(1.3, 0.2, 0.3, W.mat(0xc58f5c), PLOT.x - 1.5 + (Math.floor(n / 4) % 2) * 0.1, 0.14 + (n % 4) * 0.22, PLOT.z - 0.9 + Math.floor(n / 4) * 0.45, plot) : W.box(0.55, 0.36, 0.45, W.mat(0xbdb6aa), PLOT.x + 0.3 + (n % 4) * 0.6, 0.19 + Math.floor(n / 4) * 0.38, PLOT.z - 0.6, plot); s.visible = false; return s; });
 for (const [dx, dz] of [[-2.2, -2], [2.6, -2], [-2.2, 2], [2.6, 2]]) W.cyl(0.07, 0.07, 0.7, W.mat(0x9a6a46), PLOT.x + dx, 0.35, PLOT.z + dz, plot, 8);
 const myHouse = W.house(scene, { x: PLOT.x, z: PLOT.z, ry: Math.PI, wall: 0xfff1d8, roof: 0xe4735a, door: 0x2f8f86 });
+W.mergeStatic(myHouse, new Set());
+for (const s of stones) s.castShadow = false;
 myHouse.visible = false;
 const plotBlock = { x: PLOT.x, z: PLOT.z, r: 0 }; island.solid.push(plotBlock);
 let rise = -1;
@@ -313,6 +315,14 @@ function allMarkers(S) {
     // Halkalar hedeflerinin durduğu yana konur: soldaki sola, sağdaki sağa.
     const order = v.deeds.filter((d) => d.hand && legal.has(`do-${d.id}`)).sort((a, b) => (a.stay ? local(S.k, a.at) : posOf(S.k, a)).x - (b.stay ? local(S.k, b.at) : posOf(S.k, b)).x).map((d) => d.id);
     const OFF = order.length < 2 ? [1.25] : order.length === 2 ? [-1.25, 1.25] : [-2.4, -1.1, 1.1, 2.4];
+    // 5. işten sonra: aynı yere düşen halkalar iki yana açılır, tek halka yanda durur (kişinin üstünde değil).
+    const where = (d) => (d.stay ? local(S.k, d.at) : posOf(S.k, d));
+    const side = (d, q) => {
+      if (S.k < 4) return OFF[order.indexOf(d.id) % OFF.length];
+      const same = v.deeds.filter((e) => e.hand && legal.has(`do-${e.id}`) && Math.hypot(where(e).x - q.x, where(e).z - q.z) < 1);
+      if (same.length === 1) return q.x < CENTERS[S.k][0] ? -1.25 : 1.25;
+      return (same.indexOf(d) - (same.length - 1) / 2) * 2.3;
+    };
     for (const d of v.deeds) {
       if (!legal.has(`do-${d.id}`)) continue;
       const q = d.stay ? local(S.k, d.at) : posOf(S.k, d), spot = `${Math.round(q.x * 2)}|${Math.round(q.z * 2)}`, n = (stack[spot] = (stack[spot] || 0) + 1) - 1;
@@ -320,7 +330,7 @@ function allMarkers(S) {
       if (d.hand) {
         // Yazılı seçenek yok: hareket halkası işin yapılacağı yerde durur; ne yapacağını çocuğun eli seçer.
         // Halka kişinin ya da şeyin üstünde değil, yanındaki yerde durur.
-        if (dist(q.x, q.z) < 6) add({ id: `do-${d.id}`, x: q.x, z: q.z, y: 0.05, px: q.x + OFF[order.indexOf(d.id) % OFF.length], pz: q.z + 0.75, ty: d.who ? 0.9 * LOOKS[d.who].scale : 0.35, cls: 'hand', hand: d.hand, aria: d.label, html: `${ringHtml(d.hand)}${count ? `<em>${count}</em>` : ''}`, stand: d.stay ? 0.3 : 1.2, act: WORD[d.hand] });
+        if (dist(q.x, q.z) < 6) add({ id: `do-${d.id}`, x: q.x, z: q.z, y: 0.05, px: q.x + side(d, q), pz: q.z + 0.75, ty: d.who ? 0.9 * LOOKS[d.who].scale : 0.35, cls: 'hand', hand: d.hand, aria: d.label, n: d.reps ? 1 : 0, html: `${ringHtml(d.hand, d.word)}${count ? `<em>${count}</em>` : ''}`, stand: d.stay ? 0.3 : 1.2, act: WORD[d.hand] });
         continue;
       }
       const m = { id: `do-${d.id}`, x: q.x, z: q.z, y: (d.who ? 2.15 * LOOKS[d.who].scale + 0.9 : 0.45) + n * 0.6, cls: `put${d.stay ? ' wait' : ''}`, stand: d.stay ? 0.1 : d.who ? 1.4 : 1, dwell: d.stay, act: d.stay ? t('act.wait') : t('act.do') };
@@ -485,6 +495,15 @@ let wishAt = {}, wishFor = null;
 // Dilekler yalnız gerçek dokunuştan sonra kendiliğinden gelir; araçla (API) oynatımda sıra bozulmaz.
 let touched = false;
 for (const type of ['pointerdown', 'keydown']) addEventListener(type, () => { touched = true; }, { capture: true });
+/** Yanlış iş, ondan etkilenen kişide görünür: yüzü düşer, başını eğer; nedeni üstteki kartta yazar. */
+let upset = null;
+function wrong(S, id) {
+  const v = R.variant(S), d = v.deeds.find((x) => x.id === id), cast = actorsOf(C.TASKS[S.k], v);
+  const here = d.at ? local(S.k, d.at) : null, far = (a) => (here ? Math.hypot(folk[a.id].root.position.x - here.x, folk[a.id].root.position.z - here.z) : 0);
+  const who = d.who || [...cast].sort((a, b) => far(a) - far(b))[0]?.id;
+  upset = { kid: who ? folk[who].kid : player.kid, pose: cast.find((a) => a.id === who)?.pose || 'idle', until: 0 };
+}
+function react() { if (upset && !upset.until) { upset.kid.play('sad'); upset.until = clock + 3; } }
 function onStep(action) {
   const S = K.S, id = action.id, rest = id.slice(id.indexOf('-') + 1);
   if (!['get', 'wish', 'plant', 'water', 'find', 'return', 'bug'].includes(action.type)) { lastAction = id; started = true; $('start').hidden = true; }
@@ -498,12 +517,13 @@ function onStep(action) {
   // Vuruş duygusu: dünyada bir şey yapıldığında (yumuşak geri dönüş hariç).
   if (['do', 'give', 'plant', 'water', 'return'].includes(action.type) && S.say?.from !== 'soft') thump();
   relay(S.events);
+  if (action.type === 'do' && S.stage === 'explore' && S.say?.from === 'soft') wrong(S, rest);
   if (action.type === 'drop') play('pop');
   else games.onStep(action);
   if (S.stage === 'result' && action.type === 'do') play(S.result.ok ? 'correct' : 'try-again');
   if (action.type === 'map') { K.api.step('go'); return; }
   if (action.type === 'go' && S.stage === 'explore') toast(t('toast.next', { place: C.TASKS[S.k].place }));
-  syncScene(S); hud(); save();
+  syncScene(S); react(); hud(); save();
   if (S.stage === 'done' && rise < 0) { rise = 0; goal = null; if (inside) travel(null); play('level-complete'); toast(t('toast.raise')); for (const [i, id2] of Object.keys(folk).entries()) { folk[id2].root.position.set(PLOT.x - 6 + i * 2, 0, PLOT.z - 3.6 - (i % 2) * 0.5); folk[id2].root.rotation.y = 0; folk[id2].kid.play('cheer'); } player.root.position.set(PLOT.x, 0, PLOT.z - 5.6); player.root.rotation.y = 0; bridge.emit('game_completed', { levelsCompleted: R.LEVELS.length, levelsTotal: R.LEVELS.length }); setTimeout(() => finish(K.S), reduced ? 300 : 5200); }
 }
 K.on((ev, action) => { if (ev === 'step') onStep(action); else { if (K.S.stones || K.S.notes.length) { started = true; $('start').hidden = true; } sceneKey = ''; rise = K.S.stage === 'done' ? 9 : -1; syncScene(K.S); hud(); if (K.S.stage === 'done') finish(K.S); } });
@@ -557,6 +577,9 @@ const hands = makeHands({
   holding: () => { const S = K.S, th = S.hold && S.stage === 'explore' && R.variant(S).things.find((x) => x.id === S.hold); return th && !th.person ? th : null; },
   // Tutma halkası eldeki eşyanın üstünde durur.
   heldScreen: () => { const p = carried ? carried.getWorldPosition(new THREE.Vector3()) : player.root.position.clone().setY(player.root.position.y + 0.8); return screenOf(p.x, p.y + 0.15, p.z); },
+  footScreen: () => { const p = player.root.position; return screenOf(p.x, 0.05, p.z + 0.35); },
+  // “Yol çiz” hareketinin ucu: yanında yürüyen kişi; yoksa çocuk.
+  followScreen: () => { const th = K.S.hold && R.variant(K.S).things.find((x) => x.id === K.S.hold), r = (th?.person ? folk[th.person] : player).root.position; return screenOf(r.x, 0.9, r.z); },
 });
 let walked = false;
 
@@ -604,7 +627,7 @@ function drawMarkers() {
     if (m.aria) el.setAttribute('aria-label', m.aria); else el.removeAttribute('aria-label');
     if (el.className.replace(' cue', '') !== cls) el.className = cls;
     if (m.run) delete el.dataset.gaAction; else el.dataset.gaAction = m.id;
-    if (m.hand) { el.dataset.hand = m.hand; const s = screenOf(m.x, m.ty, m.z); el.dataset.tx = Math.round(s.x); el.dataset.ty = Math.round(s.y); } else delete el.dataset.hand;
+    if (m.hand) { el.dataset.hand = m.hand; if (m.n) el.dataset.n = m.n; else delete el.dataset.n; const s = screenOf(m.x, m.ty, m.z); el.dataset.tx = Math.round(s.x); el.dataset.ty = Math.round(s.y); } else delete el.dataset.hand;
     const w = el.offsetWidth, h = el.offsetHeight;
     let x = Math.max(w / 2 + 6, Math.min(W0 - w / 2 - 6, ((v3.x + 1) / 2) * W0)), y = Math.max(70 + h / 2, Math.min(H0 - h / 2 - 8, ((1 - v3.y) / 2) * H0 + (m.low ? h + 4 : 0)));
     // Etiketler birbirini ve panelleri örtmesin: aşağı, yukarı ya da yana kaydır.
@@ -637,6 +660,7 @@ function thump() {
 }
 function frame(now) {
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); frames.push(now - last); if (frames.length > 600) frames.shift(); last = now; clock += dt;
+  if (upset?.until && clock > upset.until) { upset.kid.play(upset.pose); upset = null; }
   const S = K.S;
   step(dt, clock);
   const p = player.root.position;
@@ -771,6 +795,7 @@ window.__GA__ = K.api;
 window.__IS__ = {
   /** Bir insanın ya da adı geçen şeyin beşte birinden çoğunu örten düğme. */
   covered: () => { const out = []; for (const el of [...marks.values(), ...($('bubble').hidden ? [] : [$('bubble')])]) { if (!el.getClientRects().length || el.style.visibility === 'hidden') continue; const m = el.getBoundingClientRect(); for (const r of mustSee) { const w = Math.min(m.right, r.right) - Math.max(m.left, r.left), h = Math.min(m.bottom, r.bottom) - Math.max(m.top, r.top), area = (r.right - r.left) * (r.bottom - r.top); if (w > 0 && h > 0 && area > 400 && (w * h) / area > 0.2) out.push(`${el.getAttribute('aria-label') || el.textContent.slice(0, 20) || el.id} %${Math.round((100 * w * h) / area)}`); } } return out; },
+  follow: () => { const th = K.S.hold && R.variant(K.S).things.find((x) => x.id === K.S.hold), r = (th?.person ? folk[th.person] : player).root.position; return screenOf(r.x, 0.9, r.z); },
   where: (id) => { const S = K.S, v = R.variant(S), rest = id.slice(id.indexOf('-') + 1); const o = id.startsWith('do-') ? v.deeds.find((x) => x.id === rest) : id.startsWith('take-') ? v.things.find((x) => x.id === rest) : v.looks.find((x) => x.id === rest); if (!o) return [CENTERS[S.k][0], CENTERS[S.k][1] + 2.2]; const q = o.person ? posOf(S.k, { who: o.person }) : posOf(S.k, o); return [q.x, q.z + 1]; },
   sound: () => ambience.running,
   frames: () => { const a = [...frames].sort((x, y) => x - y); return { n: a.length, p50: a[a.length >> 1], p95: a[Math.floor(a.length * 0.95)], tris: renderer.info.render.triangles, calls: renderer.info.render.calls }; },
