@@ -59,7 +59,7 @@ export function mapView({ el, trees, log, say, t }) {
     // yaşlı meşe (yuva ağacı): en büyük ağaç; kovuğunun ağzı sağa bakar, «arkası» bu yüzden sol yanıdır
     const [nx, ny] = P([0, 0]);
     sprite('nest', nx, ny - unit * 1.2, unit * 4.6);
-    c.font = '800 18px Atkinson, sans-serif'; c.textAlign = 'left'; c.lineWidth = 5; c.strokeStyle = PAPER; c.strokeText(t('map.oakFront'), nx + unit * 1.2, ny - unit * 2.1); c.fillStyle = INK; c.fillText(t('map.oakFront'), nx + unit * 1.2, ny - unit * 2.1); c.textAlign = 'center';
+    c.font = '800 18px Atkinson, sans-serif'; c.textAlign = 'left'; c.lineWidth = 5; c.strokeStyle = PAPER; c.strokeText(t('map.oakFront'), nx + unit * 2.6, ny + unit * 1.5); c.fillStyle = INK; c.fillText(t('map.oakFront'), nx + unit * 2.6, ny + unit * 1.5); c.textAlign = 'center';
     // çadır: ormandaki gibi üçgen bir çadır
     const [tx, ty] = P(places(log).find((p) => p.id === 'tent').at), k = unit * 1.15;
     const tri = (pts, fill) => { c.beginPath(); pts.forEach(([a, b], i) => c[i ? 'lineTo' : 'moveTo'](tx + a * k, ty + b * k)); c.closePath(); c.fillStyle = fill; c.fill(); c.lineWidth = 2.5; c.strokeStyle = INK; c.stroke(); };

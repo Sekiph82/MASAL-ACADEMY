@@ -128,7 +128,7 @@ const want = (p) => !PARTS.length || PARTS.includes(p);
       await page.evaluate(() => window.__WX__.engine.place([1.5, 0, 6.6], [1, 0, 0])); await wait(400);
       await page.waitForFunction(() => document.getElementById('wind').className === 'gust' && !document.getElementById('wind').hidden, null, { timeout: 60000 }); await shot('L5-wind');
       await page.keyboard.down('ArrowUp'); const lost = await page.locator('#fell button').waitFor({ timeout: 8000 }).then(() => true, () => false); await page.keyboard.up('ArrowUp');
-      check('L5: rüzgârda yürüyen notu uçurur', lost); await shot('L5-lost'); if (lost) await page.locator('#fell button').click(); await wait(600);
+      check('L5: rüzgârda yürüyen notu uçurur', lost); await wait(1200); await shot('L5-lost'); if (lost) await page.locator('#fell button').click(); await wait(600);
       const s2 = await S(), wc = s2.acts.find((a) => a.startsWith('take-') && a !== s2.good);
       await act(wc, 1800); await shot('L5-wrong-camp'); await act('again', 600);
       await go((x) => x.stage === 'tell'); await wait(1800); await shot('L5-tell');

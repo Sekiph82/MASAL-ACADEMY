@@ -339,7 +339,7 @@
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
    "bytes": 9207,
-   "sha256": "35191061993b6fa319e48b7282491a6ee4bd9a3a87dab30490b025dfe4bc628f"
+   "sha256": "92ee648ff30114e9825a86d4e15e3282ed122020547a4ce01081d25bad1671dc"
   },
   {
    "path": "masal-bridge.js",
