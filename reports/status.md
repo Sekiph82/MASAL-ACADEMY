@@ -1,3 +1,11 @@
+# 2027-01-01 — Termal Mühendis yayında
+- G06-02-18 c0d6ad54 ilk kez yayınlandı (canlı sürüm 6fa8a111, 32 oyun). Bağımsız inceleme 76/100 (8dd48c85; önce 65). İncelemeden sonra yalnız tanecik resmi düzeltildi: soğuma anlatılırken "Isınınca" gösteriyordu. Birim 45/45, dört cevapta ekranda görüldü. Yeni kart resmi oyundan. Robot pakette 525 adım oynadı, sayfa hatası yok; süre sınırı nedeniyle sona kadar gitmedi.
+- Kalan kusurlar: 20. levelin sorusu zenginleştirme sayılan "boya göre miktar" bilgisini de istiyor; 14. levelde düğmeler 1280x560 boyunda 11–18 piksel birbirine biniyor; 2, 3, 4, 6 ve 19. levellerde rastgele dokunmayla geçme 40 denemede 2–6. MEB sorusu yok.
+- G06-02-09 57a2721d yayınlandı: görevler bahçe görünmeden başlamıyor; yükleme ekranında ERA logosu ve bahçenin resmi var. Birim 21/21, canlıda sayfa hatası yok.
+- My Daily Adventure 703ac304: 60/100, canlıya dönmedi, düzeltmede. Futbol e5da98b6 ve Orman Kâşifi eecdbf27 yeniden incelemede.
+- Rafet Dede üç hâliyle (kendi çizimimiz, Humanoit, Crayon Humans) aynı odada sahibe gösterildi; karar sahibin. Modeller depoya konmadı.
+- Yapılmadı: gerçek tablet, duyulan ses, öğrenci ve öğretmen denemesi.
+
 # 2027-01-01 — Matematik Adası yayında, Yaşam Bahçesi hızlandı
 - G06-01-24 57a18212 ilk kez yayınlandı (canlı sürüm 355a3a90, 31 oyun). Bağımsız inceleme 76/100 (önce 64). Birinci dünya, 30 level. Canlıda robot sonuna kadar oynadı (144 adım), kayıt yenilemeden sonra durdu, sayfa hatası yok. MEB sorusu yok. Sahip kararıyla burada duruldu.
 - G06-02-09 d59319b2 yayınlandı (canlı sürüm f72dcf23): açılışta ekranın donması 21–33 saniyeden çoğu denemede 1 saniyenin altına indi (bir denemede 2,9). Üç boyutlu sahnenin görünmesi hâlâ 18–22 saniye. Kurallar değişmedi. Birim 21/21, canlıda robot sonuna kadar oynadı, sayfa hatası yok.

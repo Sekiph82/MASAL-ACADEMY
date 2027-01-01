@@ -6,10 +6,10 @@
 |---|---|
 | ✅ Bitti (80+) | 0 |
 | 🟢 Oynanıyor | 3 |
-| 🟢 Oynanıyor, geliştiriliyor | 28 |
+| 🟢 Oynanıyor, geliştiriliyor | 29 |
 | 🟠 Yapılıyor | 5 |
 | 📝 Görevleri yazıldı | 10 |
-| 💡 Fikri seçildi | 48 |
+| 💡 Fikri seçildi | 47 |
 | ⚪ Başlanmadı | 56 |
 | **Toplam** | **150** |
 
@@ -23,7 +23,7 @@
 | Tren İstasyonu | Katlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sayı Kasası | Bölünebilme kuralları | 💡 Fikri seçildi | Oyun tasarımı (Korkuluk Takımı) yazıldı. Yapımına başlanmadı. |
 | Asal Gezegen | Asal sayılar ve asal çarpanlar | 💡 Fikri seçildi | Mario tarzı platform oyunu olarak tasarlandı. Yapımına başlanmadı. |
-| Hazine Paylaşımı | Ortak bölenler | 💡 Fikri seçildi | Örnek oyun seçildi: wood’un su samuru oyunu. Tasarımı ve yapımı başlamadı. |
+| Hazine Paylaşımı | Ortak bölenler | 🟠 Yapılıyor | Yapılıyor: wood’un su samuru oyununun oynanışıyla liman bölümü kuruluyor. |
 | Festival Planlayıcısı | Ortak katlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Pizza İmparatorluğu](https://era-academy.eraacademy.workers.dev/games/G06-01-07/game/) | Kesir-bölme ilişkisi ve kesirlerle işlemler | 🟢 Oynanıyor | Oynanıyor. İncelemede 51/100 aldı; yenilenmesi gerekiyor, şu an üzerinde çalışan yok. pizza-imparatorlugu dalında daha yeni görevler ve testler var, henüz birleştirilmedi. |
 | Pastane Ustası | Kesirli ve ondalık ölçümler, dört işlem | 📝 Görevleri yazıldı | 200 görevi 15 Aralık’ta yazıldı (pastane-ustasi dalında). Oyunun yapımına başlanmadı. |
@@ -56,7 +56,7 @@
 | Yarış Mühendisi | Sürat ve hız | 💡 Fikri seçildi | Örnek oyun seçildi: yarış oyunu. Tasarımı ve yapımı başlamadı. |
 | Trafik Kontrolü | Hareket yönü, sürat ve hız karşılaştırmaları | 💡 Fikri seçildi | Örnek oyun seçildi: Cabsolutely (şimdilik ertelendi). Tasarımı ve yapımı başlamadı. |
 | Mikro Yolculuk | Eşeyli ve eşeysiz üreme, canlıların gelişimi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| [Yaşam Bahçesi](https://era-academy.eraacademy.workers.dev/games/G06-02-09/game/) | Bitkilerde üreme, büyüme ve çimlenme | 🟢 Oynanıyor, geliştiriliyor | Yayında. Son inceleme 73,5/100; büyütülecek. 1 Ocak'ta açılıştaki donma giderildi (d59319b2); üç boyutlu sahne hâlâ 18–22 saniyede geliyor. |
+| [Yaşam Bahçesi](https://era-academy.eraacademy.workers.dev/games/G06-02-09/game/) | Bitkilerde üreme, büyüme ve çimlenme | 🟢 Oynanıyor, geliştiriliyor | Yayında. Son inceleme 73,5/100; büyütülecek. 1 Ocak’ta donma giderildi, görevler artık bahçe görünmeden başlamıyor, yükleme ekranında ERA logosu ve bahçenin resmi var (57a2721d). |
 | Beyin Komuta Merkezi | Sinir sistemi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Vücut Kontrolü | İç salgı bezleri, ergenlik ve sistem sağlığı | 💡 Fikri seçildi | Örnek oyun seçildi: Theme Hospital. Tasarımı ve yapımı başlamadı. |
 | [Işık Dedektifi](https://era-academy.eraacademy.workers.dev/games/G06-02-12/game/) | Yansıma ve yansıma kanunları | 🟢 Oynanıyor, geliştiriliyor | 1 Ocak'ta yayınlandı (142d2454): 20 level, inceleyen ajan yaklaşık 30 farklı görev saydı, 76/100. MEB sorusu yok. 21–180. levellerin planı `design/KALAN_LEVELLER.md` dosyasında. |
@@ -65,7 +65,7 @@
 | Atom Atölyesi | Tanecik modeliyle genleşme, büzülme ve yoğunluk | 💡 Fikri seçildi | Örnek oyun seçildi: Little Alchemy. Tasarımı ve yapımı başlamadı. |
 | Buz Krallığı | Hâl değişim noktaları ve suyun yoğunluğu | 💡 Fikri seçildi | Örnek oyun seçildi: Ateş ve Su çocukları. Tasarımı ve yapımı başlamadı. |
 | [Batıyor mu?](https://era-academy.eraacademy.workers.dev/games/G06-02-17/game/) | Yoğunluk hesaplamaları ve deneyleri | 🟢 Oynanıyor, geliştiriliyor | Yayında 22 bölüm, 135 özgün görev ve 20 MEB sorusu var; 80/100. Yeni "Donma tezgâhı" bölümü (76) 27 Aralık'ta yayınlandı. |
-| Termal Mühendis | Isının etkisi, genleşme ve büzülme | 🟠 Yapılıyor | Yayında değil. 20 level oynanıyor; dördüncü inceleme 65/100. Yanlış cevapta oyunun donması ve eksik açıklamalar düzeltildi (8dd48c85), yeniden puanlanıyor. |
+| [Termal Mühendis](https://era-academy.eraacademy.workers.dev/games/G06-02-18/game/) | Isının etkisi, genleşme ve büzülme | 🟢 Oynanıyor, geliştiriliyor | 1 Ocak’ta yayınlandı (c0d6ad54): volkandan iniş, 20 level, her levelden sonra 10 dakika serbest iniş; 76/100 (önce 65). MEB sorusu yok. Kalan levellerin planı `design/KALAN_LEVELLER.md` dosyasında. |
 | Ekolojik Ev | Isınma yakıtları, çevresel etkiler ve güneş enerjisi | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Güneş Kasabası](https://era-academy.eraacademy.workers.dev/games/G06-02-20/game/) | Güneş enerjisinin yenilikçi kullanımı | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 3 bölüm, 30 farklı iş ve 7 tekrar; 76/100. 20 kuralı doldu, kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
 | [Devre Mühendisi](https://era-academy.eraacademy.workers.dev/games/G06-02-21/game/) | Elektriksel direnç ve ayarlanabilir direnç | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık'ta yenilendi: 20 farklı görev (inceleyen ajanın dar sayımıyla 15) ve 3 sınav işi; 78/100. Kalan bölümlerin planı `design/KALAN_LEVELLER.md` dosyasında. MEB sorusu yok. |
@@ -102,7 +102,7 @@
 
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
-| My Daily Adventure | Okul ve günlük yaşam rutinleri | 🟠 Yapılıyor | Canlıdan sahip isteğiyle kaldırıldı. Eksik nesneler sahneye kondu, 20 level ve 45 görev (760ed766); inceleme 71/100 (önce 69). Yerine konan arkadaşın bekleyeni kapatması ve bazı eski kayıtların takılması düzeltiliyor. |
+| My Daily Adventure | Okul ve günlük yaşam rutinleri | 🟠 Yapılıyor | Canlıdan sahip isteğiyle kaldırıldı. Son inceleme 60/100 (703ac304; önce 71): bir saat görevi cevabı hazır açılıyor, bazı nesneler tanınmıyor, rastgele dokunarak geçiliyor. Düzeltiliyor. |
 | Time Traveller | Günlük rutinlerin sıralanması, zaman ve sıra sayıları | 💡 Fikri seçildi | Örnek oyun seçildi: Sonic. Tasarımı ve yapımı başlamadı. |
 | Breakfast Café | Ülkelerin yemek kültürleri | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Restaurant Manager | Yemekler ve kültürler arası iletişim | 💡 Fikri seçildi | Örnek oyun seçildi: Papa’s yemek oyunları. Tasarımı ve yapımı başlamadı. |
@@ -154,7 +154,7 @@
 | Zaman ve Bilgi | Sahur, iftar, orucun kazanımları ve iftar duası | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Kavram Adası | Doğduğu çevre, çocukluğu, gençliği ve Fil suresinin anlamı | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sağlıklı Seçimler | Günlük yaşamda ahlaki seçimler ve sorumluluk | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| İyilik Şehri | Merhamet, yardımlaşma ve vatan sevgisi | 🟠 Yapılıyor | Yayında değil. Boulder Cove tarzı 3B adada 20 görev oynanıyor; inceleme 50/100. Görevler gerçek el işine çevriliyor, 30 grafik tekniğinden uyanlar ekleniyor. |
+| İyilik Şehri | Merhamet, yardımlaşma ve vatan sevgisi | 🟠 Yapılıyor | Yayında değil. Boulder Cove tarzı 3B adada 20 görev oynanıyor; inceleme 50/100. Sahip yeni görünümü ve ağaçları onayladı; görevler el işine çevriliyor, ağaçlar ekleniyor. |
 | Karar Yolculuğu | Doğru sözlülük, adap ve nezaket | 💡 Fikri seçildi | Örnek oyun seçildi: Last Bus. Tasarımı ve yapımı başlamadı. |
 | Kültür Müzesi | Gelenek, edebiyat ve musikide dinî motifler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Bilgi Hazinesi | Bütün üniteler ve dua anlamlarının tekrarı | 💡 Fikri seçildi | Örnek oyun seçildi: Arithmancy Academy. Tasarımı ve yapımı başlamadı. |
@@ -207,9 +207,9 @@
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
 | [Spor Hakemi](https://era-academy.eraacademy.workers.dev/games/G06-10-01/game/) | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta ilk kez yayınlandı: 20 bölüm, incelemede yaklaşık 19 farklı görev sayıldı, 78/100. Karakterler sonradan yeniden çizildi. MEB sorusu yok. |
-| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde 20 bölümün hepsi tek bir maçta; üçüncü inceleme 71/100 (önce 63, 509c27a5): skor akışı, 20. ve 21. bölümdeki kararlar ve oyuncu boyu düzeltiliyor. |
+| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisinde 20 bölüm tek bir maçta; son inceleme 58/100 (önce 71), düzeltiliyor. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | 🟠 Yapılıyor | Yayında değil. 20 level ve her levelden sonra 10 dakikalık maç oynanıyor; inceleme 71/100 (önce 68). Birbirini kapatan oyuncular ayrılıyor. |
+| Takım Menajeri | Futbol, takım dizilişi, pas ve hücum taktikleri | 🟠 Yapılıyor | Yayında değil. 20 level ve her levelden sonra 10 dakikalık maç oynanıyor; inceleme 71/100. Birbirini kapatan oyuncular ayrıldı (e5da98b6), yeniden puanlanıyor. |
 | Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |
 | Hareket Hazırlığı | Isınma, fiziksel uygunluk ve zindelik | 💡 Fikri seçildi | Örnek oyun seçildi: Duck Life. Tasarımı ve yapımı başlamadı. |
 | Takım Kaptanı | Takım çalışması, strateji ve aktiviteyi destekleyen teknolojiler | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
