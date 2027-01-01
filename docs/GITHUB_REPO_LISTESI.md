@@ -129,3 +129,5 @@ On dokuz oyun incelendi; ayrıntı ve on üç eşleştirme önerisi: [X_OYUNLARI
 **Sahip kararı 2027-01-01:** Kültür Yolculuğu "Şenlik Günü" olarak bu üç kaynağın birleşimiyle yapılır; OpenMuseum yalnız küçük kasaba müzesi için yedek kalır. Yönerge: [KULTUR_YOLCULUGU_PLANI.md](game-plans/KULTUR_YOLCULUGU_PLANI.md).
 
 **Sahip kararı 2027-01-01:** Zaman Makinesi (05-04) kaynağı [cxkki/looptown](https://github.com/cxkki/looptown) (MIT, `f08aba3c5991483354fb63021234f1cce84e85d1`); Life Restart kalktı. Yönerge: [ZAMAN_MAKINESI_PLANI.md](game-plans/ZAMAN_MAKINESI_PLANI.md).
+
+**Anıtkabir araması 2027-01-01 (sahip isteği):** [hayalettiklerim/anitkabir](https://github.com/hayalettiklerim/anitkabir) (`53c1df59`, oyunun kendisinde lisans yok; ses parçaları Apache-2.0 / CC BY 4.0) çalıştırıldı: Aslanlı Yol, Tören Meydanı, Şeref Holü, dört bölümlü müze, törenler, 3 şıklı durak soruları. Oynanış yalnız gezi. Başka oynanabilir Anıtkabir oyunu bulunmadı. Ders yeri: Türkçe 6, 2. tema "Bağımsızlık Yolu" (program s. 96-101, sanal müze önerisi s. 101). Oyun yeri sahip kararını bekliyor.
