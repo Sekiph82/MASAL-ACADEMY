@@ -124,6 +124,8 @@ const want = (p) => !PARTS.length || PARTS.includes(p);
       await reset(); await go((x) => x.li === 4 && x.stage === 'intro'); await wait(300); await shot('L5-intro'); await act('ready', 1500); await shot('L5-play');
       const s = await S(), wn = s.acts.find((a) => a.startsWith('take-') && a !== s.good);
       await act(wn, 1500); await shot('L5-wrong-note'); await act('again', 600); await go((x) => x.stage === 'find' && x.step === 1);
+      // not alınınca okuma penceresi açılır (oyun bekler): çocuk gibi kapat
+      if (await page.locator('#note .go').isVisible()) await page.locator('#note .go').click();
       // rüzgâr: uyarı sırasında yürürse not uçar (kovukta rüzgâr yok: dala çıkar)
       await page.evaluate(() => window.__WX__.engine.place([1.5, 0, 6.6], [1, 0, 0])); await wait(400);
       await page.waitForFunction(() => document.getElementById('wind').className === 'gust' && !document.getElementById('wind').hidden, null, { timeout: 60000 }); await shot('L5-wind');

@@ -668,9 +668,11 @@ function resultView(E, S, real) {
   const ids = subjects(E, S); if (!ids.length) { scene.framed = null; return; }
   const key = `${S.stage}.${S.step}.${ids.join()}.${innerWidth}x${innerHeight}.${Math.round($('panel').getBoundingClientRect().top)}`;
   if (scene.framed?.key !== key) {
-    const box = show.around(E, ids); if (!box) return;
+    // fidanlar kamera kurulurken henüz küçüktür: kadraj büyümüş boylarına göre hesaplanır
+    const grown = ids.flatMap((id) => { const it = E.kit.get(id); if (it?.kind !== 'sapling') return []; const k = 1.85 / it.o.scale.x; return E.kit.corners(id).map((p) => p.clone().sub(it.pos).multiplyScalar(k).add(it.pos).toArray()); });
+    const box = show.around(E, ids, grown); if (!box) return;
     const from = S.li === 3 && scene.from ? new THREE.Vector3(...scene.from) : E.player.eye.clone();
-    show.frameAbove(E, box.mid, box.radius, from.sub(box.mid), { except: ids[0], ...(S.li === 3 && R.variant(S) === 'stumps' ? { max: 3.1, lift: .62 } : {}), min: S.li === 3 ? (R.variant(S) === 'stumps' ? 2.7 : 1.9) : E.who === 'squirrel' ? .45 : 1.2 });
+    show.frameAbove(E, box.mid, box.radius, from.sub(box.mid), { except: ids[0], ...(S.li === 3 && R.variant(S) === 'stumps' ? { max: 3.6, lift: .62 } : {}), min: S.li === 3 ? (R.variant(S) === 'stumps' ? 2.7 : 1.9) : E.who === 'squirrel' ? .45 : 1.2 });
     scene.framed = { key, pos: focus.pos.clone(), at: focus.at.clone() };
   }
   focus.pos.copy(scene.framed.pos); focus.at.copy(scene.framed.at); focus.on = 'cut'; focus.k = 1;
