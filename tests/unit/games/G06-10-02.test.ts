@@ -3,6 +3,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadRules } from '../helpers/game-rules';
 import liveSaves from './G06-10-02.live-saves.json';
+// @ts-ignore: a plain browser module of the game, without types
+import { BADGE, layoutBadges } from '../../../games/grade-06/G06-10-02/game/badges.js';
 
 const R = loadRules('G06-10-02');
 const DIR = join(process.cwd(), 'games/grade-06/G06-10-02');
@@ -511,4 +513,26 @@ describe('Basketbol Koçu', () => {
     }
     expect(checked).toBeGreaterThan(3);
   });
+
+  // The badge stacking once restarted for ever: a rounded gap of 33.99999 was "nearer than 34" again and again.
+  it('number badges are stacked in bounded time, apart and on screen, for 3-10 badges at any height', () => {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    const sizes = [[1400, 640], [1280, 330], [800, 1050], [640, 520], [640, 210]];
+    for (const [width, height] of sizes) for (let n = 3; n <= 10; n += 1) for (let k = 0; k < 500; k += 1) {
+      const y0 = -40 + rnd() * (height! + 60), x0 = rnd() * width!;
+      const tags = Array.from({ length: n }, (_, i) => (k % 2
+        ? { x: x0, y: y0 - i * 0.000731 } // all on one spot
+        : { x: x0 + (rnd() - 0.5) * 200, y: y0 + (rnd() - 0.5) * 120 }));
+      layoutBadges(tags, [{ x: width! / 2, y: height! / 2, w: 120, h: 60 }], width!, height!);
+      for (const t of tags) {
+        expect(t.x).toBeGreaterThanOrEqual(22); expect(t.x).toBeLessThanOrEqual(width! - 22);
+        expect(t.y).toBeGreaterThanOrEqual(2); expect(t.y).toBeLessThanOrEqual(height! - 32);
+      }
+      for (let i = 0; i < n; i += 1) for (let j = i + 1; j < n; j += 1) {
+        const a = tags[i]!, b = tags[j]!;
+        expect(Math.abs(a.x - b.x) < BADGE.gapX && Math.abs(a.y - b.y) < BADGE.gapY, `${width}x${height} n${n} k${k}`).toBe(false);
+      }
+    }
+  }, 60_000);
 });

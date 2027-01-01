@@ -1,5 +1,6 @@
 // Basketbol Koçu — view, sound, save and MASAL bridge. Every decision is in rules.js; hall.js draws the sports hall.
 import { createHall, toWorld } from './hall.js';
+import { layoutBadges } from './badges.js';
 
 const R = window.GAME_RULES, K = window.GAKernel(R), bridge = window.MasalBridge || { emit() {}, on() {} };
 const $ = (id) => document.getElementById(id);
@@ -247,24 +248,12 @@ function follow() {
     areas.push({ el: node(id, 'thing', { bag: 'Top çantası', water: 'Yerdeki su', bottle: 'Kenardaki matara', line: 'Takım çizgisi bandı', table: 'Skor masası', teacher: 'Koç' }[t.id]), x: c.x, y: t.id === 'teacher' ? Math.max(62, c.y - 50) : c.y - 14, w: 96, h: t.id === 'teacher' ? 112 : 76 });
   }
   if (live.has('h-hoop')) { const c = hall.project(12.4 * hall.attack(), 3.05, 0); areas.push({ el: node('h-hoop', 'thing hoop', 'Pota'), x: c.x, y: Math.max(c.y, 118), w: 110, h: 100 }); }
-  // Number tags never cover each other: the higher one on screen steps further up.
-  tags.sort((a, b) => b.y - a.y);
-  tags.forEach((t, i) => {
-    for (let j = 0; j < i; j += 1) if (Math.abs(tags[j].x - t.x) < 44 && Math.abs(tags[j].y - t.y) < 34) { t.y = tags[j].y - 34; j = -1; }
-  });
-  // A badge stays on screen and out from under the two help buttons.
+  // A badge stays on screen, off the other badges, off the word cards and out from under the two help buttons.
   const width = $('world').clientWidth, height = $('world').clientHeight;
-  // Cards with words (and the word in a lane) are kept clear: a badge under one steps above it.
+  // Cards with words (and the word in a lane) are kept clear.
   const cards = areas.filter((a) => a.el.textContent).map((a) => (a.el.className.includes('lane') ? { x: a.x, y: a.y, w: 120, h: 34 } : a));
-  tags.forEach((t, i) => {
-    for (const c of cards) if (Math.abs(c.x - t.x) < c.w / 2 + 20 && t.y + 30 > c.y - c.h / 2 && t.y < c.y + c.h / 2) t.y = c.y - c.h / 2 - 33;
-    t.x = Math.min(width - 22, Math.max(22, t.x)); t.y = Math.min(height - 32, Math.max(2, t.y));
-    if (t.x > width - 340 && t.y < 76) t.y = 78;
-    // always the same way, so that a badge between two others cannot be pushed to and fro for ever
-    let way = 0;
-    for (let j = 0; j < i; j += 1) if (Math.abs(tags[j].x - t.x) < 40 && Math.abs(tags[j].y - t.y) < 30) { way ||= t.x < tags[j].x ? -1 : 1; t.x += way * 44; j = -1; }
-    t.chip.style.transform = `translate(${Math.round(t.x - 19)}px, ${Math.round(t.y)}px)`;
-  });
+  layoutBadges(tags, cards, width, height);
+  for (const t of tags) t.chip.style.transform = `translate(${Math.round(t.x - 19)}px, ${Math.round(t.y)}px)`;
   ourHoop();
   // The one who acts: drag from here (the child, or the ball in the child's hands) to the answer.
   const grips = K.S.started && !K.S.over && !K.S.finished ? view.actors : [];
