@@ -71,12 +71,13 @@ export function createHero(assets, kind, { fur = true, carry = true } = {}) {
   anchor.position.set(0, 0.02, 0);
   pack.add(anchor);
   pack.position.set(0, 0.99, -0.46);
-  mouth.position.set(0, kind === 'ovm' ? 1.30 : 1.31, kind === 'ovm' ? 0.34 : 0.41);
+  mouth.position.set(0, kind === 'ovm' ? 1.215 : 1.31, kind === 'ovm' ? 0.37 : 0.41);
+  if (kind === 'ovm') mouth.scale.setScalar(0.85);
   if (carry) body.add(pack, mouth);
   let mixer = null, actions = {}, current = null, nodes = {};
   model.updateMatrixWorld(true); body.updateMatrixWorld(true);
   if (kind === 'ovm') {
-    if (fur) addFur(model, (o) => o.material.name === 'kurk', 3, 0.022);
+    // Kabuk tüy yok: kürk dokuda boyalı; kabuklar yüzü kumlu gösteriyor ve üçgeni dört katına çıkarıyor.
     mixer = new THREE.AnimationMixer(model);
     for (const c of assets.clips.samur_ovm) actions[c.name] = mixer.clipAction(c);
     if (carry) {

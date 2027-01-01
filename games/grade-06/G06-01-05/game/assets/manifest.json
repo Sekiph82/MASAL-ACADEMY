@@ -74,6 +74,18 @@
    }
   },
   {
+   "path": "assets/img/samur_ovm.glb",
+   "kind": "model",
+   "source": {
+    "sha256": "50cb8d8142459312f434b8b0428dc4fac95e99b5b0ca9edaa0009f0dac4cfe13",
+    "at": "2027-01-01T00:00:00.000Z",
+    "kind": "original",
+    "url": "art/samur_ovm.py",
+    "author": "MASAL Academy (Blender betiği)",
+    "license": "project-original"
+   }
+  },
+  {
    "path": "assets/img/sky.webp",
    "kind": "image",
    "source": {

@@ -1,0 +1,12 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-01-05/art/drafts",
+ "jobs": [
+  {
+   "name": "samur-sheet.png",
+   "prompt": "Original artwork only: do not imitate any existing game, film, brand or mascot. 3D character model reference sheet on a plain light grey background with flat even lighting and no cast shadows: the same young river otter character shown three times side by side at the same height, full body from head to feet: (1) front view, (2) side view facing left, (3) three quarter view. The otter stands upright on its hind legs in a relaxed A pose. Big friendly head about 40 percent of the total height, small round ears, three small hair tufts on the forehead, large dark glossy eyes, broad soft nose, long whiskers, cinnamon chestnut brown fur, cream muzzle cheeks chest and belly, round soft belly, thick long tail tapering with a cream tip, chunky four fingered paws that can hold things, wide webbed feet, a red and cream striped knitted scarf with one hanging end. Stylised animated-film 3D look, clean readable silhouette. No text, no labels, no watermark."
+  }
+ ],
+ "max_jobs": 1
+}
