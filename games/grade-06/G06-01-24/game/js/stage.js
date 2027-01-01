@@ -694,12 +694,12 @@ function context(q) {
   return null;
 }
 let shownCtx = null;
-let ctxAt = 0;
+let ctxAt = -1e9;
 function useButton() {
   const c = st && !st.free ? context(cur_()) : null, b = document.getElementById('use'), key = c ? `${c.id}|${c.text}` : '';
   // yürürken “Patlat/Aç/Ver” başka eşyaya geçer: yeni yazan düğme kısa süre dokunulmaz
   b.classList.toggle('moving', performance.now() - ctxAt < 350);
-  if (key === shownCtx) return; shownCtx = key; ctxAt = performance.now(); b.hidden = !c; b.classList.add('moving');
+  if (key === shownCtx) return; const swapped = !!(shownCtx && c); shownCtx = key; ctxAt = swapped ? performance.now() : -1e9; b.hidden = !c; b.classList.toggle('moving', swapped); // bekletme yalnız bir iş ötekine dönerken: yeni beliren düğme hemen dokunulur
   if (c) { b.textContent = c.text; b.setAttribute('data-ga-action', c.id); b.setAttribute('data-ga-prompt', c.id); } else { b.removeAttribute('data-ga-action'); b.removeAttribute('data-ga-prompt'); }
 }
 /** Kahraman parçanın önündeyken yazı başının üstüne çıkar. */
@@ -1055,8 +1055,8 @@ function spotsUpdate() {
   // yaklaşan canavarın dokunma alanı küplerinkine binmez: küpün üstüne çekilir
   for (const m of placed) if (m.o.id.startsWith('meet-')) for (const t of placed) if (t.o.id.startsWith('take-') && Math.abs(m.x - t.x) < (m.o.w + t.o.w) / 2 && Math.abs(m.y - t.y) < (m.o.h + t.o.h) / 2) m.y = t.y - (m.o.h + t.o.h) / 2 - 2;
   // kayan düğmeye dokunma sayılmaz: düğme yerinde tutulur; yeri (ya da kamera) değiştiyse kısa süre dokunulmaz, komşuya basılmaz
-  const now = performance.now(), cam = G.view.cam.position; if (!camAt.p || camAt.p.distanceTo(cam) > 0.12) camAt = { p: cam.clone(), t: now };
-  placed.forEach((p, i) => { const e = box_.children[i]; let r = stillAt.get(p.o.id); if (!r || Math.abs(p.x - r.x) > 6 || Math.abs(p.y - r.y) > 6) stillAt.set(p.o.id, r = { x: p.x, y: p.y, t: now });
+  const now = performance.now(), cam = G.view.cam.position; if (!camAt.p) camAt = { p: cam.clone(), t: -1e9 }; else if (camAt.p.distanceTo(cam) > 0.12) camAt = { p: cam.clone(), t: now };
+  placed.forEach((p, i) => { const e = box_.children[i]; let r = stillAt.get(p.o.id); if (!r || Math.abs(p.x - r.x) > 6 || Math.abs(p.y - r.y) > 6) stillAt.set(p.o.id, r = { x: p.x, y: p.y, t: r ? now : -1e9 });
     const dead = !p.o.id.startsWith('meet-') && (now - camAt.t < 400 || (p.o.id !== 'put' && now - r.t < 400)); if (dead !== e.classList.contains('moving')) e.classList.toggle('moving', dead);
     const x = Math.round(r.x), y = Math.round(r.y); if (e.style.left !== `${x}px` || e.style.top !== `${y}px`) { e.style.left = `${x}px`; e.style.top = `${y}px`; } /* küçük kamera kıpırtısında düğme yerinde durur */ });
 }
