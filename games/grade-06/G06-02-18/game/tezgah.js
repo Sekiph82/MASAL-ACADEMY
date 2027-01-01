@@ -453,7 +453,8 @@ function harbourBench(K) {
   const dash = new THREE.MeshBasicMaterial({ color: 0x66f0ff });
   for (let i = 0; i < 6; i++) K.box(A, 0.06, 0.12, 0.06, dash, BEAM, FLOOR + 1.35 + i * 0.22, 0.56).castShadow = false;
   // Yedek levha: henüz konmadıysa güvertede durur.
-  const spare = new THREE.Group(); spare.position.set(-1.2, FLOOR + 0.1, 1.7); A.add(spare);
+  const spare = new THREE.Group(); spare.position.set(-1.2, FLOOR + 0.95, 1.7); A.add(spare);
+  K.box(spare, 0.9, 0.8, 0.5, K.M.wood, 0, -0.47, 0);
   K.box(spare, 1.6, 0.14, 0.8, K.M.yellow, 0, 0, 0);
   // 2: yakıt bidonu.
   const D = drum(K, g, DOCK[1], FLOOR + 0.02, 3.4);
@@ -471,7 +472,7 @@ function harbourBench(K) {
     group: g,
     parts: () => ({ beam, plate, balloon: balloon.g }),
     anchors: {
-      spare: () => V(DOCK[0] - 1.2, FLOOR + 0.35, 2.1), gapZone: () => V(DOCK[0] + BEAM, FLOOR + 2.75, 0.6),
+      spare: () => V(DOCK[0] - 1.2, FLOOR + 1.05, 2.1), gapZone: () => V(DOCK[0] + BEAM, FLOOR + 2.75, 0.6),
       value: (i) => V(DOCK[i], [FLOOR + 3.4, D.at(6).y, FLOOR + 3.6][i], 0.9), at: (v) => D.at(v),
       edge: (v) => V(DOCK[2] + radius(70 + v), BY, 0.3), plateEnd: (v) => V(DOCK[0] + BEAM - v * U, FLOOR + 1.96, 0.6),
       ruler: (i) => V(DOCK[0] + BEAM - i * U, FLOOR + 1.0, 0.55), ring: () => V(DOCK[2], BY + radius(90) + 0.12, 0.2), line: () => V(DOCK[1] + 0.05, D.at(5).y, 0.85),
@@ -523,7 +524,7 @@ function wireBench(K) {
   // Sonuç görünümü: iki direk arasında üç tel.
   const span = new THREE.Group(); g.add(span);
   for (const sx of [-1, 1]) { K.box(span, 0.3, 3.9, 0.3, K.M.yellow, sx * 3.1, -0.35, 0); K.box(span, 0.7, 0.2, 0.7, K.M.stone, sx * 3.1, -2.2, 0); }
-  const N = 30, wires = [0, 1, 2].map((i) => { const m = K.std({ metalness: 0.6, roughness: 0.3 }); return { y: 1.35 - i * 1.15, m, parts: Array.from({ length: N }, () => K.box(span, 1, 0.11, 0.11, m, 0, 0, 0.1)) }; });
+  const N = 30, wires = [0, 1, 2].map((i) => { const m = K.std({ metalness: 0.6, roughness: 0.3 }); return { y: 1.02 - i * 1.08, m, parts: Array.from({ length: N }, () => K.box(span, 1, 0.11, 0.11, m, 0, 0, 0.1)) }; });
   let grow = 0, shrink = 0, tight = 0;
   return {
     group: g,

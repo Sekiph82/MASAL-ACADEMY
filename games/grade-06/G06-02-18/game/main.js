@@ -136,7 +136,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       else if (e.k === 'coachOk') { SES.play('bonus'); toast(t('hud.coachOk'), 1100); }
       else if (e.k === 'coachNo') { SES.play('no'); toast(t('hud.coachNo'), 1500); }
       else if (e.k === 'coachCarry') { SES.play('bonus'); toast(t('hud.coachCarry'), 1600); }
-      else if (e.k === 'crossed') { SES.play('cheer'); cheerT = 2.4; cheerEl.textContent = t('hud.cheer'); cheerEl.classList.add('show'); puff(x, y, z, 90, w); }
+      else if (e.k === 'crossed') { SES.play('cheer'); cheerT = 2.4; cheerEl.textContent = t('hud.cheer'); cheerEl.classList.add('show'); puff(x, y, z, 45, w); }
       else if (e.k === 'boost') { SES.play('boost'); toast(t('ui.boost'), 900); }
       else if (e.k === 'bonus') { SES.play('bonus'); toast(t(`hud.bonus.${e.key}`), 1100); }
       else if (e.k === 'bombWarn') { SES.play('bombWarn'); toast(t('hud.bomb'), 1300); }
@@ -190,7 +190,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       if (w.boost > 0) for (let i = 0; i < 5; i++) sparks.emit({ x: pos.x + fx * 0.8, y: pos.y + 0.12, z: -pos.s + fz * 0.8 }, { x: (Math.random() - 0.5) * 3, y: Math.random() * 1.6, z: -w.v * 0.4 }, col.ember, 0.9, 0.12, 0.4);
     }
     // Kutlama: tahtadan renkli kıvılcım ve kar gibi kül serpintisi.
-    if (cheerT > 0) { cheerT -= dt; if (cheerT <= 0) cheerEl.classList.remove('show'); for (let i = 0; i < (cheerT > 1 ? 14 : 4); i++) sparks.emit({ x: pos.x + (Math.random() - 0.5) * 1.6, y: pos.y + 0.2, z: -pos.s + 0.6 + Math.random() }, { x: (Math.random() - 0.5) * 9, y: 2 + Math.random() * 6, z: -w.v * 0.55 + Math.random() * 3 }, [col.spark, col.ember, col.gold, col.teal][i % 4], 1, 0.08 + Math.random() * 0.12, 0.6 + Math.random() * 0.6); }
+    if (cheerT > 0) { cheerT -= dt; if (cheerT <= 0) cheerEl.classList.remove('show'); for (let i = 0; i < (cheerT > 1 ? 7 : 3); i++) sparks.emit({ x: pos.x + (Math.random() - 0.5) * 1.6, y: pos.y + 0.2, z: -pos.s + 0.6 + Math.random() }, { x: (Math.random() - 0.5) * 9, y: 2 + Math.random() * 6, z: -w.v * 0.55 + Math.random() * 3 }, [col.spark, col.ember, col.gold, col.teal][i % 4], 1, 0.08 + Math.random() * 0.12, 0.6 + Math.random() * 0.6); }
     // Havada uçuşan korlar.
     for (let i = 0; i < 2; i++) if (Math.random() < 0.7) sparks.emit({ x: pos.x + (Math.random() - 0.5) * 36, y: pos.y + Math.random() * 7 - 1, z: -pos.s - 6 - Math.random() * 32 }, { x: -1.5 + Math.random(), y: 3.8 + Math.random() * 2, z: 2 * Math.random() }, col.ember, 0.85, 0.045 + Math.random() * 0.05, 1.6);
     // Yarıklardan buhar: uzaktan da yer belli olur.
@@ -914,7 +914,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
     if (i === 0) {
       for (const n of [0, 4, 8, 12]) tag(`${n} cm`, local('ruler', n), 0, 16, 'tick');
       tag(t('job.liman.gapZone'), local('gapZone'), 60, -6, 'soft');
-      tag(t('job.liman.plate'), v ? local('plateEnd', v) : local('spare'), v ? -70 : 0, v ? -34 : 30, 'hot');
+      tag(t('job.liman.plate'), v ? local('plateEnd', v) : local('spare'), v ? -70 : 0, v ? -34 : -8, 'hot');
     }
     if (i === 1) tag(t('ui.nightLine'), local('line'), 120, 0, 'soft');
     if (i === 2) tag(t('ui.ring'), local('ring'), 0, -12, 'soft');
@@ -931,7 +931,7 @@ import { particles, track, ashCloud, bombs, flames, fountain } from './efekt.js'
       const ux = (b.x - a.x) / (hi - lo), uy = (b.y - a.y) / (hi - lo), len = ux * ux + uy * uy || 1;
       follow(e, (ev) => set(clamp(Math.round(v + ((ev.clientX - e.clientX) * ux + (ev.clientY - e.clientY) * uy) / len), lo, hi)));
     });
-    pin(g, local(name, v), i === 1 ? -58 : 0, 0);
+    pin(g, local(name, v), i === 1 ? -58 : 0, i === 0 ? 62 : 0);
   }
   /** Parmak kalkana kadar izle (ekran yeniden kurulsa da). */
   function follow(e, move, end) {

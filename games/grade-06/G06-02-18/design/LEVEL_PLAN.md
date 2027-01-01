@@ -9,7 +9,7 @@ Her seviye: sürüş parçası → sığınak (saat yok, kül bekler) → tahmin
 | # | Yer | Seviye | Çocuğun yaptığı | Örnek görev | Doğru ölçüt | Hata kodları | Tekrarda ne değişir | Aşama |
 |---:|---|---|---|---|---|---|---|---|
 | 1 | Kızıl ırmak | Köprü aralığı (oynanır) | İlk inişte yön, zıplama ve eğilmeyi tek tek yapar; sığınakta deneme kirişini ısıtır, serbest uçtaki aralığı santimetreyle ayarlar, köprüden geçer. | 10 ve 20 °C’de 1 ve 2 cm uzayan kiriş 30 °C ısınacak. | 3 cm; kiriş karşı kayaya tam değer. | E_YON, E_ARALIK_DAR, E_ARALIK_GENIS | Sıcaklık değişir. | guided |
-| 2 | Krater rayı | Ray ek yerleri (oynanır) | Güneşe ve boşluğa bakıp üç ek yerinden hangisinin sıkışacağını dokunarak tahmin eder; raydan kayar. | Parçalar gölge / tam güneş / yarı gölgede, boşluklar eşit. | Uzaması boşluğunu aşan parça; yanlışta ray bükülür. | E_RAY_YON, E_DERZ_SICAKLIK, E_DERZ_BOSLUK | Bir turda güneş, bir turda boşluk, bir turda ikisi değişir. | partial |
+| 2 | Krater rayı | Ray ek yerleri (oynanır) | Güneşe ve boşluğa bakıp üç ek yerinden hangisinin sıkışacağını dokunarak tahmin eder; raydan kayar. | Parçalar gölge / tam güneş / yarı gölgede, boşluklar eşit. | Uzaması boşluğunu aşan parça; yanlışta ray bükülür. | E_DERZ_EKSIK, E_DERZ_SICAKLIK, E_DERZ_BOSLUK | Bir turda güneş, bir turda boşluk, bir turda ikisi değişir. | partial |
 | 3 | Lav tüpü (tünel) | Sıkışan kapak ve somun (oynanır) | İbriği ya da buzu parmağıyla parçaya taşır; fener yanar, tünele girer. Yanlışsa fener ve tünel lambaları yanmaz. | Alüminyum kapak–cam ağız ve somun–cıvata (denemede 1 m şeritler: 10 °C’de alüminyum ≈0,2 mm, cam ≈0,1 mm). | Dıştakini ısıtmak ya da içtekini soğutmak. | E_KAPAK_YON, E_ICI_ISITTI, E_DISI_SOGUTTU | Eldeki araç değişir: ikisi de / yalnız buz / yalnız sıcak su; doğru cevap değişir. | partial |
 | 4 | Yarıklar | Top ve halka (oynanır) | İbriği ya da buzu topa/halkaya taşır; top düşerse kapı açılır. | Dört durum: hangi top geçmeli, hangisi halkada kalmalı. | Geçen için topu soğut/halkayı ısıt; kalan için tersi. | E_DELIK_YON, E_TOP_BUYUDU, E_HALKA_DARALDI | İstenen sonuç değişir. | independent |
 | 5 | Çöken sırt | Yakıt bidonu (oynanır) | Benzin yüzeyini parmağıyla çeker; ısınınca güvenlik çizgisinde kalmalı (kapalı bidon ağzına kadar doldurulmaz). | 30 °C ısınacak (10 °C’de yaklaşık 2 L; denemeden okunur). | Isınınca 196 L olacak miktar (190 L). | E_SIVI_YON, E_SIVI_TASTI, E_SIVI_EKSIK | Sıcaklık artışı değişir. | independent |
@@ -34,3 +34,11 @@ MEB soruları: seviye aralarındaki durakta (ortak köprü); bu konu için soru 
 Ödül: her biten seviyeden sonra 10 dakika serbest iniş (bütün kurallar açık). Zorla seri, rastgele ödül, satın alma yok.
 
 6, 8, 12 ve 18 gibi seviyelerin madde ve sıcaklık aralıkları yapımdan önce bir fen öğretmenince onaylanmalıdır.
+
+## Ortak ekranlar (seviye 9–20 de bunları kullanır)
+
+- Sonuç görünümü: doğru kurulumdan sonra nesne yakından, yaklaşık 2–3 sn, gerçekten değişirken gösterilir; sonra iniş. Geçiş ekranında da kartın yanında kalır. Yazılar yalnız ekranda görüleni söyler. Denetim: `qa/success-view.cjs` (her seviyede önce/sonra piksel farkı, nesne ekranda ve örtülmemiş).
+- İkinci adım (seviye 2 ve 6): seçimden sonra ikinci cevap (2: sıkışan ek yerinde kaç cm eksik; 6: balon bacada ne olur). İki yanlıştan sonra küçük yönlendirmeli adım.
+- Çok işli ekran (seviye 8): boşluk yeri ve levha baştan görünür; 1/3–3/3 satırları ayarlandı / ayarlanmadı yazar; üçü ayarlanmadan limana inilmez, erken dokununca eksik olan söylenir; yanlış denemeden sonra yanlış işlerin hepsi, seçilen ve gereken değerle, tanecik resmiyle gösterilir.
+- Sürüş öğrenmeyi kesmez: alıştırmada üçüncü denemede koç geçirir; sığınaktan önce beşinci düşüşten sonra koç sığınağa götürür. Kül, yanma ve sert düşme aynen.
+
