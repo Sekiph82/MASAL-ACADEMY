@@ -37,6 +37,19 @@ def chain(bm, a, b, ra, rb, n=10):
         r = ra + (rb - ra) * t
         ico(bm, a.lerp(b, t), (r, r, r), 2)
 
+def strand(bm, a, b, ra, rb, segs=5):
+    # bıyık: ince, dört kenarlı sivrilen tek boru (boncuk zinciri yerine)
+    a, b = Vector(a), Vector(b)
+    axis = (b - a).normalized()
+    u = axis.orthogonal().normalized(); v = axis.cross(u)
+    rings = []
+    for i in range(segs + 1):
+        t = i / segs; r = ra + (rb - ra) * t; c = a.lerp(b, t)
+        rings.append([bm.verts.new(c + (u * math.cos(k * math.pi / 2) + v * math.sin(k * math.pi / 2)) * r) for k in range(4)])
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(4):
+            bm.faces.new((r0[k], r0[(k + 1) % 4], r1[(k + 1) % 4], r1[k]))
+
 def finish(name, bm, pivot, color, voxel=0.022, tris=5000, smooth=6, rough=0.8, material='fur'):
     me = bpy.data.meshes.new(name)
     bm.to_mesh(me); bm.free()
@@ -141,7 +154,7 @@ def otter():
         bits += [eye, brow]
         bm = bmesh.new()
         for k, (dz, dy) in enumerate(((0.022, 0.0), (-0.008, 0.01), (-0.036, 0.02))):
-            chain(bm, (s * 0.13, -0.345 + dy, 1.35 + dz), (s * 0.40, -0.27 + dy, 1.35 + dz * 2.2), 0.0042, 0.0022, 40)
+            strand(bm, (s * 0.13, -0.345 + dy, 1.35 + dz), (s * 0.40, -0.27 + dy, 1.35 + dz * 2.2), 0.0044, 0.0022)
         bits.append(finish('whisk' + side, bm, (s * 0.13, -0.33, 1.35), plain((250, 240, 224)), voxel=0, material='gloss'))
     bm = bmesh.new(); ico(bm, (0, -0.368, 1.392), (0.062, 0.038, 0.044)); ico(bm, (0, -0.372, 1.368), (0.03, 0.022, 0.025))
     bits.append(finish('nose', bm, (0, -0.368, 1.39), plain((38, 24, 22)), voxel=0.008, tris=600, rough=0.25, material='gloss'))

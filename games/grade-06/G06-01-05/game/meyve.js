@@ -12,11 +12,11 @@ const paint = (geo, fn) => {
 const solid = (geo, hex) => paint(geo, (c) => c.set(hex));
 function stem(h, lean) {
   const s = solid(new THREE.CylinderGeometry(0.008, 0.011, 0.07, 5), '#6a4422'); s.rotateZ(lean); s.translate(0.008, h, 0);
-  const leaf = solid(new THREE.SphereGeometry(0.035, 8, 6), '#4f9a37'); leaf.scale(1, 0.18, 0.55); leaf.rotateZ(0.5); leaf.translate(0.05, h + 0.012, 0);
+  const leaf = solid(new THREE.SphereGeometry(0.035, 6, 4), '#4f9a37'); leaf.scale(1, 0.18, 0.55); leaf.rotateZ(0.5); leaf.translate(0.05, h + 0.012, 0);
   return [s, leaf];
 }
 export function appleGeometry() {
-  const r = RAD.a, g = new THREE.SphereGeometry(r, 20, 16), p = g.attributes.position;
+  const r = RAD.a, g = new THREE.SphereGeometry(r, 13, 10), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i), ny = y / r;
     const dimple = Math.exp(-Math.pow((1 - Math.abs(ny)) / 0.16, 2)) * (ny > 0 ? 0.2 : 0.12);
@@ -33,7 +33,7 @@ export function appleGeometry() {
   return mergeGeometries([g.toNonIndexed(), ...stem(r * 0.86, -0.25).map((s) => s.toNonIndexed())]);
 }
 export function plumGeometry() {
-  const r = RAD.p, g = new THREE.SphereGeometry(r, 20, 16), p = g.attributes.position;
+  const r = RAD.p, g = new THREE.SphereGeometry(r, 13, 10), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
     const crease = 1 - 0.09 * Math.exp(-Math.pow(x / (r * 0.16), 2)) * (z > 0 ? 1 : 0);

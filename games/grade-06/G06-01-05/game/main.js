@@ -1,7 +1,7 @@
 // Hazine Paylaşımı: sahne, ekranlar, dokunma, ses ve kayıt. Kurallar rules.js'te, koşu kos.js'te.
 import * as THREE from './assets/three/three.module.js';
 import * as ERA from './era-graphics.js';
-import { createWorld, loadAll, place, curve, dotTexture } from './dunya.js';
+import { createWorld, loadAll, place, curve, dotTexture, bake } from './dunya.js';
 import { fruitPool, tower, RAD } from './meyve.js';
 import { createHero, createGoose } from './samur.js';
 import { createShare, rowboat } from './pay.js';
@@ -51,8 +51,8 @@ const pile = tower();
 const HERO = params.get('kahraman') === 'ovm' ? 'ovm' : 'kod';
 const hero = createHero(assets, HERO);
 scene.add(hero.root);
-const goose = createGoose(assets); scene.add(goose.root);
-const friend = createHero(assets, 'kod', { carry: false, fur: false }); scene.add(friend.root);
+const goose = createGoose(assets); scene.add(goose.root); const gooseParts = []; goose.root.traverse((o) => { o.layers.set(1); if (o.isMesh) gooseParts.push(o); });
+const friend = createHero(assets, 'kod', { carry: false, fur: false }); scene.add(friend.root); friend.root.traverse((o) => { o.layers.set(1); o.castShadow = false; });
 { // Köpük'ün gemici şapkası
   const cap = new THREE.Group();
   const top = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.17, 0.12, 20), new THREE.MeshStandardMaterial({ color: '#f8f4ea', roughness: 0.6 }));
@@ -60,7 +60,7 @@ const friend = createHero(assets, 'kod', { carry: false, fur: false }); scene.ad
   cap.add(top, rim); cap.position.set(0, 1.74, 0); cap.rotation.z = 0.18; friend.body.add(cap);
 }
 const share = createShare(scene);
-const friendBoat = rowboat(0, '#1f7f86'); friendBoat.scale.setScalar(1.45); scene.add(friendBoat);
+const friendBoat = bake(rowboat(0, '#1f7f86'), { cast: false }); friendBoat.scale.setScalar(1.45); scene.add(friendBoat);
 const BOAT = place(274.5, 9.4, -0.55), FLAG = place(KOS.FLAG, 6.7, 0);
 friendBoat.position.copy(BOAT);
 { // bayrak: elma ve erik resimli
@@ -82,6 +82,7 @@ const BUILD = {
   f() {
     const g = new THREE.Group(), b = fit(assets.models.barrel, 1.05);
     b.children[0].position.set(0, -0.52, 0); const spin = new THREE.Group(); spin.add(b); b.rotation.z = Math.PI / 2; spin.position.y = 0.42; spin.scale.setScalar(0.82); g.add(spin); g.userData.spin = spin;
+    bake(spin);
     return g;
   },
   s() {
@@ -108,6 +109,7 @@ const BUILD = {
     // Yükü saran halatlar.
     for (const ry of [0, Math.PI / 2]) { const sling = new THREE.Mesh(new THREE.TorusGeometry(0.72, 0.035, 6, 24), ropeMat); sling.position.y = 0.45; sling.rotation.y = ry; sling.scale.y = 1.1; load.add(sling); }
     swing.add(load);
+    bake(swing);
     const arm = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.24, 0.24), wood); arm.position.set(2.5, 5.25, 0); g.add(arm);
     post(5.9, 5.4, g);
     g.userData.swing = swing;
@@ -127,7 +129,7 @@ const built = new Map();
 /** Engeller bir kez kurulur (kare atlamasın) ve her koşuda yeniden kullanılır. */
 function obstacle(it) {
   let o = built.get(it.id);
-  if (!o) { o = BUILD[it.type](); o.position.copy(place(it.s, it.type === 'n' || it.type === 'b' ? 0 : it.lane * KOS.LANE, 0)); o.visible = false; items.add(o); built.set(it.id, o); }
+  if (!o) { o = BUILD[it.type](); bake(o, { skip: [o.userData.spin, o.userData.swing].filter(Boolean) }); o.position.copy(place(it.s, it.type === 'n' || it.type === 'b' ? 0 : it.lane * KOS.LANE, 0)); o.visible = false; items.add(o); built.set(it.id, o); }
   return o;
 }
 const sparkleTex = dotTexture('255,236,170');
@@ -485,7 +487,8 @@ function tickFrame(dt) {
 
   const onPath = S.screen === 'run' || S.screen === 'crash' || S.screen === 'bank' || S.screen === 'title';
   const s = w ? w.s : 0, x = w ? w.x : 0, y = w ? w.y : 0;
-  friendBoat.visible = onPath; friend.root.visible = true;
+  // Köpük yalnız yaklaşınca ve limanda çizilir.
+  friendBoat.visible = onPath && (!w || w.s > 215); friend.root.visible = !onPath || (!!w && w.s > 225);
   share.root.visible = !onPath;
   items.visible = onPath;
   if (onPath) {
@@ -504,7 +507,7 @@ function tickFrame(dt) {
     // Başlıkta ve yakalanınca yüzü bize dönük.
     if (S.screen === 'crash') hero.root.rotation.y = Math.PI - 0.5 * clamp((sceneTime - crashAt) * 2, 0, 1);
     if (S.screen === 'title') hero.root.rotation.y = Math.PI * 0.86;
-    hero.update(dt * slow, { mode, speed: w ? w.v : 0, phase, u: clamp((sceneTime - bankAt) / 1.2, 0, 1), lean: w ? (w.lane * KOS.LANE - w.x) * -0.14 : 0, air: w && w.air ? w.vy : 0 });
+    hero.update(dt * slow, { mode, close: S.screen === 'title' || S.screen === 'crash', speed: w ? w.v : 0, phase, u: clamp((sceneTime - bankAt) / 1.2, 0, 1), lean: w ? (w.lane * KOS.LANE - w.x) * -0.14 : 0, air: w && w.air ? w.vy : 0 });
     hero.mouth.visible = !(S.screen === 'crash' && sceneTime - crashAt > 2.6);
     hero.root.updateMatrixWorld(true);
     hero.anchor.getWorldPosition(anchor);
@@ -540,6 +543,7 @@ function tickFrame(dt) {
     const gx = S.screen === 'crash' ? x - 1.2 : clamp(x - 1.35, -2.6, 2.6);
     goose.root.visible = true;
     place(gs, gx, 0, goose.root.position);
+    for (const o of gooseParts) o.castShadow = S.screen !== 'run';   // koşarken kaz arkada: gölgesi çizilmez
     goose.root.rotation.y = S.screen === 'crash' ? -0.9 : S.screen === 'title' ? -0.25 : 0;
     goose.update(dt * slow, { run: S.screen === 'run', eat: S.screen === 'crash' && sceneTime - crashAt > 1.4 ? 1 : 0 });
     friend.root.position.set(BOAT.x, BOAT.y + 0.08, BOAT.z - 1.2); friend.root.rotation.y = 2.4; friend.root.scale.setScalar(1);
@@ -633,7 +637,7 @@ K.api.reset(Number(params.get('seed')) || 1);
 window.__OLCUM__ = {
   frames: () => meter.slice(-300), info: () => ({ triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, software }),
   heavy: () => { const out = []; scene.traverseVisible((o) => { if (!o.isMesh) return; const g = o.geometry, n = (g.index ? g.index.count : g.attributes.position.count) / 3; out.push([Math.round(n * (o.isInstancedMesh ? o.count : 1)), `${o.name || o.parent?.name || ''}:${o.material.name || o.geometry.type}${o.userData.shell ? ':tuy' : ''}`]); }); const sum = new Map(); for (const [n, k] of out) { const v = sum.get(k) || [0, 0]; sum.set(k, [v[0] + n, v[1] + 1]); } return { meshes: out.length, top: [...sum].sort((a, b) => b[1][0] - a[1][0]).slice(0, 14) }; },
-  state: () => K.S, act, rules: R, pile, share,
+  state: () => K.S, act, rules: R, pile, share, gfx: { renderer, scene, camera, world, hero: HERO },
 };
 await document.fonts.load('700 30px Atkinson', 'ığşİ').catch(() => {});
 KOS.COURSE.forEach((c, id) => { if (BUILD[c.type]) obstacle({ ...c, id }).visible = true; });

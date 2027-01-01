@@ -129,11 +129,15 @@ export function createHero(assets, kind, { fur = true, carry = true } = {}) {
     for (let i = 0; i < 4; i++) R('tail' + i, i === 0 && mode === 'slide' ? -0.9 : 0, 0, Math.sin(phase * (run ? 1 : 0.4) - i * 0.8) * (run ? 0.22 : 0.12));
   }
 
+  const shells = [];
+  model.traverse((o) => { if (o.userData.shell) shells.push(o); });
   return {
     kind, root, body, turn, anchor, pack, mouth, model,
     /** mode: idle|run|slide|jump|throw|happy|sad; u: atış ilerlemesi, phase: adım evresi */
-    update(dt, { mode = 'idle', speed = 9, phase = 0, u = 0, lean = 0, air = 0, smile = 0 } = {}) {
+    update(dt, { mode = 'idle', speed = 9, phase = 0, u = 0, lean = 0, air = 0, smile = 0, close = true } = {}) {
       t += dt;
+      // Tüy katları yalnız yakın sahnelerde (başlık, yakalanma, liman); koşuda uzaktan seçilmez.
+      for (const o of shells) o.visible = close;
       if (mixer) {
         const name = { idle: 'bekle', run: 'kos', slide: 'kay', jump: 'zipla', throw: 'at', happy: 'sevin', sad: 'uzul' }[mode];
         play(name, mode === 'slide' ? 0.08 : 0.14, mode === 'jump' || mode === 'throw');
