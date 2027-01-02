@@ -19,6 +19,76 @@
     "E_ARTAN_KALDI",
     "E_AZ_KAYIK"
    ]
+  },
+  {
+   "id": "L02",
+   "levelId": "G06-01-05-L02",
+   "kind": "practice",
+   "intendedDifficulty": 2,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [],
+   "goal": "İki boşluğu da tam kapatan en uzun tahta boyunu bul.",
+   "minutes": 5,
+   "errorCodes": [
+    "E_TAHTA_TASTI",
+    "E_KUCUK_TAHTA"
+   ]
+  },
+  {
+   "id": "L03",
+   "levelId": "G06-01-05-L03",
+   "kind": "practice",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [],
+   "goal": "İki miktarı da kalansız bölen kapıyı seçip kazdan kaç.",
+   "minutes": 5,
+   "errorCodes": [
+    "E_TEK_SAYIYA_BAKTI",
+    "E_BOLMEZ"
+   ]
+  },
+  {
+   "id": "L04",
+   "levelId": "G06-01-05-L04",
+   "kind": "practice",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [],
+   "goal": "Uçları tutan en geniş direk aralığını ve fener sayısını bul.",
+   "minutes": 5,
+   "errorCodes": [
+    "E_UC_BOS",
+    "E_SIK_DIZDI",
+    "E_FENER_SAYISI"
+   ]
+  },
+  {
+   "id": "L05",
+   "levelId": "G06-01-05-L05",
+   "kind": "practice",
+   "intendedDifficulty": 3,
+   "rules": [
+    "K1",
+    "K2"
+   ],
+   "newConcepts": [],
+   "goal": "Sayıları yalnız birinci, yalnız ikinci ve ortak bölen iskelelerine ayır.",
+   "minutes": 5,
+   "errorCodes": [
+    "E_ORTAK_DEGIL",
+    "E_LISTE_EKSIK",
+    "E_YANLIS_ISKELE"
+   ]
   }
  ]
 }

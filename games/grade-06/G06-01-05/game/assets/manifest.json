@@ -29,7 +29,7 @@
    "path": "assets/era/dunya.jpg",
    "kind": "image",
    "source": {
-    "sha256": "36a497a71ca731212ce026901be74c6770110a204b07b668b3e416b1ae631cfa",
+    "sha256": "00bf321de777fa1a73c823094fbe10df03b7e40f943db8c66804465421031092",
     "at": "2027-01-01T00:00:00.000Z",
     "kind": "original",
     "url": "oyunun kendi karesi",
@@ -89,7 +89,7 @@
    "path": "assets/img/samur_ovm.glb",
    "kind": "model",
    "source": {
-    "sha256": "b4052f05b192223e8a4b791b09cb2a7a3d287eff6fff5b981009b1ef3469fb68",
+    "sha256": "022b44ed5e1511bcc1cf1c725971476660987433c432544f2c96e480a82fc48e",
     "at": "2027-01-01T00:00:00.000Z",
     "kind": "original",
     "url": "art/samur_ovm.py",

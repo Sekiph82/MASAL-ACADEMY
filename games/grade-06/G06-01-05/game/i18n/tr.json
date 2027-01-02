@@ -65,7 +65,7 @@
  "done.byePlain": "Harika iş!",
  "done.closed": "Görev kaydedildi. Limanda yine bekleriz.",
  "ui.send": "Kayıklar yola!",
- "share.more": "Sandıklara dokunmayı sürdür (basılı tutarsan turlar akar). Dağıtılan kayıkların, kalan sandıkların yanında yazar.",
+ "share.more": "Sandığa dokun: her kayığa birer meyve gider. Basılı tutarsan dağıtım sürer.",
  "share.left": "İskelede {a} elma, {p} erik kaldı.",
  "share.going": "Filo yola çıkıyor…",
  "try.good": "{n} kayıkta hiç meyve artmadı. Kayıkları yola çıkar!",
@@ -92,7 +92,7 @@
  "g.more": "Artır",
  "g.next": "Sıradaki",
  "g.stage.example": "Örnek: Köpük gösteriyor",
- "g.stage.guided": "Birlikte: ölçüler ekranda görünür",
+ "g.stage.guided": "Birlikte deneme",
  "g.stage.alone": "Tek başına",
  "g.planks.title": "Görev {n}: Köprü tahtaları",
  "g.planks.want": "Bütün tahtalar aynı boyda olsun; iki boşluk da tam kapansın.",
@@ -162,5 +162,6 @@
  "g.bad.E_LISTE_EKSIK": "Bir ortak bölen atlandı",
  "g.why.E_LISTE_EKSIK": "{bad}: yanlış yerde. {x} ve {y} sayılarının ortak bölenleri: {list}.",
  "g.bad.E_YANLIS_ISKELE": "Bir levha yanlış iskelede",
- "g.why.E_YANLIS_ISKELE": "{bad}: bu levhayı {x} ve {y} sayılarına ayrı ayrı bölüp kalana bak."
+ "g.why.E_YANLIS_ISKELE": "{bad}: bu levhayı {x} ve {y} sayılarına ayrı ayrı bölüp kalana bak.",
+ "g.again": "Bir tur daha: yeni sayılarda ilk seferde ve ipucusuz doğru yap."
 }

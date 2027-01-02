@@ -9,7 +9,6 @@ const ease = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u
 const Z0 = -(END + 6);                       // sahne iskelenin açığında, suyun üstünde
 const FORK = (i) => 30 + i * 26;             // kapıların yol yeri (m)
 const STOP_BEFORE = 4.6;
-const PLATE_COLOR = ['#1f7f86', '#d89028', '#c2452f'];
 
 const box = (w, h, d, mat, x = 0, y = 0, z = 0, parent, cast = true) => {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); m.castShadow = cast; m.receiveShadow = true; parent?.add(m); return m;
@@ -62,7 +61,7 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
     const woods = [std('#e3ac62', 0.7), std('#c9874a', 0.7)], red = new THREE.MeshBasicMaterial({ color: '#d8432f' }), beam = std('#6b4229', 0.75);
     for (const g of L.gaps) {
       for (const z of [-0.95, 0.95]) box(g.w, 0.08, 0.1, beam, g.from + g.w / 2, -0.12, z, root);
-      const tag = sign(1.5, 0.52, board(`${g.len} dm`, '#1f7f86')); tag.userData.write(); tag.position.set(g.from + g.w / 2, 0.06, 1.62); tag.rotation.x = -0.9; root.add(tag);
+      const tag = sign(2.3, 0.8, board(`${g.len} dm`, '#1f7f86')); tag.userData.write(); tag.position.set(g.from + g.w / 2, 0.1, 1.75); tag.rotation.x = -0.9; root.add(tag);
       if (!laid) continue;
       const n = Math.floor(g.len / laid), pw = laid * L.u;
       for (let i = 0; i < n; i++) box(pw - 0.06, 0.12, 1.75, woods[i % 2], g.from + (i + 0.5) * pw, 0.02, 0, root);
@@ -76,9 +75,9 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
       }
     }
     if (sample) { // Seçilen boyda tek tahta: henüz döşenmedi.
-      const s = box(sample * L.u, 0.14, 0.62, woods[0], -L.half + sample * L.u / 2 + 0.1, 0.18, 2.6, root);
+      const s = box(sample * L.u, 0.14, 0.62, woods[0], 0, 0.18, 2.9, root);
       s.userData.sample = true;
-      const tag = sign(1.5, 0.52, board(`${sample} dm`, '#c2452f')); tag.userData.write(); tag.position.set(s.position.x, 0.6, 2.6); tag.rotation.x = -0.75; root.add(tag);
+      const tag = sign(2.3, 0.8, board(`${sample} dm`, '#c2452f')); tag.userData.write(); tag.position.set(0, 0.75, 2.9); tag.rotation.x = -0.75; root.add(tag);
     }
     view.planks = L;
   }
@@ -86,19 +85,20 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
   // ---------------------------------------------------------------- fener direkleri
   const LONG = 11;
   function lampsLayout(r) { const u = LONG / r.y; return { u, rows: [{ len: r.x, z: -1.6 }, { len: r.y, z: 1.5 }], x0: -LONG / 2 }; }
-  function buildLamps(r, d, lamps, lit) {
+  function buildLamps(r, d, lamps, lit, few) {
     const L = lampsLayout(r);
     const ringMat = std('#f3c14a', 0.4), post = std('#27434f', 0.55), glass = std('#c9d8de', 0.25), glow = new THREE.MeshBasicMaterial({ color: '#ffd45a' }), red = new THREE.MeshBasicMaterial({ color: '#d8432f' });
     let left = lamps;
     for (const row of L.rows) {
       const len = row.len * L.u;
       deck(len + 0.5, 0.95, root, L.x0 + len / 2, row.z);
-      const tag = sign(1.25, 0.5, board(`${row.len} m`, '#1f7f86')); tag.userData.write(); tag.position.set(L.x0 + len + 1.05, 0.35, row.z); tag.rotation.x = -0.6; root.add(tag);
+      const tag = sign(2.0, 0.8, board(`${row.len} m`, '#1f7f86')); tag.userData.write(); tag.position.set(L.x0 + len + 1.35, 0.45, row.z); tag.rotation.x = -0.6; root.add(tag);
       // İki uç: direk mutlaka tutmalı.
       for (const x of [0, len]) { const ring = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.06, 8, 24), ringMat); ring.rotation.x = Math.PI / 2; ring.position.set(L.x0 + x, 0.11, row.z); root.add(ring); }
       if (!d) continue;
       const poles = [], heads = [], on = [];
-      for (let m = 0; m <= row.len; m += d) {
+      // Tek başına sayarken yalnız ilk iki direk görünür: sayı hesapla bulunur.
+      for (let m = 0; m <= row.len && !(few && m > d); m += d) {
         const x = L.x0 + m * L.u;
         poles.push(new THREE.CylinderGeometry(0.05, 0.07, 0.95, 6).translate(x, 0.55, row.z));
         if (lamps == null) continue;
@@ -114,17 +114,14 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
   }
 
   // ---------------------------------------------------------------- levha iskeleleri
-  const RAFT_X = [-4.5, 4.5, 0];             // 0 yalnız birinci, 1 yalnız ikinci, 2 ikisi (ortada)
-  const plateHome = (i, n) => new THREE.Vector3((i - (n - 1) / 2) * Math.min(1.5, 11 / n), 0.45, 2.7);
-  const plateRaft = (k, j) => new THREE.Vector3(RAFT_X[k] + ((j % 3) - 1) * 1.05, 0.45, -1.15 + Math.floor(j / 3) * 0.85);
+  const RAFT_X = [-5.15, 5.15, 0];             // 0 yalnız birinci, 1 yalnız ikinci, 2 ikisi (ortada)
+  const plateHome = (i, n) => new THREE.Vector3((i - (n - 1) / 2) * Math.min(1.8, 14.4 / n), 0.45, 3.6);
+  const plateRaft = (k, j) => new THREE.Vector3(RAFT_X[k] + ((j % 3) - 1) * 1.62, 0.45, -2.15 + Math.floor(j / 3) * 1.92);
   function buildPiers(r) {
     for (let k = 0; k < 3; k++) {
-      deck(3.9, 2.9, root, RAFT_X[k], -0.6);
-      const text = k === 2 ? t('g.piers.both') : t('g.piers.only', { n: k ? r.y : r.x });
-      const tag = sign(3.6, 0.72, (x, W, H) => { board('', PLATE_COLOR[k])(x, W, H); x.font = `800 ${Math.round(H * 0.4)}px Atkinson, sans-serif`; x.fillStyle = '#3a2013'; x.fillText(text, W / 2, H * 0.53); }, 512);
-      tag.userData.write(); tag.position.set(RAFT_X[k], 1.35, -2.25); tag.rotation.x = -0.35; root.add(tag);
+      deck(4.9, 4.7, root, RAFT_X[k], -0.25);
     }
-    deck(11.8, 1.15, root, 0, 2.7);
+    deck(14.6, 1.15, root, 0, 3.6);
   }
 
   // ---------------------------------------------------------------- sayı kapıları
@@ -134,17 +131,17 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
       const g = new THREE.Group(); place(FORK(i), 0, 0, g.position); road.add(g);
       for (const x of [-2.65, -0.9, 0.9, 2.65]) box(0.18, 2.7, 0.18, wood, x, 1.35, 0, g);
       box(5.5, 0.2, 0.22, wood, 0, 2.72, 0, g);
-      const banner = sign(4.2, 0.78, (x, W, H) => {
+      const banner = sign(5.2, 1.0, (x, W, H) => {
         board('', '#c2452f')(x, W, H);
         x.font = `800 ${Math.round(H * 0.52)}px Atkinson, sans-serif`; x.fillStyle = '#3a2013';
         x.fillText(t('g.gates.banner', { a: f.a, p: f.p }), W / 2, H * 0.54);
       }, 512);
-      banner.userData.write(); banner.position.set(0, 3.25, 0.05); g.add(banner);
+      banner.userData.write(); banner.position.set(0, 3.38, 0.05); g.add(banner);
       const doors = f.nums.map((n, k) => {
         const door = new THREE.Group(); door.position.x = (k - 1) * 1.75;
         const slat = std('#c99255', 0.8);
         for (const y of [0.35, 0.8, 1.25]) box(1.55, 0.22, 0.1, slat, 0, y, 0, door);
-        const plate = sign(1.05, 0.85, board(n, '#1f7f86'), 192); plate.userData.write(); plate.position.set(0, 1.85, 0.12); door.add(plate);
+        const plate = sign(1.45, 1.12, board(n, '#1f7f86'), 192); plate.userData.write(); plate.position.set(0, 1.85, 0.12); door.add(plate);
         g.add(door);
         return { door, plate, n };
       });
@@ -171,7 +168,7 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
       else if (p.type === 'lamps') {
         const d = ex ? G.gcd(r.x, r.y) : res ? res.d : S.part ? S.d : S.stage === 'guided' ? S.val : 0;
         const lamps = ex ? G.lampCount(r, d) : res?.n ?? (S.part ? S.val : null);
-        args = [d, lamps, ex || (res?.ok ?? false)];
+        args = [d, lamps, ex || (res?.ok ?? false), !!S.part && S.stage === 'alone' && !res];
       } else args = [];
       const key = [S.lv, S.stage, S.q, p.type, ...args].join('|');
       if (key !== view.key) {
@@ -196,8 +193,8 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
     corners(S) {
       const type = view.type;
       const pts = type === 'planks' ? [[-7, 0, -1.2], [7, 0, -1.2], [-6.9, 0, 3.0], [6.9, 0, 2.2], [-5.5, 2.1, 0]]
-        : type === 'lamps' ? [[-6.4, 1.5, -2.1], [7.4, 1.5, -1.6], [-6.4, 0, 3.1], [7.4, 0, 2.2]]
-          : [[-6.4, 1.8, -2.3], [6.4, 1.8, -2.3], [-6, 0, 3.4], [6, 0, 3.4]];
+        : type === 'lamps' ? [[-7.1, 1.5, -2.1], [8.9, 1.5, -1.6], [-7.1, 0, 3.4], [8.9, 0, 3.4]]
+          : [[-7.6, 0.8, -3.7], [7.6, 0.8, -3.7], [-7.6, 0, 4.3], [7.6, 0, 4.3]];
       return pts.map(([x, y, z]) => new THREE.Vector3(x, y, z + Z0));
     },
     /** Kahramanın yeri ve hareketi. */
@@ -229,14 +226,14 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
       return { pos: new THREE.Vector3(-7.2, 0.0, Z0 + 1.2), yaw: -Math.PI * 0.7, mode, scale: 1.25 };
     },
     friendSpot() {
-      return view.type === 'planks' ? new THREE.Vector3(view.planks.pads[2].x + 0.25, 0.09, Z0 - 0.45) : view.type === 'lamps' ? new THREE.Vector3(6.9, 0, Z0 + 3.0) : new THREE.Vector3(7.2, 0, Z0 + 1.0);
+      return view.type === 'planks' ? new THREE.Vector3(view.planks.pads[2].x + 0.25, 0.09, Z0 - 0.45) : view.type === 'lamps' ? new THREE.Vector3(-6.4, 0, Z0 + 3.0) : new THREE.Vector3(7.2, 0, Z0 + 1.0);
     },
     /** Kovalamaca: koşar, kapıda durur (süre yok), doğru kapı açılınca geçer. */
     chase(S, dt, clock) {
       const v = view.run, res = S.screen === 'result' ? S.result : null;
       if (!v) return null;
       const doneAll = res?.ok;
-      const target = doneAll ? FORK(view.gates.length - 1) + 6 : FORK(S.fork) - STOP_BEFORE;
+      const target = doneAll ? FORK(view.gates.length - 1) + 13 : FORK(S.fork) - STOP_BEFORE;
       if (S.fork !== v.fork) { v.fork = S.fork; play('catch'); }
       if (S.wrongs !== v.wrongs) { if (S.wrongs > v.wrongs) { v.bump = 1; play('spill'); play('honk'); if (S.miss) say(t(`g.gates.miss.${S.miss.code}`, S.miss), 'kapi'); } v.wrongs = S.wrongs; }
       v.bump = Math.max(0, v.bump - dt * 0.9);
@@ -251,14 +248,15 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
         g.open = Math.min(1, g.open + (isOpen ? dt * 4 : 0));
         g.doors.forEach((d) => {
           const chosen = isOpen && d.door.position.x === g.lane;
-          d.door.position.y = chosen ? ease(g.open) * 2.0 : 0;
+          d.door.position.y = chosen ? -ease(g.open) * 2.4 : 0; // kapı yere iner: üstteki yazıyı örtmez
+          d.plate.visible = !chosen; // açılan kapının levhası üstteki yazıyı örtmesin
         });
         if (i === S.fork && !isOpen) g.doors.forEach((d, k) => { d.door.rotation.z = S.shut.includes(`kapi${k}`) ? 0.14 : 0; });
       });
       const caught = res && !res.ok;
       return {
         s: v.s - v.bump * 0.9, x: v.x, moving, caught, waiting: !moving && !res,
-        gap: caught ? 1.1 : doneAll ? 8 : moving ? 3.4 : 2.9 - S.wrongs * 1.1 - v.bump * 0.3,
+        gap: caught ? 1.1 : doneAll ? 8 : moving ? 3.0 : 2.2 - S.wrongs * 0.8 - v.bump * 0.3,
         mode: caught ? 'sad' : doneAll && !moving ? 'happy' : moving ? 'run' : v.bump > 0.2 ? 'sad' : 'idle',
       };
     },
@@ -282,9 +280,12 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
           const p = k < 0 ? plateHome(i, r.plates.length) : plateRaft(k, count[k]++);
           p.z += Z0;
           const wrong = S.screen === 'result' && S.result.wrong?.includes(n);
-          list.push({ id: live ? `lev${i}` : '', p, cls: `plate${S.sel === i && live ? ' sel' : ''}${wrong ? ' bad' : ''}`, text: String(n) });
+          // Seçili levha yerleştirilirken iskeledeki levhalar iskelenin dokunmasını kesmez.
+          const parked = live && S.sel >= 0 && k >= 0 && S.sel !== i;
+          list.push({ id: live && !parked ? `lev${i}` : '', pass: parked, p, cls: `plate${S.sel === i && live ? ' sel' : ''}${wrong ? ' bad' : ''}`, text: String(n) });
         });
-        if (live) for (let k = 0; k < 3; k++) list.push({ id: S.sel >= 0 ? `isk${k}` : '', p: new THREE.Vector3(RAFT_X[k], 0.1, Z0 - 0.45), cls: 'raft', text: '', w: 3.9, d: 2.6 });
+        // İskelenin adı ekran yazısıdır: küçük ekranda da okunur.
+        for (let k = 0; k < 3; k++) list.push({ id: live && S.sel >= 0 ? `isk${k}` : '', p: new THREE.Vector3(RAFT_X[k], 0.1, Z0 - 0.75), cls: 'raft', text: '', name: k === 2 ? t('g.piers.both') : t('g.piers.only', { n: k ? r.y : r.x }), w: 4.8, d: 4.8 });
       }
       if (on && type === 'gates' && S.screen === 'task' && S.stage !== 'example') {
         const g = view.gates[S.fork], v = view.run;
@@ -302,7 +303,9 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
         if (l.id) b.dataset.gaAction = l.id; else delete b.dataset.gaAction;
         if (b.className !== l.cls) b.className = l.cls;
         if (b.textContent !== l.text) b.textContent = l.text;
-        b.setAttribute('aria-label', l.text || t(l.cls === 'door' ? 'g.gates.door' : 'g.piers.raft', { n: Number(l.id.slice(-1)) + 1 }));
+        if ((b.dataset.name || '') !== (l.name || '')) b.dataset.name = l.name || '';
+        if (b.style.pointerEvents !== (l.pass ? 'none' : '')) b.style.pointerEvents = l.pass ? 'none' : '';
+        b.setAttribute('aria-label', l.name || l.text || t(l.cls === 'door' ? 'g.gates.door' : 'g.piers.raft', { n: Number(l.id.slice(-1)) + 1 }));
         const [x, y] = proj(l.p);
         let w = '', h = '';
         if (l.w) {

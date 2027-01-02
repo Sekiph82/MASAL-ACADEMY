@@ -1,6 +1,14 @@
 # 20 görevlik plan — Hazine Paylaşımı
 
-Kazanım: her görev MAT.6.1.4 (G6-MAT-4), ortak bölen kısmı. Bu adımda yalnız 2. görev oynanır; diğerleri plandır, yazılmış içerik değildir.
+Kazanım: her görev MAT.6.1.4 (G6-MAT-4), ortak bölen kısmı. Beş görev oynanabilir; diğerleri plandır, yazılmış içerik değildir.
+
+Oyundaki sıra ile plan numaraları:
+1. oyun görevi = plan 2 (rıhtımda eşit paylaşım).
+2. = plan 15 (köprü tahtaları: en uzun ortak boy).
+3. = kaz peşimizde (sayı kapıları): iki miktarı da kalansız bölen kapıyı seçme; plan 8'in (kazın götürdüğü sepet) kovalamaca uyarlaması.
+4. = plan 16 (fener direkleri: aralık ve direk sayısı).
+5. = plan 14 (üç iskeleye ayır: yalnız birinci, ikisi, yalnız ikinci).
+Plan 8'in sepet biçimi ve öteki numaralar henüz yazılmadı.
 MEB sorusu yeri: 5., 10., 15. ve 20. görevden sonra 'liman kulübesi' durağı; kullanım hakkı doğrulanmış soru bulunana kadar boş ve BLOCKED. Uydurma MEB sorusu yazılmaz.
 
 ## 1. Meyve sıraları
@@ -120,7 +128,7 @@ MEB sorusu yeri: 5., 10., 15. ve 20. görevden sonra 'liman kulübesi' durağı;
 - Tekrarlar: 54–36, 30–75
 - Görsel / ses: pazar sesleri
 
-## 14. Üç sepete ayır
+## 14. Üç sepete ayır (yapıldı)
 - Aşama: independent · Kazanım: G6-MAT-4
 - Oyundaki eylem: Sayı levhalarını '18'i böler', '24'ü böler', 'ikisini de böler' iskelelerine taşır.
 - Örnek görev: 1,2,3,4,6,8,9,12,18,24
@@ -129,7 +137,7 @@ MEB sorusu yeri: 5., 10., 15. ve 20. görevden sonra 'liman kulübesi' durağı;
 - Tekrarlar: 20–30, 28–42
 - Görsel / ses: levha, iskele gıcırtısı
 
-## 15. Köprü tahtaları
+## 15. Köprü tahtaları (yapıldı)
 - Aşama: independent · Kazanım: G6-MAT-4
 - Oyundaki eylem: İki boşluğu aynı boy tahtayla, en az tahtayla kapatır ve üstünden koşar.
 - Örnek görev: 54 dm ve 90 dm
@@ -138,7 +146,7 @@ MEB sorusu yeri: 5., 10., 15. ve 20. görevden sonra 'liman kulübesi' durağı;
 - Tekrarlar: 48–80, 63–84
 - Görsel / ses: köprü sallanır, koşu sesi
 
-## 16. Fener direkleri
+## 16. Fener direkleri (yapıldı)
 - Aşama: independent · Kazanım: G6-MAT-4
 - Oyundaki eylem: İki rıhtım kenarına aynı aralıkla, uçlar dahil direk diker.
 - Örnek görev: 35 m ve 50 m, en geniş aralık

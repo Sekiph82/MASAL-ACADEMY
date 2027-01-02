@@ -269,12 +269,13 @@ float wetness(vec3 p){
   return clamp(w,0.,1.);
 }`)
       .replace('#include <map_fragment>', '#include <map_fragment>\nfloat wet = wetness(vW); diffuseColor.rgb *= mix(1.0, 0.55, wet); diffuseColor.rgb *= 0.88 + 0.24*vn(vW.xz*0.13);')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.72, 0.14, wet);')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(0.74, 0.34, wet);')
       .replace('#include <opaque_fragment>', `
 {
   vec2 rip = vec2(vn(vW.xz*3.0+uTime*0.7), vn(vW.xz*3.0-uTime*0.6))-0.5;
   vec2 uvR = vRef.xy/vRef.w + rip*mix(0.03,0.006,wet);
   vec3 ref = texture2D(uMirror, uvR).rgb * vec3(1.02, 1.0, 0.98);
+  ref /= 1.0 + 1.6*max(0.0, dot(ref, vec3(0.33)) - 0.42);
   vec3 V = normalize(cameraPosition - vW);
   float fres = 0.12 + 0.88*pow(1.0-clamp(V.y,0.,1.),3.0);
   float lum = dot(diffuseColor.rgb, vec3(0.33));
@@ -610,9 +611,9 @@ export function createWorld(renderer, assets, { puddles }) {
     return p;
   })();
 
-  function update(t, focus) {
+  function update(t, focus, dir = SUN) {
     time.value = t;
-    sun.position.copy(focus).addScaledVector(SUN, 40); sun.target.position.copy(focus);
+    sun.position.copy(focus).addScaledVector(dir, 40); sun.target.position.copy(focus);
     glow.position.copy(focus).addScaledVector(SUN, 520);
     // Uzaktaki dilimler ve tekneler çizilmez; uzak evler kutuya döner.
     const at = -focus.z;

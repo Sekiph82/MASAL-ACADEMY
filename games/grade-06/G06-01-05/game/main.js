@@ -368,7 +368,7 @@ function render() {
     const [head, why] = stage.resultText(S);
     panel('result');
     el('h2', S.result.ok ? 'good' : '', head, p); el('p', '', why, p);
-    if (S.result.ok && !S.done && S.stage === 'alone') el('p', '', t('res.more'), p);
+    if (S.result.ok && !S.done && S.stage === 'alone') el('p', '', t('g.again'), p);
     button(t(S.done ? 'ui.continue' : 'g.next'), 'devam', el('div', 'row', null, p), 'go').dataset.gaPrompt = 'devam';
   } else if (S.screen === 'share') {
     card(S);
@@ -462,16 +462,27 @@ function fitShare(corners = share.corners(), camAt = [0, 13, -(KOS.END - 11)], l
 
 const S_LV = () => K.S.lv;
 
-/** Bitirme ekranı: mandalinalı samurun yakın planı. */
+/** Bitirme ekranı: mandalinalı samurun yakın planı; yanında meyve sepeti, güneş bir yandan. */
+const CLOSE_SUN = new THREE.Vector3(0.8, 0.45, 0.4).normalize();
+const prize = new THREE.Group(); scene.add(prize); prize.visible = false;
+{ const b = hero.pack.clone(true); b.position.set(0, 0.36, 0); b.rotation.set(0, 0, 0); b.scale.setScalar(1); prize.add(b); }
 function closeUp(dt) {
   const at = vec.set(0, 0, -(KOS.END - 1.8));
-  hero.root.visible = true; hero.root.position.copy(at); hero.root.rotation.y = Math.PI; hero.root.scale.setScalar(1.15);
+  hero.root.visible = true; hero.root.position.copy(at); hero.root.rotation.y = Math.PI - 0.6; hero.root.scale.setScalar(1.15);
+  prize.visible = true; prize.position.set(at.x + 0.95, 0, at.z + 0.35); prize.scale.setScalar(1.25);
+  for (let i = 0; i < 14; i++) {
+    const layer = i < 8 ? 0 : i < 12 ? 1 : 2, k = i - [0, 8, 12][layer], n = [8, 4, 2][layer], a = (k / n) * Math.PI * 2 + layer, rad = [0.24, 0.13, 0.07][layer];
+    pool.add(i % 3 === 1 ? 'p' : 'a', new THREE.Vector3(prize.position.x + Math.cos(a) * rad, 0.47 + layer * 0.14, prize.position.z + Math.sin(a) * rad), undefined, 1.1);
+  }
   hero.update(dt, { mode: 'idle', smile: 1 });
   hero.mouth.visible = true; friend.root.visible = false; goose.root.visible = false; share.root.visible = false; friendBoat.visible = false;
-  camera.clearViewOffset(); camera.fov = 34;
   const side = innerHeight <= 640;
-  camera.position.set(at.x + Math.sin(clock * 0.35) * 0.35 + 0.35, 1.9, at.z + 3.4);
-  camera.lookAt(at.x, side ? 0.85 : 0.95, at.z);
+  camera.clearViewOffset(); camera.fov = side ? 42 : 34;
+  // Uzun panel (iki düğme) samurun başını kesmesin: sahne panel kadar yukarı kayar.
+  const over = Math.max(0, $('panel').offsetHeight - innerHeight * 0.16);
+  camera.setViewOffset(innerWidth, innerHeight, 0, side ? $('panel').offsetHeight * 0.42 : over * 0.25, innerWidth, innerHeight);
+  camera.position.set(at.x + Math.sin(clock * 0.35) * 0.25 + 0.45, 1.85, at.z + (side ? 3.7 : 4.1));
+  camera.lookAt(at.x + 0.35, side ? 1.06 : 0.86, at.z);
   camera.updateProjectionMatrix();
 }
 
@@ -659,7 +670,8 @@ function tickFrame(dt) {
   labels(S);
   crateView(S);
   stage.spots(S, camera);
-  world.update(clock, onPath || stage.view.type === 'gates' && S.screen !== 'done' ? heroPos : vec.set(0, 0, -(KOS.END - 1)));
+  prize.visible = S.screen === 'done';
+  world.update(clock, onPath || stage.view.type === 'gates' && S.screen !== 'done' ? heroPos : vec.set(0, 0, -(KOS.END - 1)), S.screen === 'done' ? CLOSE_SUN : undefined);
   renderer.shadowMap.needsUpdate = true;
   renderer.info.autoReset = false; renderer.info.reset();
   if (!software) world.reflect(camera);
@@ -674,9 +686,10 @@ function stageScene(S, dt) {
   hero.update(dt, { mode: a.mode, speed: a.speed, phase: clock * 12 });
   friend.root.visible = true; friend.root.position.copy(stage.friendSpot()); friend.root.rotation.y = 2.5; friend.root.scale.setScalar(a.scale);
   friend.update(dt, { mode: a.mode === 'happy' ? 'happy' : 'idle' });
-  goose.root.visible = stage.view.type !== 'planks'; goose.root.position.set(6.2, 0, -(KOS.END - 0.9)); goose.root.rotation.y = 2.2; goose.root.scale.setScalar(1);
-  goose.update(dt, { run: false });
-  fitShare(stage.corners(S), [0, 10.5, stage.Z0 + 14], [0, 0, stage.Z0 + 0.2]);
+  goose.root.visible = false; // kaz kovalamacadadır; ölçme görevlerinde köşede yarım görünürdü
+  // Levhalarda kamera daha dik bakar: sıralar parmakla seçilecek kadar ayrılır.
+  const steep = stage.view.type === 'piers';
+  fitShare(stage.corners(S), steep ? [0, 17, stage.Z0 + 9] : [0, 10.5, stage.Z0 + 14], [0, 0, stage.Z0 + 0.2]);
 }
 /** Kovalamaca: Tarçın kapıda bekler (süre yok), kaz arkada kanat çırpar. */
 function gateScene(S, dt) {
@@ -693,14 +706,16 @@ function gateScene(S, dt) {
   place(c.s - gooseGap, c.x - 1.35, 0, goose.root.position); goose.root.rotation.y = 0;
   goose.update(dt, { run: !c.caught, eat: c.caught ? 1 : 0 });
   if (clock > honkAt && !S.result) { SES.play('honk'); honkAt = clock + (S.wrongs ? 2.2 : 4.5); }
-  const wantPos = place(c.s - 6.4, c.x * 0.25, 3.6), wantLook = place(c.s + 5, c.x * 0.2, 1.5);
+  const wantPos = place(c.s - 6.8, c.x * 0.25, 3.8), wantLook = place(c.s + 5, c.x * 0.2, 1.3);
   if (camSnap) { camPos.copy(wantPos); camLook.copy(wantLook); camSnap = false; }
   camPos.lerp(wantPos, damp(7, dt)); camLook.lerp(wantLook, damp(7, dt));
   camera.position.copy(camPos); camera.lookAt(camLook);
   // Soru kartı üstte: kapılar onun altında kalsın.
   const W = innerWidth, H = innerHeight, card = $('card').offsetHeight + 16;
   document.body.classList.remove('side');
-  camera.fov = 58; camera.setViewOffset(W, H, 0, -card * 0.42, W, H); camera.updateProjectionMatrix();
+  // Sonuç panelinde Tarçın panelin üstünde kalsın.
+  const shift = S.screen === 'result' && H <= 700 ? $('panel').offsetHeight * 0.75 : -card * 0.4;
+  camera.fov = 50; camera.setViewOffset(W, H, 0, shift, W, H); camera.updateProjectionMatrix();
 }
 
 // ---------------------------------------------------------------- kabuk

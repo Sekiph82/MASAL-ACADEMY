@@ -31,7 +31,7 @@
       alone: [{ x: 35, y: 50 }, { x: 24, y: 60 }, { x: 45, y: 75 }, { x: 28, y: 42 }, { x: 40, y: 64 }, { x: 36, y: 54 }],
     },
     {
-      type: 'piers', phase: 'exam', need: 2, errors: ['E_ORTAK_DEGIL', 'E_LISTE_EKSIK', 'E_YANLIS_ISKELE'],
+      type: 'piers', phase: 'independent', need: 2, errors: ['E_ORTAK_DEGIL', 'E_LISTE_EKSIK', 'E_YANLIS_ISKELE'],
       example: { x: 8, y: 12, plates: [1, 8, 4, 3] }, guided: { x: 12, y: 18, plates: [2, 4, 9, 6, 1, 3] },
       alone: [
         { x: 18, y: 24, plates: [4, 1, 9, 6, 12, 2, 8, 3] }, { x: 20, y: 30, plates: [6, 10, 4, 1, 15, 2, 20, 5] },

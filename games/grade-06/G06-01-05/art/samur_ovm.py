@@ -232,8 +232,8 @@ for fx, fz in ((0.085, 1.338), (0.125, 1.35), (0.108, 1.312), (0.155, 1.32), (0.
     C = blend(C, (150, 104, 74), smooth01(blob(fx, fz, 0.0095, 0.0095) * 2.5) * smooth01((-y - 0.22) * 14))
 # burun sırtı koyu yaması ve göz çevresi açık halka
 bridge = 1 - np.sqrt((x / 0.07) ** 2 + ((z - 1.455) / 0.075) ** 2)
-C = blend(C, (120, 68, 40), smooth01(bridge * 2.2) * smooth01((-y - 0.22) * 16))
-C = blend(C, (206, 146, 92), smooth01(blob(0.152, 1.475, 0.135, 0.12) * 2.2) * smooth01((-y - 0.14) * 14) * 0.75)
+C = blend(C, (142, 84, 48), smooth01(bridge * 2.2) * smooth01((-y - 0.22) * 16))
+C = blend(C, (228, 178, 122), smooth01(blob(0.158, 1.478, 0.178, 0.158) * 2.4) * smooth01((-y - 0.14) * 14) * 0.92)
 C = blend(C, (244, 150, 118), smooth01(blob(0.27, 1.37, 0.07, 0.045) * 1.6) * smooth01((-y - 0.08) * 14) * 0.4)
 # kulak içi
 C = blend(C, (176, 104, 82), smooth01(blob(0.345, 1.53, 0.038, 0.04) * 2) * (y < 0.06))
@@ -243,8 +243,8 @@ C = blend(C, DARK, smooth01((0.74 - z) * 14) * smooth01((ax - 0.31) * 30))
 C = blend(C, DARK, smooth01((0.16 - z) * 14) * (y < 0.14))
 C = blend(C, (176, 122, 80), smooth01((y - 0.80 + wob * 3) * 2.0) * 0.4)   # kuyruk ucu: açık kahveye yumuşak geçiş
 # dudak çizgisi
-mz = 1.272 + (x / 0.11) ** 2 * 0.014
-C = blend(C, (104, 52, 40), smooth01(1 - np.abs(z - mz) / 0.011) * (ax < 0.12) * (y < -0.22))
+mz = 1.262 + (x / 0.11) ** 2 * 0.034                      # gülen ağız: uçlar yukarıda
+C = blend(C, (104, 52, 40), smooth01(1 - np.abs(z - mz) / 0.011) * (ax < 0.135) * (y < -0.22))
 # kürk dokusu
 C = C * (0.86 + 0.20 * streak[:, None] + 0.10 * (n2[:, None] - 0.5))
 # pişmiş yumuşak gölge: çene altı, koltuk altı, bacak arası
@@ -312,8 +312,8 @@ for s, side in ((-1, 'L'), (1, 'R')):
     bm = bmesh.new(); ico(bm, (ex, ey, ez), (0.083, 0.056, 0.086), 3)
     parts.append(gloss_part('goz' + side, bm, (20, 11, 9), 'head', 'eye' + side))
     bm = bmesh.new()
-    ico(bm, (ex - 0.026, ey - 0.054, ez + 0.032), (0.025, 0.012, 0.027), 2)
-    ico(bm, (ex + 0.022, ey - 0.056, ez - 0.022), (0.011, 0.008, 0.011), 1)
+    ico(bm, (ex - 0.022, ey - 0.048, ez + 0.028), (0.027, 0.011, 0.029), 3)
+    ico(bm, (ex + 0.022, ey - 0.052, ez - 0.024), (0.013, 0.008, 0.013), 2)
     parts.append(gloss_part('parilti' + side, bm, (255, 255, 255), 'head', 'eye' + side))
     bm = bmesh.new()
     brow = [(0.095, 1.592), (0.14, 1.606), (0.19, 1.592)]          # yukarı kavis: güler yüz
