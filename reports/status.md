@@ -3,6 +3,8 @@
 - Basketbol 10-02 (325872fb): 55/100. Yama bırakıldı; canlı oyun `game-v2/` içinde iki küçük parçayla deneniyor. Canlıdaki eski sürüm duruyor.
 - Orman Kâşifi 04-16: ilk 5 level ara sınavı geçti (71/100, eecdbf27); 6–20 yapılıyor. İyilik Şehri 06-07 (dfec0749) incelemede.
 - Hazine Paylaşımı 01-05: OpenVibeModel yöntemiyle yeni samur hazır (84f56548); seçim sahibin. Harita Kaptanı 05-08: ilk atlayış oynanıyor, dalış geliştiriliyor.
+- Gece turu: bağımsız incelemeler — İyilik Şehri dfec0749 55, My Daily Adventure 78cb9aa2 58 (baştan kuruluyor, `game-v2/`), Hazine Paylaşımı c939b8d2 50 (ara), Basketbol canlı oyun 246699c5 51 (ara). Hiçbiri geçmedi, hiçbiri yayınlanmadı.
+- Sahip kararı: Hazine Paylaşımı kahramanı yeni samur (407a01a9). Harita Kaptanı manzarası yenilendi (0be87415), ikinci tur sürüyor. Orman Kâşifi ilk 10 level (c37aa621).
 - Yapılmadı: gerçek tablet, duyulan ses, öğrenci ve öğretmen denemesi.
 
 # 2027-01-01 — Termal Mühendis yayında
