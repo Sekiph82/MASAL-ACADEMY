@@ -507,7 +507,7 @@ function hud() {
     out.innerHTML = `<div><h3>${esc(t(head))}</h3><p>${esc(r.text)}</p><p class="why">${esc(why)}</p><button type="button" class="big" data-ga-action="next">${esc(t(r.pass ? 'ui.next' : guided ? 'ui.tryAgain' : 'ui.retry'))}</button></div>`;
   } else if (S.stage === 'card') {
     const c = task.card, art = FACE[actorsOf(task, v)[0]?.id];
-    out.innerHTML = `${art ? portrait(art) : ''}<div><h3>${esc(t('card.head', { word: c.word }))}</h3>${c.def ? `<p>“${esc(c.def)}” <small>${esc(t('card.src'))}</small></p>` : ''}<p class="why"><small>${esc(t('card.ours'))}</small> ${esc(c.ours)}</p><button type="button" class="big" data-ga-action="map">${esc(t('ui.stone'))}</button></div>`;
+    out.innerHTML = `${art ? portrait(art) : ''}<div><h3>${esc(t('card.head', { word: c.word }))}</h3>${c.def ? `<p>“${esc(c.def)}” <small>${esc(t('card.src'))}</small></p>` : ''}<p class="why"><small>${esc(t('card.ours'))}</small> ${esc(c.ours)}</p>${c.islam ? `<p class="why islam"><small>${esc(t('card.islam'))}</small> “${esc(c.islam.soz)}.” <small>(${esc(c.islam.kaynak)})</small></p>` : ''}<button type="button" class="big" data-ga-action="map">${esc(t('ui.stone'))}</button></div>`;
   } else out.innerHTML = '';
   out.hidden = !out.innerHTML;
   if (S.stage !== 'done') over(false);

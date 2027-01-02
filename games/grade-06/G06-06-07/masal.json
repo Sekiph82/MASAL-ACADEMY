@@ -6,7 +6,7 @@
   "entry": "games/G06-06-07/game/index.html",
   "status": "in_development",
   "curriculumStatus": "partially_verified",
-  "curriculumNote": "DKAB.6.3.2 (merhamet, 1-13) ve DKAB.6.3.4 (vatan sevgisi, 14-20): yirmi iş 3B adada oynanır. 6.3.2 b için ayet/hadis ve 6.3.4 kavram tanımları doğrulanmadığı için kullanılmadı; MEB sorusu ve öğretmen incelemesi yok.",
+  "curriculumNote": "DKAB.6.3.2 (merhamet, 1-13) ve DKAB.6.3.4 (vatan sevgisi, 14-20): yirmi iş 3B adada oynanır. 6.3.2 b kısmen: yalnız tek genel cümle (Diyanet sitesi, Prof. Dr. H. Hökelekli, design/KAYNAK.md) bilgi olarak gösterilir; ayet/hadis yok, öğrencinin araştırması ölçülmez, öğretmen kontrolü bekliyor. 6.3.4 kavram tanımları TDK’den (2027-01-02 denetlendi). MEB sorusu ve öğretmen incelemesi yok.",
   "outcomeIds": [
     "G6-DKAB-10",
     "G6-DKAB-12"

@@ -344,6 +344,8 @@
   });
 
   // ================= 2 — Teneffüste: yanına otur, sonra ver
+  // DKAB.6.3.2 b: yalnız genel bilgi, aynen alıntı (design/KAYNAK.md). Öğretmen kontrolü bekler; puanlanmaz.
+  const ISLAM = { soz: 'Dert, sıkıntı ve ihtiyaç sahiplerine merhamet ve yardım İslami erdemlerin başında gelir', kaynak: 'Prof. Dr. Hayati Hökelekli, diyanet.gov.tr' };
   const teneffus = (intro, yer, yuz, deniz, note, need, good, why) => ({
     intro,
     looks: [bak('yer', [-0.6, -0.4], 'Bankın dibi', yer, 0.8), sor('deniz', 'otur', 'Bir şey mi oldu?', deniz, note, 'Deniz', yuz), bak('saha', [3.4, -2.8], 'Oyun alanı', 'Çocuklar iki takım olmuş top oynuyor; bir takımda bir kişi eksik.', 1.2), bak('cesme', [-4.2, -2.4], 'Su çeşmesi', 'Çocuklar sırayla su içiyor; kimse Deniz’e bakmıyor.', 1.4)],
@@ -361,7 +363,7 @@
   });
   task('teneffus', {
     title: 'Teneffüste', place: 'Okul bahçesi', phase: 'partial', actors: [who('deniz', [-1.4, -1.6], 0.6, 'sit')],
-    card: { word: 'Merhamet', def: 'Bir kimsenin veya bir başka canlının karşılaştığı kötü durumdan dolayı duyulan üzüntü, acıma.', ours: 'Birinin zor durumunu fark edip ona uyan bir şey yapmaya yönelmektir.' },
+    card: { word: 'Merhamet', islam: ISLAM, def: 'Bir kimsenin veya bir başka canlının karşılaştığı kötü durumdan dolayı duyulan üzüntü, acıma.', ours: 'Birinin zor durumunu fark edip ona uyan bir şey yapmaya yönelmektir.' },
     variants: [
       teneffus('Sınıf arkadaşın Deniz teneffüste tek başına oturuyor.', 'Ters dönmüş beslenme kabı ve toza bulanmış bir sandviç.', 'Deniz eliyle karnını tutuyor.', 'Beslenmem döküldü. Herkes duysun istemiyorum.', 'Deniz: “Beslenmem döküldü; duyulsun istemiyorum.”', 'simit', 'Deniz simidi aldı: “Yarın da benim elmalarım senin.”', 'Deniz’in derdi açlıktı.'),
       teneffus('Deniz bu hafta yeni; teneffüste yine tek başına.', 'Yerde dökülen bir şey yok; beslenme kabı dolu.', 'Deniz’in gözü hep oyun alanında.', 'Oyunu biliyorum ama kimseyi tanımıyorum.', 'Deniz: “Kimseyi tanımıyorum.”', 'top', 'Topu uzattın: “Takımda bir yer boş.” Deniz ayağa kalktı.', 'Deniz’in eksiği bir oyun arkadaşıydı.'),

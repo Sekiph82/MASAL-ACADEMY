@@ -27,11 +27,16 @@ Kartlardaki "burada ne yaptın" cümleleri yapımcının uygulamasıdır; öğre
 - şehit: "Kutsal bir ülkü veya inanç uğrunda ölen kimse"
 - gazi (1. anlam): "Savaştan sağ olarak dönen kimse"
 
-## Açık (doğrulanmadı, oyunda yok)
-DKAB.6.3.2 b metinleri MEB ders kitabı ya da Diyanet’ten sayfa numarasıyla doğrulanmadı. TDK alıntısı taşımayan kartlarda yalnız “Oyunun cümlesi” vardır.
+## TDK tanımları yeniden denetlendi (2027-01-02, https://sozluk.gov.tr/gts?ara=...)
+merhamet, saygı (1), sevgi, millet (1), bayrak (1), şehit, gazi (1), yurt (1) alıntıları sözlükle aynı. şefkat maddesi “► sevecenlik”, vatan maddesi “► yurt” yönlendirmesidir.
+
+## DKAB.6.3.2 b (İslam ahlakındaki yeri) — yalnız bilgi olarak, öğretmen kontrolü bekliyor
+Kaynak: Prof. Dr. Hayati Hökelekli, “Gökyüzünden yeryüzüne yayılan bir değer: Merhamet ve eğitimi”, Diyanet İşleri Başkanlığı sitesi, 11 Nisan 2011, https://www.diyanet.gov.tr/icerik/10389 (2027-01-02’de okundu).
+Aynen alıntı: “dert, sıkıntı ve ihtiyaç sahiplerine merhamet ve yardım İslami erdemlerin başında gelir”. Merhamet kartında gösterilir. Sayfadaki ayet göndermesinin metni oyunda yoktur. Puanlanmaz; öğrencinin “araştırması” ölçülmez, bu yüzden çıktı b kısmen karşılanmış sayılır.
+islamansiklopedisi.org.tr erişime 403 verdi; kullanılmadı. MEB ders kitabı sayfası doğrulanmadı.
 
 ## Din içeriği
-Bu oyunda ayet, hadis, dua, peygamber, melek ya da kutsal kişi yoktur. DKAB.6.3.2 b (İslam ahlakındaki yeri) henüz işlenmedi; eklenecekse metinler yalnız MEB ders kitabından ya da kuran.diyanet.gov.tr / hadislerleislam.diyanet.gov.tr adresinden aynen alınacak.
+Bu oyunda ayet, hadis, dua, peygamber, melek ya da kutsal kişi yoktur. DKAB.6.3.2 b için yalnız yukarıdaki genel Diyanet cümlesi vardır; inanç ve ibadet puanlanmaz.
 
 ## Kaynak oyun
 mintdotgg/mint-playground, `experiences/boulder-cove`, commit 6d6f979d908d71fec9ea270b8b3899b844bd458a, MIT (kök LICENSE; dosyada telif sahibi satırı yok). Lisans: `game/THIRD_PARTY/boulder-cove-LICENSE`.
