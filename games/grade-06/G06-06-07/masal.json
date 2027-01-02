@@ -317,11 +317,11 @@
     }
   ],
   "errorToLevel": {
-    "E_IHTIYAC": "G06-06-07-L01",
+    "E_IHTIYAC": "G06-06-07-L02",
     "E_ONUR": "G06-06-07-L01",
-    "E_BEKLE": "G06-06-07-L01",
-    "E_SIRA": "G06-06-07-L01",
-    "E_KANIT": "G06-06-07-L01"
+    "E_BEKLE": "G06-06-07-L03",
+    "E_SIRA": "G06-06-07-L07",
+    "E_KANIT": "G06-06-07-L04"
   },
   "upstream": {
     "commit": "6f511d446949b0e8c6c85d8f7e5a15ebc3fd1c5b",

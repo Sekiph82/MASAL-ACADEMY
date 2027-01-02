@@ -153,7 +153,7 @@ async function act(id) {
   const before = JSON.stringify((await good()).s);
   const { s } = await good();
   const el = frame.locator(`[data-ga-action="${id}"]:visible`).first();
-  const key = (q) => JSON.stringify(id.startsWith('get-') || id.startsWith('give-') ? [q.pocket, q.wish] : [q.k, q.vi, q.stage, q.notes, q.hold, q.placed, q.did, q.reps, q.stones, q.hint, q.slips]);
+  const key = (q) => JSON.stringify(id.startsWith('get-') || id.startsWith('give-') ? [q.pocket, q.wish] : [q.k, q.vi, q.stage, q.notes, q.hold, q.placed, q.did, q.reps, q.stones, q.hint, q.slips, q.why, q.miss]);
   const changed = async (ms) => { for (let t = 0; t < ms; t += 250) { if (key((await good()).s) !== key(JSON.parse(before))) return true; await page.waitForTimeout(250); } return false; };
   for (let tries = 0; tries < 3; tries++) {
     if (tries && !id.startsWith('get-') && !id.startsWith('give-')) { const [x, z] = await frame.evaluate((i) => window.__IS__.where(i), id); await walk(x, z); }
@@ -206,15 +206,16 @@ try {
     const { s, next } = await good();
     if (!next || (s.k + 1 > to && s.stage === 'explore')) break;
     const k = s.k + 1, key = `${k}-${s.stage}`;
-    if (s.stage === 'result' && !seen[key] && (s.result.ok || k < 13)) { seen[key] = 1; await shot(`${k}-sonuc`); }
+    if (s.stage === 'result' && !seen[key] && true) { seen[key] = 1; await shot(`${k}-sonuc`); }
     if (s.stage === 'card' && !seen[key]) { seen[key] = 1; await shot(`${k}-soz`); }
     if (s.stage === 'explore' && !seen[`${k}-acik`]) { seen[`${k}-acik`] = 1; await walk(...(await frame.evaluate(() => window.__IS__.where('x')))); await shot(`${k}-acik`); continue; }
     if (s.stage === 'explore' && next.startsWith('do-') && !seen[`${k}-is`]) { seen[`${k}-is`] = 1; await shot(`${k}-is`); }
     // Bir yanlış iş: kişide görünmeli, nedeni yazmalı.
-    if (k >= 13 && s.stage === 'explore' && next.startsWith('do-') && !seen[`${k}-yanlis`]) {
+    if (s.stage === 'explore' && next.startsWith('do-') && !seen[`${k}-yanlis`]) {
       const bad = await wrongOne();
       if (bad) { seen[`${k}-yanlis`] = 1; const h = moved[s.k]; moved[s.k] = 1; for (let n = 0; n < 4; n++) { await act(bad); const t = (await good()).s; if (t.stage !== 'explore' || t.slips.length || !(await frame.locator(`[data-ga-action="${bad}"]`).count())) break; } moved[s.k] = h; await shot(`${k}-yanlis`); continue; }
     }
+    if (s.stage === 'explore' && s.why && !seen[`${k}-neden`]) { seen[`${k}-neden`] = 1; await shot(`${k}-neden`); }
     if (s.stage === 'explore' && s.did.length >= 2 && !seen[`${k}-orta`]) { seen[`${k}-orta`] = 1; await shot(`${k}-orta`); }
     if (s.stage === 'explore' && k === 3 && s.did.length && !seen.reload) { seen.reload = 1; await reload(); await shot('3-devam'); }
     if (s.stage === 'free' && !seen.free) {
@@ -245,7 +246,7 @@ try {
     }
     if (s.stage === 'free' && next.startsWith('give-') && !seen.dilek) { seen.dilek = 1; await shot('6-dilek'); }
     // Takılma denetimi: kural durumu (cep ve dilek dışında) uzun süre değişmezse dur.
-    const mark = JSON.stringify([s.k, s.vi, s.stage, s.notes, s.hold, s.placed, s.did, s.reps, s.stones, s.pocket]);
+    const mark = JSON.stringify([s.k, s.vi, s.stage, s.why, s.notes, s.hold, s.placed, s.did, s.reps, s.stones, s.pocket]);
     same = mark === lastMark ? same + 1 : 0; lastMark = mark;
     console.error(`${guard} iş ${k} ${s.stage} ${next}`);
     if (same > 6) { problems.push(`takıldı: iş ${k} ${next}`); break; }

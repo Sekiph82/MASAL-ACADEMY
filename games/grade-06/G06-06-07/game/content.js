@@ -32,7 +32,7 @@
           L('yavru', [-1.2, -0.6], 'Yavru', 'Yavru titriyor; tüyleri sırılsıklam.', [], { y: 1.1 }),
           L('anne', [-3.6, 0.6], 'Anne kedi', 'Anne kedi varilin yanından bakıyor, yaklaşmaya çekiniyor.', [], { y: 1.2 }),
           L('sacak', [2.8, -2.8], 'Saçağın altı', 'Saçağın altı kupkuru, yağmur almıyor.', [], { y: 1.9 }),
-          L('nermin', null, 'Nermin Abla', 'Nermin Abla şemsiyesinin altında bekliyor.', [Q('nasil', 'Yavruya nasıl yardım edebilirim?', 'Kuru bir yer gerek. Elleme; uzaktan bekle ki annesi yanına gelebilsin.', 'Nermin Abla: “Kuru yer, sonra uzaktan bekle.”')], { who: 'nermin' }),
+          L('nermin', null, 'Nermin Abla', 'Nermin Abla şemsiyesinin altında bekliyor.', [Q('nasil', 'Yavruya nasıl yardım edebilirim?', 'Sabahtan beri ağlıyor. Annesi insan eline alışkın değil.', 'Nermin Abla: “Annesi insan eline alışkın değil.”')], { who: 'nermin' }),
         ],
         things: [T('kutu', 'Havlulu kutu', [3.8, 1.5], { model: 'kutu' })],
         deeds: [
@@ -59,7 +59,7 @@
           L('yavru', [1.6, -1.6], 'Yavru', 'Yavru kuru ve tok görünüyor; başını annesine doğru uzatıyor.', [], { y: 1.1 }),
           L('anne', [-4.4, -2.4], 'Anne kedi', 'Anne kedi gelmek istiyor ama yolun ortasında duraklıyor.', [], { y: 1.2 }),
           L('teneke', [-1.6, -1.4], 'Teneke', 'Boş teneke rüzgârda tangırdıyor.', [], { y: 1 }),
-          L('nermin', null, 'Nermin Abla', 'Nermin Abla yavaş konuşuyor.', [Q('nasil', 'Anne kedi neden gelmiyor?', 'Kalabalıktan ve sesten çekiniyor. Yol sakinleşsin yeter.', 'Nermin Abla: “Sesten ve yakınındakinden çekiniyor.”')], { who: 'nermin' }),
+          L('nermin', null, 'Nermin Abla', 'Nermin Abla yavaş konuşuyor.', [Q('nasil', 'Anne kedi neden gelmiyor?', 'Sabah bir kamyon geçti; o günden beri her tıkırtıda irkiliyor.', 'Nermin Abla: “Her tıkırtıda irkiliyor.”')], { who: 'nermin' }),
         ],
         things: [T('teneke', 'Teneke', [-1.6, -1.4], { model: 'teneke' })],
         deeds: [
@@ -82,7 +82,7 @@
           L('sandik', [-0.6, -1.4], 'Sandık', 'Yavru sandığın arkasında sıkışmış; sandık boş ve hafif.', [], { y: 1.3 }),
           L('oluk', [-3.6, -0.6], 'Oluk', 'Oluktan akan su sandığa doğru yayılıyor.', [], { y: 1 }),
           L('anne', [-4.4, -2.8], 'Anne kedi', 'Anne kedi uzaktan sesleniyor.', [], { y: 1.2 }),
-          L('nermin', null, 'Nermin Abla', 'Nermin Abla eğilip bakıyor.', [Q('nasil', 'Onu nasıl çıkaralım?', 'Sandığı yavaşça kaldır, sonra kendi çıksın. Çekiştirme.', 'Nermin Abla: “Sandığı yavaş kaldır, çekiştirme.”')], { who: 'nermin' }),
+          L('nermin', null, 'Nermin Abla', 'Nermin Abla eğilip bakıyor.', [Q('nasil', 'Onu nasıl çıkaralım?', 'Dün bir çocuk kuyruğundan tutmuştu; o günden beri ele yaklaşmıyor.', 'Nermin Abla: “Dün kuyruğundan tutulmuş.”')], { who: 'nermin' }),
         ],
         things: [],
         deeds: [
@@ -246,9 +246,10 @@
   const YER = [['guzel', [-5.2, -1.8], 'güzelleşir'], ['koru', [-1.6, -3.2], 'ortak olan korunur'], ['gozet', [2.4, -2.2], 'birbirimizi gözetiriz']];
   const THING_AT = [[-4.6, 1.4], [-2.3, 2.2], [0, 2.6], [2.3, 2.2], [4.6, 1.4]];
   /** nesne: [kimlik, ad, model, {yer: sonuç cümlesi}, uymadığında neden] */
+  const KISA = { fide: 'Fidan', vana: 'Vana', corba: 'Çorba', oyuncak: 'Oyuncak', rampa: 'Rampa tahtası', boya: 'Boya', kitap: 'Kitaplar', uyku: 'Yastık', ekmek: 'Ekmek', supurge: 'Süpürge', sepet: 'Sepet', cicek: 'Çiçek', seker: 'Şeker', kutu: 'Kutu', zil: 'Zil' };
   const present = (list) => ({
     things: list.map(([id, label, model], i) => T(id, label, THING_AT[i], { model })),
-    deeds: list.flatMap(([id, label, , fits, no]) => YER.map(([y, at, word]) => D(`${id}-${y}`, `“…${word}” yerine koy`, {
+    deeds: list.flatMap(([id, label, , fits, no]) => YER.map(([y, at, word]) => D(`${id}-${y}`, `${KISA[id]}: “${word}”`, {
       at: [at[0], at[1] + 0.5], with: id, group: y, y: 0.32, verb: 'sun',
       ...(fits[y] ? { say: fits[y] } : { soft: B('E_IHTIYAC', `Nermin Abla başını salladı: “${label} bu sözü göstermiyor.”`, no) }),
     }))),
@@ -269,7 +270,7 @@
         looks: kursuLooks('Yaptığın iş o sözü gözle görünür kılıyorsa olur.'),
         ...present([
           ['fide', 'Diktiğimiz fidan', 'fide', { guzel: 'Fidan, yamacı yeşerten emeği gösterdi.', koru: 'Fidan, herkesin toprağını tutan köklerle korumayı gösterdi.' }, 'Fidan güzelleştirir ve toprağı korur.'],
-          ['lamba', 'Onarılan lamba', 'lamba', { guzel: 'Lamba, aydınlanan sokağı gösterdi.', koru: 'Lamba, ortak malın onarılıp korunduğunu gösterdi.' }, 'Lamba sokağı aydınlatır, ortak maldır.'],
+          ['vana', 'Onardığımız çeşmenin vanası', 'vana', { guzel: 'Vana, suyu yeniden akan meydanı gösterdi.', koru: 'Vana, ortak çeşmenin onarılıp korunduğunu gösterdi.' }, 'Çeşme meydanı güzelleştirir, ortak maldır.'],
           ['corba', 'Komşuya götürülen çorba', 'corba', { gozet: 'Çorba, komşunun yalnız bırakılmadığını gösterdi.' }, 'Çorba bir komşuyu gözetmeyi anlatır.'],
           ['oyuncak', 'Kendime aldığım oyuncak', 'oyuncak', {}, 'O yalnız seni ilgilendiriyor.'],
           ['rampa', 'Rampanın tahtası', 'tahta', { gozet: 'Rampa, herkesin geçebildiği bir yol kurmayı gösterdi.' }, 'Rampa bir komşunun yolunu açtı.'],
@@ -322,32 +323,35 @@
     variants: [{
       intro: 'Rafet Dede pazardan dönmüş, evinin önünde duruyor. Dokunup bak, sor; sonra eksik olanı götür.',
       looks: [
-        bak('yer', [0, -0.3], 'Yerdekiler', 'Filenin sapı kopmuş; elmalar yere dağılmış.', 0.9),
-        sor('dede', 'nasil', 'Size nasıl yardımcı olabilirim?', 'Kollarım sağlam evlat, yalnız filemin sapı koptu. Koyacak bir şeyim olsa kendim götürürüm.', 'Dede: “Koyacak bir şeyim olsa kendim götürürüm.”', 'Rafet Dede', 'Rafet Dede eğilip elmalara bakıyor.'),
+        bak('yer', [0, -0.3], 'Yerdekiler', 'Elmalar yerde. Rafet Dede ikisini avucuna almış, üçüncüye eğiliyor ama eli dolu.', 0.9),
+        sor('dede', 'nasil', 'Size nasıl yardımcı olabilirim?', 'Filemin sapı koptu evlat. Pazardan buraya kadar taşıdım, yoruldum sayılmaz.', 'Dede: “Filemin sapı koptu; buraya kadar ben taşıdım.”', 'Rafet Dede', 'Rafet Dede eğilip elmalara bakıyor.'),
+        bak('basamak', [-2.6, -2.2], 'Ev basamağı', 'Evin kapısı iki adım ötede; Dede kapıya yakın.', 0.9),
+        bak('file', [0.9, -0.5], 'File', 'Filenin bir sapı kopmuş; ağzı açık, boş duruyor.', 0.7),
       ],
       things: [T('torba', 'Bez torba', [3.8, 0.8], { model: 'torba' }), T('araba', 'El arabası', [-4.4, 1.2], { model: 'elarabasi' })],
       deeds: [
         D('ver', 'Torbayı Rafet Dede’ye ver', { hand: 'drag', who: 'dede', with: 'torba', verb: 'ver', hide: true }),
         D('doldur', 'Elmaları sen topla', { hand: 'drag', at: [0, -0.3], with: 'torba', verb: 'topla', bad: B('E_ONUR', 'Torbayı sen doldurdun; Rafet Dede “Ben toplardım ki…” dedi.', 'Dede toplayabiliyordu; eksik olan yalnız bir kaptı.') }),
-        D('arabayla', 'Dede’yi el arabasıyla taşımayı öner', { hand: 'drag', who: 'dede', with: 'araba', verb: 'it', bad: B('E_ONUR', 'Rafet Dede kaşlarını kaldırdı: “Yürüyebiliyorum evlat.”', 'Dede’nin yürümekte bir zorluğu yoktu.') }),
+        D('tasi', 'Elmaları evine götür', { hand: 'drag', at: [-0.9, -0.4], verb: 'tasi', bad: B('E_ONUR', 'Rafet Dede “Nereye götürüyorsun?” dedi; sormadan elmalarıyla gittin.', 'Dede kapısının önündeydi; yürüyebiliyordu.') }),
+        D('arabayla', 'Dede’yi arabaya bindir', { hand: 'drag', who: 'dede', with: 'araba', verb: 'it', bad: B('E_ONUR', 'Rafet Dede kaşlarını kaldırdı: “Yürüyebiliyorum evlat.”', 'Dede’nin yürümekte bir zorluğu yoktu.') }),
       ],
       ways: [W(['ver'], 'Rafet Dede elmaları torbaya kendi doldurdu: “Sağ ol evlat, tam da bu eksikti.”', 'Torbayı Dede’nin eline verdin; yapabildiği işi ona bıraktın.')],
       need: ['nasil'],
       props: [P('elma-yer', [0, -0.3], { until: 'ver' }), P('torba-dolu', [-0.6, -0.3], { from: 'ver' }), P('basamak', [-2.6, -2.2])],
       good: G('Elmalar torbada.', 'Önce sordun, sonra yalnız eksik olanı götürdün.', { dede: 'cheer' }),
-      hints: ['Yerdekilere bak; sonra Dede’ye dokunup sor.', 'Dede ne istediğini kendisi söylüyor.'],
+      hints: ['Yerdekilere bak; sonra Dede’ye dokunup sor.', 'Dede yapabildiğini gösteriyor; eksik olan ne?'],
     }],
   });
 
   // ================= 2 — Teneffüste: yanına otur, sonra ver
   const teneffus = (intro, yer, yuz, deniz, note, need, good, why) => ({
     intro,
-    looks: [bak('yer', [-0.6, -0.4], 'Bankın dibi', yer, 0.8), sor('deniz', 'otur', 'Bir şey mi oldu?', deniz, note, 'Deniz', yuz)],
+    looks: [bak('yer', [-0.6, -0.4], 'Bankın dibi', yer, 0.8), sor('deniz', 'otur', 'Bir şey mi oldu?', deniz, note, 'Deniz', yuz), bak('saha', [3.4, -2.8], 'Oyun alanı', 'Çocuklar iki takım olmuş top oynuyor; bir takımda bir kişi eksik.', 1.2), bak('cesme', [-4.2, -2.4], 'Su çeşmesi', 'Çocuklar sırayla su içiyor; kimse Deniz’e bakmıyor.', 1.4)],
     things: [T('simit', 'Simidinin yarısı', [4, 1.2], { model: 'simit' }), T('top', 'Top', [-4.4, 1.4], { model: 'top' }), T('hirka', 'Yedek hırkan', [4.4, -1.6], { model: 'hirka' })],
     deeds: [
-      D('otur', 'Yanına otur ve bekle', { hand: 'hold', at: [-0.6, -1], stay: 2, verb: 'otur' }),
-      ...['simit', 'top', 'hirka'].map((t) => D(`ver-${t}`, 'Deniz’e usulca uzat', { hand: 'offer', who: 'deniz', with: t, verb: 'ver', hide: true, ...(t === need ? { after: ['otur'], early: B('E_BEKLE', 'Ayaküstü uzattın; Deniz başını çevirdi.', 'Önce yanında durup onu dinlemeye hazır olman gerekiyordu.') } : { soft: soft(why, 'Deniz baktı, “Sağ ol, o değil,” dedi.') }) })),
-      D('seslen', 'Uzaktan herkese seslen: “Deniz’e yardım edin!”', { hand: 'shake', at: [3, 0], verb: 'cagir', bad: B('E_ONUR', 'Herkes dönüp baktı; Deniz kızarıp uzaklaştı.', 'Deniz herkesin gözü önünde kalmak istemiyordu.') }),
+      D('otur', 'Deniz’in yanına otur', { hand: 'hold', at: [-0.6, -1], stay: 2, verb: 'otur' }),
+      ...['simit', 'top', 'hirka'].map((t) => D(`ver-${t}`, `${{ simit: 'Simidi', top: 'Topu', hirka: 'Hırkayı' }[t]} Deniz’e uzat`, { hand: 'offer', who: 'deniz', with: t, verb: 'ver', hide: true, ...(t === need ? { after: ['otur'], early: B('E_BEKLE', 'Ayaküstü uzattın; Deniz başını çevirdi.', 'Önce yanında durup onu dinlemeye hazır olman gerekiyordu.') } : { soft: soft(why, 'Deniz baktı, “Sağ ol, o değil,” dedi.') }) })),
+      D('seslen', 'Herkese “Deniz’e yardım edin” de', { hand: 'shake', at: [3, 0], verb: 'cagir', bad: B('E_ONUR', 'Herkes dönüp baktı; Deniz kızarıp uzaklaştı.', 'Deniz herkesin gözü önünde kalmak istemiyordu.') }),
     ],
     ways: [W(['otur', `ver-${need}`], good, 'Yanında durup dinledin, gerekeni ona yakışır biçimde verdin.')],
     need: ['otur'],
@@ -372,7 +376,7 @@
     variants: [
       {
         intro: 'Meydandaki fidanın boynu bükülmüş. Yakından bak; derdi ne?',
-        looks: [bak('toprak', [0, -0.6], 'Toprak', 'Toprak çatlamış, kupkuru.', 0.5), bak('govde', [0.4, -1.6], 'Gövde', 'Gövde dik ve sağlam.', 2)],
+        looks: [bak('toprak', [0, -0.6], 'Toprak', 'Toprak çatlamış, kupkuru.', 0.5), bak('govde', [0.4, -1.6], 'Gövde', 'Gövde dik ve sağlam.', 2), bak('yaprak', [-1.6, -1.2], 'Yapraklar', 'Yapraklar pörsümüş, aşağı sarkmış.', 1.4)],
         things: [T('kova', 'Boş kova', [4, 1], { model: 'kova' }), T('kazik', 'Kazık', [-4.2, 1], { model: 'kazik' })],
         deeds: [
           D('doldur', 'Kovayı çeşmeden doldur', { hand: 'fill', at: [4.2, -2.4], with: 'kova', keep: true, reps: 2, verb: 'doldur' }),
@@ -386,7 +390,7 @@
       },
       {
         intro: 'Gece sert rüzgâr esti; fidan yana yatmış.',
-        looks: [bak('toprak', [0, -0.6], 'Toprak', 'Toprak nemli, kökler yerinde.', 0.5), bak('govde', [0.4, -1.6], 'Gövde', 'Gövde yana yatmış; rüzgâr sürüyor.', 2)],
+        looks: [bak('toprak', [0, -0.6], 'Toprak', 'Toprak nemli, kökler yerinde.', 0.5), bak('govde', [0.4, -1.6], 'Gövde', 'Gövde yana yatmış; rüzgâr sürüyor.', 2), bak('yaprak', [-1.6, -1.2], 'Yapraklar', 'Yapraklar taze ve yeşil.', 1.4)],
         things: [T('kazik', 'Kazık', [-4.2, 1], { model: 'kazik' }), T('ip', 'Yumuşak ip', [4, 1], { model: 'ip' }), T('kova', 'Dolu kova', [4.4, -2], { model: 'kova-su' })],
         deeds: [
           D('cak', 'Kazığı dibine çak', { hand: 'beat', at: [0.9, -1.4], with: 'kazik', reps: 3, verb: 'cak', hide: true }),
@@ -400,7 +404,7 @@
       },
       {
         intro: 'Fidanın yapraklarında ezikler var; çevresi ayak iziyle dolu.',
-        looks: [bak('toprak', [0, -0.6], 'Toprak', 'Toprak basıla basıla taş gibi olmuş.', 0.5), bak('iz', [2.2, -0.2], 'Ayak izleri', 'Yol fidanın dibinden geçiyor; herkes üstüne basıyor.', 0.5)],
+        looks: [bak('toprak', [0, -0.6], 'Toprak', 'Toprak basıla basıla taş gibi olmuş.', 0.5), bak('iz', [2.2, -0.2], 'Ayak izleri', 'Yol fidanın dibinden geçiyor; herkes üstüne basıyor.', 0.5), bak('yaprak', [-1.6, -1.2], 'Yapraklar', 'Alttaki yapraklar ezik.', 1.4)],
         things: [T('cit', 'Küçük çit', [-4.2, 1], { model: 'cit' }), T('kova', 'Dolu kova', [4.4, -2], { model: 'kova-su' })],
         deeds: [
           D('capala', 'Sıkışan toprağı çapala', { hand: 'strokes', at: [-0.8, -1], reps: 3, verb: 'kaz' }),
@@ -422,64 +426,71 @@
     intro, looks,
     things: kim.map(([id, label, at, , person, model]) => T(id, label, at, person ? { person: id } : { model })),
     deeds: [
-      ...kim.flatMap(([id, label, , want, person, , why]) => YAN.map(([y, at, yad]) => D(`${id}-${y}`, `${yad}: burada dursun`, { hand: 'lead', word: 'Buraya çağır', at, with: id, ...(person ? { group: `yer-${y}` } : {}), verb: 'gotur', ...(want === y ? {} : { soft: soft(why, `${label} oraya olmadı.`, 'E_ONUR') }) }))),
-      D('cek', 'Fotoğrafı çek', { hand: 'frame', word: 'Kareyi çiz', at: [0, 1.6], verb: 'cek', after: kim.filter((x) => x[3]).map(([id, , , want]) => `${id}-${want}`), early: B('E_IHTIYAC', 'Klik! Karede eksik var.', 'Herkes istediği yere yerleşmeden deklanşöre basıldı.') }),
+      ...kim.flatMap(([id, label, , want, person, , why]) => YAN.map(([y, at, yad]) => D(`${id}-${y}`, `${label} ${{ agac: 'ağacın yanına', orta: 'ortaya', firin: 'fırın tarafına' }[y]}`, { hand: 'lead', at, with: id, ...(person ? { group: `yer-${y}` } : {}), verb: 'gotur', ...(want === y ? {} : { soft: soft(why, `${label} oraya olmadı.`, 'E_ONUR') }) }))),
+      D('cek', 'Fotoğrafı çek', { hand: 'frame', at: [0, 1.6], verb: 'cek', after: kim.filter((x) => x[3]).map(([id, , , want]) => `${id}-${want}`), early: B('E_IHTIYAC', 'Klik! Karede eksik var.', 'Herkes istediği yere yerleşmeden deklanşöre basıldı.') }),
     ],
     ways: [W([...kim.filter((x) => x[3]).map(([id, , , want]) => `${id}-${want}`), 'cek'], good, 'Herkesin nasıl görünmek istediğini sorup ona yer açtın.')],
     need, props: [P('agac', [-4.6, -2.6]), P('firin', [4.6, -2.6]), P('kamera', [0, 1.2])],
     good: G('Fotoğraf albüme girdi.', 'Kimse istemediği gibi görünmedi.', { nermin: 'cheer' }),
-    hints: ['Herkese ya da Nermin Abla’ya nasıl görünmek istediklerini sor.', 'Önce herkesi yerine götür, sonra çek.'],
+    hints: ['Herkese nasıl hissettiğini sor.', 'Herkesin anlattığı hâle uyan yeri bul, sonra çek.'],
   });
-  const album = (q1, a1, q2, a2) => L('nermin', null, 'Nermin Abla', 'Nermin Abla albümü tutuyor.', [Q('s1', q1, a1, a1), Q('s2', q2, a2, a2)], { who: 'nermin' });
+  const album = (id1, say1, id2, say2) => [[id1, say1], [id2, say2]].map(([id, [ask, a]], i) => sor(id, `s${i + 1}`, ask, a, `${NAME[id]}: “${a}”`, NAME[id], `${NAME[id]} fotoğraf için bekliyor.`)).concat(L('nermin', null, 'Nermin Abla', 'Nermin Abla albümü tutuyor: “Nasıl görünmek istediklerini kendin sor.”', [], { who: 'nermin' }));
   task('fotograf', {
     title: 'Fotoğraf günü', place: 'Şehir meydanı', phase: 'partial', actors: [who('nermin', [4.8, 1.2], -1.2)],
     card: { word: 'Saygı', ours: 'Kimse darda değilken de, birinin isteğini gözetmek saygıdır.' },
     variants: [
-      kare5('Mahalle albümü için kare: Sevim Hanım ile Rafet Dede. Önce isteklerini öğren.', [album('Sevim Hanım nerede durmak istiyor?', 'Sevim Hanım: “Tam ortada olayım.”', 'Rafet Dede’nin bir isteği var mı?', 'Dede: “Ağacın yanında, oturarak.”')],
-        [['sevim', 'Sevim Hanım', [-4.4, 1.4], 'orta', true, null, 'Sevim Hanım ortada olmak istemişti.'], ['dede', 'Rafet Dede', [3.2, 1.8], 'agac', true, null, 'Dede ağacın yanını istemişti.'], ['sandalye', 'Sandalye', [-2, 2.4], 'agac', false, 'sandalye', 'Dede ağacın yanında oturmak istemişti.']], ['s1', 's2'], 'Klik! Sevim Hanım ortada, Dede ağacın yanında.'),
-      kare5('Yeni kare: Hasan Usta ile Leyla Abla.', [album('Leyla abla nerede durmak istiyor?', 'Leyla: “Fırın tarafında; sesleri oradan iyi duyuyorum.”', 'Usta’nın bir isteği var mı?', 'Usta: “Ortada duralım; ördüğüm sepet de ağacın yanında görünsün.”')],
-        [['hasan', 'Hasan Usta', [-4.4, 1.4], 'orta', true, null, 'Usta ortada durmak istemişti.'], ['leyla', 'Leyla Abla', [3.2, 1.8], 'firin', true, null, 'Leyla abla fırın tarafını istemişti.'], ['sepet', 'Ustanın sepeti', [-2, 2.4], 'agac', false, 'sepet', 'Usta sepetinin ağacın yanında görünmesini istemişti.']], ['s1', 's2'], 'Klik! Usta sepetiyle, Leyla abla fırın tarafında gülümsüyor.'),
-      kare5('Son kare: Deniz ile Kemal Amca.', [album('Kemal Amca nasıl görünmek istiyor?', 'Kemal Amca: “Fırının önünde olayım, ekmek kokusunu severim.”', 'Deniz nereyi istiyor?', 'Deniz: “Ağacın dibi benim yerim; topum karede olmasın.”')],
-        [['kemal', 'Kemal Amca', [-4.4, 1.4], 'firin', true, null, 'Kemal Amca fırın tarafını istemişti.'], ['deniz', 'Deniz', [3.2, 1.8], 'agac', true, null, 'Deniz ağacın dibini istemişti.'], ['top', 'Top', [-2, 2.4], null, false, 'top', 'Deniz topunun karede olmamasını istemişti.']], ['s1', 's2'], 'Klik! İkisi de istediği yerde.'),
+      kare5('Mahalle albümü için kare: Sevim Hanım ile Rafet Dede.', album('sevim', ['Albümde nasıl görünmek istersiniz?', 'Arkada kalınca yüzüm hiç görünmüyor; herkes beni unutuyor.'], 'dede', ['Siz nasılsınız, Rafet Dede?', 'Pazardan geliyorum, dizlerim ağrıyor. Şu gölgede bir soluklansam.']),
+        [['sevim', 'Sevim Hanım', [-4.4, 1.4], 'orta', true, null, 'Sevim Hanım arkada kalmak istemiyordu.'], ['dede', 'Rafet Dede', [3.2, 1.8], 'agac', true, null, 'Dede’nin dizleri ağrıyordu; gölgede oturmak istiyordu.'], ['sandalye', 'Sandalye', [-2, 2.4], 'agac', false, 'sandalye', 'Dede oturup soluklanmak istiyordu.']], ['s1', 's2'], 'Klik! Sevim Hanım ortada, Dede ağacın yanında.'),
+      kare5('Yeni kare: Hasan Usta ile Leyla Abla.', album('hasan', ['Fotoğraf için bir isteğiniz var mı?', 'Bu sepeti şu ağacın dallarından ördüm; ikisi yan yana dursa ne güzel. Ben de gözden kaybolmam.'], 'leyla', ['Nasıl hissediyorsun burada?', 'Yeni geldim; en çok fırından gelen ekmek kokusu bana evimi hatırlatıyor.']),
+        [['hasan', 'Hasan Usta', [-4.4, 1.4], 'orta', true, null, 'Usta ortada görünmek istiyordu.'], ['leyla', 'Leyla Abla', [3.2, 1.8], 'firin', true, null, 'Leyla abla ekmek kokusunda kendini evinde hissediyordu.'], ['sepet', 'Ustanın sepeti', [-2, 2.4], 'agac', false, 'sepet', 'Usta sepetini ağacın yanında görmek istiyordu.']], ['s1', 's2'], 'Klik! Usta sepetiyle, Leyla abla fırın tarafında gülümsüyor.'),
+      kare5('Son kare: Deniz ile Kemal Amca.', album('kemal', ['Nasılsınız, Kemal Amca?', 'Her sabah o fırının kokusuyla uyanırım; yerimden onu görmek içimi ısıtır.'], 'deniz', ['Fotoğrafta ne olsun, Deniz?', 'Ağacın gölgesinde oturunca utanmıyorum. Topla çekilince herkes topa bakıyor, beni görmüyor.']),
+        [['kemal', 'Kemal Amca', [-4.4, 1.4], 'firin', true, null, 'Kemal Amca fırını görünce içi ısınıyordu.'], ['deniz', 'Deniz', [3.2, 1.8], 'agac', true, null, 'Deniz ağacın gölgesinde rahattı.'], ['top', 'Top', [-2, 2.4], null, false, 'top', 'Deniz topla çekilince görünmez oluyordu.']], ['s1', 's2'], 'Klik! İkisi de istediği yerde.'),
     ],
   });
 
   // ================= 6 — Hangisi merhamet ister? Sözü duyup yerinde gereğini yap
-  const SAHNE = {
-    araba: { at: [-4.2, -1.4], label: 'Çamurdaki araba', note: 'Yüklü el arabası çamura saplanmış; Kemal Amca kan ter içinde.', act: 'Arabayı arkadan it', verb: 'it', hand: 'push', word: 'Arabayı it', extra: { reps: 3 }, model: 'araba-camur', done: 'elarabasi', kind: 'merhamet' },
-    oyun: { at: [-1.4, -2.8], label: 'Yavru köpek', note: 'Deniz yavru köpeğiyle gülerek oynuyor; kimsenin bir derdi yok.', act: 'Yanlarına katılıp oyna', verb: 'oyna', hand: 'flick', word: 'Top at', extra: { reps: 2 }, model: 'kopek', done: 'kopek', kind: 'sevgi' },
-    ani: { at: [1.6, -2.8], label: 'Anlatan büyük', note: 'Rafet Dede gençliğini anlatıyor; sözü daha bitmedi.', act: 'Sözü bitene kadar otur, dinle', verb: 'dinle', hand: 'hold', word: 'Otur, dinle', extra: {}, model: 'bank', done: 'bank', kind: 'saygi' },
-    filiz: { at: [4.2, -1.4], label: 'Minik filiz', note: 'Yeni çıkmış minik bir filiz; çok narin.', act: 'Çevresine nazikçe taş diz', verb: 'diz', hand: 'circle', word: 'Taş diz', extra: { reps: 3 }, model: 'filiz', done: 'filiz-tas', kind: 'sefkat' },
-  };
+  const SAHNE_AT = { araba: [-4.2, -1.4], oyun: [-1.4, -2.8], ani: [1.6, -2.8], filiz: [4.2, -1.4] };
+  const SAHNE_AD = { araba: 'El arabası', oyun: 'Deniz ve yavru köpek', ani: 'Rafet Dede', filiz: 'Minik filiz' };
   const SOZ = {
     merhamet: ['Merhamet isteyen', 'Merhamet, birinin karşılaştığı kötü durumdan dolayı duyulan acımadır; burada kötü bir durum yok.'],
     sevgi: ['Sevgiyle katılacağın', 'Sevgi, yakın ilgi ve bağlılıktır; burada görünen bu değil.'],
     saygi: ['Saygı göstereceğin', 'Saygı, dikkatli ve ölçülü davranmaktır; burada görünen bu değil.'],
     sefkat: ['Şefkat bekleyen', 'Şefkat, küçük ve narin olana gösterilen sevecenliktir; burada görünen bu değil.'],
   };
-  const hisler = (giris, sira, aranan = sira.map((k) => SOZ[k][0].toLocaleLowerCase('tr'))) => ({
-    intro: `${giris} Aranan: önce ${aranan[0]} yer, sonra ${aranan[1]} yer.`,
-    todo: `Önce ${aranan[0]} yeri, sonra ${aranan[1]} yeri bul ve gereğini yap`,
-    looks: [L('nermin', null, 'Nermin Abla', 'Nermin Abla dört yeri gösteriyor.', [Q('istek', 'Önce nereye gideyim?', `${SOZ[sira[0]][0]} yere; gereğini yap. Sonra ${SOZ[sira[1]][0].toLocaleLowerCase('tr')} yere.`, `Önce ${SOZ[sira[0]][0].toLocaleLowerCase('tr')} yer, sonra ${SOZ[sira[1]][0].toLocaleLowerCase('tr')} yer.`)], { who: 'nermin' }),
-      ...Object.entries(SAHNE).map(([id, s]) => bak(id, s.at, s.label, s.note, 1.7))],
+  /** Dört yer, iki ihtiyaç: hangisinde biri darda, hangisi bekleyebilir, hangisinde dert yok — çocuk sahneden okur.
+   *  h[yer]: { note, act, model, hand, verb, reps?, why? } ; sira: [bekleyemeyen, sonra gidilecek]. */
+  const dortYer = (intro, sira, h, dinle) => ({
+    intro,
+    looks: [...Object.entries(h).map(([id, x]) => bak(id, SAHNE_AT[id], SAHNE_AD[id], x.note, 1.7)),
+      L('nermin', null, 'Nermin Abla', 'Nermin Abla pazardan dönüyor.', [Q('istek', 'Bir şey mi gördünüz?', dinle, `Nermin Abla: “${dinle}”`)], { who: 'nermin' })],
     things: [],
-    deeds: Object.entries(SAHNE).map(([id, s]) => {
-      const i = sira.indexOf(s.kind), want = i >= 0 ? s.kind : null;
-      return D(id, s.act, { at: [s.at[0], s.at[1] + 1.1], verb: s.verb, hand: s.hand, word: s.word, ...(want ? { ...s.extra, ...(i ? { after: [Object.keys(SAHNE).find((k) => SAHNE[k].kind === sira[0])], early: B('E_SIRA', 'Güzel bir davranış; ama öteki iş bekliyordu.', 'İstenen sıra başkaydı.') } : {}) } : { soft: soft(`Nermin Abla’nın istediği: ${SOZ[sira[0]][0].toLocaleLowerCase('tr')} yer ve ${SOZ[sira[1]][0].toLocaleLowerCase('tr')} yer. Burası ikisi de değil.`, `${s.label}: Nermin Abla başını salladı.`) }) });
+    deeds: Object.entries(h).map(([id, x]) => {
+      const i = sira.indexOf(id);
+      return D(id, x.act, { at: [SAHNE_AT[id][0], SAHNE_AT[id][1] + 1.1], verb: x.verb, hand: x.hand, ...(x.reps && i >= 0 ? { reps: x.reps } : {}),
+        ...(i === 1 ? { after: [sira[0]], early: B('E_SIRA', x.erken, 'Bekleyemeyen bir iş vardı; önce o.') } : i < 0 ? { soft: soft(x.why, x.sonuc) } : {}) });
     }),
-    ways: [W(sira.map((k) => Object.keys(SAHNE).find((x) => SAHNE[x].kind === k)), 'İki yerde de istenen davranışı gösterdin.', `${SOZ[sira[0]][0]} yeri ve ${SOZ[sira[1]][0].toLocaleLowerCase('tr')} yeri halinden ayırt ettin.`)],
+    ways: [W(sira, 'Önce bekleyemeyene, sonra bekleyene yetiştin.', 'Zorda olanı halinden ayırt ettin; merhamet önce oraya yöneldi.')],
     need: ['istek'],
-    props: [...Object.entries(SAHNE).flatMap(([id, s]) => [P(s.model, s.at, { until: id }), P(s.done, s.at, { from: id })])],
-    good: G('Nermin Abla başını salladı: “Ayırt ettin.”', 'Her güzel davranışın yeri ayrı.', { nermin: 'cheer' }),
-    hints: ['Nermin Abla’ya sor, sonra dört yere de bak.', 'Kim kötü durumda? Kim yalnız ilgi, kim dikkat, kim narinlik bekliyor?'],
+    props: [...Object.entries(h).flatMap(([id, x]) => [P(x.model, SAHNE_AT[id], { until: id }), P(x.done, SAHNE_AT[id], { from: id })])],
+    good: G('Nermin Abla başını salladı: “Gördün.”', 'Her hal aynı ilgiyi istemiyor.', { nermin: 'cheer' }),
+    hints: ['Dört yere de bak: kim darda?', 'Beklerse ne olur? Bekleyemeyen hangisi?'],
   });
+  const ARABA = { darda: { note: 'Yüklü arabanın tekeri çamura batıyor; Kemal Amca sallanıyor, bir ayağı kayıyor.', act: 'Arabayı arkadan it', model: 'araba-camur', done: 'elarabasi', hand: 'push', verb: 'it', reps: 3, erken: 'Sen başka işteyken teker daha da battı.', why: '', sonuc: '' },
+    rahat: { note: 'El arabası boş ve düz yolda; Kemal Amca yanında rahatça dinleniyor.', act: 'Arabayı itip götür', model: 'elarabasi', done: 'elarabasi', hand: 'push', verb: 'it', why: 'Araba boştu, Kemal Amca dinleniyordu.', sonuc: 'Kemal Amca güldü: “Nereye götürüyorsun?”' } };
+  const ANI = { bekliyor: { note: 'Rafet Dede eski bir arkadaşını anlatıyor; sözü yarım kaldı, başını sallayacak birini arıyor.', act: 'Dede’yi oturup dinle', model: 'bank', done: 'bank', hand: 'hold', verb: 'dinle', erken: 'Dede’ye yetiştin; ama o sırada öteki iş büyüdü.', why: '', sonuc: '' },
+    uyuyor: { note: 'Rafet Dede bankta gözlerini kapamış, güneşte rahatça uyukluyor.', act: 'Dede’yi uyandırıp konuştur', model: 'bank', done: 'bank', hand: 'flick', verb: 'cagir', why: 'Dede rahatça dinleniyordu.', sonuc: 'Dede irkildi, sonra yine gözlerini kapadı.' } };
+  const OYUN = { mutlu: { note: 'Deniz yavru köpeğiyle kahkahayla oynuyor; ikisi de neşeli.', act: 'Deniz’in topunu al', model: 'kopek', done: 'kopek', hand: 'flick', verb: 'oyna', why: 'Deniz de köpek de keyifliydi.', sonuc: 'Deniz “Bizimle oyna istersen” dedi; topu almana gerek yoktu.' },
+    yalniz: { note: 'Deniz top elinde, karşısında kimse yok; “Bir kişi eksik” diye mırıldanıyor.', act: 'Deniz’le top oyna', model: 'kopek', done: 'kopek', hand: 'flick', verb: 'oyna', reps: 2, erken: 'Topu attın; ama o sırada öteki hal ağırlaştı.', why: '', sonuc: '' },
+    dolandi: { note: 'Yavru köpeğin patisine ip dolanmış; köpek ciyaklayıp yere kapanıyor.', act: 'Köpeğin ipini çöz', model: 'kopek', done: 'kopek', hand: 'circle', verb: 'diz', reps: 3, erken: 'İp sıkışmaya devam etti.', why: '', sonuc: '' } };
+  const FILIZ = { tehlikede: { note: 'Minik filiz yolun tam ortasında; koşan çocuklar ona doğru geliyor.', act: 'Filizin çevresine taş diz', model: 'filiz', done: 'filiz-tas', hand: 'circle', verb: 'diz', reps: 3, erken: 'Sen başka işteyken bir ayak filizin yanına bastı.', why: '', sonuc: '' },
+    guvende: { note: 'Filiz taşların içinde, güneşte; kimsenin yolunda değil.', act: 'Filizin taşlarını yeniden diz', model: 'filiz-tas', done: 'filiz-tas', hand: 'circle', verb: 'diz', why: 'Filiz güvendeydi.', sonuc: 'Taşlar zaten yerindeydi; toprak kıpırdadı.' } };
   task('kare', {
-    title: 'Hangisi merhamet ister?', place: 'Pazar köşesi', phase: 'independent', actors: [who('nermin', [4.8, 1.4], -1.2), who('kemal', [-5.4, -1.4], 1.2, 'wheel'), who('deniz', [-2.4, -2.8], 0.4), who('dede', [2.6, -3], -0.4)],
+    title: 'Kim bekleyemez?', place: 'Pazar köşesi', phase: 'independent', actors: [who('nermin', [4.8, 1.4], -1.2), who('kemal', [-5.4, -1.4], 1.2, 'wheel'), who('deniz', [-2.4, -2.8], 0.4), who('dede', [2.6, -3], -0.4)],
     card: { word: 'Merhamet ve sevgi', ours: 'Ortada kötü bir durum varsa merhamet ona yönelir; zorluk yokken de sevgi sürer.' },
     variants: [
-      hisler('Dört yerde dört ayrı hal var. Nermin Abla senden sırayla iki şey isteyecek.', ['merhamet', 'saygi']),
-      hisler('Aynı köşe, yeni istek. Yine önce sor.', ['sevgi', 'merhamet']),
-      hisler('Bu kez bambaşka iki söz. İyi dinle.', ['sefkat', 'sevgi']),
+      dortYer('Dört yerde dört ayrı hal var. İki kişiye yetişebilirsin; önce bekleyemeyene.', ['araba', 'ani'], { araba: ARABA.darda, oyun: OYUN.mutlu, ani: ANI.bekliyor, filiz: FILIZ.guvende }, 'Bir köşeden iç çekiş duydum ama hangisinden olduğunu göremedim.'),
+      dortYer('Aynı köşe, başka bir sabah. İki işe vaktin var; önce bekleyemeyene.', ['filiz', 'oyun'], { araba: ARABA.rahat, oyun: OYUN.yalniz, ani: ANI.uyuyor, filiz: FILIZ.tehlikede }, 'Çocuklar koşarak geliyor, aman bir bak.'),
+      dortYer('Akşamüstü. Yine iki işlik vaktin var; önce bekleyemeyene.', ['oyun', 'ani'], { araba: ARABA.rahat, oyun: OYUN.dolandi, ani: ANI.bekliyor, filiz: FILIZ.guvende }, 'Bir yerden ciyaklama geliyordu; sonra bir de uzun bir anlatım.'),
     ],
   });
 
@@ -498,15 +509,15 @@
     title: 'Rampa', place: 'Sevim Hanım’ın kapısı', phase: 'transfer', actors: [who('sevim', [-2.6, -0.4], 0.8)],
     card: { word: 'Karşılıklı iyilik', ours: 'Yardım alan da yardım eder: Sevim Hanım sana uçurtma dikmeyi gösterdi.' },
     variants: [
-      rampa('Sevim Hanım’ın kapısında bir basamak var.', [bak('basamak', [0, -2.4], 'Basamak', 'Basamak yüksek; tekerlek çıkamıyor.', 1), sevimQ('Geniş, pürüzlü ve oynamayan bir yol olsun; gerisini ben hallederim.', 'Sevim: geniş, pürüzlü, oynamayan.')],
+      rampa('Sevim Hanım’ın kapısında bir basamak var.', [bak('basamak', [0, -2.4], 'Basamak', 'Basamak yüksek; tekerlek çıkamıyor.', 1), sevimQ('Dün tekerleğim burada takıldı; komşu beni kucaklayıp geçirdi, hiç hoşuma gitmedi.', 'Sevim: “Kucakta geçirilmek hoşuma gitmiyor.”'), bak('tekerlek', [-2.2, 0.4], 'Sandalyenin tekeri', 'Teker ince ve sert; dar ya da kaygan bir şeyin üstünde kayar, oynayan tahtada sarsılır.', 0.8), bak('tahtalar', [4.2, 0.4], 'Yerdeki tahtalar', 'Biri geniş ve pürüzlü, öbürü dar ve cilalı.', 0.9)],
         [T('tahta', 'Pürüzlü geniş tahta', [4.2, 0.8], { model: 'tahta' }), T('ince', 'İnce cilalı tahta', [-4.6, 1.6], { model: 'ince' })],
-        [D('dose', 'Basamağa döşe', { hand: 'pull', word: 'Tahtayı döşe', at: [0, -1.6], with: 'tahta', verb: 'koy' }), D('kaygan', 'Basamağa döşe', { hand: 'pull', word: 'Tahtayı döşe', unless: ['dose'], at: [0, -1.6], with: 'ince', verb: 'koy', bad: B('E_IHTIYAC', 'Cilalı tahta kaydı, ortasından çatladı.', 'Geniş ve pürüzlü olmalıydı.') }), D('cak', 'Tahtayı çivile', { hand: 'beat', word: 'Çivi çak', at: [0.8, -1.2], if: ['dose'], reps: 3, verb: 'cak' }), tasima],
+        [D('dose', 'Geniş tahtayı döşe', { hand: 'pull', word: 'Tahtayı döşe', at: [0, -1.6], with: 'tahta', verb: 'koy' }), D('kaygan', 'İnce tahtayı döşe', { hand: 'pull', word: 'Tahtayı döşe', unless: ['dose'], at: [0, -1.6], with: 'ince', verb: 'koy', bad: B('E_IHTIYAC', 'Cilalı tahta kaydı, ortasından çatladı.', 'Geniş ve pürüzlü olmalıydı.') }), D('cak', 'Tahtayı çivile', { hand: 'beat', word: 'Çivi çak', at: [0.8, -1.2], if: ['dose'], reps: 3, verb: 'cak' }), tasima],
         ['dose', 'cak'], 'Tekerlekler tutundu; Sevim Hanım çıktı.', [P('tahta', [0, -1.6], { from: 'dose', y: 0.15 })], ['basamak', 'yol']),
-      rampa('Rampa var ama Sevim Hanım duruyor. Neden?', [bak('yol', [0, -1], 'Rampanın üstü', 'Rampanın üstüne saksılar ve kuru yapraklar birikmiş.', 0.8), sevimQ('Yol boş ve kaymaz olunca rahat çıkarım.', 'Sevim: boş ve kaymaz yol.')],
+      rampa('Rampa var ama Sevim Hanım duruyor. Neden?', [bak('yol', [0, -1], 'Rampanın üstü', 'Rampanın üstüne saksılar ve kuru yapraklar birikmiş.', 0.8), sevimQ('Bu sabah denedim, yarı yolda geri döndüm.', 'Sevim: “Yarı yolda geri döndüm.”'), bak('tekerlek', [-2.2, 0.4], 'Sandalyenin tekeri', 'Tekerde bir yaprak parçası; önüne bir şey gelirse takılıyor.', 0.8), bak('kapi', [0, -2.9], 'Kapı', 'Kapı açık; içeriden yemek kokusu geliyor.', 2)],
         [T('saksi', 'Saksı', [-0.6, -1.2], { model: 'saksi' }), T('supurge', 'Süpürge', [4.4, 1], { model: 'supurge' })],
         [D('kenar', 'Saksıyı kenara koy', { hand: 'push', word: 'Kenara it', at: [3.2, -2], with: 'saksi', verb: 'tasi' }), D('supur', 'Yaprakları süpür', { hand: 'sweep', at: [0.4, -1.2], with: 'supurge', keep: true, reps: 3, verb: 'supur' }), tasima, D('yana', 'Saksıyı rampanın kenarında bırak', { hand: 'push', word: 'Rampada bırak', at: [0.8, -1.4], with: 'saksi', verb: 'koy', bad: B('E_IHTIYAC', 'Tekerlek saksıya çarptı.', 'Yol bütünüyle boş olmalıydı.') })],
         ['kenar', 'supur'], 'Yol açıldı; Sevim Hanım rahatça çıktı.', [P('tahta', [0, -1.6], { y: 0.15 }), P('yaprak', [0.4, -1.2], { until: 'supur' })], ['yol']),
-      rampa('Yağmur sonrası rampa parlıyor. Sevim Hanım bekliyor.', [bak('yol', [0, -1], 'Rampanın üstü', 'Tahta yosun tutmuş, ayağın kayıyor.', 0.8), sevimQ('Kayganlık gitsin, tutunacak bir kenar olsun.', 'Sevim: kaymasın, kenar olsun.')],
+      rampa('Yağmur sonrası rampa parlıyor. Sevim Hanım bekliyor.', [bak('yol', [0, -1], 'Rampanın üstü', 'Tahta yosun tutmuş, ayağın kayıyor.', 0.8), sevimQ('Az önce az kalsın kayıyordum; kenara tutunacak bir şey de yoktu.', 'Sevim: “Az kalsın kayıyordum, tutunacak yer yoktu.”'), bak('tekerlek', [-2.2, 0.4], 'Sandalyenin tekeri', 'Teker yaş; yanda boşluk var, kayarsa aşağı iner.', 0.8), bak('kapi', [0, -2.9], 'Kapı', 'Kapının saçağı damlıyor.', 2)],
         [T('kum', 'Kum kovası', [4.4, 1], { model: 'kum' }), T('cit', 'Kenar korkuluğu', [-4.6, 1.6], { model: 'cit' }), T('su', 'Su kovası', [3, 2.2], { model: 'kova-su' })],
         [D('serp', 'Rampaya kum serp', { hand: 'flick', word: 'Kum serp', at: [0, -1.2], with: 'kum', reps: 3, verb: 'serp', hide: true }), D('korkuluk', 'Kenara korkuluk koy', { hand: 'beat', word: 'Korkuluk çak', at: [1.3, -1.4], with: 'cit', verb: 'koy', hide: true }), D('yika', 'Rampaya su dök', { hand: 'pour', word: 'Su dök', unless: ['serp'], at: [0, -1.2], with: 'su', verb: 'yika', bad: B('E_IHTIYAC', 'Tahta daha da kayganlaştı.', 'Yosunlu tahtaya su kayganlık katar.') }), tasima],
         ['serp', 'korkuluk'], 'Kaymayan yol, yanında korkuluk: Sevim Hanım güvenle çıktı.', [P('tahta', [0, -1.6], { y: 0.15 }), P('kumlu', [0, -1.4], { from: 'serp', y: 0.22 }), P('cit', [1.3, -1.4], { from: 'korkuluk' })], ['yol']),
@@ -543,11 +554,11 @@
 
   // ================= 11 — Sessiz kapı: kapıdaki nota göre
   const kapi = (intro, not, iyiNot, deeds, way, good, props, need) => ({
-    intro, looks: [bak('not', [0.9, -2.2], 'Kapıdaki not', not, 1.7), bak('kapi', [-0.4, -2.4], 'Kapı', iyiNot, 2.5)],
+    intro, looks: [bak('not', [0.9, -2.2], 'Kapıdaki not', not, 1.7), bak('kapi', [-0.4, -2.4], 'Kapı', iyiNot, 2.5), bak('pencere', [-3.2, -2.6], 'Yan pencere', 'Pencere aralık; perde hafifçe kıpırdıyor.', 1.6), bak('paspas', [0.2, -1.4], 'Eşik', 'Eşik dar; kapı açılınca önündeki her şeyi iter.', 0.3)],
     things: [T('tabure', 'Tabure', [4.4, 0.8], { model: 'tabure' }), T('corba', 'Sıcak çorba', [-4.4, 0.8], { model: 'corba' })],
     deeds, ways: [way], need, props: [P('kapi', [0, -2.8]), P('pencere', [-3.2, -2.8]), ...props],
     good: G(good, 'İyiliği onun o günkü haline göre yaptın.'),
-    hints: ['Kapıdaki notu oku.', 'Not ne istemiyorsa onu yapma; ne istiyorsa o yoldan git.'],
+    hints: ['Nottaki hâli düşün: uyku, kulak, ayak?', 'Bu hâlde hangi davranış onu yormaz?'],
   });
   const yereBirak = D('yere', 'Çorbayı eşiğe bırak', { hand: 'balance', word: 'Eşiğe koy', at: [0, -1.8], with: 'corba', verb: 'koy', bad: B('E_IHTIYAC', 'Kapı açılınca kâse devrildi.', 'Çorba yerde kapının önünde güvende değildi.') });
   const zilBas = (why) => D('zil', 'Zile bas', { hand: 'knock', word: 'Zile bas', at: [1.2, -2.4], verb: 'cal', bad: B('E_ONUR', 'İçeriden yorgun bir ses geldi; komşun uykusundan uyandı.', why) });
@@ -555,13 +566,13 @@
     title: 'Sessiz kapı', place: 'Apartman sahanlığı', phase: 'transfer',
     card: { word: 'İncelik', ours: 'İyiliği karşındakinin o anki hâlini bozmadan yapmak da merhametin parçasıdır.' },
     variants: [
-      kapi('Hasta komşuna çorba getirdin. Kapıya bak, notunu oku; çorbayı ona uygun biçimde bırak.', '“Uyuyorum, zile basmayın. Yere bir şey bırakmayın, eğilemiyorum.”', 'Kapı kapalı, içeride ses yok.',
-        [D('tabure', 'Tabureyi kapının yanına koy', { hand: 'pull', word: 'Tabureyi koy', at: [-1.2, -1.8], with: 'tabure', verb: 'koy' }), D('ustune', 'Çorbayı taburenin üstüne koy', { hand: 'balance', word: 'Üstüne koy', at: [-1.2, -1.8], with: 'corba', if: ['tabure'], verb: 'tasi', y: 0.62 }), D('ayril', 'Sessizce uzaklaş', { hand: 'steps', word: 'Sessiz uzaklaş', at: [0.2, 2.9], verb: 'bekle', after: ['ustune'], early: B('E_IHTIYAC', 'Uzaklaştın ama çorba henüz bırakılmamıştı.', 'Önce çorbayı güvenli yere bırakmalıydın.') }), yereBirak, zilBas('Not zile basmamayı istiyordu.')],
+      kapi('Hasta komşuna çorba getirdin. Kapıya bak, notunu oku; çorbayı ona uygun biçimde bırak.', '“Bütün gece uyuyamadım, yeni daldım. Belim de tutuk; yere hiç eğilemiyorum.”', 'Kapı kapalı, içeride ses yok.',
+        [D('tabure', 'Tabureyi kapının yanına koy', { hand: 'pull', word: 'Tabureyi koy', at: [-1.2, -1.8], with: 'tabure', verb: 'koy' }), D('ustune', 'Çorbayı taburenin üstüne koy', { hand: 'balance', word: 'Üstüne koy', at: [-1.2, -1.8], with: 'corba', if: ['tabure'], verb: 'tasi', y: 0.62 }), D('ayril', 'Sessizce uzaklaş', { hand: 'steps', word: 'Sessiz uzaklaş', at: [0.2, 2.9], verb: 'bekle', after: ['ustune'], early: B('E_IHTIYAC', 'Uzaklaştın ama çorba henüz bırakılmamıştı.', 'Önce çorbayı güvenli yere bırakmalıydın.') }), yereBirak, zilBas('Komşun yeni uykuya dalmıştı.')],
         W(['tabure', 'ustune', 'ayril'], 'Uyanınca çorbayı el hizasında buldu.', 'Notu okudun: ses çıkarmadan, eğilmeden alabileceği yere.'), 'Çorba onu bekliyor.', [], ['not']),
-      kapi('Bu hafta kapıda başka bir not var. Notu oku; çorbayı komşunun istediği gibi ulaştır.', '“Kulağım ağır işitiyor; zile iki kez basın, çorbayı elime verin.”', 'Kapının ardından radyo sesi geliyor.',
-        [D('zil', 'Zile bas', { hand: 'knock', word: 'Zile bas', at: [1.2, -2.4], reps: 2, verb: 'cal' }), D('elden', 'Çorbayı eline ver', { hand: 'offer', word: 'Eline ver', who: 'hasan', with: 'corba', verb: 'ver', hide: true, if: ['zil'] }), yereBirak, D('kacir', 'Tabureye bırakıp sessizce git', { hand: 'balance', word: 'Tabureye bırak', at: [-1.2, -1.8], with: 'corba', verb: 'koy', bad: B('E_IHTIYAC', 'Komşun duymadı; çorba kapıda soğudu.', 'Not zile basıp elden vermeni istiyordu.') })],
+      kapi('Bu hafta kapıda başka bir not var. Notu oku; çorbayı komşunun istediği gibi ulaştır.', '“Kulaklığım tamirde, tek tık sesi duymam. Merdiveni çıkmaktan elim titriyor, masam da kalabalık.”', 'Kapının ardından radyo sesi geliyor.',
+        [D('zil', 'Zile bas', { hand: 'knock', word: 'Zile bas', at: [1.2, -2.4], reps: 2, verb: 'cal' }), D('elden', 'Çorbayı komşuna ver', { hand: 'offer', word: 'Eline ver', who: 'hasan', with: 'corba', verb: 'ver', hide: true, if: ['zil'] }), yereBirak, D('kacir', 'Tabureye bırakıp sessizce git', { hand: 'balance', word: 'Tabureye bırak', at: [-1.2, -1.8], with: 'corba', verb: 'koy', bad: B('E_IHTIYAC', 'Komşun duymadı; çorba kapıda soğudu.', 'Komşun ne duyabiliyordu ne de elinden bir şey alıp koyabiliyordu.') })],
         W(['zil', 'elden'], 'Kapı açıldı; çorba elinde, yüzü güldü.', 'Aynı kapı, başka hal: bu kez duyurman gerekiyordu.'), 'Komşun çorbasını içiyor.', [], ['not']),
-      kapi('Kapıdaki not yine değişmiş. Notu oku; çorbayı bu kez nasıl ulaştıracağını bul.', '“Ayağım alçıda, kapıya gelemem. Pencereden seslenin, çorbayı pervaza koyun.”', 'Kapı kapalı; yan pencere aralık.',
+      kapi('Kapıdaki not yine değişmiş. Notu oku; çorbayı bu kez nasıl ulaştıracağını bul.', '“Ayağım alçıda, koltuktan kalkamıyorum. Yan pencerem açık.”', 'Kapı kapalı; yan pencere aralık.',
         [D('seslen', 'Pencereden usulca seslen', { hand: 'knock', word: 'Camı tıklat', at: [-3.2, -2], verb: 'konus' }), D('pervaz', 'Çorbayı pencere pervazına koy', { hand: 'balance', word: 'Pervaza koy', at: [-3.2, -2.2], with: 'corba', verb: 'tasi', y: 1.1, after: ['seslen'], early: B('E_IHTIYAC', 'Komşun çorbadan haberi olmadan bekledi.', 'Önce seslenip haber vermeliydin.') }), zilBas('Ayağı alçıdaydı; kapıya kalkamazdı.'), yereBirak],
         W(['seslen', 'pervaz'], 'Komşun yerinden kalkmadan çorbasını aldı.', 'Kalkamayanı kaldırmadan yardım ettin.'), 'Pencereden teşekkür geliyor.', [], ['not']),
     ],
@@ -576,7 +587,7 @@
     intro,
     looks: KONUK.map(([id]) => sor(id, id, `${id === 'deniz' ? 'Ne istersin' : 'Ne alırsınız'}?`, soz[id][1], `${NAME[id]}: ${soz[id][1]}`, NAME[id], `${NAME[id]} sofrada bekliyor.`)),
     things: TABAK.map(([id, label], i) => T(id, label, [-4.4 + i * 2.2, 2.2], { model: id })),
-    deeds: KONUK.flatMap(([k]) => TABAK.map(([t]) => D(`${k}-${t}`, `${NAME[k].split(' ')[0]}: önüne koy`, { hand: 'offer', word: 'Önüne koy', who: k, with: t, group: `k-${k}`, verb: 'ikram', hide: true, ...(soz[k][0] === t ? {} : { soft: soft(`${NAME[k]} ne demişti: “${soz[k][1]}”`, `${NAME[k]} tabağa baktı, elini sürmedi.`) }) }))),
+    deeds: KONUK.flatMap(([k]) => TABAK.map(([t]) => D(`${k}-${t}`, `${{ corba: 'Çorbayı', salata: 'Salatayı', meyve: 'Meyveyi', ekmek: 'Ekmeği', pilav: 'Pilavı' }[t]} ${{ dede: 'Dede’ye', sevim: 'Sevim’e', deniz: 'Deniz’e', leyla: 'Leyla’ya' }[k]} ver`, { hand: 'offer', who: k, with: t, group: `k-${k}`, verb: 'ikram', hide: true, ...(soz[k][0] === t ? {} : { soft: soft(`${NAME[k]} ne demişti: “${soz[k][1]}”`, `${NAME[k]} tabağa baktı, elini sürmedi.`) }) }))),
     ways: [W(KONUK.map(([k]) => `${k}-${soz[k][0]}`), 'Dört tabak da yerini buldu; herkes yiyor.', 'Herkesin yiyebildiğini sorup öğrendin.')],
     need: KONUK.map(([k]) => k),
     props: [P('masa', [0, -1.4]), P('ortu', [0, 2.2]), ...KONUK.map(([k, x]) => P(soz[k][0], [x, -1.4], { from: `${k}-${soz[k][0]}`, y: 0.9 }))],
@@ -587,9 +598,9 @@
     title: 'Mahalle sofrası', place: 'Ortak avlu', phase: 'transfer', actors: KONUK.map(([id, x]) => who(id, [x, -2.6], 0)),
     card: { word: 'Gözetmek', ours: 'Sofrada herkesin yiyebildiği başkadır; sormadan bilemezsin.' },
     variants: [
-      sofra('Ortak sofra kuruluyor. Her konuğa sor, sonra tabakları götür.', { dede: ['corba', 'Dişim ağrıyor; çiğnemeden yiyeceğim bir şey.'], sevim: ['salata', 'Taze, yeşil bir şey.'], deniz: ['meyve', 'Unlu bana dokunuyor; meyve.'], leyla: ['pilav', 'Sebzeli, doyurucu bir tabak.'] }),
-      sofra('İkinci akşam: bugün başka şeyler istiyorlar.', { dede: ['salata', 'Canım taze salata çekti.'], sevim: ['corba', 'İçimi ısıtacak sıcak bir kâse.'], deniz: ['pilav', 'Unsuz ama doyurucu olsun.'], leyla: ['ekmek', 'Memleketimde sofraya ekmekle başlarız.'] }),
-      sofra('Üçüncü akşam: yine sor, dünkü cevaba güvenme.', { dede: ['meyve', 'Tatlı bir şey; ama pişmiş değil.'], sevim: ['pilav', 'Bugün karnım aç, sebzeli ne varsa.'], deniz: ['corba', 'Boğazım ağrıyor, sıcak ve sulu olsun.'], leyla: ['salata', 'Hafif, yeşillikli bir şey.'] }),
+      sofra('Ortak sofra kuruluyor. Her konuğa sor, sonra tabakları götür.', { dede: ['corba', 'Dişim zonkluyor, ağzımda hiçbir şeyi çeviremiyorum.'], sevim: ['salata', 'Bahçeden yeni geldim; yapraklı, serin bir şeyi özledim.'], deniz: ['meyve', 'Unlu yiyince karnım ağrıyor. Canım da tatlı bir şey çekiyor.'], leyla: ['pilav', 'Sabahtan beri ayaktayım, çok açım. Et yemiyorum.'] }),
+      sofra('İkinci akşam: bugün hâlleri başka.', { dede: ['salata', 'Bahçe kokusu burnuma geldi; canım taze bir şey çekiyor.'], sevim: ['corba', 'Üşüdüm, parmaklarım buz gibi.'], deniz: ['pilav', 'Unlu bana dokunuyor ama kurt gibi acıktım.'], leyla: ['ekmek', 'Memleketimde sofraya oturunca ilk elimde o olur; yoksa bir şey eksik gelir.'] }),
+      sofra('Üçüncü akşam: yine sor, dünkü cevaba güvenme.', { dede: ['meyve', 'Tatlı isterim ama fırından çıkanlar dişime yapışıyor.'], sevim: ['pilav', 'Öğleyi atladım, karnım zil çalıyor; sebzeyi de severim.'], deniz: ['corba', 'Boğazım yanıyor, sert şey geçmiyor.'], leyla: ['salata', 'Akşam ağır yiyince uyuyamıyorum.'] }),
     ],
   });
 
@@ -604,7 +615,7 @@
     looks: [sor('leyla', 'soz', 'Ne görmek istersin?', `Bu sözleri öğreniyorum: önce “${AD[sira[0]]}”, sonra “${AD[sira[1]]}”. Gösterir misin?`, `Leyla: önce ${AD[sira[0]]}, sonra ${AD[sira[1]]}.`, 'Leyla Abla', 'Leyla abla yeni taşındı; Türkçe sözcükleri öğreniyor.'),
       ...YERLER.map(([id, at, label, note]) => bak(id, at, label, note, 1.7))],
     things: [T('leyla', 'Leyla Abla', [0, 1.6], { person: 'leyla' })],
-    deeds: YERLER.flatMap(([id, at]) => sira.map((s, i) => D(`${id}-${i}`, `Burada “${AD[s]}” görülüyor`, { at: [at[0], at[1] + 1.1], with: 'leyla', keep: true, group: `g-${i}`, verb: 'goster', ...(i ? { if: [`${sira[0]}-0`] } : {}), ...(id === s ? {} : { soft: soft(SOZ[s][1], 'Leyla abla baktı, şaşırdı.') }) }))).filter((d) => !d.id.endsWith('-1') || !d.id.startsWith(sira[0])),
+    deeds: YERLER.flatMap(([id, at]) => sira.map((s, i) => D(`${id}-${i}`, `${{ merhamet: 'Merhameti', sevgi: 'Sevgiyi', saygi: 'Saygıyı', sefkat: 'Şefkati' }[s]} burada göster`, { at: [at[0], at[1] + 1.1], with: 'leyla', keep: true, group: `g-${i}`, verb: 'goster', ...(i ? { if: [`${sira[0]}-0`] } : {}), ...(id === s ? {} : { soft: soft(SOZ[s][1], 'Leyla abla baktı, şaşırdı.') }) }))).filter((d) => !d.id.endsWith('-1') || !d.id.startsWith(sira[0])),
     ways: [W(sira.map((s, i) => `${s}-${i}`), 'Leyla abla iki sözü de gördü ve tekrar etti.', 'Sözü tanımla değil, yaşayan bir örnekle anlattın.')],
     need: ['soz'],
     props: [P('araba-camur', [-4.2, -2]), P('kopek', [-1.4, -3]), P('bank', [1.8, -3]), P('filiz-tas', [4.4, -2])],
@@ -624,28 +635,28 @@
   // ================= 14 — Kuruyan çeşme: kapat, onar, aç
   const vana = (id, label, o) => D(id, label, { at: [-4.4, -1], reps: 2, verb: 'cevir', ...o });
   const cesme = (intro, looks, things, deeds, onar, good, need) => ({
-    intro, looks, things,
+    intro, looks: [...looks, bak('vana', [-4.4, -1.6], 'Vana', 'Vana açık: boruya su gidiyor.', 1), bak('birikinti', [1, -0.8], 'Su birikintisi', 'Yerdeki su yeni; boru hattının altında büyüyor.', 0.3)], things,
     deeds: [vana('kapat', 'Vanayı kapat', {}), ...deeds, vana('ac', 'Vanayı aç', { if: ['kapat'], after: onar, early: B('E_SIRA', 'Su onarılmamış yerden fışkırdı.', 'Açmadan önce onarım bitmeliydi.') })],
     ways: [W(['kapat', ...onar, 'ac'], good, 'Önce suyu kestin, sonra nedeni giderdin.')], need,
     props: [P('boru-hat', [0, -2]), P('vana', [-4.4, -1.6]), P('su-birikinti', [1, -0.8], { until: 'ac' }), P('fiskiye', [3.8, -2], { from: 'ac' }), P('cesme', [3.8, -2.6])],
     good: G('Çeşme akıyor; meydan serinledi.', 'Ortak olanı herkes için çalışır tuttun.', { hasan: 'cheer' }),
-    hints: ['Boruya bak, ustaya sor.', 'Önce su kesilir, sonra onarılır.'],
+    hints: ['Boruya bak, ustanın başına geleni sor.', 'Su akarken dokunursan ne olur, düşün.'],
   });
-  const ustaQ = (a) => sor('hasan', 'nasil', 'Nereden başlayalım?', a, `Usta: ${a}`, 'Hasan Usta', 'Hasan Usta boruyu inceliyor.');
+  const ustaQ = (a) => sor('hasan', 'nasil', 'Burada ne oldu, usta?', a, `Usta: ${a}`, 'Hasan Usta', 'Hasan Usta boruyu inceliyor.');
   const islak = (id, label, why) => D(id, label, { unless: ['kapat'], at: [0.2, -1.4], verb: 'sok', bad: B('E_SIRA', 'Su yüzüne fışkırdı.', why) });
   task('cesme', {
     title: 'Kuruyan çeşme', place: 'Meydan çeşmesi', phase: 'transfer', actors: [who('hasan', [4.8, 0.6], -1)],
     card: { word: 'Ortak olanı onarmak', ours: 'Çeşme herkesin; onu çalışır tutmak yaşadığın yeri sevmenin bir yoludur.' },
     variants: [
-      cesme('Meydan çeşmesi akmıyor; dibinde su birikmiş.', [bak('ek', [0.2, -1.8], 'Ek yeri', 'Ek yerindeki conta ezilmiş, su oradan sızıyor.', 1.3), ustaQ('Önce vanayı kapat; sonra contayı değiştir.')],
+      cesme('Meydan çeşmesi akmıyor; dibinde su birikmiş.', [bak('ek', [0.2, -1.8], 'Ek yeri', 'Ek yerindeki conta ezilmiş, su oradan sızıyor.', 1.3), ustaQ('Geçen sefer su akarken kurcaladım, tepeden tırnağa ıslandım.')],
         [T('conta', 'Yeni conta', [4.2, 1.8], { model: 'conta' }), T('bant', 'Bant', [-4, 1.8], { model: 'bant' })],
         [D('conta', 'Contayı ek yerine tak', { at: [0.2, -1.4], with: 'conta', if: ['kapat'], verb: 'sok', hide: true }), D('bantla', 'Ek yerini bantla', { unless: ['conta'], at: [0.2, -1.4], with: 'bant', verb: 'bagla', bad: B('E_IHTIYAC', 'Bant suyu tutamadı, açıldı.', 'Ezilen conta değişmeliydi.') }), D('sokacik', 'Suyu kesmeden eki sök', { unless: ['kapat'], at: [1.6, -1.4], verb: 'sok', soft: soft('Vana açıkken ek sökülmez.', 'Usta elini tuttu: “Önce vana.”', 'E_SIRA') })],
         ['conta'], 'Sızıntı durdu, çeşme aktı.', ['ek', 'nasil']),
-      cesme('Çeşmeden tek damla geliyor.', [bak('ek', [0.2, -1.8], 'Süzgeç', 'Süzgecin ağzını yaprak ve çamur tıkamış.', 1.3), ustaQ('Vanayı kapat, süzgeci temizle.')],
+      cesme('Çeşmeden tek damla geliyor.', [bak('ek', [0.2, -1.8], 'Süzgeç', 'Süzgecin ağzını yaprak ve çamur tıkamış.', 1.3), ustaQ('Dün bol akıyordu; bu sabah bir şeyler yolunu kesmiş gibi.')],
         [T('firca', 'Fırça', [4.2, 1.8], { model: 'firca' }), T('boru', 'Yeni boru', [-4, 1.8], { model: 'boru' })],
         [D('temizle', 'Süzgeci fırçala', { at: [0.2, -1.4], with: 'firca', if: ['kapat'], reps: 3, verb: 'yika', hide: true }), D('boru', 'Sağlam boruyu değiştir', { unless: ['temizle'], at: [0.2, -1.4], with: 'boru', verb: 'sok', bad: B('E_IHTIYAC', 'Yeni boru da aynı yerden tıkandı.', 'Boru sağlamdı; tıkanan süzgeçti.') }), D('vur', 'Boruya taşla vur', { at: [1.6, -1.4], verb: 'cak', soft: soft('Vurmak tıkanıklığı açmaz, boruyu zedeler.', 'Boru çınladı; usta başını salladı.') })],
         ['temizle'], 'Süzgeç açıldı, su gürül gürül.', ['ek', 'nasil']),
-      cesme('Borunun ortasından su fışkırıyor.', [bak('ek', [0.2, -1.8], 'Çatlak', 'Borunun ortası boydan boya çatlamış.', 1.3), ustaQ('Vanayı kapat, çatlak parçayı çıkar, yenisini tak.')],
+      cesme('Borunun ortasından su fışkırıyor.', [bak('ek', [0.2, -1.8], 'Çatlak', 'Borunun ortası boydan boya çatlamış.', 1.3), ustaQ('Boru ilkbaharda donmuştu; ses oradan geliyor, basınç da yüksek.')],
         [T('boru', 'Yeni boru', [-4, 1.8], { model: 'boru' }), T('conta', 'Conta', [4.2, 1.8], { model: 'conta' })],
         [D('sok', 'Çatlak parçayı sök', { at: [0.2, -1.4], if: ['kapat'], reps: 2, verb: 'sok' }), D('tak', 'Yeni boruyu tak', { at: [0.2, -1.4], with: 'boru', if: ['sok'], verb: 'koy', hide: true }), D('contasar', 'Contayı çatlağa sar', { unless: ['sok'], at: [0.2, -1.4], with: 'conta', verb: 'bagla', bad: B('E_IHTIYAC', 'Conta çatlağı kapatamadı.', 'Çatlak parça değişmeliydi.') }), islak('suyken', 'Su akarken çatlağı elinle tut', 'Önce vana kapanmalıydı.')],
         ['sok', 'tak'], 'Yeni boru tuttu, çeşme aktı.', ['ek', 'nasil']),
@@ -656,10 +667,10 @@
   const CUKUR = [['a', [-3.4, -1.6]], ['b', [0, -2.4]], ['c', [3.4, -1.6]]];
   const yamac = (intro, iyi, yerler) => ({
     intro,
-    looks: [sor('nermin', 'nereye', 'Fidan nasıl yer ister?', 'Yumuşak toprak, yoldan uzak, suyu göllenmeyen bir yer.', 'Nermin: yumuşak, yol dışı, göllenmeyen.', 'Nermin Abla', 'Nermin Abla fidanları getirdi.'), ...CUKUR.map(([id, at], i) => bak(id, at, `${['Sol', 'Üst', 'Sağ'][i]} yamaç`, yerler[id], 0.8))],
+    looks: [sor('nermin', 'nereye', 'Geçen yılın fidanlarına ne oldu?', 'Biri taşın üstünde kurudu, biri ayak altında ezildi, biri de su içinde çürüdü.', 'Nermin: biri taşta kurudu, biri ezildi, biri suda çürüdü.', 'Nermin Abla', 'Nermin Abla fidanları getirdi.'), ...CUKUR.map(([id, at], i) => bak(id, at, `${['Sol', 'Üst', 'Sağ'][i]} yamaç`, yerler[id], 0.8))],
     things: [T('fide', 'Fidan', [4.6, 1.6], { model: 'fide' }), T('kova', 'Dolu kova', [-4.6, 1.6], { model: 'kova-su' })],
     deeds: [
-      ...CUKUR.map(([id, at]) => D(`kaz-${id}`, 'Burayı kaz', { at, reps: 3, group: 'cukur', verb: 'kaz', ...(id === iyi ? {} : { soft: soft(yerler[id], 'Kürek bu yerin uygun olmadığını gösterdi.') }) })),
+      ...CUKUR.map(([id, at]) => D(`kaz-${id}`, { a: 'Soldaki yeri kaz', b: 'Üstteki yeri kaz', c: 'Sağdaki yeri kaz' }[id], { at, reps: 3, group: 'cukur', verb: 'kaz', ...(id === iyi ? {} : { soft: soft(yerler[id], 'Kürek bu yerin uygun olmadığını gösterdi.') }) })),
       D('dik', 'Fidanı çukura dik', { at: CUKUR.find((c) => c[0] === iyi)[1], with: 'fide', if: [`kaz-${iyi}`], verb: 'dik', hide: true }),
       D('sula', 'Can suyunu ver', { at: CUKUR.find((c) => c[0] === iyi)[1], with: 'kova', if: ['dik'], reps: 2, verb: 'sula', hide: true }),
       D('ustune', 'Fidanı kazmadan toprağa sapla', { unless: [`kaz-${iyi}`], at: [1.6, 0.4], with: 'fide', verb: 'dik', bad: B('E_SIRA', 'İlk rüzgârda devrildi.', 'Önce çukur kazılmalıydı.') }),
@@ -684,33 +695,33 @@
   const RAF = [['alt', 0.35, 'Alt raf'], ['orta', 1.05, 'Orta raf'], ['ust', 1.75, 'Üst raf']];
   const kitaplik = (intro, soz, plan, pre) => ({
     intro,
-    looks: [bak('raf', [0, -2.4], 'Kitaplık', pre.note, 2.6), sor('nermin', 'kim', 'Kitaplar nereye gelsin?', soz, `Nermin: ${soz}`, 'Nermin Abla', 'Nermin Abla kitapları ayırmış.')],
+    looks: [bak('raf', [0, -2.4], 'Kitaplık', pre.note, 2.6), bak('minder', [-3.2, -0.6], 'Okuma minderi', 'Minderler yerde: küçükler alçakta oturuyor.', 0.5), bak('kucak', [3.2, -0.6], 'Küçük tabure', 'Rafa uzanmak için küçük bir tabure bırakılmış, devrik.', 0.6), sor('nermin', 'kim', 'Burada kimler okuyor?', soz, `Nermin: ${soz}`, 'Nermin Abla', 'Nermin Abla kitapları ayırmış.')],
     things: [T('cocuk', 'Çocuk kitapları', [4.4, 1.4], { model: 'cocuk' }), T('kalin', 'Kalın kitaplar', [-4.4, 1.4], { model: 'kalin' }), ...(pre.thing ? [pre.thing] : [])],
-    deeds: [pre.deed, ...['cocuk', 'kalin'].flatMap((t) => RAF.map(([r, y, label], i) => D(`${t}-${r}`, `${label}a diz`, { at: [(i - 1) * 2.2, -1.6], with: t, if: [pre.deed.id], group: `r-${r}`, verb: 'diz', hide: true, ...(plan[t] === r ? {} : { soft: soft(soz, 'Nermin Abla başını salladı.') }) })))],
+    deeds: [pre.deed, ...['cocuk', 'kalin'].flatMap((t) => RAF.map(([r, y, label], i) => D(`${t}-${r}`, `${t === 'cocuk' ? 'Çocuk kitaplarını' : 'Kalın kitapları'} ${label.toLocaleLowerCase('tr')}a diz`, { at: [(i - 1) * 2.2, -1.6], with: t, if: [pre.deed.id], group: `r-${r}`, verb: 'diz', hide: true, ...(plan[t] === r ? {} : { soft: soft(soz, 'Nermin Abla başını salladı.') }) })))],
     ways: [W([pre.deed.id, `cocuk-${plan.cocuk}`, `kalin-${plan.kalin}`], 'Kitaplık sağlam; herkes aradığını alabiliyor.', 'Onardın ve kullanacak olanı düşünerek dizdin.')],
     need: ['raf', 'kim'],
     props: [P('raf', [0, -2.6]), ...['cocuk', 'kalin'].map((t) => P(t, [0, -2.45], { from: `${t}-${plan[t]}`, y: RAF.find((r) => r[0] === plan[t])[1] })), ...(pre.props || [])],
     good: G('Kitaplık açıldı.', 'Ortak yeri başkasını düşünerek düzenledin.', { nermin: 'cheer' }),
-    hints: ['Rafa bak, Nermin Abla’ya sor.', 'Önce sorunu gider, sonra diz.'],
+    hints: ['Rafa bak; kimler okuyacak, sor.', 'Boyu yetmeyen nereye uzanabilir?'],
   });
   task('kitaplik', {
     title: 'Kasaba kitaplığı', place: 'Kitaplık', phase: 'transfer', actors: [who('nermin', [5.2, -1], -1)],
     card: { word: 'Ortak malı gözetmek', ours: 'Ortak bir yeri, başkasının da rahatça kullanacağı gibi düzenlemek ona sahip çıkmaktır.' },
     variants: [
-      kitaplik('Kitaplığın rafı sallanıyor.', 'Çocuklar boyları yetsin; kalın kitaplar belime gelen rafa.', { cocuk: 'alt', kalin: 'orta' }, { note: 'Orta rafın desteği kopmuş.', deed: D('onar', 'Raf desteğini çak', { at: [1.2, -1.2], reps: 3, verb: 'cak' }) }),
-      kitaplik('Raflar tozlanmış; Sevim Hanım da okumaya gelecek.', 'Sevim Hanım sandalyesinden orta rafa uzanır: çocuk kitapları alta, onun kalın romanları ortaya.', { cocuk: 'alt', kalin: 'orta' }, { note: 'Rafların üstü toz içinde.', deed: D('sil', 'Rafların tozunu al', { at: [1.2, -1.2], reps: 3, verb: 'supur' }) }),
-      kitaplik('Bu kez küçükler için okuma köşesi kuruluyor.', 'Kalın kitaplar nadir açılıyor, üste; küçüklerin kitabı alta.', { cocuk: 'alt', kalin: 'ust' }, { note: 'Kitaplık duvara bağlı değil, sallanıyor.', deed: D('bagla', 'Kitaplığı duvara bağla', { at: [1.2, -1.2], reps: 2, verb: 'bagla' }) }),
+      kitaplik('Kitaplığın rafı sallanıyor.', 'Geçen hafta küçük bir kız rafa uzanamayıp ağladı. Benim de belim eğilmeye izin vermiyor.', { cocuk: 'alt', kalin: 'orta' }, { note: 'Orta rafın desteği kopmuş.', deed: D('onar', 'Raf desteğini çak', { at: [1.2, -1.2], reps: 3, verb: 'cak' }) }),
+      kitaplik('Raflar tozlanmış; Sevim Hanım da okumaya gelecek.', 'Sevim Hanım geçen gün üst rafa uzanırken az kalsın sandalyeden düşüyordu; eğilince de başı dönüyor. Kalın romanları çok sever, küçükler de yere oturup okur.', { cocuk: 'alt', kalin: 'orta' }, { note: 'Rafların üstü toz içinde.', deed: D('sil', 'Rafların tozunu al', { at: [1.2, -1.2], reps: 3, verb: 'supur' }) }),
+      kitaplik('Bu kez küçükler için okuma köşesi kuruluyor.', 'Küçükler her gün yere oturup okuyor. Kalın kitapları yılda bir açan olur.', { cocuk: 'alt', kalin: 'ust' }, { note: 'Kitaplık duvara bağlı değil, sallanıyor.', deed: D('bagla', 'Kitaplığı duvara bağla', { at: [1.2, -1.2], reps: 2, verb: 'bagla' }) }),
     ],
   });
 
   // ================= 17 — Ustanın tezgâhı: ıslat, bekle, ör; sırayı nesne gösterir
   const tezgah = (intro, soz, bak1, things, deeds, sira, good, props) => ({
     intro,
-    looks: [bak('saz', [-2.6, -1.4], 'Tezgâhtakiler', bak1, 1.4), sor('hasan', 'usul', 'Nasıl yapılır, usta?', soz, `Usta: ${soz}`, 'Hasan Usta', 'Hasan Usta tezgâhta.')],
-    things, deeds, ways: [W(sira, good, 'Ustayı dinledin; adımlar birbirinin yolunu açtı.')], need: ['usul'],
+    looks: [bak('saz', [-2.6, -1.4], 'Tezgâhtakiler', bak1, 1.4), bak('tekne', [2.8, -1.6], 'Su teknesi', 'Teknede temiz su var; kenarı ıslak.', 0.8), bak('gunes', [0.6, -3.2], 'Pencere önü', 'Pencereden güneş vuruyor; orada duran her şey kuruyor.', 2), sor('hasan', 'usul', 'Bu işte başınıza ne geldi, usta?', soz, `Usta: ${soz}`, 'Hasan Usta', 'Hasan Usta tezgâhta.')],
+    things, deeds: [...deeds, D('gunes', 'Sazı güneşe serip beklet', { hand: 'spread', at: [0.6, -2.4], with: 'saz', keep: true, verb: 'koy', bad: B('E_SIRA', 'Saz daha da kurudu; dokununca çatladı.', 'Kuruyan şey yumuşamaz.') }), D('zorla', 'Kuru sazı elinle zorla bük', { hand: 'lever', at: [-2.2, -0.4], with: 'saz', keep: true, verb: 'buk', bad: B('E_SIRA', 'Saz çıt diye kırıldı.', 'Yumuşamadan bükülmez.') })], ways: [W(sira, good, 'Başa gelenden ders çıkardın; adımlar birbirinin yolunu açtı.')], need: ['usul'],
     props: [P('atolye', [-0.4, -3.6]), P('tekne', [2.8, -1.6]), P('tezgah-alcak', [-0.6, -1.8]), ...props],
     good: G('Usta sepeti eline aldı: “Bu bilgi artık sende de.”', 'Ustalığı yaparak öğrendin.', { hasan: 'cheer' }),
-    hints: ['Ustaya sor.', 'Kuru saz kırılır; sırayı buna göre kur.'],
+    hints: ['Ustanın başına geleni sor; sazlara bak.', 'Kuru bir şeyi bükersen ne olur?'],
   });
   const kuru = (why) => B('E_SIRA', 'Yumuşamamış sazlar çıt diye kırıldı.', why);
   const islat = D('islat', 'Sazları tekneye bastır', { at: [2.8, -1], with: 'saz', keep: true, reps: 2, verb: 'yika' });
@@ -720,13 +731,13 @@
     title: 'Ustanın tezgâhı', place: 'Sepet atölyesi', phase: 'transfer', actors: [who('hasan', [-3.6, -2], 0.7)],
     card: { word: 'Ustalığı yaşatmak', ours: 'Bir ustanın bildiğini öğrenip yapmak, ortak mirasın unutulmamasını sağlar.' },
     variants: [
-      tezgah('Hasan Usta sana sepet örmeyi gösterecek. Ustaya nasıl yapıldığını sor, sonra sırayla sepeti ör.', 'Saz suda yumuşar; sonra taban, sonra kenar.', 'Sazlar kupkuru.', [sazlar],
+      tezgah('Hasan Usta sana sepet örmeyi gösterecek. Ustaya nasıl yapıldığını sor, sonra sırayla sepeti ör.', 'Geçen gün kurusunu bükeyim dedim, çıt dedi kaldı.', 'Sazlar kupkuru, bükülünce çatırdıyor.', [sazlar],
         [islat, bekletSu, D('or', 'Tabanı ör', { at: [-0.6, -1], with: 'saz', keep: true, reps: 4, verb: 'or', after: ['beklet'], early: kuru('Örmeden önce saz suda beklemeliydi.') }), D('kenar', 'Kenarı kapat', { at: [0.4, -1], with: 'saz', verb: 'bagla', reps: 2, if: ['or'], hide: true })],
         ['islat', 'beklet', 'or', 'kenar'], 'Sepet tamam: tabanı sıkı, kenarı düzgün.', [P('sepet', [-0.6, -1.6], { from: 'kenar', y: 0.6 })]),
-      tezgah('Komşunun eski sepetinin yanı açılmış. Ustaya sor, sonra açık yeri sırayla onar.', 'Önce sazı ıslat; kopan yeri sök, sonra yeniden ör.', 'Yanı açılmış bir sepet ve kuru sazlar.', [sazlar],
+      tezgah('Komşunun eski sepetinin yanı açılmış. Ustaya sor, sonra açık yeri sırayla onar.', 'Bu sepet annemden kaldı. Yanı açılınca içindekilerin hepsi yere döküldü.', 'Yanı açılmış bir sepet; kopan uçlar sarkıyor, yeni sazlar kupkuru.', [sazlar],
         [islat, bekletSu, D('sok', 'Kopan sazları sök', { at: [-0.6, -1.4], reps: 2, verb: 'sok' }), D('or', 'Açık yeri yeniden ör', { at: [-0.6, -1], with: 'saz', reps: 3, verb: 'or', hide: true, if: ['sok'], after: ['beklet'], early: kuru('Yeni saz önce yumuşamalıydı.') })],
         ['islat', 'beklet', 'sok', 'or'], 'Sepet yeniden sağlam.', [P('sepet-yarim', [-0.6, -1.6], { until: 'or', y: 0.6 }), P('sepet', [-0.6, -1.6], { from: 'or', y: 0.6 })]),
-      tezgah('Bu kez sepete sap takılacak. Ustaya sor, sonra sapı hazırlayıp sepete tak.', 'Sap dalı ıslanmadan bükülmez; bükünce biraz dursun.', 'Sapsız bir sepet ve kuru bir dal.', [T('saz', 'Sap dalı', [-3, 0.8], { model: 'kamis' })],
+      tezgah('Bu kez sepete sap takılacak. Ustaya sor, sonra sapı hazırlayıp sepete tak.', 'Sapı tutup kaldırınca koptu. Bu dal da dünden beri güneşte.', 'Sapsız bir sepet ve güneşte kavrulmuş bir dal.', [T('saz', 'Sap dalı', [-3, 0.8], { model: 'kamis' })],
         [{ ...islat, label: 'Dalı tekneye bastır' }, bekletSu, D('buk', 'Dalı yavaşça bük', { at: [-0.6, -1], with: 'saz', keep: true, reps: 3, verb: 'buk', after: ['beklet'], early: kuru('Bükmeden önce dal suda beklemeliydi.') }), D('tak', 'Sapı sepete tak', { at: [-0.6, -1.4], with: 'saz', verb: 'koy', hide: true, if: ['buk'] })],
         ['islat', 'beklet', 'buk', 'tak'], 'Sepetin yeni bir sapı var.', [P('sepet', [-0.6, -1.6], { y: 0.6 }), P('sap', [-0.6, -1.6], { from: 'tak', y: 0.75 })]),
     ],
@@ -745,7 +756,7 @@
     looks: [L('nermin', null, 'Nermin Abla', 'Nermin Abla hatıra köşesini hazırlıyor.', sira.map((k, i) => Q(`s${i}`, `${i + 1}. söz hangisi?`, `${HATIRA[k].soz} Bu sözün yerini bul.`, `${i + 1}. söz: ${HATIRA[k].soz}`)), { who: 'nermin' }),
       ...Object.entries(HATIRA).map(([id, h]) => bak(id, h.at, h.label, h.note || `${h.label}.`, 1.9))],
     things: sira.map((k, i) => T(HATIRA[k].thing[0], HATIRA[k].thing[1], [-2.4 + i * 2.4, 2.4], { model: HATIRA[k].thing[2] })),
-    deeds: sira.flatMap((k) => Object.entries(HATIRA).filter(([id]) => sira.includes(id) || id === 'sehitlik' || id === 'vatan').map(([id, h]) => D(`${k}-${id}`, `${h.label}: buraya yerleştir`, { at: [h.at[0], h.at[1] + 1], with: HATIRA[k].thing[0], group: `h-${id}`, verb: HATIRA[k].verb, hide: true, ...(id === k ? (h.reps > 1 ? { reps: h.reps } : {}) : { soft: soft(`${h.label} başka bir sözün yeri.`, 'Nermin Abla: “Bu, o sözü anlatmıyor.”') }) }))),
+    deeds: sira.flatMap((k) => Object.entries(HATIRA).filter(([id]) => sira.includes(id) || id === 'sehitlik' || id === 'vatan').map(([id, h]) => D(`${k}-${id}`, `${{ vatan: 'Fidanı', millet: 'Ekmeği', bayrak: 'Bayrağı', sehitlik: 'Çiçeği', gazilik: 'Yastığı' }[k]} ${{ vatan: 'toprağa', millet: 'sofraya', bayrak: 'direğe', sehitlik: 'anıta', gazilik: 'koltuğa' }[id]} koy`, { at: [h.at[0], h.at[1] + 1], with: HATIRA[k].thing[0], group: `h-${id}`, verb: HATIRA[k].verb, hide: true, ...(id === k ? (h.reps > 1 ? { reps: h.reps } : {}) : { soft: soft(`${h.label} başka bir sözün yeri.`, 'Nermin Abla: “Bu, o sözü anlatmıyor.”') }) }))),
     ways: [W(sira.map((k) => `${k}-${k}`), 'Hatıra köşesi tamam: her sözün yanında yaşayan bir iz var.', 'Kavramları listelemekle kalmadın; birbirinden ayırdın.')],
     need: ['s0', 's1', 's2'],
     props: [...Object.entries(HATIRA).map(([, h]) => P(h.model, h.at)), ...sira.map((k) => P(k === 'bayrak' ? 'bayrak' : HATIRA[k].thing[2], [HATIRA[k].at[0], HATIRA[k].at[1] + 0.2], { from: `${k}-${k}`, y: k === 'bayrak' ? 1.9 : k === 'millet' ? 0.9 : 0.3 }))],
@@ -765,26 +776,26 @@
   // ================= 19 — Kemal Amca’ya ziyaret: izin, dinleme, onay
   const ziyaret = (intro, soz, bak1, things, deeds, sira, good, props) => ({
     intro,
-    looks: [bak('koltuk', [2.4, -2], 'Salon', bak1, 1.6), sor('kemal', 'istek', 'Bugün nasıl yardımcı olayım?', soz, `Kemal Amca: ${soz}`, 'Kemal Amca', 'Kemal Amca seni karşılıyor.')],
+    looks: [bak('koltuk', [2.4, -2], 'Salon', bak1, 1.6), bak('duvarf', [-2.4, -3], 'Duvardaki fotoğraf', 'Eski bir bölük fotoğrafı; camı silinmiş, parmak izi yok.', 2.2), bak('pencere', [4.6, -2.8], 'Perde', 'Perde yarı kapalı; oda loş ve sessiz.', 2), sor('kemal', 'istek', 'Bugün nasılsınız, Kemal Amca?', soz, `Kemal Amca: ${soz}`, 'Kemal Amca', 'Kemal Amca seni karşılıyor.')],
     things, deeds, ways: [W(sira, good, 'Onun istediği kadarını, izniyle yaptın.')], need: ['istek'],
     props: [P('hol', [0, -1.6]), P('hali', [0, -1.6]), P('koltuk', [2.4, -2.8]), ...props],
     good: G('Kemal Amca teşekkür etti: “Yine bekleriz.”', 'Vefa, dinlemeyi ve sınırı bilmektir.', { kemal: 'cheer' }),
-    hints: ['Kemal Amca’ya ne istediğini sor.', 'Söylediği sırayı izle; izinsiz kayıt alma, eşyaya dokunma.'],
+    hints: ['Kemal Amca’nın hâlini sor.', 'Bu hâlde onu ne yorar, ne rahatlatır?'],
   });
-  const izinsiz = D('cek', 'Sormadan fotoğrafını çek', { who: 'kemal', verb: 'cek', bad: B('E_ONUR', 'Kemal Amca elini kaldırdı; yüzü gölgelendi.', 'Kayıt ve fotoğraf için önce onay gerekir.') });
-  const dinle = D('dinle', 'Karşısına otur ve dinle', { at: [0.4, -0.8], stay: 3, verb: 'dinle' });
+  const izinsiz = D('cek', 'Kemal Amca’nın fotoğrafını çek', { who: 'kemal', verb: 'cek', bad: B('E_ONUR', 'Kemal Amca elini kaldırdı; yüzü gölgelendi.', 'Kayıt ve fotoğraf için önce onay gerekir.') });
+  const dinle = D('dinle', 'Kemal Amca’yı oturup dinle', { at: [0.4, -0.8], stay: 3, verb: 'dinle' });
   task('gazi', {
     title: 'Kemal Amca’ya ziyaret', place: 'Kemal Amca’nın salonu', phase: 'assessment', actors: [who('kemal', [2.2, -2], -0.5, 'wheel')],
     card: { word: 'Vefa', ours: 'Birinin yaşadığını, onun istediği kadar dinlemek ve izniyle saklamak, ona değer vermektir.' },
     variants: [
-      ziyaret('Gazi Kemal Amca’yı ziyarete geldin.', 'Önce otur, dinle. Defterine yazacaksan sonunda bana sor.', 'Masada boş bir defter duruyor.', [T('defter', 'Defter', [-3.6, 0.8], { model: 'defter' })],
-        [dinle, D('onay', '“Yazabilir miyim?” diye sor', { who: 'kemal', verb: 'konus', after: ['dinle'], early: B('E_SIRA', 'Daha anlatmadan yazmayı sordun; sözü yarım kaldı.', 'Önce dinlemeni istemişti.') }), D('yaz', 'Anlatılanı deftere yaz', { at: [-1.4, -1], with: 'defter', reps: 2, verb: 'yaz', hide: true, after: ['onay'], early: B('E_ONUR', 'Kemal Amca deftere baktı, sustu.', 'Yazmadan önce onayı alınmalıydı.') }), izinsiz],
+      ziyaret('Gazi Kemal Amca’yı ziyarete geldin.', 'Anlatırken sözüm kesilirse ipin ucunu kaçırırım. Bazı anılar da bende kalsın isterim.', 'Masada boş bir defter duruyor.', [T('defter', 'Defter', [-3.6, 0.8], { model: 'defter' })],
+        [dinle, D('onay', 'Kemal Amca’dan izin iste', { who: 'kemal', verb: 'konus', after: ['dinle'], early: B('E_SIRA', 'Daha anlatmadan yazmayı sordun; sözü yarım kaldı.', 'Önce dinlemeni istemişti.') }), D('yaz', 'Anlatılanı deftere yaz', { at: [-1.4, -1], with: 'defter', reps: 2, verb: 'yaz', hide: true, after: ['onay'], early: B('E_ONUR', 'Kemal Amca deftere baktı, sustu.', 'Yazmadan önce onayı alınmalıydı.') }), izinsiz],
         ['dinle', 'onay', 'yaz'], 'Anlattıkları deftere, onun onayıyla girdi.', [P('defter', [-1.4, -1], { from: 'yaz' })]),
-      ziyaret('Kemal Amca eski haritasını kaldırmak istiyor.', 'Haritayı sar, sandığa koy. Ama önce anlatacağım, dinle.', 'Duvarda eski bir harita asılı.', [T('harita', 'Eski harita', [-3.4, -1.8], { model: 'harita' })],
-        [dinle, D('sar', 'Haritayı özenle sar', { at: [-1.4, -0.8], with: 'harita', keep: true, reps: 3, verb: 'sar', after: ['dinle'], early: B('E_SIRA', 'Haritaya uzandın; Kemal Amca anlatacaklarını unuttu.', 'Önce dinlemeni istemişti.') }), D('koy', 'Sandığa yerleştir', { at: [4.6, -0.8], with: 'harita', verb: 'tasi', if: ['sar'], hide: true }), D('ac', 'Haritayı yere açıp üstüne otur', { at: [-1.4, 0.4], with: 'harita', verb: 'koy', bad: B('E_ONUR', 'Harita kırıştı; Kemal Amca üzüldü.', 'Emanet eşyaya özen gerekiyordu.') }), izinsiz],
+      ziyaret('Kemal Amca eski haritasını kaldırmak istiyor.', 'Bu harita arkadaşlarımdan hatıra; yıllardır bir dinleyen bekliyorum. Kenarları da yıpranmış.', 'Duvarda eski bir harita asılı.', [T('harita', 'Eski harita', [-3.4, -1.8], { model: 'harita' })],
+        [dinle, D('sar', 'Haritayı özenle sar', { at: [-1.4, -0.8], with: 'harita', keep: true, reps: 3, verb: 'sar', after: ['dinle'], early: B('E_SIRA', 'Haritaya uzandın; Kemal Amca anlatacaklarını unuttu.', 'Önce dinlemeni istemişti.') }), D('koy', 'Haritayı sandığa koy', { at: [4.6, -0.8], with: 'harita', verb: 'tasi', if: ['sar'], hide: true }), D('ac', 'Haritayı yere açıp üstüne otur', { at: [-1.4, 0.4], with: 'harita', verb: 'koy', bad: B('E_ONUR', 'Harita kırıştı; Kemal Amca üzüldü.', 'Emanet eşyaya özen gerekiyordu.') }), izinsiz],
         ['dinle', 'sar', 'koy'], 'Harita sandıkta, hikâyesi aklında.', [P('sandik', [4.6, -1.4])]),
-      ziyaret('Bugün Kemal Amca yorgun görünüyor.', 'Bir bardak su getirirsen iyi olur; kısa otur, sonra dinleneceğim.', 'Perde yarı kapalı; bardak boş.', [T('su', 'Bir bardak su', [-3.6, 0.8], { model: 'su' })],
-        [D('ver', 'Suyu eline ver', { who: 'kemal', with: 'su', verb: 'ver', hide: true }), { ...dinle, label: 'Kısaca otur', if: ['ver'] }, D('veda', '“Siz dinlenin” deyip kapıya yürü', { at: [-4.4, 2], stay: 1.5, verb: 'veda', if: ['dinle'] }), D('israr', '“Bir anı daha anlatın!” de', { who: 'kemal', verb: 'konus', bad: B('E_ONUR', 'Kemal Amca iç çekti, gözlerini kapadı.', 'Yorgun olduğunu söylemişti.') }), izinsiz],
+      ziyaret('Bugün Kemal Amca yorgun görünüyor.', 'Gece gözüme uyku girmedi, ağzım kurudu.', 'Perde yarı kapalı; bardak boş.', [T('su', 'Bir bardak su', [-3.6, 0.8], { model: 'su' })],
+        [D('ver', 'Suyu Kemal Amca’ya ver', { who: 'kemal', with: 'su', verb: 'ver', hide: true }), { ...dinle, label: 'Yanında kısaca otur', if: ['ver'] }, D('veda', '“Siz dinlenin” deyip kapıya yürü', { at: [-4.4, 2], stay: 1.5, verb: 'veda', if: ['dinle'] }), D('israr', '“Bir anı daha anlatın!” de', { who: 'kemal', verb: 'konus', bad: B('E_ONUR', 'Kemal Amca iç çekti, gözlerini kapadı.', 'Yorgun olduğunu söylemişti.') }), izinsiz],
         ['ver', 'dinle', 'veda'], 'Suyunu içti, sen de tadında ayrıldın.', []),
     ],
   });
@@ -795,23 +806,46 @@
     teneffus: ['Deniz’in neye ihtiyacı olduğunu anla ve yardım et'],
     yagmur: ['Yavru kediyi korkutmadan yağmurdan kurtar', 'Yavru kedi ile annesini buluştur', 'Sıkışan yavru kedinin yolunu aç'],
     fidan: ['Fidanın derdini bul ve iyileştir', 'Yatan fidanı rüzgâra karşı ayağa kaldır', 'Ezilen fidanı koru ve canlandır'],
-    fotograf: ['Herkesi istediği yere götür ve fotoğraf çek', 'Herkesi istediği yere götür ve fotoğraf çek', 'Herkesi istediği yere götür ve fotoğraf çek'],
+    fotograf: ['Herkesin hâline uyan yeri bul, sonra fotoğraf çek'],
+    kare: ['İki kişiye yetiş: önce bekleyemeyene'],
     saksi: ['Devirdiğin saksının zararını gider', 'Devirdiğin çamaşırların zararını gider', 'Devirdiğin meyve sandığının zararını gider'],
     pano: ['Beş ihtiyacı karşıla: her birinde ya kendin yap ya zille mahalleyi çağır'],
     rampa: ['Sevim Hanım kapısına kendi çıkabilsin diye yolu hazırla', 'Rampanın üstünü Sevim Hanım için güvenli yap', 'Rampayı Sevim Hanım için kaymaz yap'],
     ruzgar: ['Küçük kediye rüzgâr almayan kuru bir yuva hazırla'],
     kapi: ['Çorbayı hasta komşuna, notunda istediği gibi ulaştır'],
-    sofra: ['Dört konuğa sor ve her birinin önüne uygun tabağı koy'],
+    sofra: ['Dört konuğa hâlini sor, her birine uyan tabağı ver'],
     yol: ['Leyla Abla’yı sorduğu iki sözün yaşandığı yerlere götür'],
     cesme: ['Meydan çeşmesini yeniden akıt', 'Çeşmeyi yeniden gür akıt', 'Borudan fışkıran suyu durdur, çeşmeyi onar'],
     yamac: ['Fidan için doğru yeri seç, dik ve sula'],
     kitaplik: ['Rafı onar, kitapları okuyacak olana göre diz', 'Rafları temizle, kitapları okuyacak olana göre diz', 'Okuma köşesini küçükler için hazırla'],
-    tezgah: ['Ustayı dinle ve sepeti ör', 'Ustayı dinle ve sepetin açılan yanını onar', 'Ustayı dinle ve sepete sap tak'],
-    duvar: ['Üç sözü öğren; her birinin yerine uyan şeyi koy'],
-    gazi: ['Kemal Amca’nın istediğini sor ve istediği gibi yap'],
+    tezgah: ['Ustaya sor, sazlara bak ve sepeti ör', 'Ustaya sor, sepetin açılan yanını onar', 'Ustaya sor, sepete sap tak'],
+    duvar: ['Üç sözü oku; her birinin yerine uyan şeyi koy'],
+    gazi: ['Kemal Amca’nın hâlini sor, ona uyanı yap'],
     kursu: ['Üç kaidenin her birine emeğinden bir örnek getir'],
   };
   for (const [id, lines] of Object.entries(TODO)) TASKS[id]?.variants.forEach((v, i) => { v.todo ??= lines[i] || lines[0]; });
+
+  // Kanıt adımı: iş bitince çocuk, kararını verdiren şeyi sahnede gösterir. [soru, doğru bakış(lar)]
+  const NEDEN = {
+    merdiven: [['Dede’nin elmaları kendi toplayabildiğini sana ne gösterdi?', 'yer']],
+    teneffus: [['Deniz’in aç kaldığını sana ne gösterdi?', 'yer'], ['Deniz’in oyuna katılmak istediğini sana ne gösterdi?', 'saha'], ['Deniz’in üşüdüğünü sana ne gösterdi?', 'yer']],
+    yagmur: [['Kutunun kuru kalacağını sana ne gösterdi?', 'sacak'], ['Anne kedinin korktuğu sesi ne çıkarıyordu?', 'teneke'], ['Acele etmen gerektiğini sana ne gösterdi?', 'oluk']],
+    fidan: [['Fidanın susuz olduğunu sana ne gösterdi?', 'toprak'], ['Fidana destek gerektiğini sana ne gösterdi?', 'govde'], ['Fidanı neyin ezdiğini sana ne gösterdi?', 'iz']],
+    fotograf: [['Dede’nin oturmak istediğini kimden anladın?', 'dede'], ['Sepetin yerini kimin anlattığı belirledi?', 'hasan'], ['Topu kimin için karenin dışında bıraktın?', 'deniz']],
+    kare: [['İki işten hangisi bekleyemezdi? Onu göster.', 'araba'], ['İki işten hangisi bekleyemezdi? Onu göster.', 'filiz'], ['İki işten hangisi bekleyemezdi? Onu göster.', 'oyun']],
+    saksi: [['Süpürmenin acil olduğunu sana ne gösterdi?', 'parca'], ['Çamaşırı neden hemen yıkaman gerekiyordu? Göster.', 'camasir'], ['Meyveyi neden yıkaman gerekiyordu? Göster.', 'meyve']],
+    pano: [['Tek başına yetişemeyeceğin işlerden birini göster.', 'duvar', 'dere'], ['Tek başına yetişemeyeceğin işlerden birini göster.', 'agac', 'yuk'], ['Tek başına yetişemeyeceğin işlerden birini göster.', 'tente', 'camur', 'cit']],
+    rampa: [['Tahtanın geniş ve pürüzlü olması gerektiğini sana ne gösterdi?', 'tekerlek'], ['Sevim Hanım’ı durduran neydi? Göster.', 'yol'], ['Tehlikenin nerede olduğunu sana ne gösterdi?', 'yol']],
+    ruzgar: [['Rüzgârın nereden geldiğini sana ne gösterdi?', 'yaprak'], ['Rüzgârın nereden geldiğini sana ne gösterdi?', 'yaprak'], ['Çalının dibinin neden olmayacağını sana ne gösterdi?', 'cali']],
+    kapi: [['Çorbayı böyle ulaştırman gerektiğini sana ne gösterdi?', 'not'], ['Çorbayı böyle ulaştırman gerektiğini sana ne gösterdi?', 'not'], ['Çorbayı böyle ulaştırman gerektiğini sana ne gösterdi?', 'not']],
+    sofra: [['Çiğneyemeyen kimdi? Onu göster.', 'dede'], ['Unlu yiyemediği hâlde çok acıkan kimdi?', 'deniz'], ['Ağır yemek istemeyen kimdi?', 'leyla']],
+    cesme: [['Neyi onaracağını sana ne gösterdi?', 'ek'], ['Neyi onaracağını sana ne gösterdi?', 'ek'], ['Neyi onaracağını sana ne gösterdi?', 'ek']],
+    yamac: [['Fidan nerede ayak altında kalırdı? Göster.', 'c'], ['Fidan nerede çürürdü? Göster.', 'a'], ['Fidan nerede ezilirdi? Göster.', 'b']],
+    kitaplik: [['Rafları böyle dizmen gerektiğini sana kim anlattı?', 'nermin'], ['Sevim Hanım’ın nereye uzanamadığını sana kim anlattı?', 'nermin'], ['Küçüklerin nerede oturduğunu sana ne gösterdi?', 'minder', 'nermin']],
+    tezgah: [['Önce ıslatman gerektiğini sana ne gösterdi?', 'saz', 'hasan'], ['Sepetin neresinin koptuğunu sana ne gösterdi?', 'saz'], ['Dalın neden kuruduğunu sana ne gösterdi?', 'gunes']],
+    gazi: [['Yazmadan önce sorman gerektiğini sana kim sezdirdi?', 'kemal'], ['Haritanın neden değerli olduğunu sana ne gösterdi?', 'kemal'], ['Suya ihtiyacı olduğunu sana ne gösterdi?', 'kemal']],
+  };
+  for (const [id, rows] of Object.entries(NEDEN)) TASKS[id]?.variants.forEach((v, i) => { const [q, ...ids] = rows[i] || rows[0]; v.neden = { q, ids }; });
 
   // 13–20. işlerin el hareketleri: [eylem öneki, hareket, halkanın altındaki söz]. İlk uyan satır geçerlidir.
   const EL = {

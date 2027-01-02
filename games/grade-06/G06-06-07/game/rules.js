@@ -8,8 +8,9 @@
   const N = C.TASKS.length;
   const LEVELS = C.TASKS.slice(0, N).map((t, i) => ({ id: `${GAME}-L${pad(i + 1)}`, n: i + 1, phase: t.phase, title: t.title }));
   const CODES = ['E_IHTIYAC', 'E_ONUR', 'E_BEKLE', 'E_SIRA', 'E_KANIT'];
-  const ERROR_TO_LEVEL = Object.fromEntries(CODES.map((c) => [c, LEVELS[0].id]));
-  const VERSION = 4;
+  // Her hata, o beceriyi öğreten işe döner: onur L01, ihtiyaç L02, bekleme L03, dayanak L04, sıra L07.
+  const ERROR_TO_LEVEL = Object.fromEntries(Object.entries({ E_IHTIYAC: 2, E_ONUR: 1, E_BEKLE: 3, E_SIRA: 7, E_KANIT: 4 }).map(([c, n]) => [c, LEVELS[n - 1].id]));
+  const VERSION = 5;
   const MIN_NOTES = 2;
   const GOAL = N + 4; // İmece: 20 ihtiyaç + 4 ayrı komşu
   const PEOPLE = ['nermin', 'dede', 'deniz', 'sevim'];
@@ -40,7 +41,7 @@
 
   function open(S) {
     const v = variant(S);
-    Object.assign(S, { stage: 'explore', notes: [], hold: null, look: null, hint: 0, result: null, say: null, did: [], reps: {}, placed: {}, slips: [] });
+    Object.assign(S, { stage: 'explore', notes: [], hold: null, look: null, hint: 0, result: null, say: null, did: [], reps: {}, placed: {}, slips: [], why: false, miss: null });
     S.order = shuffle(S, v.things.map((i) => i.id));
   }
 
@@ -68,7 +69,19 @@
     if (d.bad) return submit(S, d.bad);
     const i = (d.after || []).findIndex((a) => !got(S, a));
     if (i >= 0) return submit(S, d.early[[].concat(d.after[i])[0]] || d.early);
-    if (wayDone(S)) submit(S);
+    if (wayDone(S)) finishWay(S);
+  }
+  /** İş oldu: kararı verdiren şeyi sahnede göstersin, sonuç sonra. */
+  function finishWay(S) {
+    if (variant(S).neden) Object.assign(S, { why: true, say: { from: 'why' }, look: null }); else submit(S);
+  }
+  /** Kanıtı gösterme: yanlış yer açıklanır, çocuk yine arar; ilk seferde bilemezse “kendi başına” sayılmaz. */
+  function point(S, id) {
+    const v = variant(S);
+    if (v.neden.ids.includes(id)) return submit(S);
+    S.miss = S.miss || id;
+    S.say = { from: 'miss', id };
+    S.errors.E_KANIT = (S.errors.E_KANIT || 0) + 1;
   }
   /** Tanığın yolu: önce dayanak, sonra ilk yolun eksik eylemi (gerekiyorsa eşyayı al ya da bırak). */
   function nextDeed(S) {
@@ -92,7 +105,7 @@
   /** Kayıt: sürümü tanınan kayıtta geçerli olan her şey korunur; yalnız bozuk alan onarılır. Tanınmayan kayıt null. */
   function migrate(old) {
     const obj = (o) => o && typeof o === 'object' && !Array.isArray(o);
-    if (!obj(old) || ![3, VERSION].includes(old.v)) return null;
+    if (!obj(old) || ![3, 4, VERSION].includes(old.v)) return null;
     const base = init(Number(old.seed) || 1);
     const S = { ...base, ...JSON.parse(JSON.stringify(old)), events: [] };
     // Bozuk alanlar tek tek onarılır; ilerleme (biten işler, taşlar, cep, komşular) silinmez.
@@ -128,8 +141,8 @@
       : { ok: false, code: bad.code, text: bad.text, why: bad.why, seen: evidence(S) };
     if (ok && !r.seen) { r.code = 'E_KANIT'; r.why = 'İş oldu; ama karar verdiren şeye bakmamış ya da sormamıştın. Yeni durumda önce bak.'; }
     // “Kendi başına”: yardımsız, ipuçsuz ve dayanağı toplanmış. Yanlıştan sonra art arda iki farklı durum gerekir.
-    r.clean = ok && r.seen && !guided(S) && S.hint === 0 && !S.slips.length;
-    r.slip = ok && S.slips.length ? deedOf(v, S.slips[0]).soft.why : null;
+    r.clean = ok && r.seen && !guided(S) && S.hint === 0 && !S.slips.length && !S.miss;
+    r.slip = ok && S.slips.length ? deedOf(v, S.slips[0]).soft.why : ok && S.miss ? 'Kararını verdiren yeri ilk seferde gösteremedin.' : null;
     r.pass = guided(S) ? ok : r.clean && (S.tries === 0 || S.streak >= 1);
     r.first = S.tries === 0;
     emit(S, 'attempt', { levelId: levelId(S), taskId: taskId(S), stepId: 'help', correct: ok && (guided(S) || r.seen), errorCode: r.code, hintLevel: guided(S) ? Math.max(1, S.hint) : S.hint, response: S.did.join(',') });
@@ -168,6 +181,7 @@
       if (!w) return new Set([`wish-${p}`]);
       return new Set([S.pocket[w.t] >= w.n ? `give-${p}` : `get-${w.t}`]);
     }
+    if (S.why) return new Set([`why-${v.neden.ids[0]}`]);
     const miss = v.need.find((n) => !has(S, n)) ?? (S.notes.length < MIN_NOTES ? v.looks.find((l) => !has(S, l.id))?.id : null);
     if (miss) {
       if (look(v, miss)) return new Set([`look-${miss}`]);
@@ -182,7 +196,9 @@
     LEVELS, CODES, ERROR_TO_LEVEL, VERSION, MIN_NOTES, GOAL, PEOPLE, GOODS, PLOTS, LOST, BUGS, busy, task, variant, noteText, deedOf, evidence, init, migrate, goodActions,
     actions(S) {
       const a = [];
-      if (S.stage === 'explore') {
+      if (S.stage === 'explore' && S.why) {
+        for (const l of variant(S).looks) a.push({ id: `why-${l.id}`, type: 'why' });
+      } else if (S.stage === 'explore') {
         const v = variant(S), ready = S.notes.length >= MIN_NOTES;
         for (const l of v.looks) a.push({ id: `look-${l.id}`, type: 'look' });
         for (const q of look(v, S.look)?.asks || []) a.push({ id: `ask-${q.id}`, type: 'ask' });
@@ -232,6 +248,7 @@
       const note = (n) => { if (!S.notes.includes(n)) S.notes.push(n); };
       const rest = id.slice(id.indexOf('-') + 1);
       if (id.startsWith('look-')) { note(`s-${rest}`); S.look = rest; S.say = { from: 'look', id: `s-${rest}` }; }
+      else if (id.startsWith('why-')) point(S, rest);
       else if (id.startsWith('ask-')) { note(`a-${rest}`); S.say = { from: 'ask', id: rest }; }
       else if (id.startsWith('take-')) Object.assign(S, { hold: rest, say: null, look: null });
       else if (id === 'drop') { S.did = S.did.filter((x) => deedOf(v, x).gives !== S.hold); Object.assign(S, { hold: null, say: null }); }

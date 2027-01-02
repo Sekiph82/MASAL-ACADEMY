@@ -174,7 +174,7 @@ function needScene(k, vi, S) {
 /** Sahneyi kurallardaki duruma göre yeniden kurar; komşuları işin başına ya da evine gönderir. */
 let sceneKey = '';
 function syncScene(S) {
-  const key = [S.stage, S.k, S.vi, S.hold, S.did.join(), S.done.length].join('|');
+  const key = [S.stage, S.why, S.k, S.vi, S.hold, S.did.join(), S.done.length].join('|');
   if (key === sceneKey) return; sceneKey = key;
   for (const g of needGroups.values()) { scene.remove(g); g.traverse((o) => o.geometry?.dispose()); }
   needGroups.clear(); tickers.length = 0;
@@ -339,7 +339,9 @@ function allMarkers(S) {
   const out = [], v = R.variant(S), task = C.TASKS[S.k], legal = new Set(R.actions(S).map((a) => a.id));
   if (inside) return inside.exit;
   const add = (m) => { if (legal.has(m.id) || m.run) out.push(m); };
-  if (S.stage === 'explore') {
+  // Kanıt adımı: iş bitti; kararı verdiren şeye sahnede dokunulur.
+  if (S.stage === 'explore' && S.why) for (const l of v.looks) { const q = posOf(S.k, l); add(tag({ id: `why-${l.id}`, x: q.x, z: q.z, y: l.y ?? (l.who ? 2.15 * LOOKS[l.who].scale + 0.3 : 1.5), cls: 'look why', stand: 1.5 }, t('ui.show', { what: l.label }), MAG)); }
+  if (S.stage === 'explore' && !S.why) {
     for (const l of v.looks) {
       if (S.hold && !l.who) continue;
       if (S.hold && v.deeds.some((d) => d.who === l.who && legal.has(`do-${d.id}`))) continue;
@@ -371,7 +373,7 @@ function allMarkers(S) {
       if (d.hand) {
         // Yazılı seçenek yok: hareket halkası işin yapılacağı yerde durur; ne yapacağını çocuğun eli seçer.
         // Halka kişinin ya da şeyin üstünde değil, yanındaki yerde durur.
-        if (dist(q.x, q.z) < 6) add({ id: `do-${d.id}`, x: q.x, z: q.z, y: 0.05, px: q.x + side(d, q), pz: q.z + 0.75, ty: d.who ? 0.9 * LOOKS[d.who].scale : 0.35, cls: 'hand', hand: d.hand, aria: d.label, n: d.reps ? 1 : 0, html: `${ringHtml(d.hand, d.word)}${count ? `<em>${count}</em>` : ''}`, stand: d.stay ? 0.3 : 1.2, act: WORD[d.hand] });
+        if (dist(q.x, q.z) < 6) add({ id: `do-${d.id}`, x: q.x, z: q.z, y: 0.05, px: q.x + side(d, q), pz: q.z + 0.75, ty: d.who ? 0.9 * LOOKS[d.who].scale : 0.35, cls: 'hand', hand: d.hand, aria: d.label, n: d.reps ? 1 : 0, html: `${ringHtml(d.hand, d.label)}${count ? `<em>${count}</em>` : ''}`, stand: d.stay ? 0.3 : 1.2, act: WORD[d.hand] });
         continue;
       }
       const m = { id: `do-${d.id}`, x: q.x, z: q.z, y: (d.who ? 2.15 * LOOKS[d.who].scale + 0.9 : 0.45) + n * 0.6, cls: `put${d.stay ? ' wait' : ''}`, stand: d.stay ? 0.1 : d.who ? 1.4 : 1, dwell: d.stay, act: d.stay ? t('act.wait') : t('act.do') };
@@ -478,12 +480,14 @@ function hud() {
   const active = S.stage === 'explore';
   const got = (n) => [].concat(n).some((x) => S.did.includes(x));
   const [way, has] = v.ways.map((w) => [w, w.need.filter(got).length]).sort((a, b) => b[1] - a[1])[0];
-  $('goal').textContent = S.stage === 'free' ? t('goal.free') : S.stage === 'done' ? t('goal.done') : `${v.todo} · ${S.stage === 'explore' ? has : way.need.length}/${way.need.length}`;
+  $('goal').textContent = S.stage === 'free' ? t('goal.free') : S.stage === 'done' ? t('goal.done') : S.why ? v.neden.q : `${v.todo} · ${S.stage === 'explore' || (S.stage === 'result' && !S.result.ok) ? has : way.need.length}/${way.need.length}`;
   // Başlık üç satıra taşarsa altındaki konuşma kutusu da aşağı iner.
   $('say').style.top = innerWidth > 900 ? `${Math.max(80, document.querySelector('.brand').getBoundingClientRect().bottom - $('app').getBoundingClientRect().top + 8)}px` : '';
   let text = '';
   if (active) {
-    if (S.say?.from === 'hint') text = S.say.id;
+    if (S.say?.from === 'why') text = t('fb.why');
+    else if (S.say?.from === 'miss') text = t('fb.miss', { what: v.looks.find((l) => l.id === S.say.id).note });
+    else if (S.say?.from === 'hint') text = S.say.id;
     else if (S.say?.from === 'soft') { const d = v.deeds.find((x) => x.id === S.say.id).soft; text = `${d.text} ${d.why}`; }
     else if (S.hold && v.things.find((i) => i.id === S.hold).person) text = t('fb.lead', { item: v.things.find((i) => i.id === S.hold).label });
     // Olayı anlatan kart yalnız işin başında durur; ilk adımdan sonra görev satırı yeter.
@@ -498,8 +502,9 @@ function hud() {
   if (S.stage === 'result') {
     const r = S.result, guided = task.phase === 'guided';
     const head = !r.ok ? 'res.no' : r.pass ? 'res.ok' : r.seen || guided ? 'res.again' : 'res.unseen';
-    const why = r.pass || !r.ok ? r.why : r.seen ? t(S.hint ? 'res.aided' : 'res.twice') : r.why;
-    out.innerHTML = `<div><h3>${esc(t(head))}</h3><p>${esc(r.text)}</p><p class="why">${esc(why)}</p>${r.slip ? `<p class="why">${esc(t('res.slip', { why: r.slip }))}</p>` : ''}<button type="button" class="big" data-ga-action="next">${esc(t(r.pass ? 'ui.next' : guided ? 'ui.tryAgain' : 'ui.retry'))}</button></div>`;
+    // Sonuç ve tek gerekçe: yanlış denemeden sonra yalnız “İlk denemede: …”.
+    const why = r.pass || !r.ok ? r.why : r.slip ? t('res.slip', { why: r.slip }) : r.seen ? t(S.hint ? 'res.aided' : 'res.twice') : r.why;
+    out.innerHTML = `<div><h3>${esc(t(head))}</h3><p>${esc(r.text)}</p><p class="why">${esc(why)}</p><button type="button" class="big" data-ga-action="next">${esc(t(r.pass ? 'ui.next' : guided ? 'ui.tryAgain' : 'ui.retry'))}</button></div>`;
   } else if (S.stage === 'card') {
     const c = task.card, art = FACE[actorsOf(task, v)[0]?.id];
     out.innerHTML = `${art ? portrait(art) : ''}<div><h3>${esc(t('card.head', { word: c.word }))}</h3>${c.def ? `<p>“${esc(c.def)}” <small>${esc(t('card.src'))}</small></p>` : ''}<p class="why"><small>${esc(t('card.ours'))}</small> ${esc(c.ours)}</p><button type="button" class="big" data-ga-action="map">${esc(t('ui.stone'))}</button></div>`;
@@ -559,6 +564,7 @@ function onStep(action) {
   else if (action.type === 'take' || action.type === 'get') { play('pop'); if (action.type === 'get') toast(t('toast.got', { what: gname(rest) })); }
   else if (action.type === 'do') { const said = R.variant(S).quiet && R.variant(S).deeds.find((d) => d.id === rest)?.say; if (said) toast(said); play(S.say?.from === 'soft' ? 'try-again' : 'drop'); if (S.stage === 'explore' && S.say?.from !== 'soft') player.kid.play('holdwalk'); }
   else if (action.type === 'hint') play('hint');
+  else if (action.type === 'why') play(S.stage === 'result' ? 'correct' : 'try-again');
   else if (action.type === 'give') { play('level-complete'); folk[rest].kid.play('cheer'); setTimeout(() => folk[rest].kid.play('idle'), 2400); say(NAME[rest], t(`thanks.${rest}`)); toast(t('toast.helped', { who: NAME[rest] })); wishAt[rest] = clock + 14; }
   else if (action.type === 'map') { play('correct'); toast(t('toast.stone')); }
   // Vuruş duygusu: dünyada bir şey yapıldığında (yumuşak geri dönüş hariç).
