@@ -263,6 +263,7 @@ const POSES = {
   advantage: () => ({ aL: [-1.35, 0.2], aR: [-1.35, -0.2], eL: -0.05, eR: -0.05, torso: 0.1 }),
   cheer: (t) => ({ aL: [-0.2, 2.5 + Math.sin(t * 6) * 0.2], aR: [-0.2, -2.5 - Math.sin(t * 6) * 0.2], eL: -0.2, eR: -0.2 }),
   wave: (t) => ({ aR: [-0.2, -2.5 + Math.sin(t * 7) * 0.3], eR: -0.5 }),
+  smile: () => ({}),
   talk: (t) => ({ torso: Math.sin(t * 2) * 0.03, headY: Math.sin(t * 1.3) * 0.15, aR: [-1.0 + Math.sin(t * 3.4) * 0.35, -0.25], eR: -1.1 + Math.sin(t * 5) * 0.35, aL: [-0.25, 0.2], eL: -0.5 }),
   listen: (t) => ({ hipY: 0.15, torso: 0.05, headX: -0.12 + Math.sin(t * 1.6) * 0.06, tR: [-1.9, -0.05], kR: 1.4, tL: [-1.45, 0.28], kL: 0.2, aL: [-0.8, -0.1], aR: [-0.8, 0.1], eL: -0.6, eR: -0.6 }),
   play: (t) => ({ torso: 0.2, tL: [-0.35, 0.1], kL: 0.45, tR: [-0.35, -0.1], kR: 0.45, aL: [-1.1 + Math.sin(t * 4.8) * 0.5, 0.3], aR: [-1.1 + Math.sin(t * 4.8) * 0.5, -0.3], eL: -0.5, eR: -0.5 }),
@@ -273,7 +274,7 @@ const POSES = {
   hug: () => ({ torso: 0.2, aL: [-1.2, -0.1], aR: [-1.2, 0.1], eL: -0.7, eR: -0.7 }),
 };
 
-const FACE = { sad: 'sad', sit: 'sad', lie: 'blink', dizzy: 'sad', trip: 'sad', cheer: 'happy', wave: 'happy', hug: 'happy' };
+const FACE = { smile: 'happy', sad: 'sad', sit: 'sad', lie: 'blink', dizzy: 'sad', trip: 'sad', cheer: 'happy', wave: 'happy', hug: 'happy' };
 const SHIRT = [[0.146, -0.055], [0.15, -0.03], [0.145, 0.06], [0.148, 0.16], [0.16, 0.28], [0.157, 0.35], [0.12, 0.413], [0.062, 0.446]];
 const DEEP = 0.76;
 const shirtAt = (y) => { for (let i = 1; i < SHIRT.length; i++) if (y <= SHIRT[i][1]) { const [a, b] = [SHIRT[i - 1], SHIRT[i]]; return mix(a[0], b[0], (y - a[1]) / (b[1] - a[1])); } return 0.06; };

@@ -17,7 +17,8 @@ const page = await browser.newPage({ viewport: { width: 1400, height: 876 } });
 const base = `http://127.0.0.1:${server.address().port}/index.html?mute`;
 await page.goto(base);
 await page.waitForSelector('html[data-ready]');
-await page.addStyleTag({ content: '#app > :not(canvas) { visibility: hidden !important; }' });
+await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 60000 });
+await page.addStyleTag({ content: '#app > :not(canvas) { display: none !important; }' });
 await page.waitForTimeout(1500);
 await page.screenshot({ type: 'jpeg', quality: 70, path: join(game, 'assets', 'loading.jpg') });
 // İkinci adım: yükleme ekranının kendisi (ilk kare tutulur), göz denetimi için.

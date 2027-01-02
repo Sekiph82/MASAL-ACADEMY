@@ -129,8 +129,21 @@ const CENTERS = C.TASKS.map((task) => SPOTS[task.id].c);
 /** İş merkezine göre [dx, dz] → ada konumu. */
 const local = (k, p) => ({ x: CENTERS[k][0] + p[0], z: CENTERS[k][1] + p[1] });
 const PERSONS = new Set(Object.keys(HOME));
-/** Komşuların güler yüzlü resmi (balon, kart, albüm). */
-const FACE = { dede: 'dede-mutlu', deniz: 'deniz-mutlu', nermin: 'nermin-selam' };
+/** Komşuların güler yüzlü resmi (balon, kart, albüm): adadaki üç boyutlu kişinin kendisinden, açılışta bir kez çizilir. */
+const FACE = (() => {
+  const out = {}, cv = renderer.domElement, studio = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, 1, 0.1, 20), v = new THREE.Vector3();
+  studio.background = new THREE.Color(0xfbe7c6); studio.environment = env.day; studio.environmentIntensity = 0.5;
+  const key = new THREE.DirectionalLight(0xfff0cc, 1.7); key.position.set(1.5, 3, 4); studio.add(key, new THREE.HemisphereLight(0xfff4d9, 0x8a7a5a, 1.1));
+  renderer.setSize(192, 192, false);
+  for (const id of Object.keys(HOME)) {
+    const kid = makeKid({ ...LOOKS[id] }); studio.add(kid.root); kid.play('smile'); kid.update(0.016, true); kid.root.updateMatrixWorld(true);
+    const top = new THREE.Box3().setFromObject(kid.root).max.y, y = top - 0.24 * LOOKS[id].scale;
+    cam.position.set(0.22, y + 0.05, 1.5 * LOOKS[id].scale); cam.lookAt(v.set(0, y, 0));
+    renderer.render(studio, cam); out[id] = cv.toDataURL('image/png');
+    studio.remove(kid.root); kid.root.traverse((o) => o.geometry?.dispose());
+  }
+  return out;
+})();
 const actorsOf = (task, v) => [...(task.actors || []), ...(v.actors || [])];
 /** Bir şeyin yeri: komşunun yanı ya da işe göre ölçü. */
 const posOf = (k, o) => (o.who ? { x: folk[o.who].root.position.x, z: folk[o.who].root.position.z } : local(k, o.at));
@@ -478,7 +491,7 @@ const chips = () => {
   $('pocket').innerHTML = R.GOODS.filter((g) => S.pocket[g]).map((g) => `<span>${gicon(g)}<b>${S.pocket[g]}</b></span>`).join('');
   $('meter-n').textContent = `${Math.min(S.stones, R.GOAL)} / ${R.GOAL}`; $('meter-bar').style.width = `${Math.min(100, (S.stones / R.GOAL) * 100)}%`;
 };
-const portrait = (art) => `<img src="assets/${art}.webp" alt="">`;
+const portrait = (src) => `<img class="face" src="${src}" alt="">`;
 function hud() {
   const S = K.S, task = C.TASKS[S.k], v = R.variant(S);
   chips();
@@ -486,7 +499,7 @@ function hud() {
   const active = S.stage === 'explore';
   const got = (n) => [].concat(n).some((x) => S.did.includes(x));
   const [way, has] = v.ways.map((w) => [w, w.need.filter(got).length]).sort((a, b) => b[1] - a[1])[0];
-  $('goal').textContent = S.stage === 'free' ? t('goal.free') : S.stage === 'done' ? t('goal.done') : S.why ? v.neden.q : `${v.todo} · ${S.stage === 'explore' || (S.stage === 'result' && !S.result.ok) ? has : way.need.length}/${way.need.length}`;
+  $('goal').textContent = S.stage === 'free' ? t('goal.free') : S.stage === 'done' ? t('goal.done') : S.why && S.stage === 'explore' ? v.neden.q : `${v.todo} · ${S.stage === 'explore' || (S.stage === 'result' && !S.result.ok) ? has : way.need.length}/${way.need.length}`;
   // Başlık üç satıra taşarsa altındaki konuşma kutusu da aşağı iner.
   $('say').style.top = innerWidth > 900 ? `${Math.max(80, document.querySelector('.brand').getBoundingClientRect().bottom - $('app').getBoundingClientRect().top + 8)}px` : '';
   let text = '';
@@ -526,7 +539,7 @@ function bubble(S) {
   $('say').hidden = true;
   const key = `${S.k}|${S.vi}|${S.look}|${S.say.id}|${S.notes.length}`;
   if (el.dataset.key === key) return; el.dataset.key = key;
-    const heard = S.say.from === 'ask' && l.asks.find((q) => q.id === S.say.id).a, line = !heard ? l.note : heard.startsWith('“') ? heard : `“${heard}”`;
+    const heard = S.say.from === 'ask' && l.asks.find((q) => q.id === S.say.id).a, line = !heard ? l.note : heard.includes('“') ? heard : `“${heard}”`;
   el.innerHTML = `<header>${FACE[l.who] ? portrait(FACE[l.who]) : ''}<b>${esc(l.label)}</b><button type="button" id="shut" aria-label="${esc(t('ui.close'))}">✕</button></header><p data-ga-feedback data-ga-confirmed="${esc(lastAction)}">${esc(line)}</p>`;
   for (const q of l.asks) { const b = document.createElement('button'); b.type = 'button'; b.className = `ask${S.notes.includes(`a-${q.id}`) ? ' asked' : ''}`; b.dataset.gaAction = `ask-${q.id}`; b.textContent = q.q; el.append(b); }
   el.hidden = false;

@@ -51,7 +51,7 @@ h1 { font-size: 24px; color: #2f635e; line-height: 1.15; }
 #banter b { color: #2f635e; margin-right: 6px; }
 #bubble { position: absolute; right: 12px; top: 84px; width: 360px; max-width: 40%; max-height: calc(100% - 200px); overflow: auto; background: #fffdf6; border-radius: 22px; padding: 12px 14px 14px; box-shadow: 0 6px 20px rgba(60,40,20,.3); border: 3px solid #e8c48e; }
 #bubble header { display: flex; align-items: center; gap: 10px; }
-#bubble header img { width: 56px; height: 72px; object-fit: cover; object-position: top; border-radius: 14px; background: #dff0ea; }
+#bubble header img { width: 64px; height: 64px; object-fit: cover; border-radius: 50%; }
 #bubble header b { flex: 1; font-size: 20px; color: #2f635e; }
 #bubble p { margin: 8px 0; line-height: 1.38; }
 #bubble .ask { display: block; width: 100%; text-align: left; margin-top: 8px; background: #dff0ea; box-shadow: 0 3px 0 #9fc9bd; line-height: 1.25; }
@@ -61,7 +61,7 @@ h1 { font-size: 24px; color: #2f635e; line-height: 1.15; }
 #outcome h3 { color: #2f635e; font-size: 23px; }
 #outcome p { margin-top: 6px; line-height: 1.35; }
 #outcome .why { color: #6a4a2c; }
-#outcome img { width: 120px; max-height: 190px; object-fit: contain; align-self: center; }
+#outcome img { width: 128px; height: 128px; border-radius: 50%; align-self: center; flex: none; }
 #guide { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); background: #ffe9a6; }
 #pocket { position: absolute; right: 120px; bottom: 16px; display: flex; gap: 8px; }
 #pocket span { background: #fff8e8; border-radius: 16px; padding: 8px 14px; display: flex; gap: 6px; align-items: center; box-shadow: 0 3px 8px rgba(60,40,20,.25); }
@@ -126,18 +126,21 @@ h1 { font-size: 24px; color: #2f635e; line-height: 1.15; }
 #end { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding: 12px; background: linear-gradient(transparent, rgba(30,20,50,.35)); overflow: auto; z-index: 5; }
 .sheet { background: #fffdf6; border-radius: 26px; border: 3px solid #e8c48e; padding: 14px 22px; text-align: center; max-width: 1360px; }
 .sheet h2 { color: #2f635e; font-size: 25px; }
-#album { list-style: none; display: flex; justify-content: center; gap: 8px; margin: 10px 0 8px; flex-wrap: wrap; }
-#album li { width: 124px; display: flex; flex-direction: column; align-items: center; font-size: 18px; line-height: 1.2; }
-#album img, #album .star { height: 104px; max-width: 116px; object-fit: contain; }
-#album .star { font-style: normal; font-size: 72px; line-height: 104px; color: #f2a23c; }
+#album { list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin: 12px 0 10px; width: min(1310px, 92vw); text-align: left; }
+#album li { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-content: center; align-items: center; column-gap: 10px; padding: 6px 8px; background: #fbf0da; border-radius: 16px; line-height: 1.18; }
+#album img, #album .star { grid-row: span 2; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; }
+#album .star { font-style: normal; font-size: 52px; line-height: 76px; text-align: center; color: #f2a23c; background: #fbe7c6; }
+#album b { font-size: 20px; color: #2f635e; align-self: end; }
+#album span { font-size: 17px; align-self: start; }
 /* Alçak ekran (1280×560): yirmi kartın hepsi kaydırmadan sığsın */
 @media (max-height: 640px) {
-  .sheet { max-width: 1180px; padding: 8px 14px; }
-  .sheet h2 { margin: 4px 0; font-size: 21px; }
-  #album { gap: 4px; margin: 4px 0; }
-  #album li { width: 124px; font-size: 18px; line-height: 1.1; }
-  #album img, #album .star { height: 30px; line-height: 30px; }
-  #album .star { font-size: 26px; }
+  .sheet { padding: 8px 14px; }
+  .sheet h2 { margin: 2px 0; font-size: 21px; }
+  #album { gap: 6px; margin: 6px 0; }
+  #album li { grid-template-columns: 50px minmax(0, 1fr); column-gap: 8px; padding: 3px 6px; line-height: 1.08; }
+  #album img, #album .star { width: 50px; height: 50px; }
+  #album .star { font-size: 34px; line-height: 50px; }
+  #album b { font-size: 18px; }
 }
 /* Dar ekran (hedef değil; yine üst üste binmesin) */
 @media (max-width: 900px) {
