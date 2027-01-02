@@ -131,7 +131,7 @@ h1 { font-size: 24px; color: #2f635e; line-height: 1.15; }
 #album img, #album .star { grid-row: span 2; width: 76px; height: 76px; border-radius: 50%; object-fit: cover; }
 #album .star { font-style: normal; font-size: 52px; line-height: 76px; text-align: center; color: #f2a23c; background: #fbe7c6; }
 #album b { font-size: 20px; color: #2f635e; align-self: end; }
-#album span { font-size: 17px; align-self: start; }
+#album span { font-size: 18px; align-self: start; }
 /* Alçak ekran (1280×560): yirmi kartın hepsi kaydırmadan sığsın */
 @media (max-height: 640px) {
   .sheet { padding: 8px 14px; }

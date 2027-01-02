@@ -368,7 +368,7 @@
     deeds: [
       D('otur', 'Deniz’in yanına otur', { hand: 'hold', at: [-0.6, -1], stay: 2, verb: 'otur' }),
       ...['simit', 'top', 'hirka'].map((t) => D(`ver-${t}`, `${{ simit: 'Simidi', top: 'Topu', hirka: 'Hırkayı' }[t]} Deniz’e uzat`, { hand: 'offer', who: 'deniz', with: t, verb: 'ver', hide: true, ...(t === need ? { after: ['otur'], early: B('E_BEKLE', 'Ayaküstü uzattın; Deniz başını çevirdi.', 'Önce yanında durup onu dinlemeye hazır olman gerekiyordu.') } : { soft: soft(why, 'Deniz baktı, “Sağ ol, o değil,” dedi.') }) })),
-      D('seslen', 'Herkese “Deniz’e yardım edin” de', { hand: 'shake', at: [3, 0], verb: 'cagir', bad: B('E_ONUR', 'Herkes dönüp baktı; Deniz kızarıp uzaklaştı.', 'Deniz herkesin gözü önünde kalmak istemiyordu.') }),
+      D('seslen', 'Herkese “Deniz’e yardım edin” de', { hand: 'shake', at: [2.4, -1.2], verb: 'cagir', bad: B('E_ONUR', 'Herkes dönüp baktı; Deniz kızarıp uzaklaştı.', 'Deniz herkesin gözü önünde kalmak istemiyordu.') }),
     ],
     ways: [W(['otur', `ver-${need}`], good, 'Yanında durup dinledin, gerekeni ona yakışır biçimde verdin.')],
     need: ['otur'],

@@ -724,7 +724,7 @@ function drawMarkers() {
     let x = Math.max(w / 2 + 6, Math.min(W0 - w / 2 - 6, ((v3.x + 1) / 2) * W0)), y = Math.max(70 + h / 2, Math.min(H0 - h / 2 - 8, ((1 - v3.y) / 2) * H0 + (m.low ? h + 4 : 0)));
     // Etiketler birbirini ve panelleri örtmesin: aşağı, yukarı ya da yana kaydır.
     const free = (px, py) => !placed.some((o) => px - w / 2 < o.right + 3 && px + w / 2 > o.left - 3 && py - h / 2 < o.bottom + 3 && py + h / 2 > o.top - 3) && px - w / 2 > 4 && px + w / 2 < W0 - 4 && py - h / 2 > 66 && py + h / 2 < H0 - 4;
-    if (!free(x, y)) { search: for (let r = 1; r <= 6; r++) for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const px = x + dx * r * Math.max(w * 0.45, 56), py = y + dy * r * (h * 0.6); if (free(px, py)) { x = px; y = py; break search; } } }
+    if (!free(x, y)) { search: for (let r = 1; r <= 12; r++) for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0], [1, 1], [-1, 1], [1, -1], [-1, -1]]) { const px = x + dx * r * Math.max(w * 0.45, 56), py = y + dy * r * (h * 0.6); if (free(px, py)) { x = px; y = py; break search; } } }
     // Yürüme düğmelerinin altında kalacaksa etiket hiç gösterilmez: çocuk yaklaşınca yerinde görünür.
     const under = [$('pad'), $('act')].some((o) => { const r = o.getBoundingClientRect(); return x - w / 2 < r.right && x + w / 2 > r.left && y - h / 2 < r.bottom && y + h / 2 > r.top; });
     el.style.visibility = under ? 'hidden' : '';
