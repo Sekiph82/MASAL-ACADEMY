@@ -941,7 +941,7 @@ function chickWalk(E, S, real) {
 }
 
 /** Saklanınca sincap saklandığı yerden bakar: yaprağın altı, mantarın arkası, kütüğün içi. */
-const HIDE_AT = { h_under: [0, .02], h_behind: [-.34, -.06, .17], h_between: [-.16, -.04], h_in: [.02, -.02], h_rocks: [-.72, -.08, .24], h_saplings: [-.12, -.08], h_water: [-.45, -.2] };
+const HIDE_AT = { h_under: [-.32, .0, .12], h_behind: [-.34, -.06, .17], h_between: [-.16, -.04], h_in: [.02, -.02], h_rocks: [-.72, -.08, .24], h_saplings: [-.12, -.08], h_water: [-.45, -.2] };
 function hideView(E, S) {
   const n = R.level(S).n, key = `${S.li}.${S.vi}`;
   if (free || (n !== 6 && n !== 8) || S.stage !== 'tell' || scene.hid === key) return;
