@@ -1,5 +1,6 @@
 // Wildlife Explorer: ormana bırakılan nesneler ve çevre sorunları. Hepsi kodla kurulan özgün geometri;
 // ormanın ışığı, gölgesi ve sisi (forest/glsl.js) ile boyanır, ayrıca görsel dosyası yoktur.
+import { SQUIRREL, HAWK } from './bodies.js';
 import * as THREE from './vendor/three.module.js';
 import { texture } from './forest/load.js';
 import { LIGHT, HASH } from './forest/glsl.js';
@@ -78,7 +79,7 @@ function merge(parts) {
   for (const [g0, color, m, mat = 0] of parts) {
     const g = g0.index ? g0.toNonIndexed() : g0.clone();
     if (m) g.applyMatrix4(m);
-    const done = g.attributes.tone, c = done ? null : rgb(color), own = done || g.attributes.color; // kendi köşe rengi olan parça (yosunlu kaya, yaprak)
+    const done = g.attributes.tone, c = done || g.attributes.color ? null : rgb(color), own = done || g.attributes.color; // kendi köşe rengi olan parça (yosunlu kaya, yaprak)
     for (let i = 0; i < g.attributes.position.count; i++) {
       pos.push(g.attributes.position.getX(i), g.attributes.position.getY(i), g.attributes.position.getZ(i));
       nor.push(g.attributes.normal.getX(i), g.attributes.normal.getY(i), g.attributes.normal.getZ(i));
@@ -494,14 +495,10 @@ const chickHurt = () => merge([[chick(), null, null], [cyl(.016, .016, .028, 10)
 // anne tavuk: civcivden büyük, kızıl kahve, ibikli
 const hen = () => merge([[ball(.07, 18, 14), '#a4632c', at(0, 0, .095, 0, 0, 0, 1.3, 1.05, 1), 0], [ball(.045, 16, 12), '#b8773a', at(.07, 0, .19), 0], [ball(.022, 10, 8), '#c0392b', at(.068, 0, .24, 0, 0, 0, 1.4, .5, .9), 0], [new THREE.ConeGeometry(.016, .04, 10), '#e6a21f', at(.122, 0, .187, 0, 0, -Math.PI / 2), 0], [ball(.05, 12, 8), '#7c4620', at(-.09, 0, .15, 0, -.7, 0, 1.4, .45, 1), 0], ...[-1, 1].flatMap((k) => [[ball(.008, 8, 6), '#101010', at(.105, k * .025, .205), 0], [ball(.045, 12, 8), '#8a5026', at(-.01, k * .072, .1, 0, 0, 0, 1.4, .4, .8), 0], [cyl(.007, .007, .05, 6), '#d99a2b', at(.005, k * .028, .025), 0], [box(.04, .026, .006), '#d99a2b', at(.018, k * .028, .004), 0]])]);
 // saklanan sincap (yanlışta atmacanın gördüğü)
-const squirrel = () => merge([[ball(.06, 16, 12), '#8a4a22', at(0, 0, .065, 0, 0, 0, 1.5, .85, 1), 10], [ball(.038, 16, 12), '#96542a', at(.085, 0, .12), 10], [ball(.03, 10, 8), '#e9d3b0', at(.03, 0, .045, 0, 0, 0, 1.6, .9, .8), 10], ...[-1, 1].flatMap((k) => [[ball(.007, 8, 6), '#101010', at(.112, k * .022, .132), 0], [new THREE.ConeGeometry(.012, .036, 8).rotateX(Math.PI / 2), '#7a3f1c', at(.072, k * .022, .165), 10]]), ...[0, 1, 2, 3, 4].map((i) => [ball(.03 + [0, .012, .016, .014, .006][i], 12, 10), '#a55c2a', at(-.09 - [0, .03, .04, .025, -.005][i], 0, .06 + i * .045), 10])]);
-// atmaca: kanatlar yuvarlak, uçta ayrık telekler (düz tahta gibi görünmesin)
-const hawk = () => merge([[ball(.09, 18, 12), '#4a2f1c', at(0, 0, 0, 0, 0, 0, 1.9, .8, .75), 0], [ball(.052, 14, 10), '#5c3b22', at(.18, 0, .025), 0], [ball(.06, 12, 8), '#c9a57a', at(.04, 0, -.035, 0, 0, 0, 1.6, .85, .5), 0],
-  [new THREE.ConeGeometry(.022, .06, 10), '#e0a526', at(.245, 0, .01, 0, 0, -Math.PI / 2), 0],
-  ...[-1, 1].flatMap((k) => [[ball(.011, 8, 6), '#ffd21e', at(.215, k * .033, .045), 0],
-    [ball(.1, 16, 8), '#4a2f1c', at(.0, k * .14, .03, k * .18, 0, -k * .1, .9, 1.35, .1), 0], [ball(.08, 14, 8), '#6b4526', at(-.035, k * .27, .055, k * .26, 0, -k * .28, .8, 1.5, .09), 0],
-    ...[0, 1, 2, 3].map((i) => [ball(.05, 10, 6), '#2a190d', at(-.02 - i * .045, k * (.4 - i * .015), .08, k * .3, 0, -k * (.35 + i * .22), .42, 1.7, .09), 0])]),
-  ...[-1, 0, 1].map((i) => [ball(.055, 10, 6), '#5c3b22', at(-.22, i * .038, 0, 0, 0, -i * .35, 1.9, .55, .1), 0])]);
+// sincap ve atmaca Blender'da tek hacimden yapıldı (art/hayvan.py): boğum ve disk yok
+const solid = (b) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setIndex(b.i); return g; };
+const squirrel = () => merge([[solid(SQUIRREL), null, null, 0]]);
+const hawk = () => merge([[solid(HAWK), null, null, 0]]);
 export const BUILD = { binoculars, compass, torch, rod, litterPiece, litterRest, fire: stonesAndLogs, fireOut, stumps, sapling, soil, tap, bag, bucket, youngTree, bin,
   matchbox, snack, rope, flask, paper_map, tent, mushroom, rocks, bigLeaf, leafPile, saplings, stoneFloor, flowers, pond, jar, newspaper, hand, hollowlog, chick, chickHurt, hen, squirrel, hawk, flames, shelterLeaf, flatStone, feather, plasticBottle, pot, paperbin: binOf('#3f6fa8'), plasticbin: binOf('#c9a032'), glassbin: binOf('#3f8f55'), radio, lamp, lampOff, balloons, book, wrench, can, metalbin: binOf('#9aa4ac'), litterBottle, litterCan, litterPaper, litterBag, pole, birdbox, knot, nest, note, ...people };
 

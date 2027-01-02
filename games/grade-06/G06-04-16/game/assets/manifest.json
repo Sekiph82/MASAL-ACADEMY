@@ -87,6 +87,13 @@
    "sha256": "14716c8614f49183d5f7027e78dd3e7cf469f59f456b34b8ac7c4f8881de3e3c"
   },
   {
+   "path": "bodies.js",
+   "license": "project-original",
+   "source": "MASAL (bu oyun için yazıldı)",
+   "bytes": 620792,
+   "sha256": "251901b19cf87ad02c2559bf071237104e828bb73c4da8836aba2fbef06be10b"
+  },
+  {
    "path": "course.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
@@ -373,8 +380,8 @@
    "path": "props.js",
    "license": "project-original",
    "source": "MASAL (bu oyun için yazıldı)",
-   "bytes": 64951,
-   "sha256": "0c7fd52827c95ae1bcbde86abfb5291bb774bc9139bc4974a4ae3f95ef866f65"
+   "bytes": 63975,
+   "sha256": "1ccfda85f7d5441b83fe217b0cf22aa888d25e233dacb09bda7c199c96130b13"
   },
   {
    "path": "rules.js",
