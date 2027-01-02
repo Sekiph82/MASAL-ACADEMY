@@ -29,7 +29,12 @@ describe(`${ID} kurallar`, () => {
     for (const t of TASKS) expect(t.variants.length, t.id).toBe(t.phase === 'guided' ? 1 : 3);
     const verbs = new Set(TASKS.flatMap((t) => t.variants.flatMap((v: any) => v.ways[0].need.map((n: any) => v.deeds.find((d: any) => d.id === [n].flat()[0]).verb))));
     expect(verbs.size).toBeGreaterThanOrEqual(12);
-    expect(readFileSync(join(dir, 'game', 'sets.js'), 'utf8')).not.toMatch(/fillText|function sign|const ring/);
+    expect(readFileSync(join(dir, 'game', 'sets.js'), 'utf8')).not.toMatch(/const ring/);
+    // Levha cevabı önceden söylemez: cümle ancak o eylem yapılınca tamamlanır (kaidede yalnız “çünkü …” durur).
+    for (const t of TASKS) for (const v of t.variants as any[]) for (const s of v.signs ?? []) {
+      expect(Object.keys(s.done).every((d) => v.deeds.some((x: any) => x.id === d && !x.soft && !x.bad)), t.id).toBe(true);
+      if (s.base) expect(s.base[1], t.id).toMatch(/çünkü …$/);
+    }
   });
   it('her çeşit dokunuşla çözülebilir; eylem, nesne ve gereken bilgiler gerçek', () => {
     TASKS.forEach((t, k) => t.variants.forEach((v: any, vi: number) => {
