@@ -134,7 +134,7 @@
 | Bozkır Macerası | İlk Türk devletleri ve Türkistan | 💡 Fikri seçildi | Örnek oyun seçildi: BrowserQuest. Tasarımı ve yapımı başlamadı. |
 | İpek Yolu | Ticaret yolları ve kültürel etkileşim | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Medeniyet Kurucusu | İslam medeniyetinin bilim, sanat ve mimariye katkıları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Harita Kaptanı | Türkiye, kıtalar ve okyanusların konumu | 🟠 Yapılıyor | Yayında değil. wood’un paraşüt oyunundan esinli ilk atlayış oynanıyor (1 görev); dalış daha heyecanlı yapılıyor. |
+| Harita Kaptanı | Türkiye, kıtalar ve okyanusların konumu | 🟠 Yapılıyor | Yayında değil. İlk atlayış oynanıyor (1 görev). Evler, su ve tepeler yenilendi (0be87415); örnek oyuna yaklaştırmak için ikinci tur sürüyor. |
 | İklim Dedektifi | İklim ve beşerî çevre ilişkisi | 💡 Fikri seçildi | Örnek oyun seçildi: Storm Chasers. Tasarımı ve yapımı başlamadı. |
 | [Coğrafya Kâşifi](https://era-academy.eraacademy.workers.dev/games/G06-05-10/game/) | Yeryüzü şekilleri ve insan yaşamı | 🟢 Oynanıyor, geliştiriliyor | Aerie uyarlaması, kuşla uçuş. 31 Aralık: 2c613bc, 14 bölüm, 110 özgün görev, 10 MEB sorusu; 80/100. Kalan 55 görev planlandı (design/KALAN_LEVELLER.md). |
 | Kaynak Yöneticisi | Doğal kaynaklar ve ekonomik faaliyetler | 💡 Fikri seçildi | Örnek oyun seçildi: Motherload. Tasarımı ve yapımı başlamadı. |
@@ -207,7 +207,7 @@
 | Oyun | Konu | Durum | Ayrıntı |
 |---|---|---|---|
 | [Spor Hakemi](https://era-academy.eraacademy.workers.dev/games/G06-10-01/game/) | Güvenli oyun ortamı, spor kuralları ve temel ilk yardım | 🟢 Oynanıyor, geliştiriliyor | 31 Aralık’ta ilk kez yayınlandı: 20 bölüm, incelemede yaklaşık 19 farklı görev sayıldı, 78/100. Karakterler sonradan yeniden çizildi. MEB sorusu yok. |
-| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yenisi 55/100 aldı (önce 58): test gibi kalıyor. Gerçekten oynanan canlı basketbol olarak baştan kuruluyor. |
+| [Basketbol Koçu](https://era-academy.eraacademy.workers.dev/games/G06-10-02/game/) | Pas, top sürme, şut ve taktikler | 🟢 Oynanıyor, geliştiriliyor | Canlıda eski Codex sürümü duruyor. Yerine geçecek canlı oyunun ilk 8 bölümü oynanıyor (246699c5), bağımsız ara incelemede. |
 | Voleybol Takımı | Oturarak voleybol ve erişilebilir sporlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Takım Menajeri](https://era-academy.eraacademy.workers.dev/games/G06-10-04/game/) | Futbol, takım dizilişi, pas ve hücum taktikleri | 🟢 Oynanıyor, geliştiriliyor | 2 Ocak’ta yayınlandı (f0f784e6): 20 level, her levelden sonra 10 dakikaya kadar tam maç; 76/100 (önce 71). MEB sorusu yok. Kalan levellerin planı `design/KALAN_LEVELLER.md` dosyasında. |
 | Olimpiyat Adası | Dart, bocce ve hedef oyunlarının stratejileri | 💡 Fikri seçildi | Örnek oyun seçildi: ok ve hedef oyunu. Tasarımı ve yapımı başlamadı. |
