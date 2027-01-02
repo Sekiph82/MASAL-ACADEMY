@@ -163,6 +163,13 @@ const rowOf = (n, step, index) => {
 /** İnsan görevinin bütün sahnesi bir kez kurulur; yapılan işler sahnede kalır. */
 function humanScene(E, n, steps, layout, fx) {
   const cands = {}, built = new Set();
+  // son görev: kuşun bulduğu sorun insanın önünde görünür (cümle boş ormana söylenmez)
+  const seen = n === 20 && steps.find((s) => s.who === 'jay')?.ans?.[0];
+  if (seen) {
+    const h = human(), x = h.from[0] + h.look[0] * 1.6, y = h.from[1] + h.look[1] * 1.6;
+    if (seen === 'river') E.water.puddle(x, y, .6);
+    problem(E, fx, seen === 'river' ? 'litter' : seen, [x, y], seen === 'stumps' ? .6 : .8);
+  }
   steps.forEach((step, index) => {
     if (step.who && step.who !== 'human') return; // son görevde sincabın ve kuşun adımları burada kurulmaz
     if (!step.opts || step.opts.every((o) => /^(use_|board_)/.test(o))) return;

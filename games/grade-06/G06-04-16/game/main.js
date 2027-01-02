@@ -687,7 +687,7 @@ function subjects(E, S) {
   if (lv.task) {
     const id = (S.stage === 'wrong' && S.last?.vars?.pick) || S.done_work.at(-1); if (!id) return [];
     // büyük orman günü biterken temizlenecek dere görünür
-    if (lv.n === 20 && S.stage === 'right' && E.who === 'human') { const r = ['p-river-0', 'p-river-1', 'p-river-2'].filter((x) => E.kit.get(x)); if (r.length) return r; }
+    if (lv.n === 20 && E.who === 'human') { const r = ['p-fire', 'p-litter', 'p-stumps'].filter((x) => E.kit.get(x)); if (r.length) return r; }
     const c = scene.byId?.[id] || (scene.all || []).find((x) => x.id === id);
     if (lv.n === 9 && S.stage !== 'wrong') return ['chick'].filter((x) => E.kit.get(x));
     if (S.stage === 'wrong' && E.kit.get('seen-me')) return ['seen-me', 'hawk-seen'];
