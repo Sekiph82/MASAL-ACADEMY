@@ -2,6 +2,7 @@
 // Yerleşim, kamera ve “yürüyerek yap” düzeni mintdotgg/mint-playground “boulder-cove” (MIT, 6d6f979d) oyunundan
 // uyarlandı; lisans: game/THIRD_PARTY/boulder-cove-LICENSE. Model, resim, müzik ve metin alınmadı.
 import * as THREE from './assets/three/three.module.js';
+const CPU = { willReadFrequently: true }; // GPU sıfırlanınca doku tuvalleri silinmesin
 import * as G from './grafik.js';
 
 export const RIVER = { x0: 10.4, x1: 15.4, z: -1.5, half: 1.5 };
@@ -11,7 +12,7 @@ export const RADIUS = 28.4;
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
 function canvasTex(size, draw, repeat = 1) {
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
-  draw(cv.getContext('2d'), size);
+  draw(cv.getContext('2d', CPU), size);
   const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); t.anisotropy = 4;
   return t;
 }
@@ -281,15 +282,21 @@ function onLeaves(f, leaf, turn) {
   f.position.copy(c).addScaledVector(d, far);
 }
 /** Meyve ağacı: sallanabilir taç, dallarda görünen meyveler. */
+const parts = {};
+/** Yaprakların beşte biri ve taç içinde kalan ince dallar çizilmez. */
+const fruitParts = (ad) => (parts[ad] ||= (() => {
+  const leaf = TREES[ad].leaf.clone(), ix = leaf.index.array; leaf.setIndex([...ix].filter((_, i) => Math.floor(i / 6) % 5 !== 0));
+  return { leaf, bark: trunkOnly(TREES[ad].bark, 2.9) };
+})());
 export function fruitTree(parent, x, z, kind) {
   const g = group(x, z, parent), crown = new THREE.Group();
   const ad = kind === 'apple' ? 'elma' : 'incir', turn = x * 1.3 + z;
   // Taç gizlenince dallar da kesilir: yalnız gövde kalır, kurumuş ağaç görünümü olmaz.
   const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 100), key = `bark:${x}:${z}`;
   mats.set(key, seeThrough(new THREE.MeshStandardMaterial({ map: TREES[ad].barkTex, color: new THREE.Color(1.7, 1.45, 1.2), roughness: 0.95, clippingPlanes: [cut] })));
-  const bark = mesh(TREES[ad].bark, mats.get(key), 0, 0, 0, g); bark.rotation.y = turn;
+  const bark = mesh(fruitParts(ad).bark, mats.get(key), 0, 0, 0, g, false); bark.rotation.y = turn; // gölgeyi taç düşürür (üçgen bütçesi)
   crown.position.y = 2.25; g.add(crown);
-  const leaves = mesh(TREES[ad].leaf, treeMat(ad, 'leaf', false), 0, -2.25, 0, crown); leaves.rotation.y = turn;
+  const leaves = mesh(fruitParts(ad).leaf, treeMat(ad, 'leaf', false), 0, -2.25, 0, crown); leaves.rotation.y = turn;
   const fruit = [[-0.85, -0.35, 0.8], [0.75, -0.3, 0.85], [0.05, 0.3, 1.13], [-0.35, 0.75, 0.8]].map(([px, py, pz]) => { const f = goods(kind); f.position.set(px, py, pz); crown.add(f); return f; });
   for (const f of fruit) { onLeaves(f, TREES[ad].leaf, turn); mergeStatic(f, new Set()); }
   return { root: g, crown, fruit, bark, cut, kind, x, z };
@@ -304,15 +311,26 @@ export function goods(kind) {
 // Selviler tek çizimde (örnekli); yerleri buildIsland sırasında toplanır.
 const cypresses = [];
 const cypress = (parent, x, z, s) => { cypresses.push([x, z, s]); };
+// Üçgen bütçesi: yaprakların içinde kalan dallar çizilmez; selviler adanın çeyreklerine göre ayrı örneklenir,
+// böylece görünmeyen ve gölge alanı dışındaki gruplar elenir. Gölgeyi yalnız yaprak kütlesi düşürür.
+const trunkOnly = (g, top = 1.2) => { const p = g.attributes.position, ix = g.index.array, keep = []; for (let i = 0; i < ix.length; i += 3) if (Math.min(p.getY(ix[i]), p.getY(ix[i + 1]), p.getY(ix[i + 2])) < top) keep.push(ix[i], ix[i + 1], ix[i + 2]); const out = g.clone(); out.setIndex(keep); return out; };
 function plantCypresses(parent) {
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
-  return ['bark', 'leaf'].map((part) => {
-    const g = TREES.selvi[part].clone(), base = new Float32Array(cypresses.length * 2), im = new THREE.InstancedMesh(g, treeMat('selvi', part, true), cypresses.length);
-    cypresses.forEach(([x, z, s], i) => { base[i * 2] = x; base[i * 2 + 1] = z; im.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(up, x * 1.7 + z), new THREE.Vector3(s, s, s))); });
-    g.setAttribute('aBase', new THREE.InstancedBufferAttribute(base, 2)); im.castShadow = im.receiveShadow = true; parent.add(im);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), parts = { bark: trunkOnly(TREES.selvi.bark, 0.8), leaf: TREES.selvi.leaf };
+  const quads = [0, 1, 2, 3].map((k) => cypresses.filter(([x, z]) => (x > 0 ? 1 : 0) + (z > 0 ? 2 : 0) === k)).filter((l) => l.length);
+  return quads.flatMap((list) => Object.entries(parts).map(([part, geo]) => {
+    const g = geo.clone(), base = new Float32Array(list.length * 2), im = new THREE.InstancedMesh(g, treeMat('selvi', part, true), list.length);
+    list.forEach(([x, z, s], i) => { base[i * 2] = x; base[i * 2 + 1] = z; im.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0, z), q.setFromAxisAngle(up, x * 1.7 + z), new THREE.Vector3(s, s, s))); });
+    g.setAttribute('aBase', new THREE.InstancedBufferAttribute(base, 2)); im.receiveShadow = true; im.computeBoundingSphere(); parent.add(im);
     return im;
-  });
+  })).concat(quads.map((list) => {
+    // Selvinin gölgesini yaprak yerine sade bir koni düşürür (yalnız gölge haritasında çizilir).
+    const im = new THREE.InstancedMesh(shadeCone, shadeOnly, list.length);
+    list.forEach(([x, z, s], i) => im.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0, z), q.identity(), new THREE.Vector3(s, s, s))));
+    im.castShadow = true; im.computeBoundingSphere(); parent.add(im);
+    return im;
+  }));
 }
+const shadeCone = new THREE.ConeGeometry(0.75, 3.9, 8).translate(0, 2.45, 0), shadeOnly = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
 
 // ——— canlılar ve eşyalar ———
 export function cat(color = 0xe9a15a, s = 1) {
@@ -486,7 +504,14 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
   for (const [x, z] of [[-22, -13], [-6, -20], [8, -21], [20, 15], [6, -18], [-23, 12]]) { if (!open(x, z) || taken(x, z)) continue; cypress(root, x, z, 1.1); block(x, z, 0.6); }
   // Çiçek ve ot kümeleri (tek çizim çağrısı).
   const clear = (x, z) => !floors.some((f) => Math.abs(x - f.x) < f.w / 2 && Math.abs(z - f.z) < f.d / 2) && !(x > RIVER.x0 - 0.6 && x < RIVER.x1 + 0.6) && Math.hypot(x, z) < 28 && !solid.some((b) => Math.hypot(x - b.x, z - b.z) < b.r + 0.3);
-  const scatter = (geo, color, n, y, s0, s1, clump, ok) => { const im = new THREE.InstancedMesh(geo, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.9 }), 'grass'), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0, cx = 0, cz = 0; for (let guard = 0; k < n && guard < n * 6; guard++) { if (guard % clump === 0) { cx = (rnd() - 0.5) * 54; cz = (rnd() - 0.5) * 54; } const x = cx + (rnd() - 0.5) * 2.2, z = cz + (rnd() - 0.5) * 2.2; if (!clear(x, z) || (ok && !ok(x, z))) continue; const s = s0 + rnd() * (s1 - s0); q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s)); im.setMatrixAt(k++, m); } im.count = k; im.receiveShadow = true; root.add(im); };
+  const patches = [];
+  // Örnekli ot ve çiçekler adanın dokuz bölgesine ayrılır: görünmeyen bölge çizilmez (üçgen bütçesi).
+  const sprinkle = (im) => {
+    const m = new THREE.Matrix4(), cells = new Map();
+    for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, m); const k = `${Math.round(m.elements[12] / 18)},${Math.round(m.elements[14] / 18)}`; if (!cells.has(k)) cells.set(k, []); cells.get(k).push(m.clone()); }
+    for (const list of cells.values()) { const part = new THREE.InstancedMesh(im.geometry, im.material, list.length); list.forEach((x, i) => part.setMatrixAt(i, x)); part.receiveShadow = true; part.computeBoundingSphere(); root.add(part); patches.push(part); }
+  };
+  const scatter = (geo, color, n, y, s0, s1, clump, ok) => { const im = new THREE.InstancedMesh(geo, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.9 }), 'grass'), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0, cx = 0, cz = 0; for (let guard = 0; k < n && guard < n * 6; guard++) { if (guard % clump === 0) { cx = (rnd() - 0.5) * 54; cz = (rnd() - 0.5) * 54; } const x = cx + (rnd() - 0.5) * 2.2, z = cz + (rnd() - 0.5) * 2.2; if (!clear(x, z) || (ok && !ok(x, z))) continue; const s = s0 + rnd() * (s1 - s0); q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s)); im.setMatrixAt(k++, m); } im.count = k; sprinkle(im); };
   // Ot: beş ince yapraklı tutam. Yarısı yol kenarlarında, gerisi çayırda kümeli.
   const blades = []; for (let i = 0; i < 5; i++) { const a = i * 1.2566 + (i % 2) * 0.4, dx = Math.cos(a), dz = Math.sin(a), lean = 0.05 + (i % 3) * 0.035, top = 0.1 - (i % 3) * 0.035; const p = [[dx * 0.015 - dz * 0.016, -0.14, dz * 0.015 + dx * 0.016], [dx * 0.015 + dz * 0.016, -0.14, dz * 0.015 - dx * 0.016], [dx * lean, top, dz * lean]]; blades.push(...p[0], ...p[1], ...p[2], ...p[0], ...p[2], ...p[1]); }
   const tuft = new THREE.BufferGeometry(); tuft.setAttribute('position', new THREE.Float32BufferAttribute(blades, 3)); tuft.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: blades.length / 3 }, () => [0, 1, 0]).flat(), 3));
@@ -496,26 +521,28 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
   {
     const n = 400, im = new THREE.InstancedMesh(tuft, seeThrough(new THREE.MeshStandardMaterial({ color: 0x6fae48, roughness: 0.9 }), 'grass'), n), m = new THREE.Matrix4(), q = new THREE.Quaternion(); let k = 0;
     for (let i = 0; i < n * 2 && k < n; i++) { const { c, width } = roads[i % roads.length], u = rnd(), p = c.getPointAt(u), d = c.getTangentAt(u), off = (width / 2 + 0.14 + rnd() * rnd() * 0.7) * (rnd() < 0.5 ? -1 : 1), x = p.x - d.z * off, z = p.z + d.x * off; if (!clear(x, z) || !roadside(x, z)) continue; const s = 0.8 + rnd() * 0.7; q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); im.setMatrixAt(k++, m.compose(new THREE.Vector3(x, 0.14 * s, z), q, new THREE.Vector3(s, s, s))); }
-    im.count = k; im.receiveShadow = true; root.add(im);
+    im.count = k; sprinkle(im);
   }
   // Yolda hiçbir şey yatmaz: çiçekler çayırda ve yol kenarında.
   // Çiçek: sap, iki yaprak, beş taç ve göbek; yerde taş gibi görünmesin diye.
   const flower = (petal) => {
     const pos = [], nor = [], col = [], c = new THREE.Color();
     const add = (geo, hex, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0) => { const g = geo.index ? geo.toNonIndexed() : geo; g.scale(sx, sy, sz); g.rotateZ(rz); g.translate(x, y, z); c.setHex(hex); pos.push(...g.attributes.position.array); nor.push(...g.attributes.normal.array); for (let i = 0; i < g.attributes.position.count; i++) col.push(c.r, c.g, c.b); };
-    add(new THREE.CylinderGeometry(0.014, 0.018, 0.34, 4), 0x4f8a34, 0, 0.03, 0);
-    for (const s of [-1, 1]) add(new THREE.OctahedronGeometry(0.07), 0x5f9c40, s * 0.06, -0.04, 0, 1.3, 0.25, 0.7, s * 0.6);
-    for (let i = 0; i < 5; i++) add(new THREE.OctahedronGeometry(0.06), petal, Math.cos(i * 1.2566) * 0.062, 0.22, Math.sin(i * 1.2566) * 0.062, 1, 0.45, 1);
+    add(new THREE.CylinderGeometry(0.014, 0.018, 0.34, 3, 1, true), 0x4f8a34, 0, 0.03, 0);
+    // Yaprak ve taçlar yassı baklava (iki üçgen): yukarıdan aynı görünür, üçte bir üçgen.
+    const diamond = (r) => new THREE.CircleGeometry(r, 4).rotateX(-Math.PI / 2);
+    for (const s of [-1, 1]) add(diamond(0.07), 0x5f9c40, s * 0.06, -0.04, 0, 1.3, 1, 0.7, s * 0.6);
+    for (let i = 0; i < 5; i++) add(diamond(0.065), petal, Math.cos(i * 1.2566) * 0.062, 0.225, Math.sin(i * 1.2566) * 0.062);
     add(new THREE.OctahedronGeometry(0.04), petal === 0xffd25c ? 0xd9781e : 0xffd25c, 0, 0.24, 0);
     const g = new THREE.BufferGeometry(); for (const [k, v] of [['position', pos], ['normal', nor], ['color', col]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3)); return g;
   };
   const buds = [flower(0xffd25c), flower(0xf59ac0)], budMat = seeThrough(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 }), 'grass');
-  const sow = (geo, spots) => { const im = new THREE.InstancedMesh(geo, budMat, spots.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(); spots.forEach(([x, y, z, sc], i) => { q.setFromEuler(new THREE.Euler(0, rnd() * 6.3, 0)); im.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sc, sc, sc))); }); im.receiveShadow = true; root.add(im); };
+  const sow = (geo, spots) => { const im = new THREE.InstancedMesh(geo, budMat, spots.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(); spots.forEach(([x, y, z, sc], i) => { q.setFromEuler(new THREE.Euler(0, rnd() * 6.3, 0)); im.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sc, sc, sc))); }); sprinkle(im); };
   for (const geo of buds) { const spots = []; for (let i = 0; i < 2000 && spots.length < 60; i++) { const x = (rnd() - 0.5) * 50, z = (rnd() - 0.5) * 50; if (clear(x, z) && roadside(x, z)) spots.push([x, 0.15, z, 0.8 + rnd() * 0.5]); } sow(geo, spots); }
   scatter(tuft, 0x6aa844, 260, 0.15, 0.85, 1.4, 6, roadside);
   {
     // Yol kıyısı pembe-sarı çiçek, ev çevreleri ot ve çiçek.
-    const put = (geo, color, spots) => { const im = new THREE.InstancedMesh(geo, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.9 }), 'grass'), spots.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(); spots.forEach(([x, y, z, s], i) => { q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); im.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s))); }); im.receiveShadow = true; root.add(im); };
+    const put = (geo, color, spots) => { const im = new THREE.InstancedMesh(geo, seeThrough(new THREE.MeshStandardMaterial({ color, roughness: 0.9 }), 'grass'), spots.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(); spots.forEach(([x, y, z, s], i) => { q.setFromEuler(new THREE.Euler(0, rnd() * 6, 0)); im.setMatrixAt(i, m.compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(s, s, s))); }); sprinkle(im); };
     const edge = (n) => { const out = []; for (let i = 0; i < n * 4 && out.length < n; i++) { const { c, width } = roads[i % roads.length], u = rnd(), p = c.getPointAt(u), d = c.getTangentAt(u), off = (width / 2 + 0.16 + rnd() * 0.3) * (rnd() < 0.5 ? -1 : 1); for (let k = 0; k < 3 && out.length < n; k++) { const x = p.x - d.z * off + (rnd() - 0.5) * 0.4, z = p.z + d.x * off + (rnd() - 0.5) * 0.4; if (clear(x, z) && roadside(x, z)) out.push([x, 0.11, z, 0.75 + rnd() * 0.45]); } } return out; };
     const around = (n, y, s0, s1) => { const out = []; for (const [hx, hz] of [[-8.6, -1.6], [-16, -0.5], [2, -15], [9, 15], [-9, 22], [23, -8]]) for (let i = 0, k = 0; i < n * 5 && k < n; i++) { const a = rnd() * Math.PI * 2, r = 2.9 + rnd() * 1.8, x = hx + Math.cos(a) * r * 1.15, z = hz + Math.sin(a) * r; if (!clear(x, z) || !roadside(x, z)) continue; out.push([x, y, z, s0 + rnd() * (s1 - s0)]); k++; } return out; };
     sow(buds[1], edge(70)); sow(buds[0], edge(70));
@@ -543,7 +570,9 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
     for (const c of clouds) { c.position.x += dt * 0.5; if (c.position.x > 70) c.position.x = -70; }
   }
   const see = (cam, kid, act) => { SEE.value.set(kid.x, kid.y + 1, kid.z); ACT.value = act ? 1 : 0; };
-  return { root, solid, fruitTrees, lamps, shop, update, sea, see, bow: [[9.6, -0.35, 39.9]], fountain: fount };
+  /** Uzaktaki ot ve çiçek öbekleri seçilmeyecek kadar küçüktür: çizilmez. */
+  const near = (p) => { for (const q of patches) { const c = q.boundingSphere.center; q.visible = Math.hypot(c.x - p.x, c.z - p.z) < 24; } };
+  return { root, solid, fruitTrees, lamps, shop, update, near, sea, see, bow: [[9.6, -0.35, 39.9]], fountain: fount };
 }
 
 /** İç mekânlar: Nermin Abla'nın dükkânı, Rafet Dede'nin evi (home), okul sınıfı (class). */

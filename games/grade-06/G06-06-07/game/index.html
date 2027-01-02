@@ -60,7 +60,7 @@
 <script src="rules.js"></script>
 <script src="ga-kernel.js"></script>
 <script src="masal-audio.js"></script>
-<script>document.getElementById('load-bar').value = 45; document.getElementById('load-mute').onclick = (e) => { window.__preMute = !window.__preMute; e.target.setAttribute('aria-pressed', window.__preMute); e.target.textContent = window.__preMute ? 'Ses kapalı' : 'Sesi kapat'; };</script>
+<script>document.getElementById('load-bar').value = 45; { const b = document.getElementById('load-mute'), show = (v) => { b.setAttribute('aria-pressed', v); b.textContent = v ? 'Ses kapalı' : 'Sesi kapat'; }; let on = false; try { on = localStorage.getItem('G06-06-07-mute') === '1'; } catch {} show(on); b.onclick = () => { on = !on; window.__preMute = on; show(on); try { localStorage.setItem('G06-06-07-mute', on ? '1' : '0'); } catch {} window.__mute?.(on); }; }</script>
 <script type="module" src="main.js"></script>
 </body>
 </html>

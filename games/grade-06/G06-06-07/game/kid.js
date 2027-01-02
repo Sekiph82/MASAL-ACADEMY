@@ -1,5 +1,6 @@
 // Özgün çocuk karakterleri (11-12 yaş oranları): kodla biçimlendirilir, eklemli pozlarla hareket eder.
 // Dış model kullanılmaz. Kafa, saç ve gövde tek parça yontulur; yüz ifadesi ve forma numarası kodla boyanır.
+const CPU = { willReadFrequently: true }; // GPU sıfırlanınca doku tuvalleri silinmesin
 import * as THREE from './assets/three/three.module.js';
 
 const M = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.74, side: THREE.DoubleSide });
@@ -92,7 +93,7 @@ const INK = '#2a1712';
 // Dört ifade tek dokuda: sakin, göz kırpma, üzgün, sevinçli.
 function paintFace(o) {
   const cv = document.createElement('canvas'); cv.width = cv.height = CELL * 2;
-  const c = cv.getContext('2d'), line = (w, col) => { c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round'; };
+  const c = cv.getContext('2d', CPU), line = (w, col) => { c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round'; };
   const iris = o.eye ?? 0x6b3d1e, lip = css(o.skin, 0.42);
   for (const [key, i] of Object.entries(E)) {
     c.save(); c.translate((i % 2) * CELL, (i >> 1) * CELL); c.beginPath(); c.rect(0, 0, CELL, CELL); c.clip(); c.translate(CELL / 2, CELL / 2 + 6); c.scale(1.2, 1.2);
@@ -226,7 +227,7 @@ function numberMat(n, dark) {
   const k = `${n}:${dark}`;
   if (!numbers.has(k)) {
     const cv = document.createElement('canvas'); cv.width = cv.height = 128;
-    const c = cv.getContext('2d'); c.font = '900 104px "Arial Black", Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = dark ? '#1b1f2e' : '#ffffff'; c.fillText(n, 64, 70);
+    const c = cv.getContext('2d', CPU); c.font = '900 104px "Arial Black", Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = dark ? '#1b1f2e' : '#ffffff'; c.fillText(n, 64, 70);
     const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     numbers.set(k, new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: 0.74, polygonOffset: true, polygonOffsetFactor: -2 }));
   }

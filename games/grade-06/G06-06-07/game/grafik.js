@@ -1,6 +1,7 @@
 // İyilik Şehri — ortak grafik teknikleri: ortam ışığı, renk tonu, yüzey dokuları, su, rüzgâr, parçacık, parıltı.
 // Görev mantığına dokunmaz; yalnız görünüm. Dış resim, model ya da eklenti kullanılmaz.
 import * as THREE from './assets/three/three.module.js';
+const CPU = { willReadFrequently: true }; // GPU sıfırlanınca doku tuvalleri silinmesin
 import { noiseField } from './era-graphics.js';
 
 /** Zaman ve rüzgâr gücü bütün gölgelendiricilerde ortaktır; hareket azaltmada rüzgâr 0 olur. */
@@ -200,7 +201,7 @@ export function particles({ count, color, size, mode, opacity = 0.9, additive = 
 }
 
 // ——— parıltı ve yer lekeleri ———
-const radial = (stops) => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d'), g = c.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [o, col] of stops) g.addColorStop(o, col); c.fillStyle = g; c.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; };
+const radial = (stops) => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const c = cv.getContext('2d', CPU), g = c.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [o, col] of stops) g.addColorStop(o, col); c.fillStyle = g; c.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; };
 let DOT;
 /** Yuvarlak yumuşak nokta (havai fişek). */
 export const dot = () => (DOT ??= radial([[0, 'rgba(255,255,255,1)'], [0.5, 'rgba(255,255,255,.85)'], [1, 'rgba(255,255,255,0)']]));
@@ -223,7 +224,7 @@ export function contact(parent, spots) {
 }
 /** Kum ve toprakta ayak izleri: sırayla yeniden kullanılan on altı iz. */
 export function footprints(scene, n = 18) {
-  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const c = cv.getContext('2d'); c.fillStyle = 'rgba(70,45,20,.85)';
+  const cv = document.createElement('canvas'); cv.width = 64; cv.height = 128; const c = cv.getContext('2d', CPU); c.fillStyle = 'rgba(70,45,20,.85)';
   c.beginPath(); c.ellipse(32, 42, 21, 34, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(32, 102, 15, 18, 0, 0, 7); c.fill();
   const map = new THREE.CanvasTexture(cv), geo = new THREE.PlaneGeometry(0.19, 0.36).rotateX(-Math.PI / 2);
   const list = Array.from({ length: n }, () => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 })); m.visible = false; scene.add(m); return m; });

@@ -8,6 +8,7 @@ import { SPOTS, itemModel, signModel } from './sets.js';
 import * as G from './grafik.js';
 import { makeHands, ringHtml, WORD } from './hands.js';
 import { makePlay } from './play.js';
+const CPU = { willReadFrequently: true }; // GPU sıfırlanınca doku tuvalleri silinmesin
 import { makeAmbience } from './ambience.js';
 
 const t = await window.GAI18n;
@@ -21,7 +22,11 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let childName = '', lastAction = '';
 
 // ------------------------------------------------------------ ses
-let muted = params.has('mute'), audio = null;
+// Çocuğun ses seçimi saklanır: yeniden açılışta da, kabuk “init” gönderince de geçerli kalır.
+const kept = (() => { try { return localStorage.getItem('G06-06-07-mute'); } catch { return null; } })();
+const keep = (v) => { try { localStorage.setItem('G06-06-07-mute', v ? '1' : '0'); } catch { /* depo kapalıysa yalnız bu oturum */ } };
+let muted = params.has('mute') || (window.__preMute ?? kept === '1'), choice = window.__preMute ?? (kept === null ? null : kept === '1'), audio = null;
+if (window.__preMute !== undefined) keep(window.__preMute);
 const loaded = (v) => { $('load-bar').value = v; };
 loaded(60);
 fetch('assets/audio/audio-manifest.json').then((r) => r.json()).then((manifest) => { audio = window.MasalAudio.create({ base: 'assets/audio/', manifest, muted, captionEl: null }); }).catch(() => {}); // ses altyazısı kutusu bir şey anlatmıyordu
@@ -32,7 +37,8 @@ const play = (n) => { audio?.play(n); clearTimeout(captionT); captionT = setTime
 addEventListener('pointerdown', () => ambience.start());
 addEventListener('keydown', () => ambience.start());
 const syncMute = () => { const b = $('mute'); b.setAttribute('aria-pressed', String(muted)); b.textContent = t(muted ? 'ui.soundOff' : 'ui.soundOn'); audio?.setMuted(muted); ambience.setMuted(muted); };
-$('mute').addEventListener('click', () => { muted = !muted; syncMute(); });
+$('mute').addEventListener('click', () => { muted = !muted; choice = muted; keep(muted); syncMute(); });
+window.__mute = (v) => { muted = choice = v; keep(v); syncMute(); };
 syncMute();
 
 // ------------------------------------------------------------ sahne
@@ -46,6 +52,8 @@ renderer.setPixelRatio(soft ? 0.5 : Math.min(devicePixelRatio, 1.5));
 renderer.localClippingEnabled = true; // gizlenen tacın dalları kesilir
 renderer.toneMappingExposure = 0.92;
 renderer.shadowMap.enabled = !soft; renderer.shadowMap.type = THREE.PCFShadowMap;
+// Gölge haritası her karede değil, üç karede bir yenilenir (gölge düşüren şeyler durağan ya da çok yavaş).
+renderer.shadowMap.autoUpdate = false;
 G.grade();
 if (reduced) G.U.wind.value = 0;
 const scene = new THREE.Scene();
@@ -61,7 +69,7 @@ let skyAt = -1;
 function sky(dusk) {
   if (Math.abs(dusk - skyAt) < 0.02) return;
   skyAt = dusk;
-  const c = skyCanvas.getContext('2d'), g = c.createLinearGradient(0, 0, 0, 128);
+  const c = skyCanvas.getContext('2d', CPU), g = c.createLinearGradient(0, 0, 0, 128);
   DAY.forEach((d, i) => g.addColorStop([0, 0.13, 0.26][i], `#${new THREE.Color(d).lerp(new THREE.Color(EVE[i]), dusk).getHexString()}`));
   c.fillStyle = g; c.fillRect(0, 0, 4, 128); skyTex.needsUpdate = true;
   scene.fog.color.setHex(DAY[1]).lerp(new THREE.Color(0xf7a866), dusk);
@@ -70,8 +78,18 @@ const hemi = new THREE.HemisphereLight(0xfff4d9, 0x55724a, 0.95); scene.add(hemi
 // Ortam ışığı ve yansıma: kodla üretilen gündüz ve akşam gökyüzü.
 const env = G.environment(renderer);
 scene.environment = env.day; scene.environmentIntensity = 0.45;
+// Grafik bağlamı düşerse (bellek darlığı, sürücü sıfırlanması) geri gelince dokular ve ortam ışığı yeniden kurulur.
+const glLog = { lost: 0, restored: 0 };
+$('view').addEventListener('webglcontextlost', (e) => { e.preventDefault(); glLog.lost++; });
+$('view').addEventListener('webglcontextrestored', () => {
+  glLog.restored++;
+  const fresh = G.environment(renderer); env.day = fresh.day; env.eve = fresh.eve; scene.environment = env.day;
+  scene.traverse((o) => { for (const m of [o.material].flat()) if (m) { for (const v of Object.values(m)) if (v?.isTexture && !v.isRenderTargetTexture) v.needsUpdate = true; m.needsUpdate = true; } });
+  if (scene.background?.isTexture) scene.background.needsUpdate = true;
+  renderer.shadowMap.needsUpdate = true;
+});
 const sun = new THREE.DirectionalLight(0xfff0cc, 2.1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
-Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 80 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3.5;
+Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, near: 1, far: 80 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3.5;
 scene.add(sun, sun.target);
 scene.background = skyTex; sky(0);
 const island = W.buildIsland(scene, Object.values(SPOTS).map((x) => x.c), [{ x: SPOTS.gazi.c[0], z: SPOTS.gazi.c[1] - 1.2, w: 10.6, d: 5.8 }], [[3.4, -11.2], [-9.6, 4.2], [-12.2, 11.4], [7.6, 10.6], [18.6, -4.2], [17.6, -10.6], [-9.4, -7.6], [-2, 28]]);
@@ -732,6 +750,8 @@ function thump() {
   const p = player.root.position, f = player.root.rotation.y;
   stars.at(p.x + Math.sin(f) * 0.8, p.y + 1.1, p.z + Math.cos(f) * 0.8);
 }
+let beat = 0;
+const recent = []; // son 30 karenin üçgen sayısı (gölge yenilenen kareler dahil)
 function frame(now) {
   const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); frames.push(now - last); if (frames.length > 600) frames.shift(); last = now; clock += dt;
   if (upset?.until && clock > upset.until) { upset.kid.play(upset.pose); upset = null; }
@@ -752,7 +772,7 @@ function frame(now) {
     f.kid.lookAt(turn !== null && Math.abs(turn) < 1.9 ? turn : null);
     f.kid.update(dt);
   }
-  G.U.time.value = clock; island.update(clock, dt);
+  G.U.time.value = clock; island.update(clock, dt); island.near(player.root.position);
   stars.update(dt);
   prints(dt, !inside && moving > 0 && p.y < 0.05 ? p : null, player.root.rotation.y);
   for (const k of tickers) k.f(clock - k.at);
@@ -848,7 +868,7 @@ function frame(now) {
   camera.lookAt(look);
   camera.updateMatrixWorld();
   // Yazılımla çizimde her üç kareden biri çizilir; dokunuşlar beklemede kalmaz.
-  if (!soft || (drawn++ % 3) === 0) renderer.render(scene, camera);
+  if (!soft || (drawn++ % 3) === 0) { renderer.shadowMap.needsUpdate = beat++ % 3 === 0; renderer.render(scene, camera); recent[beat % 30] = renderer.info.render.triangles; }
   drawMarkers();
   if ($('loading') && !shooting) $('loading').remove();
   requestAnimationFrame(frame);
@@ -861,7 +881,7 @@ new ResizeObserver(resize).observe(canvas);
 
 // ------------------------------------------------------------ köprü ve kayıt
 bridge.on('init', (p) => {
-  muted = !!p.muted; syncMute();
+  muted = choice ?? !!p.muted; syncMute();
   childName = String(p.profile?.nickname ?? '').replace(/\s+/g, ' ').trim().slice(0, 24);
   const snapshot = R.migrate(p.savedSnapshot);
   if (snapshot) K.api.restore(snapshot);
@@ -900,16 +920,19 @@ window.__IS__ = {
   follow: () => { const th = K.S.hold && R.variant(K.S).things.find((x) => x.id === K.S.hold), r = (th?.person ? folk[th.person] : player).root.position; return screenOf(r.x, 0.9, r.z); },
   where: (id) => { const S = K.S, v = R.variant(S), rest = id.slice(id.indexOf('-') + 1); const o = id.startsWith('do-') ? v.deeds.find((x) => x.id === rest) : id.startsWith('take-') ? v.things.find((x) => x.id === rest) : v.looks.find((x) => x.id === rest); if (!o) return [CENTERS[S.k][0], CENTERS[S.k][1] + 2.2]; const q = o.person ? posOf(S.k, { who: o.person }) : posOf(S.k, o); return [q.x, q.z + 1]; },
   sound: () => ambience.running,
-  frames: () => { const a = [...frames].sort((x, y) => x - y); return { n: a.length, p50: a[a.length >> 1], p95: a[Math.floor(a.length * 0.95)], tris: renderer.info.render.triangles, calls: renderer.info.render.calls }; },
+  frames: () => { const a = [...frames].sort((x, y) => x - y); return { n: a.length, p50: a[a.length >> 1], p95: a[Math.floor(a.length * 0.95)], tris: Math.max(...recent, 0), base: recent.length ? Math.min(...recent) : 0, calls: renderer.info.render.calls }; },
   resetFrames: () => { frames = []; },
   figures: () => Object.entries({ player, ...folk }).map(([k, p]) => ({ k, up: p.kid.upright(new THREE.Vector3()), pose: p.kid.pose().name, torso: p.kid.pose().torso, at: [p.root.position.x, p.root.position.z] })),
   get pos() { return { x: player.root.position.x, z: player.root.position.z, inside }; },
   walking: () => !!goal || fading > 0,
   walkTo: (x, z) => { begin(); walkTo(x, z); },
+  gl: () => ({ ...glLog }),
+  /** Denetim: grafik bağlamını düşürüp geri getirir. */
+  loseContext: (ms = 400) => { const x = renderer.getContext().getExtension('WEBGL_lose_context'); if (!x) return false; x.loseContext(); setTimeout(() => x.restoreContext(), ms); return true; },
   trees: () => island.fruitTrees.map((t) => [t.kind, t.x, t.z]),
 };
 greet(); resize(); syncScene(K.S); hud();
-if (window.__preMute) { muted = true; syncMute(); }
+syncMute();
 loaded(85);
 requestAnimationFrame(frame);
 document.documentElement.dataset.ready = '1';

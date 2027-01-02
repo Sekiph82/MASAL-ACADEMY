@@ -2,7 +2,7 @@
   "id": "g06-06-07",
   "title": "İyilik Şehri",
   "tagline": "Önce bak ve sor, sonra yap",
-  "knowledgeGoal": "Merhameti ilişkili kavramlardan ayırır; ihtiyaca uyan ve onuru koruyan davranışı bulur.",
+  "knowledgeGoal": "Merhameti ilişkili değerlerden ayırır; sahnedeki dayanaktan ihtiyacı anlar ve onuru koruyan davranışı seçer.",
   "genre": "keşif",
   "minutes": 40,
   "entry": "game/index.html",
@@ -19,7 +19,7 @@
     "rollouts": 2,
     "rolloutDepth": 6
   },
-  "version": "0.1.0",
+  "version": "0.5.0",
   "i18n": {
     "locales": [
       "tr"
@@ -36,38 +36,38 @@
         "Nermin"
       ],
       "goal": [
-        "bak"
+        "gerekeni"
       ],
       "firstAction": [
         "Rafet"
       ],
       "confirmed": [
-        "kollarını"
+        "elmalara"
       ],
       "nextAction": [
-        "nasıl"
+        "yardımcı"
       ]
     }
   },
   "anim": {
     "cases": [
       {
-        "id": "opening-plot-0",
+        "id": "opening-1",
         "seed": 1,
         "prefix": [],
-        "action": "tend-plot-0"
+        "action": "look-dede"
       },
       {
-        "id": "opening-plot-1",
+        "id": "opening-2",
         "seed": 1,
         "prefix": [],
-        "action": "tend-plot-1"
+        "action": "look-yer"
       },
       {
-        "id": "opening-plot-2",
+        "id": "opening-3",
         "seed": 1,
         "prefix": [],
-        "action": "tend-plot-2"
+        "action": "look-file"
       }
     ]
   },
@@ -76,11 +76,11 @@
     "staging": {
       "cases": [
         {
-          "id": "first-harvest",
-          "actor": "keeper",
+          "id": "first-look",
+          "actor": "player",
           "seed": 1,
           "prefix": [],
-          "action": "tend-plot-0"
+          "action": "look-dede"
         }
       ]
     }
@@ -93,7 +93,7 @@
     "pack": "flat-vector"
   },
   "look": {
-    "dimension": "2.5d",
+    "dimension": "3d",
     "style": "stylized",
     "palette": [
       "#234a47",
@@ -102,7 +102,7 @@
       "#fbeed2",
       "#8a5a2b"
     ],
-    "camera": "Yandan görünüm, hafif derinlik",
+    "camera": "Çocuğun arkasından, yukarıdan hafif eğik 3B ada",
     "conceit": "Yaptığın şey sokağı gözünün önünde değiştirir"
   },
   "domain": "Din Kültürü ve Ahlak Bilgisi: merhamet",

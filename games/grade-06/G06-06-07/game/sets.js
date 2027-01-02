@@ -1,5 +1,6 @@
 // İyilik Şehri — adadaki iş yerleri ve nesne biçimleri. Kurallar rules.js'te, metinler content.js'te.
 import * as THREE from './assets/three/three.module.js';
+const CPU = { willReadFrequently: true }; // GPU sıfırlanınca doku tuvalleri silinmesin
 import * as W from './world.js';
 
 const { mat, box, cyl, ball } = W;
@@ -170,7 +171,7 @@ Object.assign(MODEL, {
   'direk': (p) => { cyl(0.45, 0.55, 0.2, mat(STONE), 0, 0.1, 0, p, 14); cyl(0.05, 0.07, 2.9, mat(0x8a9aa8), 0, 1.45, 0, p, 8); ball(0.09, mat(0xf3c04b), 0, 2.95, 0, p, 8); },
   'bayrak-katli': (p) => { box(0.6, 0.12, 0.42, mat(0xd7141a), 0, 0.07, 0, p); },
   // Türk bayrağı: al zemin, beyaz ay ve yıldız (2893 sayılı kanundaki biçimin sadeleştirilmiş çizimi; oran 2:3).
-  'bayrak': (p) => { const cv = document.createElement('canvas'); cv.width = 450; cv.height = 300; const c = cv.getContext('2d'); c.fillStyle = '#E30A17'; c.fillRect(0, 0, 450, 300); const disc = (x, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, 150, r, 0, 7); c.fill(); }; disc(150, 75, '#fff'); disc(168.75, 60, '#E30A17'); c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = Math.PI + (i * Math.PI) / 5, r = i % 2 ? 14.3 : 37.5; c[i ? 'lineTo' : 'moveTo'](247.5 + r * Math.cos(a), 150 + r * Math.sin(a)); } c.fill(); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1), new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide })); m.position.set(0.77, 0.5, 0); p.add(m); },
+  'bayrak': (p) => { const cv = document.createElement('canvas'); cv.width = 450; cv.height = 300; const c = cv.getContext('2d', CPU); c.fillStyle = '#E30A17'; c.fillRect(0, 0, 450, 300); const disc = (x, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, 150, r, 0, 7); c.fill(); }; disc(150, 75, '#fff'); disc(168.75, 60, '#E30A17'); c.fillStyle = '#fff'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = Math.PI + (i * Math.PI) / 5, r = i % 2 ? 14.3 : 37.5; c[i ? 'lineTo' : 'moveTo'](247.5 + r * Math.cos(a), 150 + r * Math.sin(a)); } c.fill(); const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1), new THREE.MeshStandardMaterial({ map: tx, side: THREE.DoubleSide })); m.position.set(0.77, 0.5, 0); p.add(m); },
   'anit': (p) => { box(1.6, 0.2, 1, mat(STONE), 0, 0.1, 0, p); box(0.8, 1.7, 0.35, mat(0xe9e4da), 0, 1.05, -0.15, p); ball(0.12, mat(0xd7141a), 0, 1.5, 0.06, p, 8); },
   // Ev holü (kesit): tahta zemin, pencereli arka duvar, alçak yan duvarlar, askılık.
   'hol': (p) => { for (let i = 0; i < 10; i++) box(0.99, 0.06, 5.4, mat(i % 2 ? 0xc9945f : 0xbd8754), -4.5 + i, 0.03, 0.4, p); box(10.2, 2.7, 0.16, mat(0xf3dfc0), 0, 1.35, -2.36, p); box(10.2, 0.5, 0.2, mat(0x2f8f86), 0, 0.25, -2.34, p); for (const s of [-1, 1]) { box(0.16, 0.8, 5.4, mat(0xf3dfc0), s * 5.08, 0.4, 0.4, p); box(0.24, 0.1, 5.5, mat(DARK), s * 5.08, 0.84, 0.4, p); } box(1.9, 1.3, 0.08, mat(PAPER), -0.6, 1.65, -2.26, p); box(1.66, 1.06, 0.1, mat(0x8fd0ea), -0.6, 1.65, -2.24, p); box(0.08, 1.06, 0.12, mat(PAPER), -0.6, 1.65, -2.22, p); for (const s of [-1, 1]) box(0.34, 1.5, 0.1, mat(0xc4654a), -0.6 + s * 1.12, 1.6, -2.2, p); box(1.3, 0.12, 0.1, mat(DARK), 3.6, 1.8, -2.24, p); for (const x of [3.15, 3.6, 4.05]) ball(0.07, mat(0xd9b44a), x, 1.74, -2.16, p, 6); box(0.55, 0.9, 0.1, mat(0x3f5058), 3.6, 1.3, -2.2, p); },
@@ -186,7 +187,7 @@ const signs = new Map();
 export function signModel(title, text, y) {
   const key = `${title}|${text}`;
   if (!signs.has(key)) {
-    const cv = document.createElement('canvas'); cv.width = 640; cv.height = 336; const c = cv.getContext('2d');
+    const cv = document.createElement('canvas'); cv.width = 640; cv.height = 336; const c = cv.getContext('2d', CPU);
     c.fillStyle = '#8a5f30'; c.fillRect(0, 0, 640, 336); c.fillStyle = '#fffdf4'; c.fillRect(12, 12, 616, 312);
     c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1f4f4a';
     const font = (px) => { c.font = `700 ${px}px Atkinson, "Atkinson Hyperlegible", sans-serif`; };
