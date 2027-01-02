@@ -23,7 +23,7 @@
 | Tren İstasyonu | Katlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Sayı Kasası | Bölünebilme kuralları | 💡 Fikri seçildi | Oyun tasarımı (Korkuluk Takımı) yazıldı. Yapımına başlanmadı. |
 | Asal Gezegen | Asal sayılar ve asal çarpanlar | 💡 Fikri seçildi | Mario tarzı platform oyunu olarak tasarlandı. Yapımına başlanmadı. |
-| Hazine Paylaşımı | Ortak bölenler | 🟠 Yapılıyor | Yayında değil. Liman koşusu ve elle paylaştırma oynanıyor; sahibin seçtiği yeni samur oyunda (407a01a9). İlk 5 level yapılıyor. |
+| Hazine Paylaşımı | Ortak bölenler | 🟠 Yapılıyor | Yayında değil. İlk 5 level oynanıyor (c939b8d2), yeni samur oyunda; ara inceleme 50/100: koşu yalnız 1. levelde var. 2–5. leveller koşunun içinde oynanacak biçimde yeniden kuruluyor. |
 | Festival Planlayıcısı | Ortak katlar | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | [Pizza İmparatorluğu](https://era-academy.eraacademy.workers.dev/games/G06-01-07/game/) | Kesir-bölme ilişkisi ve kesirlerle işlemler | 🟢 Oynanıyor | Oynanıyor. İncelemede 51/100 aldı; yenilenmesi gerekiyor, şu an üzerinde çalışan yok. pizza-imparatorlugu dalında daha yeni görevler ve testler var, henüz birleştirilmedi. |
 | Pastane Ustası | Kesirli ve ondalık ölçümler, dört işlem | 📝 Görevleri yazıldı | 200 görevi 15 Aralık’ta yazıldı (pastane-ustasi dalında). Oyunun yapımına başlanmadı. |
