@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="tr" data-masal-game="G06-04-01" data-ga-flow="off">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Daily Adventure</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./assets/three/three.module.js"}}</script>
+</head>
+<body>
+<main id="app" data-ga-world data-ga-art-stage>
+  <canvas id="view" role="img" aria-label="Okul: koridor, sınıf ve yemekhane"></canvas>
+  <header id="top" hidden>
+    <div id="goalbox"><span id="chip"></span><p id="goal" data-ga-goal data-ga-prompt></p><span id="pips"></span></div>
+  </header>
+  <section id="say" hidden>
+    <div id="who"><i id="face"></i><b id="name"></b></div>
+    <p id="line" lang="en"></p>
+    <p id="gloss" hidden></p>
+    <div id="saybtns">
+      <button id="again" type="button" data-i18n="again"></button>
+      <button id="show" type="button" data-i18n="show"></button>
+      <button id="hint" type="button" data-ga-action="hint" data-i18n="hint"></button>
+    </div>
+  </section>
+  <div id="shout" lang="en" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <section id="card" hidden>
+    <h2 id="card-title"></h2>
+    <p id="card-en" lang="en"></p>
+    <p id="card-text" role="status"></p>
+    <button id="card-go" type="button"></button>
+  </section>
+  <div id="stick" hidden><i></i></div>
+  <div id="meter" hidden><i></i></div>
+  <div id="acts">
+    <button id="act2" type="button" hidden></button>
+    <button id="act" type="button" hidden></button>
+  </div>
+  <div id="loading">
+    <img class="world" src="assets/loading.jpg" alt="">
+    <div class="panel"><img class="logo" src="assets/era/logo-era.webp" alt="ERA Academy"><h1>My Daily Adventure</h1><progress id="load-bar" max="100" value="8" aria-label="Yükleniyor"></progress><button id="load-start" type="button" hidden>Başla</button></div>
+  </div>
+  <button id="mute" type="button" aria-pressed="false"></button>
+</main>
+<script src="masal-bridge.js"></script>
+<script src="content.js"></script>
+<script src="rules.js"></script>
+<script src="ga-kernel.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>
