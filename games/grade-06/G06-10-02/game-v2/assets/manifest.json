@@ -9,9 +9,35 @@
     "tool": "Codex ImageGen (ChatGPT oturumu)",
     "license": "project-original",
     "at": "2027-01-02",
-    "sha256": "c8a40f25107393462e4618ba14f532fb1c5332a2fdb58fbea3c4e7d2a14fbd23",
-    "draft": "art/drafts/kid_a.png",
-    "draftSha256": "dc930809815d9dcc972591e0b060b79fd14eb48377052cc95b077de37499d50d"
+    "sha256": "dab8611122802ed21290b78ef9a1fe2f6993934c3ca26de7025cf64497aa1ff6",
+    "draft": "art/drafts/kid_a3.png",
+    "draftSha256": "9a082f2eac91524998c6333733d9743cff1599386724e85f614b24cbbcea9e30"
+   }
+  },
+  {
+   "path": "img/move_a.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2027-01-02",
+    "sha256": "beab559956116f094199d627ef8be0bb67c48b9066c294fba5b6b613eec477da",
+    "draft": "art/drafts/move_a2.png",
+    "draftSha256": "fee7d4c4732b11b5933d0eddae2a43a6577e6ef66ef2062a0a5329e162f6f344"
+   }
+  },
+  {
+   "path": "img/act_a.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2027-01-02",
+    "sha256": "5821a770bf6b0887c323c945f2d336bf549adb1d93eeb0cf22526a50ecb96a3d",
+    "draft": "art/drafts/act_a.png",
+    "draftSha256": "241a6c57a8cbba54f0c1b1430911be45cce7e98f2b0c9d7053b157d2f906d785"
    }
   },
   {
@@ -22,9 +48,35 @@
     "tool": "Codex ImageGen (ChatGPT oturumu)",
     "license": "project-original",
     "at": "2027-01-02",
-    "sha256": "9160c1828d8c49b27e5da4368e5d1a8292dc52b8b1da46a34f9b8fe70af10dac",
-    "draft": "art/drafts/kid_b2.png",
-    "draftSha256": "0b07c452827a0c31a1dd955f681f8a779b2fb5087345667e21fdc5baa7e545ca"
+    "sha256": "3de09fcba5b1cb8c3a9d8365afb483105685532dffb47a75c71f142836407668",
+    "draft": "art/drafts/kid_b4.png",
+    "draftSha256": "b22a6fbbca703fd5c51851b1a66deb95cfd9cebfe448e621150cc1730fad38f1"
+   }
+  },
+  {
+   "path": "img/move_b.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2027-01-02",
+    "sha256": "cb8296e0d3df5d5ad7eea1eef67bd59264c5b2def8fa2448e07c5d180909a14b",
+    "draft": "art/drafts/move_b.png",
+    "draftSha256": "3b02ea6e8efd9113dfb09075b4f17b14bc3fa364ccde02b5bf0f11c8a485ee6a"
+   }
+  },
+  {
+   "path": "img/act_b.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2027-01-02",
+    "sha256": "d1808304a9d00d47302c3169ce69cf2ada6106a1f0c491a3052ce381ba6c7071",
+    "draft": "art/drafts/act_b.png",
+    "draftSha256": "3baa0df8765b0b8b626c510b6bba9406c56e6bfa144fb4e2757c9db1f153df99"
    }
   },
   {
@@ -38,6 +90,32 @@
     "sha256": "45b23b0e731c7f7ea3c3c512ce5f2337578d03004e5aa55078dff692a3c57c05",
     "draft": "art/drafts/kid_c2.png",
     "draftSha256": "3c4d70cdcb98ba479f6f7c9a25b8e4ec88461d42f45fccc9ee64fadc776113b5"
+   }
+  },
+  {
+   "path": "img/move_c.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2027-01-02",
+    "sha256": "71c51a886ece38685e0cd95ee1dd0b6a93c3625526e5a01d825acdd4a3733c63",
+    "draft": "art/drafts/move_c.png",
+    "draftSha256": "6a2249445aa7c37de1db3f2c53ea7d0a8695736ccd71b0957e9ee7f8ddfb20b2"
+   }
+  },
+  {
+   "path": "img/act_c.webp",
+   "kind": "sprite",
+   "source": {
+    "kind": "generated",
+    "tool": "Codex ImageGen (ChatGPT oturumu)",
+    "license": "project-original",
+    "at": "2027-01-02",
+    "sha256": "e4a0e358df312a9094d20fac55d9fd788a62caa82298f17a9b56e4b9428a4112",
+    "draft": "art/drafts/act_c.png",
+    "draftSha256": "c915633a64531e6bc341c0b308098848a864626961f096a036e2aa8b0187501a"
    }
   },
   {

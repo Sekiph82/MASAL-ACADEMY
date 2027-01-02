@@ -65,11 +65,16 @@ def shirt(a):
     return (al > 200) & (g > r * 1.5) & (b > r * 1.5) & (g > 60) & (np.abs(g - b) < 0.35 * g)
 
 
-# 4×4 sayfa → 256 px hücreli atlas: ayak (128, 250), ayakta boy 190 px.
-for kid, src in (('a', 'kid_a.png'), ('b', 'kid_b2.png'), ('c', 'kid_c2.png')):
-    cells = figures(src)
-    y0, y1 = bbox(cells[14])[1::2]
-    s = 190 / (y1 - y0)
+# 4×4 sayfa → 256 px hücreli atlas: ayak (128, 250), ayakta boy 190 px. Temel sayfanın ölçeği önden duruş karesinden;
+# ek sayfalar (move, act) temel sayfayla aynı baş büyüklüğüne (saç+yüz genişliği yerine forma alanının karekökü) getirilir.
+SHEETS = {'a': ('kid_a3.png', 'move_a2.png', 'act_a.png'), 'b': ('kid_b4.png', 'move_b.png', 'act_b.png'), 'c': ('kid_c2.png', 'move_c.png', 'act_c.png')}
+
+
+def jersey(cells):
+    return float(np.sqrt(np.median([shirt(cells[i]).sum() for i in range(16)])))
+
+
+def atlas_of(cells, s, red, name, src):
     atlas = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
     for i in range(16):
         a = cells[i]
@@ -77,7 +82,7 @@ for kid, src in (('a', 'kid_a.png'), ('b', 'kid_b2.png'), ('c', 'kid_c2.png')):
         m = shirt(a)
         cx = np.where(m)[1].mean() if m.sum() > 100 else (x0 + x1) / 2
         part = a[y0:y1, x0:x1].copy()
-        if kid == 'c':  # rakip takım: turkuaz forma kırmızıya çevrilir
+        if red:  # rakip takım: turkuaz forma kırmızıya çevrilir
             m = shirt(part)
             m = ndimage.binary_dilation(m, iterations=1) & (part[..., 1] > part[..., 0] * 1.15) & (part[..., 2] > part[..., 0] * 1.15)
             v = part[..., 1:3].max(axis=2).astype(float)
@@ -90,8 +95,19 @@ for kid, src in (('a', 'kid_a.png'), ('b', 'kid_b2.png'), ('c', 'kid_c2.png')):
         cell = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
         cell.paste(img, (left, max(1, 250 - img.height)))
         atlas.paste(cell, ((i % 4) * 256, (i // 4) * 256))
-    atlas.save(OUT / f'kid_{kid}.webp', 'WEBP', quality=90, method=5)
-    note(f'kid_{kid}.webp', src)
+    atlas.save(OUT / name, 'WEBP', quality=90, method=5)
+    note(name, src)
+
+
+for kid, (base, move, act_) in SHEETS.items():
+    cells = figures(base)
+    y0, y1 = bbox(cells[14])[1::2]
+    s = 190 / (y1 - y0)
+    atlas_of(cells, s, kid == 'c', f'kid_{kid}.webp', base)
+    unit = jersey(cells) * s
+    for tag, src in (('move', move), ('act', act_)):
+        more = figures(src)
+        atlas_of(more, unit / jersey(more), kid == 'c', f'{tag}_{kid}.webp', src)
 
 im = Image.open(D / 'hall2.png').convert('RGB')
 im.resize((2048, round(2048 * im.height / im.width)), Image.LANCZOS).save(OUT / 'hall.webp', 'WEBP', quality=82, method=5)

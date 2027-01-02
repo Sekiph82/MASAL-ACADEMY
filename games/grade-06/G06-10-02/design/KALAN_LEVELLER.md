@@ -2,6 +2,8 @@
 
 Durum: **yazıldı, yapılmadı.** Oyunda 20 oynanabilir bölüm ve 1 aktarım görevi (L21, hentbol) var. Aşağıda 180 hedefine kadar kalan bölümler planlanmıştır. Örnek cevaplar tasarım taslağıdır; yapılmadan önce beden eğitimi öğretmeni ve güncel kural metniyle doğrulanacak.
 
+**Canlı sürüm (`game-v2/`) için not, 2027-01-02:** orada oynanan bölüm sayısı 8'dir; 9–20 `GDD_CANLI.md`'dedir. Bu tablodaki satırlar canlı sürümde de geçerli konu listesidir, ama "seç" diyen her satır sahadaki eylemle oynanır: pas türü = pas düğmesi, yer/duruş = yön çubuğuyla gidip durmak, kural = oyunda yapınca düdük. Seçenek kartı açılmaz. Satır yapılırken bu eyleme göre yeniden yazılır.
+
 Her satır: kazanım kodu (14 risk, 15 hareket kavramı, 16 beceri basamağı, 17 taktik) · çocuğun eylemi · örnek görev → doğru cevap · yanlışın nedeni ve hata kodu · tekrarda ne değişir · yeni görsel/ses.
 MEB soru yeri: her beşinci bölümden sonra bir "devre arası panosu". Kaynağı ve kullanım hakkı doğrulanmadan boş kalır; özgün soru MEB diye etiketlenmez.
 Kural içeren satırlar yapılmadan önce FIBA 2026 metninde yeniden okunacak.

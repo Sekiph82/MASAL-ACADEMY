@@ -29,7 +29,8 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 .sheet .menu b { display: block; font-size: 26px; } .sheet .menu small { font-size: 18px; font-weight: 600; }
 .cases { display: flex; gap: 16px; }
 .cases figure { flex: 1; background: #fff; border-radius: 12px; padding: 8px 10px 10px; font-size: 20px; }
-.cases canvas { display: block; margin: 0 auto; height: min(220px, 28vh); width: auto; }
+.cases figure { min-width: 0; }
+.cases canvas { display: block; margin: 0 auto; width: 100%; height: auto; max-height: 28vh; object-fit: contain; }
 .go { align-self: center; min-height: 64px; min-width: 220px; font-size: 26px; background: var(--gold); border-radius: 14px; box-shadow: 0 5px 0 #a8791a; padding: 8px 24px; }
 .go.plain { background: #e7dfc9; box-shadow: 0 5px 0 #b3a98e; }
 .row { display: flex; gap: 14px; justify-content: center; }
@@ -46,6 +47,12 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
 #buttons svg { width: 48px; height: 40px; }
 #buttons button.down { transform: translateY(4px); box-shadow: 0 2px 0 rgba(16,28,56,.45); background: var(--gold); }
 
+.sheet.wide { width: min(1040px, 96vw); }
+.levels { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+.sheet .menu:disabled { background: #e7dfc9; box-shadow: 0 5px 0 #b3a98e; color: #5a5f70; cursor: default; }
+#buttons.grid { display: grid; grid-template-columns: repeat(2, 104px); }
+#buttons.grid button { width: 104px; height: 104px; }
+#buttons.grid button:first-child:nth-last-child(3) { grid-column: 2; }
 #toast { position: fixed; z-index: 4; left: 50%; top: 30%; transform: translateX(-50%) rotate(-2deg); background: var(--paper); padding: 6px 30px; border-radius: 12px; font-size: 30px; font-weight: 800; box-shadow: 0 5px 0 rgba(16,28,56,.35); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .2s; }
 #toast.show { opacity: 1; }
 #loading { position: fixed; inset: 0; z-index: 8; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 14px; padding-bottom: 5vh; background: linear-gradient(transparent 50%, rgba(16,28,56,.92) 88%), url("assets/img/loading.webp") center / cover no-repeat, var(--navy); color: #fff; }
@@ -62,5 +69,9 @@ button:focus-visible { outline: 4px solid var(--gold); outline-offset: 3px; }
   #buttons { right: 8px; bottom: 8px; gap: 10px; }
   #buttons button { width: 108px; height: 108px; font-size: 17px; }
   #buttons svg { width: 40px; height: 32px; }
-  .sheet { padding: 12px 22px; gap: 8px; } .sheet h1 { font-size: 30px; } .cases canvas { height: 150px; } .cases figure { font-size: 18px; }
+  .sheet { padding: 12px 22px; gap: 8px; } .sheet h1 { font-size: 30px; } .cases canvas { max-height: 150px; } .cases figure { font-size: 18px; }
 }
+
+@media (max-height: 620px) { .sheet.wide { padding: 10px 18px; gap: 6px; } .sheet.wide .menu { min-height: 64px; padding: 6px 12px; } .sheet.wide .menu b { font-size: 22px; } .sheet.wide .menu small { font-size: 16px; } #buttons.grid { grid-template-columns: repeat(2, 96px); gap: 8px; } #buttons.grid button { width: 96px; height: 96px; font-size: 15px; } }
+#hud.bare { z-index: 7; justify-content: flex-end; }
+#hud.bare > :not(#mute) { display: none; }

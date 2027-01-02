@@ -1,6 +1,6 @@
 # Basketbol Koçu — canlı sürüm (G06-10-02, `game-v2/`)
 
-Durum 2027-01-02: **adım 1**. Oynanabilir iki bölüm var (tablodaki L01 ve L07). Öteki on sekizi plandır. Yayındaki 10 bölümlük `game/` aynen durur; yeni sürüm ≥75 almadan yerine geçmez.
+Durum 2027-01-02: **L01–L08 yapıldı** (✔, `game-v2/`). L09–L20 plandır. Yayındaki 10 bölümlük `game/` aynen durur; yeni sürüm ≥75 almadan yerine geçmez.
 
 ## Söz
 
@@ -8,7 +8,7 @@ Durum 2027-01-02: **adım 1**. Oynanabilir iki bölüm var (tablodaki L01 ve L07
 
 ## Kumanda
 
-Sol altta yön çubuğu, sağ altta en çok üç büyük düğme (o bölümde işe yarayanlar). Süre sayacı yok. Kayıptan sonra top 1,7 saniyede yeniden senindir; neden cümlesi sonraki denemede de ekranda kalır.
+Sol altta yön çubuğu, sağ altta en çok dört büyük düğme (o bölümde işe yarayanlar). Süre sayacı yok. Kayıptan sonra top 1,7 saniyede yeniden senindir; neden cümlesi sonraki denemede de ekranda kalır.
 
 ## Ortak kurallar
 
@@ -27,19 +27,19 @@ Sütunlar: çıktı · el ne yapar · örnek · doğru oyun · yanlış oyun →
 
 | # | Bölüm (çıktı) | El ne yapar | Örnek | Doğru oyun | Yanlış oyun → olan → neden | Tekrarlar |
 |---|---|---|---|---|---|---|
-| L01 ✔ | Rakibin yanından pas (16, 17) | Okla yana adım; "Göğüs pası" / "Yerden sektir" | Rakibin elleri yukarıda, arkadaş 5 m ileride | Eller yukarıdaysa sektirme, aşağıdaysa göğüs pası; rakip kesik çizginin (pas yolunun) üstündeyse önce yana adım | Yanlış tür → top eline çarpar, alıp sürer → "Rakibin elleri yukarıdaydı: göğüs pası eline çarptı." (E_PAS_GOGUS / E_PAS_SEKTIR). Çizgi üstündeyken pas → gövdeye çarpar → "Rakip pas yolunun üstündeydi…" (E_PAS_ARADA) | 8 ayrı diziliş, eller karışık torbadan; art arda 6 |
-| L02 | Topu uzak elde sür (16) | Çubukla sür; "El değiştir" | Savunmacı sağından basıyor, hedef çizgi 6 m ötede | Top her an rakibe uzak elde, gövde arada | Yakın elde sürmek → rakip eli uzanır, top seker → "Top rakibe yakın eldeydi: uzandı, aldı." (E_SUR_YAKIN). İki elle tutup yeniden sürmek → düdük → "Sürmeyi bitirip yeniden süremezsin." (E_CIFT_SURME) | Baskı yanı, hız ve yol değişir; en az 6 |
-| L03 | Sabit ayak ve baş üstü pas (16) | Çubukla sabit ayak çevresinde dön; "Baş üstü pas" | Top durdu, savunmacı yapıştı, arkadaş arkada | Sabit ayak yerde, sırt savunmacıya, sonra baş üstünden pas | Sabit ayağı sürümek → düdük → "Sabit ayağın yerden kalktı: hatalı yürüme." (E_PIVOT_FOOT). Belden pas → kapılır → "Eller göğsündeydi: topu başının üstünden geçirmeliydin." (E_PAS_ALCAK) | Savunmacının yanı, arkadaşın yeri |
-| L04 | Turnike (16) | Potaya sür; "Turnike" basılı tut, tepede bırak | Boş potaya sağ kanattan giriş | İki adım, sıçra, en tepede bırak | Erken → top öndeki demirden döner → "Erken bıraktın…" (E_TURNIKE_ERKEN). Geç → panodan sert döner (E_TURNIKE_GEC). Üç adım → düdük → "İki adımdan fazlası hatalı yürüme." (E_ADIM) | Sağ/sol kanat, giriş açısı; art arda 5 |
-| L05 | Durarak şut ve serbest atış (16) | "Şut" basılı tut: diz, sonra bilek; tepede bırak | Serbest atış çizgisi, kimse engellemiyor | Dizler büküldükten sonra kol düzken bırak; atışta çizgiye basma | Erken → kısa, ön demir (E_SUT_ERKEN). Geç → uzun, arka demir (E_SUT_GEC). Öne adım → sayı iptal → "Atış girmeden çizgiyi geçtin." (E_CIZGI) | 5 yer, uzaklık artar; art arda 5 |
-| L06 | Perde ve kat (15, 16) | Arkadaşa "Perde" yeri göster, koş, pas iste | 2'ye 2; savunmacın sana yapışık | Perde yapan durur, sen omuz omza yanından katarsın | Perde yürürken temas → faul düdüğü → "Perde yapan yerinde durmalı." (E_PERDE_HAREKET). Perdeden uzak geçmek → savunmacın yetişir → "Aranda boşluk bıraktın: savunmacın geçti." (E_PERDE_UZAK) | Perde yanı, katan oyuncu |
+| L01 ✔ | Rakibin yanından pas (16, 17) | Çubukla yana adım; "Göğüs pası" / "Yerden sektir" | Rakibin elleri yukarıda, arkadaş 5 m ileride | Eller yukarıdaysa sektirme, aşağıdaysa göğüs pası; rakip pas yolundaysa önce yana adım | Yanlış tür → top eline çarpar (E_PAS_GOGUS / E_PAS_SEKTIR). Çizgi üstündeyken pas → gövdeye çarpar (E_PAS_ARADA) | Diziliş ve eller karışık; art arda 6 |
+| L02 ✔ | Topu uzak elde sür (16) | Çubukla sür; "El değiştir"; "Topu tut" | Savunmacı önündeki yanda, hedef yeşil alan | Top uzak elde, yeşil alanda tut | Yakın elde sürmek → uzanıp alır (E_SUR_YAKIN). Uzanırken el değiştirmek (E_SUR_CAPRAZ). Tuttuktan sonra yürümek → düdük (E_CIFT_SURME). Erken tutmak (E_SUR_ERKEN_TUT), çizgiyi geçmek (E_SUR_CIZGI) | Savunmacının yanı ve hamlesi; art arda 4 |
+| L03 ✔ | Sabit ayak ve baş üstü pas (16) | Yukarı/aşağı ile topu öbür yana çevir; "Baş üstü pas" / "Göğüs pası" | Savunmacı yapışık, top onun yanında | Sırtı dön, o alçağa uzanırken başın üstünden pas | Koşmak → düdük (E_PIVOT_FOOT). Top onun yanında kalırsa alır (E_PIVOT_YAN). Göğüs pası eline gelir (E_PIVOT_ALCAK). O sıçrarken pas (E_PIVOT_BLOK) | Savunmacı uzanır, sıçrar, yan değiştirir; art arda 5 |
+| L04 ✔ | Turnike (16) | Potaya sür; "Turnike" basılı tut, tepede bırak | Boş potaya kanattan giriş | İki adım, sıçra, en tepede bırak | Erken → güçsüz (E_ATIS_ERKEN). Geç → panodan sert döner (E_ATIS_GEC). Çemberin altından → demire çarpar (E_TURNIKE_ALTI). Adımlar otomatik çizilir: yürüme ihlali bu bölümde yok | Giriş noktası; art arda 5 |
+| L05 ✔ | Durarak şut ve serbest atış (16) | Sarı işarete gel; "Şut" basılı tut, tepede bırak | İlk işaret serbest atış yeri | Diz bük, kol yukarıdayken bırak, çizgiyi geçme | Erken/geç (E_ATIS_ERKEN / E_ATIS_GEC). Top girmeden öne yürümek (E_SUT_CIZGI) | 8 yer; art arda 5 |
+| L06 ✔ | Perde ve geçiş (15, 16) | "Perde iste"; arkadaş durunca omzunun dibinden sür | Savunmacı önünde, arkadaş kanatta | Perde durunca dış yandan yakın geç | Yürüyen perde (E_PERDE_HAREKET). Öbür yandan geçmek (E_PERDE_TERS). Uzaktan geçmek (E_PERDE_UZAK). Perdesiz üstüne sürmek (E_PERDE_YOK) | Perde yanı ve başlama yeri; art arda 4 |
 
 ### Maç anları (7–14)
 
 | # | Bölüm (çıktı) | El ne yapar | Örnek | Doğru oyun | Yanlış oyun → olan → neden | Tekrarlar |
 |---|---|---|---|---|---|---|
-| L07 ✔ | İkiye bir: turnike (17) | Topu sür; pas; "Turnike" | İki hücumcu, tek savunmacı | Savunmacı sana gelirse pas, arkadaşında kalırsa kendin gir; tepede bırak | Gelen savunmacıya sürmek → kapar → "…arkadaşın boştaydı." (E_IKI_ZORLA). Tutulan arkadaşa pas → kapar → "…Boş olan sendin." (E_IKI_TUTULAN). Önü kapalıyken atış → blok (E_IKI_BLOK). Erken/geç bırakma (E_TURNIKE_*) | Başlama kanadı, savunmacının kararı (ikisi de mutlaka görülür) ve elleri; art arda 3 |
-| L08 | Ver-kaç (15, 17) | Pas ver, hemen potaya koş, geri iste | 2'ye 2 kanat | Pasından sonra savunmacın topa bakınca arkasından kat | Durup beklemek → savunmacı yardıma gider, top kapılır → "Pas verip durdun: yol açmadın." (E_VERKAC_DUR). Erken geri pas isteme → kapılır (E_VERKAC_ERKEN) | Kanat, savunmacının bakışı |
+| L07 ✔ | İkiye bir (17) | Topu sür; pas; "Turnike" | İki hücumcu, tek savunmacı (aldatır, kayar, geri döner) | Sana gelirse pas, arkadaşında kalırsa kendin gir | Karar vermeden pas (E_IKI_ERKEN_PAS). Gelen savunmacıya sürmek (E_IKI_ZORLA). Tutulan arkadaşa pas (E_IKI_TUTULAN). Üstüne sürmek (E_IKI_USTUNE). Yetişip bloklar (E_IKI_BLOK). Atış hataları (E_ATIS_*, E_TURNIKE_ALTI) | Kanat, karar, aldatma, eller; art arda 4 |
+| L08 ✔ | Ver-kaç (15, 17) | Pas ver; savunmacı topa bakınca arkasından koş; "Pası iste"; turnike | 2'ye 1: savunmacın sende | Doğru anda kaç, geçince iste | Hâlâ sana bakarken koşmak (E_VK_ONDE). Geçmeden istemek (E_VK_ERKEN). Beklemek (E_VK_DUR). Yetişip keser (E_VK_BLOK) | Kanat, savunmacının bakışı; art arda 4 |
 | L09 | Perdeli ikili oyun (15, 17) | Perdeyi kullan; sür ya da perdeciye pas | 2'ye 2 tepe | İki savunmacı sana gelirse perdeciye, biri onda kalırsa kendin | Yanlış seçim → çift savunma topu alır → "İki kişi sana geldi: perdeci boştaydı." (E_IKILI_BOS) | Savunmanın seçimi |
 | L10 | Sıkıştırmadan çık (17) | Sabit ayakla dön, "Baş üstü pas" | Köşede 1'e 2 | Sürmeden boş arkadaşa çıkar | Aradan sürmek → iki el topu alır → "İki savunmacının arasından sürülmez." (E_SIKISMA_SUR) | Köşe, boş arkadaş |
 | L11 | Ribaund ve çıkış (16) | Rakiple pota arasına gir, sırtını daya, sıçra | Rakip şut attı | Önce adamını arkana al, sonra topa zıpla, kanada çıkar | Yalnız topa bakmak → rakip önüne geçer → "Adamını arkana almadın." (E_RIBAUND_ADAM) | Topun sekme yönü |
@@ -62,13 +62,14 @@ Hentbol aktarım bölümü kuralları doğru çizilene kadar yoktur.
 
 Not: L18 ve L20 sayılan seriyle değil görevin yerine getirilmesiyle biter; rastgele oyun ölçümü her bölüm yazılırken yapılır.
 
-## Adım 1'in teknik yapısı
+## L01–L08 teknik yapısı
 
-- `game-v2/saha.js`: belirlenimci benzetim (DOM yok), `tests/unit/games/G06-10-02-canli.test.ts`.
-- `game-v2/main.js`: 2D tuvalde perspektif saha, dört karelik sürme ve eylem pozları olan çizim kartları.
-- Futboldan (G06-10-04) alınan: sabit adımlı döngü, yön çubuğu + düğmeler, basılı tut/bırak zamanlaması, derinlik sıralı çizim, üretilmiş ses yaklaşımı.
-- Adım 1'de **yoktur**: kayıt ve eski kayıt kimliklerinin açılması, `window.__GA__` / GAKernel, MEB durağı, müzik, precheck ve verify-games (bunlar `game/` klasörünü okur). Yayından önce hepsi gerekir.
+- `game-v2/saha.js`: belirlenimci benzetim ve doğru oyuncu (`bot`). `rules.js` + `ga-kernel.js`: ekranlar, kilitler, olaylar, kayıt, `window.__GA__`, yapı tanığı. `main.js` + `pozlar.js`: görünüm, girdi, örnek oyun.
+- Birim testi: `tests/unit/games/G06-10-02-canli.test.ts`.
+- Her bölümün akışı: iki resimli durum → "Örneği izle" (doğru oyuncu bir kez oynar) → ilk iki doğruda yol gösteren cümle ve halka → yardımsız art arda doğru. İki yanlıştan sonra yardım geri gelir.
+- Eski `game/` kayıtları açılır (sesin kapalı oluşu korunur, eski bölüm listesi saklanır); yeni bölümler bitmiş sayılmaz çünkü eski görevler başka bir oyundu.
+- Yoktur: MEB durağı, müzik, 9–20. precheck ve verify-games `game/` klasörünü okuduğu için bu klasörde koşmaz.
 
 ## ERA grafik (30 teknik)
 
-Kullanılan: 22 kamera yumuşatma, 25 kısa donma (top kapılınca; hareket azaltmada kapalı). ERA kitinden: `profile`, `configureCanvas2D`, `summarizeFrameTimes`. Yumuşak yer gölgesi ve file salınımı oyuna özgüdür. Öteki teknikler (3D ışık, malzeme, gölge haritası, yansıma, sis, hareket bulanıklığı, bloom, ACES, DOF, LOD, instancing, dalga, HDRI, SSS, kostik, GPU parçacık, renk düzeltme, GI, rim, esneme, coyote, decal, rüzgâr, ikincil hareket, prosedürel gürültü, normal/roughness haritası, clearcoat, AO): N/A — oyun 2D tuvalde boyalı kartlarla çizilir; 3D'ye zorlanmadı ve topun, ellerin okunurluğunu örtecek etki konmadı.
+Kullanılan: 22 kamera yumuşatma, 25 kısa donma (top kapılınca; hareket azaltmada kapalı). ERA kitinden: `profile`, `configureCanvas2D`, `summarizeFrameTimes`. Yumuşak yer gölgesi, top izi ve file salınımı oyuna özgüdür. Öteki teknikler (3D ışık, malzeme, gölge haritası, yansıma, sis, hareket bulanıklığı, bloom, ACES, DOF, LOD, instancing, dalga, HDRI, SSS, kostik, GPU parçacık, renk düzeltme, GI, rim, esneme, coyote, decal, rüzgâr, ikincil hareket, prosedürel gürültü, normal/roughness haritası, clearcoat, AO): N/A — oyun 2D tuvalde boyalı kartlarla çizilir; 3D'ye zorlanmadı ve topun, ellerin okunurluğunu örtecek etki konmadı.

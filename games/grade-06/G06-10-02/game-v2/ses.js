@@ -45,9 +45,14 @@
     iyi: () => { tone(784, 0.14, 'sine', 0.2); tone(1046, 0.22, 'sine', 0.18, 0.1); tone(1318, 0.3, 'sine', 0.14, 0.2); hiss(0.9, 1200, 0.5, 0.1, 0.2); },
     kayip: () => { tone(300, 0.18, 'triangle', 0.18); tone(220, 0.3, 'triangle', 0.16, 0.14); },
     karar: () => { tone(85, 0.08, 'sine', 0.2); },
+    seyirci: () => { hiss(1.6, 700, 0.6, 0.22, 0.25); hiss(1.4, 1500, 0.8, 0.14, 0.35); },
+    alkis: () => { for (let i = 0; i < 9; i++) hiss(0.05, 1700 + (i % 3) * 300, 1.2, 0.14, 0.004, i * 0.07); },
+    uff: () => { hiss(0.7, 320, 1.4, 0.2, 0.12); tone(190, 0.5, 'sine', 0.06, 0, 0.6); },
+    hazirPerde: () => { tone(120, 0.08, 'sine', 0.25); },
     click: () => { tone(620, 0.05, 'sine', 0.12); },
     duduk: () => { tone(2350, 0.18, 'square', 0.05); tone(2420, 0.18, 'square', 0.04); },
   };
+  start(); // ses aygıtı yüklemede açılır: ilk dokunuşta takılma olmasın
   window.BKSES = {
     get muted() { return muted; },
     set(value) {
