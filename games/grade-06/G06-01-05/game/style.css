@@ -94,5 +94,9 @@ body.side #panel.result{left:calc(50% + 170px);width:calc(100% - 370px);bottom:8
 #spots button.raft::before{content:attr(data-name);position:absolute;left:50%;bottom:calc(100% + 2px);transform:translateX(-50%);white-space:nowrap;font-size:20px;line-height:1.25;background:#fff6df;border:3px solid #1f7f86;border-radius:12px;padding:1px 12px;color:#3a2013}
 @media (max-height:640px){#spots button.raft::before{font-size:17px}}
 #spots button.plate:not([data-ga-action]){cursor:default}
+#spots button.bundle{min-width:132px;min-height:80px;border-radius:18px;background:#fff6df;border:5px solid #b07a44;font-size:32px;box-shadow:0 8px 16px rgba(20,10,0,.4)}
+#spots button.bundle:not([data-ga-action]){opacity:.85;cursor:default;pointer-events:none}
+body.busy #panel{visibility:hidden}
+@media (max-height:640px){#spots button.bundle{min-width:100px;min-height:72px;font-size:28px}}
 #panel p.credit{font-size:16px;color:#6b4a33}
 @media (max-height:640px){#spots button.plate{width:72px;height:72px;min-width:72px;min-height:72px;font-size:30px}#card p.hint{font-size:16px}}

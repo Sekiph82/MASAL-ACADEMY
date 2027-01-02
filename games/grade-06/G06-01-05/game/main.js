@@ -637,7 +637,7 @@ function tickFrame(dt) {
   } else if (S.lv) {
     share.root.visible = false; friendBoat.visible = false; hero.mouth.visible = true; hero.root.visible = true;
     render();
-    if (stage.view.type === 'gates') gateScene(S, dt); else stageScene(S, dt);
+    if (stage.view.type === 'gates') gateScene(S, dt); else if (stage.view.type === 'quay') quayScene(S, dt); else stageScene(S, dt);
   } else {
     hero.root.visible = true; goose.root.visible = true;
     share.sync(R.fleet(S), S.n, S.ea, S.ep);
@@ -663,6 +663,7 @@ function tickFrame(dt) {
     if (S.screen !== 'result') frame.said = false;
   }
   if (onPath) { hero.root.scale.setScalar(1); goose.root.scale.setScalar(1); render(); }
+  if (!S.lv || stage.view.type !== 'quay') document.body.classList.remove('busy');
   ground();
   pool.end();
   spray.step(dt * slow);
@@ -671,7 +672,7 @@ function tickFrame(dt) {
   crateView(S);
   stage.spots(S, camera);
   prize.visible = S.screen === 'done';
-  world.update(clock, onPath || stage.view.type === 'gates' && S.screen !== 'done' ? heroPos : vec.set(0, 0, -(KOS.END - 1)), S.screen === 'done' ? CLOSE_SUN : undefined);
+  world.update(clock, onPath || (stage.view.type === 'gates' || stage.view.type === 'quay') && S.screen !== 'done' ? heroPos : vec.set(0, 0, -(KOS.END - 1)), S.screen === 'done' ? CLOSE_SUN : undefined);
   renderer.shadowMap.needsUpdate = true;
   renderer.info.autoReset = false; renderer.info.reset();
   if (!software) world.reflect(camera);
@@ -690,6 +691,31 @@ function stageScene(S, dt) {
   // Levhalarda kamera daha dik bakar: sıralar parmakla seçilecek kadar ayrılır.
   const steep = stage.view.type === 'piers';
   fitShare(stage.corners(S), steep ? [0, 17, stage.Z0 + 9] : [0, 10.5, stage.Z0 + 14], [0, 0, stage.Z0 + 0.2]);
+}
+let v0 = 0;
+/** Kırık rıhtım: Tarçın koşar, kaz şeridin yanında; karar anında her şey ağır çekim. */
+function quayScene(S, dt) {
+  const q = stage.run(S, dt, clock);
+  if (!q) return;
+  place(q.s, q.x, q.y, heroPos);
+  hero.root.position.copy(heroPos); hero.root.scale.setScalar(1); hero.root.rotation.y = -Math.atan((curve(q.s + 2) - curve(q.s)) / 2);
+  hero.update(dt * (q.slow ? 0.3 : 1), { mode: q.mode, speed: 10, phase: q.phase });
+  hero.mouth.visible = true; friend.root.visible = false;
+  goose.root.visible = true; goose.root.scale.setScalar(1.15);
+  place(q.s - Math.max(q.caught ? 0.9 : 1.2, q.gap), q.x - 1.6, 0, goose.root.position); goose.root.rotation.y = q.caught ? -0.5 : 0;
+  goose.update(dt * (q.slow ? 0.35 : 1), { run: !q.caught && q.mode === 'run', eat: q.caught ? 1 : 0 });
+  if (clock > honkAt && !S.result) { SES.play('honk'); honkAt = clock + (q.slow ? 2.6 : 4.5); }
+  const wantPos = place(q.camS - 6.4, q.x * 0.3, 4.3), wantLook = place(q.camS + 6.5, q.x * 0.2, 0.2);
+  if (camSnap) { camPos.copy(wantPos); camLook.copy(wantLook); camSnap = false; }
+  camPos.lerp(wantPos, damp(8, dt)); camLook.lerp(wantLook, damp(8, dt));
+  camera.position.copy(camPos); camera.lookAt(camLook);
+  const W = innerWidth, H = innerHeight, card = $('card').offsetHeight + 16;
+  document.body.classList.remove('side');
+  document.body.classList.toggle('busy', stage.busy());
+  // Alçak ekranda sonuç paneli suya düşen Tarçın'ı örtmesin: sahne panel kadar yukarı kayar.
+  const shift = S.screen === 'result' && H <= 700 && !stage.busy() ? $('panel').offsetHeight * 0.8 : -card * 0.34;
+  v0 += (shift - v0) * damp(5, dt);
+  camera.fov = 52; camera.setViewOffset(W, H, 0, v0, W, H); camera.updateProjectionMatrix();
 }
 /** Kovalamaca: Tarçın kapıda bekler (süre yok), kaz arkada kanat çırpar. */
 function gateScene(S, dt) {
@@ -729,7 +755,8 @@ function save(force) {
 bridge.on('init', (p) => {
   SES.set(!!p.muted); muteFace();
   nickname = String(p.profile?.nickname || '').slice(0, 24);
-  if (p.savedSnapshot) K.api.restore(p.savedSnapshot);
+  const saved = p.savedSnapshot && R.migrate(p.savedSnapshot); // kayıt alan alan doğrulanır; yarım koşu baştan başlar
+  if (saved) K.api.restore(saved);
   restored = true; barKey = '';
 });
 bridge.on('set_muted', (p) => { SES.set(p.muted); muteFace(); });
@@ -755,4 +782,6 @@ requestAnimationFrame(frame);
 $('loading').hidden = true;
 // Doğrulayıcı arayüzü ancak ilk ekran çizildikten sonra açılır.
 window.__GA__ = agentApi;
+// Sınama: ekrandaki sayılar kuralların yargıladığı sayılarla aynı olmalı.
+window.__SHOWN = () => stage.shown(K.S);
 bridge.emit('ready', { gaVersion: 1, levelIds: R.LEVELS.map((l) => l.id) });

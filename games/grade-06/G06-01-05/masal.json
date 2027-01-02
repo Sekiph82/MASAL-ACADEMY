@@ -36,7 +36,7 @@
       ],
       "errorCodes": [
         "E_TAHTA_TASTI",
-        "E_KUCUK_TAHTA"
+        "E_KISA_TAHTA"
       ]
     },
     {
@@ -82,7 +82,7 @@
     "E_ARTAN_KALDI": "G06-01-05-L01",
     "E_AZ_KAYIK": "G06-01-05-L01",
     "E_TAHTA_TASTI": "G06-01-05-L02",
-    "E_KUCUK_TAHTA": "G06-01-05-L02",
+    "E_KISA_TAHTA": "G06-01-05-L02",
     "E_TEK_SAYIYA_BAKTI": "G06-01-05-L03",
     "E_BOLMEZ": "G06-01-05-L03",
     "E_UC_BOS": "G06-01-05-L04",

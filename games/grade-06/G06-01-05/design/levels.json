@@ -30,11 +30,11 @@
     "K2"
    ],
    "newConcepts": [],
-   "goal": "İki boşluğu da tam kapatan en uzun tahta boyunu bul.",
+   "goal": "Koşarken iki boşluğu da tam kapatan tahta demetini (en az 3 dm) al.",
    "minutes": 5,
    "errorCodes": [
     "E_TAHTA_TASTI",
-    "E_KUCUK_TAHTA"
+    "E_KISA_TAHTA"
    ]
   },
   {

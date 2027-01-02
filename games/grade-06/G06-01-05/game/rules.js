@@ -55,7 +55,7 @@
   }
 
   function init(seed) {
-    return { v: SAVE_V, lv: 0, stage: 'alone', val: 1, part: 0, d: 0, sel: -1, put: [], fork: 0, wrongs: 0, shut: [], miss: null, screen: 'title', w: null, crashes: 0, q: 0, n: BOATS.min, hint: false, ea: 0, ep: 0, spoiled: false, streak: 0, tries: 0, right: 0, alone: 0, result: null, reached: false, done: false, finished: false, events: [], seedNo: seed >>> 0 || 1 };
+    return { v: SAVE_V, lv: 0, stage: 'alone', val: 1, part: 0, d: 0, sel: -1, put: [], fork: 0, wrongs: 0, shut: [], miss: null, last: null, serial: 0, screen: 'title', w: null, crashes: 0, q: 0, n: BOATS.min, hint: false, ea: 0, ep: 0, spoiled: false, streak: 0, tries: 0, right: 0, alone: 0, result: null, reached: false, done: false, finished: false, events: [], seedNo: seed >>> 0 || 1 };
   }
   const int = (x, lo, hi, other) => (Number.isInteger(x) && x >= lo && x <= hi ? x : other);
   /** Cihaz kaydı alan alan doğrulanır. Yarım koşu baştan başlar; rıhtıma varılmışsa paylaşımdan sürer. */
@@ -77,6 +77,8 @@
       if (p.type === 'gates') {
         S.fork = int(snap.fork, 0, G().roundOf(S).forks.length - 1, 0); S.wrongs = int(snap.wrongs, 0, 1, 0);
         S.shut = Array.isArray(snap.shut) ? snap.shut.filter((a) => ['kapi0', 'kapi1', 'kapi2'].includes(a)).slice(0, 1) : [];
+      } else if (p.type === 'quay') {
+        // Koşu yarıda kaldıysa aynı sayılarla ilk boşluktan, geri sayımla yeniden başlar.
       } else if (p.type === 'piers') {
         if (Array.isArray(snap.put) && snap.put.length === S.put.length) S.put = snap.put.map((k) => int(k, -1, 2, -1));
       } else {

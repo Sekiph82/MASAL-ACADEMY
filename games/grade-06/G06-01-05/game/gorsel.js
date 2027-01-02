@@ -2,6 +2,7 @@
 import * as THREE from './assets/three/three.module.js';
 import { mergeGeometries } from './assets/three/addons/utils/BufferGeometryUtils.js';
 import { END, place, bake } from './dunya.js';
+import { createQuay } from './rihtim.js';
 
 const G = window.GOREV;
 const std = (color, rough = 0.75, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
@@ -42,45 +43,9 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
   const road = new THREE.Group(); scene.add(road);
   const hot = el('div', '', null, document.body); hot.id = 'spots';
   const view = { key: '', at: 0, type: '', anim: null, gates: [], buttons: [] };
+  const quay = createQuay(scene, { t, say, play, splash, sign, board });
 
   const clearGroup = (g) => { for (const o of [...g.children]) { g.remove(o); o.traverse((m) => { m.geometry?.dispose(); if (m.material?.map) m.material.map.dispose(); }); } };
-
-  // ---------------------------------------------------------------- köprü tahtaları
-  const SPAN = 9.4, PAD = 1.5;
-  function planksLayout(r) {
-    const u = SPAN / (r.x + r.y), w = [r.x * u, r.y * u];
-    const total = w[0] + w[1] + PAD * 3;
-    let x = -total / 2;
-    const pads = [], gaps = [];
-    for (let i = 0; i < 3; i++) { pads.push({ x: x + PAD / 2 }); x += PAD; if (i < 2) { gaps.push({ from: x, w: w[i], len: i ? r.y : r.x }); x += w[i]; } }
-    return { u, pads, gaps, half: total / 2 };
-  }
-  function buildPlanks(r, laid, sample) {
-    const L = planksLayout(r);
-    for (const p of L.pads) deck(PAD, 2.1, root, p.x, 0);
-    const woods = [std('#e3ac62', 0.7), std('#c9874a', 0.7)], red = new THREE.MeshBasicMaterial({ color: '#d8432f' }), beam = std('#6b4229', 0.75);
-    for (const g of L.gaps) {
-      for (const z of [-0.95, 0.95]) box(g.w, 0.08, 0.1, beam, g.from + g.w / 2, -0.12, z, root);
-      const tag = sign(2.3, 0.8, board(`${g.len} dm`, '#1f7f86')); tag.userData.write(); tag.position.set(g.from + g.w / 2, 0.1, 1.75); tag.rotation.x = -0.9; root.add(tag);
-      if (!laid) continue;
-      const n = Math.floor(g.len / laid), pw = laid * L.u;
-      for (let i = 0; i < n; i++) box(pw - 0.06, 0.12, 1.75, woods[i % 2], g.from + (i + 0.5) * pw, 0.02, 0, root);
-      const rest = g.w - n * pw;
-      if (rest > 1e-6) {
-        // Açık kalan parça kırmızı çerçeveyle, sığmayan tahta yan yatık.
-        const cx = g.from + g.w - rest / 2;
-        for (const z of [-0.9, 0.9]) box(rest, 0.06, 0.08, red, cx, 0.03, z, root, false);
-        for (const e of [-rest / 2, rest / 2]) box(0.08, 0.06, 1.88, red, cx + e, 0.03, 0, root, false);
-        const extra = box(pw - 0.06, 0.12, 1.75, woods[n % 2], cx + pw / 2 - rest / 2, 0.22, -0.15, root); extra.rotation.z = 0.16; extra.rotation.y = 0.12;
-      }
-    }
-    if (sample) { // Seçilen boyda tek tahta: henüz döşenmedi.
-      const s = box(sample * L.u, 0.14, 0.62, woods[0], 0, 0.18, 2.9, root);
-      s.userData.sample = true;
-      const tag = sign(2.3, 0.8, board(`${sample} dm`, '#c2452f')); tag.userData.write(); tag.position.set(0, 0.75, 2.9); tag.rotation.x = -0.75; root.add(tag);
-    }
-    view.planks = L;
-  }
 
   // ---------------------------------------------------------------- fener direkleri
   const LONG = 11;
@@ -145,7 +110,7 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
         g.add(door);
         return { door, plate, n };
       });
-      return { group: g, doors, open: 0 };
+      return { group: g, doors, open: 0, a: f.a, p: f.p };
     });
   }
 
@@ -157,29 +122,39 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
   const api = {
     root, road, view, FORK, Z0,
     /** Sahnede gösterilecek durum: örnekte çözülmüş hali. */
+    /** Koşu görevinin kare başı durumu (yoksa null). */
+    run(S, dt, clock) { return view.type === 'quay' ? quay.run(S, dt, clock) : null; },
+    busy: () => view.type === 'quay' && quay.busy(),
+    /** Sınama için: o an ekranda görünen sayılar (kurallarla karşılaştırılır). */
+    shown(S) {
+      if (view.type === 'quay') return quay.shown(S);
+      if (view.type === 'gates') { const g = view.gates[S.fork]; return g ? { a: g.a, p: g.p, nums: g.doors.map((d) => d.n), open: g.doors.map((_, k) => !S.shut.includes(`kapi${k}`)) } : null; }
+      return null;
+    },
     sync(S, clock) {
       const on = S.lv > 0 && (S.screen === 'task' || S.screen === 'result');
-      root.visible = on && G.spec(S).type !== 'gates'; road.visible = on && G.spec(S).type === 'gates';
+      const kind = on ? G.spec(S).type : '';
+      root.visible = on && kind !== 'gates' && kind !== 'quay'; road.visible = kind === 'gates';
+      quay.sync(S, on && kind === 'quay');
       if (!on) { hot.textContent = ''; view.buttons = []; view.key = ''; view.type = ''; return; }
       const p = G.spec(S), r = G.roundOf(S), ex = S.stage === 'example', res = S.screen === 'result' ? S.result : null;
       view.type = p.type;
+      if (p.type === 'quay') { if (view.key !== 'quay') { view.key = 'quay'; view.round = ''; clearGroup(root); clearGroup(road); } return; }
       let args;
-      if (p.type === 'planks') args = [ex ? G.gcd(r.x, r.y) : res ? res.d : S.stage === 'guided' ? S.val : 0, !ex && !res && S.stage !== 'guided' ? S.val : 0];
-      else if (p.type === 'lamps') {
+      if (p.type === 'lamps') {
         const d = ex ? G.gcd(r.x, r.y) : res ? res.d : S.part ? S.d : S.stage === 'guided' ? S.val : 0;
         const lamps = ex ? G.lampCount(r, d) : res?.n ?? (S.part ? S.val : null);
         args = [d, lamps, ex || (res?.ok ?? false), !!S.part && S.stage === 'alone' && !res];
       } else args = [];
-      const key = [S.lv, S.stage, S.q, p.type, ...args].join('|');
+      const key = [G.viewKey(S), p.type, ...args].join('|');
       if (key !== view.key) {
-        const round = [S.lv, S.stage, S.q].join('|');
+        const round = G.viewKey(S);
         if (round !== view.round) { view.round = round; view.at = clock; view.hero = null; }
         view.key = key;
         clearGroup(root);
         view.stale = true;
         if (p.type !== 'gates') clearGroup(road);
-        if (p.type === 'planks') buildPlanks(r, ...args);
-        else if (p.type === 'lamps') buildLamps(r, ...args);
+        if (p.type === 'lamps') buildLamps(r, ...args);
         else if (p.type === 'piers') buildPiers(r);
         else if (view.gateRound !== round) { view.gateRound = round; clearGroup(road); buildGates(r);
           // Kapı kanatları oynar, geri kalan ahşap tek çizim olur.
@@ -192,33 +167,13 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
     /** Görünmesi gereken köşeler (sahne görevleri). */
     corners(S) {
       const type = view.type;
-      const pts = type === 'planks' ? [[-7, 0, -1.2], [7, 0, -1.2], [-6.9, 0, 3.0], [6.9, 0, 2.2], [-5.5, 2.1, 0]]
-        : type === 'lamps' ? [[-7.1, 1.5, -2.1], [8.9, 1.5, -1.6], [-7.1, 0, 3.4], [8.9, 0, 3.4]]
-          : [[-7.6, 0.8, -3.7], [7.6, 0.8, -3.7], [-7.6, 0, 4.3], [7.6, 0, 4.3]];
+      const pts = type === 'lamps' ? [[-7.1, 1.5, -2.1], [8.9, 1.5, -1.6], [-7.1, 0, 3.4], [8.9, 0, 3.4]]
+        : [[-7.6, 0.8, -3.7], [7.6, 0.8, -3.7], [-7.6, 0, 4.3], [7.6, 0, 4.3]];
       return pts.map(([x, y, z]) => new THREE.Vector3(x, y, z + Z0));
     },
     /** Kahramanın yeri ve hareketi. */
     actor(S, dt, clock) {
       const type = view.type, res = S.screen === 'result' ? S.result : null;
-      if (type === 'planks') {
-        const L = view.planks, r = G.roundOf(S);
-        let x = L.pads[0].x, y = 0.09, mode = 'idle', yaw = -Math.PI * 0.85;
-        if (res) {
-          if (!view.hero) view.hero = { x, y: 0.09, t: 0, wet: false };
-          const h = view.hero; h.t += dt;
-          // Doğru döşemede karşıya koşar; açık kalan yerde suya düşer.
-          const holes = L.gaps.map((g, i) => ((i ? r.y : r.x) % res.d ? g.from + Math.floor(g.len / res.d) * res.d * L.u + 0.15 : null)).filter((v) => v != null);
-          const stop = holes.length ? holes[0] : L.pads[2].x;
-          const go = Math.min(stop, L.pads[0].x + Math.max(0, h.t - 0.4) * 4.2);
-          x = go; yaw = -Math.PI / 2;
-          if (go < stop) mode = 'run';
-          else if (holes.length) {
-            mode = 'sad'; h.y = Math.max(-0.75, h.y - dt * 3); y = h.y; yaw = -Math.PI * 0.9;
-            if (!h.wet && h.y < -0.35) { h.wet = true; splash(new THREE.Vector3(x, -0.3, Z0)); play('plop'); play('bad'); say(t('g.planks.fell'), 'kur'); }
-          } else { mode = res.ok ? 'happy' : 'sad'; yaw = -Math.PI * 0.85; if (!h.wet) { h.wet = true; play(res.ok ? 'good' : 'bad'); } }
-        } else view.hero = null;
-        return { pos: new THREE.Vector3(x, y, Z0), yaw, mode, scale: 1.35, speed: 9 };
-      }
       const mode = res ? (res.ok ? 'happy' : 'sad') : 'idle';
       if (res && view.sounded !== view.key) { view.sounded = view.key; play(res.ok ? 'good' : 'bad'); }
       if (!res) view.sounded = '';
@@ -226,7 +181,7 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
       return { pos: new THREE.Vector3(-7.2, 0.0, Z0 + 1.2), yaw: -Math.PI * 0.7, mode, scale: 1.25 };
     },
     friendSpot() {
-      return view.type === 'planks' ? new THREE.Vector3(view.planks.pads[2].x + 0.25, 0.09, Z0 - 0.45) : view.type === 'lamps' ? new THREE.Vector3(-6.4, 0, Z0 + 3.0) : new THREE.Vector3(7.2, 0, Z0 + 1.0);
+      return view.type === 'lamps' ? new THREE.Vector3(-6.4, 0, Z0 + 3.0) : new THREE.Vector3(7.2, 0, Z0 + 1.0);
     },
     /** Kovalamaca: koşar, kapıda durur (süre yok), doğru kapı açılınca geçer. */
     chase(S, dt, clock) {
@@ -294,6 +249,7 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
           list.push({ id: `kapi${k}`, p: g.group.localToWorld(new THREE.Vector3((k - 1) * 1.75, 1.2, 0.1)), cls: 'door', text: '', w: 1.6, d: 0, h: 2.1 });
         });
       }
+      if (on && type === 'quay') list.push(...quay.spots(S));
       while (view.buttons.length < list.length) view.buttons.push(spot('', '', ''));
       const proj = (v) => { const q = v.clone().project(camera); return [(q.x * 0.5 + 0.5) * innerWidth, (-q.y * 0.5 + 0.5) * innerHeight]; };
       view.buttons.forEach((b, i) => {
@@ -322,24 +278,27 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
       const p = G.spec(S), r = G.roundOf(S), ex = S.stage === 'example', type = p.type;
       const c = $('card'); c.hidden = false; c.textContent = '';
       el('h2', '', t(`g.${type}.title`, { n: S.lv + 1 }), c);
-      const v = type === 'gates' ? {} : { x: r.x, y: r.y };
+      const f = type === 'quay' ? r.forks[S.fork] : r;
+      const v = type === 'gates' ? {} : { x: f.x, y: f.y };
       el('p', '', t(`g.${type}.want`, v), c).dataset.gaGoal = '';
       const chips = el('div', 'have', null, c);
       el('span', 'rule', t(`g.${type}.rule`, v), chips);
       el('span', '', t(`g.stage.${S.stage}`), chips);
+      if (type === 'quay' && !ex) el('span', '', t('g.quay.count', { done: Math.min(S.fork, r.forks.length), all: r.forks.length }), chips);
+      if (type === 'quay') el('span', '', t('g.quay.unit'), chips);
       if (type === 'gates' && !ex) el('span', '', t('g.gates.count', { done: Math.min(S.fork, r.forks.length), all: r.forks.length }), chips);
-      if (S.stage === 'alone') el('span', '', t(p.need > 1 ? 'share.progress' : 'g.gates.clean', { done: Math.min(S.streak, p.need), need: p.need }), chips);
+      if (S.stage === 'alone') el('span', '', t(p.need > 1 ? 'share.progress' : type === 'quay' ? 'g.quay.clean' : 'g.gates.clean', { done: Math.min(S.streak, p.need), need: p.need }), chips);
       let line = '', bad = false;
       if (ex) line = t(`g.${type}.example`, v);
       else if (S.screen === 'task') {
-        if (type === 'gates') { if (S.miss) { line = t(`g.gates.miss.${S.miss.code}`, S.miss); bad = true; } else line = t('g.gates.do'); }
+        if (type === 'quay') line = t('g.quay.do');
+        else if (type === 'gates') { if (S.miss) { line = t(`g.gates.miss.${S.miss.code}`, S.miss); bad = true; } else line = t('g.gates.do'); }
         else if (type === 'piers') line = S.put.every((k) => k >= 0) ? t('g.piers.check') : t(S.sel >= 0 ? 'g.piers.place' : 'g.piers.do');
-        else if (type === 'lamps') line = t(S.part ? 'g.lamps.count' : 'g.lamps.do', { d: S.d });
-        else line = t('g.planks.do');
+        else line = t(S.part ? 'g.lamps.count' : 'g.lamps.do', { d: S.d });
       }
       if (line) {
         const e = el('p', bad ? 'now bad' : 'now', line, c);
-        e.dataset.gaPrompt = ex ? 'anladim' : type === 'gates' ? 'kapi0' : type === 'piers' ? (S.put.every((k) => k >= 0) ? 'kontrol' : S.sel >= 0 ? 'isk2' : 'lev0') : type === 'planks' ? 'kur' : S.part ? 'getir' : 'dik';
+        e.dataset.gaPrompt = ex ? 'anladim' : type === 'quay' ? 'tahta0' : type === 'gates' ? 'kapi0' : type === 'piers' ? (S.put.every((k) => k >= 0) ? 'kontrol' : S.sel >= 0 ? 'isk2' : 'lev0') : S.part ? 'getir' : 'dik';
       }
       if (S.hint && S.screen === 'task') el('p', 'hint', t(`g.${type}.hint`, type === 'gates' ? r.forks[S.fork] : v), c);
 
@@ -347,12 +306,12 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
       if (S.screen !== 'task') return;
       bar.hidden = false;
       if (ex) { button(t('g.got'), 'anladim', bar, 'go'); return; }
-      if (type === 'planks' || type === 'lamps') {
+      if (type === 'lamps') {
         const count = type === 'lamps' && S.part;
         const less = button('−', 'az', bar, 'step'); less.setAttribute('aria-label', t('g.less')); less.disabled = S.val <= 1;
-        const box2 = el('div', 'count', null, bar); el('b', '', String(S.val), box2); box2.append(t(count ? 'g.lamps.unitCount' : type === 'planks' ? 'g.planks.unit' : 'g.lamps.unit'));
+        const box2 = el('div', 'count', null, bar); el('b', '', String(S.val), box2); box2.append(t(count ? 'g.lamps.unitCount' : 'g.lamps.unit'));
         const more = button('+', 'cok', bar, 'step'); more.setAttribute('aria-label', t('g.more')); more.disabled = S.val >= 30;
-        button(t(type === 'planks' ? 'g.planks.go' : count ? 'g.lamps.bring' : 'g.lamps.go'), type === 'planks' ? 'kur' : count ? 'getir' : 'dik', bar, 'go');
+        button(t(count ? 'g.lamps.bring' : 'g.lamps.go'), count ? 'getir' : 'dik', bar, 'go');
       }
       if (type === 'piers' && S.put.every((k) => k >= 0)) button(t('g.piers.go'), 'kontrol', bar, 'go');
       button(t('ui.hint'), 'ipucu', bar).disabled = S.hint;
@@ -360,9 +319,14 @@ export function createStage(scene, { t, el, button, panel, cue, say, play, splas
     resultText(S) {
       const p = G.spec(S), r = G.roundOf(S), res = S.result, type = p.type;
       if (res.ok) {
-        const v = type === 'planks' ? { d: res.d, x: r.x, y: r.y, m: r.x / res.d, n: r.y / res.d } : type === 'lamps' ? { d: res.d, x: r.x, y: r.y, m: r.x / res.d + 1, n: r.y / res.d + 1, all: G.lampCount(r, res.d) }
+        const v = type === 'quay' ? { d: res.d, x: res.x, y: res.y, m: res.x / res.d, n: res.y / res.d } : type === 'lamps' ? { d: res.d, x: r.x, y: r.y, m: r.x / res.d + 1, n: r.y / res.d + 1, all: G.lampCount(r, res.d) }
           : type === 'piers' ? { x: r.x, y: r.y, list: res.list.join(', ') } : { n: res.forks };
         return [t(`g.${type}.good`), t(`g.${type}.why`, v)];
+      }
+      if (type === 'quay') {
+        const rx = res.x % res.d, ry = res.y % res.d;
+        const parts = [[res.x, rx], [res.y, ry]].filter(([, left]) => left).map(([len, left]) => t('g.quay.left', { len, r: left })).join(', ');
+        return [t(`g.bad.${res.code}`), t(`g.why.${res.code}`, { d: res.d, parts })];
       }
       if (type === 'gates') return [t('g.gates.caught'), t(`g.gates.miss.${res.code}`, res)];
       const v = type === 'piers' ? { x: r.x, y: r.y, list: res.list.join(', '), bad: res.wrong.join(', ') }

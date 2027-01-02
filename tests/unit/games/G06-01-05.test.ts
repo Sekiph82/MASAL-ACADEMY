@@ -192,13 +192,19 @@ const atLevel = (lv: number) => {
   events(H); return H;
 };
 const dial = (H: any, n: number) => { while (H.S.val < n) H.api.step('cok'); while (H.S.val > n) H.api.step('az'); };
-const solvePlanks = (H: any) => { const r = GOREV.roundOf(H.S); dial(H, biggest(r.x, r.y)); H.api.step('kur'); };
+const solveQuay = (H: any) => { const n = GOREV.roundOf(H.S).forks.length; for (let i = H.S.fork; i < n; i++) { const f = GOREV.roundOf(H.S).forks[H.S.fork]; H.api.step(`tahta${f.nums.findIndex((d: number) => commonDivisors(f.x, f.y).includes(d) && d >= 3)}`); } };
+const badBundle = (H: any, why: (f: any, d: number) => boolean) => { const f = GOREV.roundOf(H.S).forks[H.S.fork]; H.api.step(`tahta${f.nums.findIndex((d: number) => why(f, d))}`); };
 const solveLamps = (H: any) => { const r = GOREV.roundOf(H.S), d = biggest(r.x, r.y); dial(H, d); H.api.step('dik'); dial(H, r.x / d + r.y / d + 2); H.api.step('getir'); };
 
 describe('G06-01-05 görev 2–5', () => {
   it('her turun cevabı kurallardan bağımsız çözümle aynı', () => {
-    const [planks, gates, lamps, piers] = GOREV.SPECS;
-    for (const p of [planks, lamps]) for (const r of [p.example, p.guided, ...p.alone]) { expect(biggest(r.x, r.y)).toBeGreaterThan(1); expect(biggest(r.x, r.y)).toBeLessThanOrEqual(30); }
+    const [quay, gates, lamps, piers] = GOREV.SPECS;
+    for (const c of [quay.example, quay.guided, ...quay.alone]) for (const f of c.forks) {
+      const ok = f.nums.filter((d: number) => commonDivisors(f.x, f.y).includes(d) && d >= 3);
+      expect(ok.length, `${f.x}-${f.y}`).toBeGreaterThan(0); expect(ok.length).toBeLessThan(3);
+    }
+    for (const c of quay.alone) for (const f of c.forks) expect(f.nums.filter((d: number) => commonDivisors(f.x, f.y).includes(d) && d >= 3)).toHaveLength(1);
+    for (const p of [lamps]) for (const r of [p.example, p.guided, ...p.alone]) { expect(biggest(r.x, r.y)).toBeGreaterThan(1); expect(biggest(r.x, r.y)).toBeLessThanOrEqual(30); }
     for (const c of [gates.example, gates.guided, ...gates.alone]) for (const f of c.forks) expect(f.nums.filter((n: number) => f.a % n === 0 && f.p % n === 0), `${f.a}-${f.p}`).toHaveLength(1);
     for (const r of [piers.example, piers.guided, ...piers.alone]) {
       expect(new Set(r.plates).size).toBe(r.plates.length);
@@ -206,19 +212,35 @@ describe('G06-01-05 görev 2–5', () => {
     }
     for (const r of piers.alone) expect(r.plates.filter((n: number) => r.x % n === 0 && r.y % n === 0).sort((a: number, b: number) => a - b)).toEqual(commonDivisors(r.x, r.y));
   });
-  it('tahta: kalanlı boy ve küçük ortak bölen ayrı hata verir; iki temiz tur görevi bitirir', () => {
+  it('rıhtım: sığmayan ve kısa demet ayrı hata verir, koşu baştan; temiz koşu görevi bitirir', () => {
     const H = atLevel(1);
-    dial(H, 12); H.api.step('kur'); // 54–90: 12 bölmez
-    expect(H.S.result.code).toBe('E_TAHTA_TASTI'); H.api.step('devam');
-    dial(H, 8); H.api.step('kur'); // 48–80: 8 ortak ama küçük
-    expect(H.S.result.code).toBe('E_KUCUK_TAHTA'); H.api.step('devam');
-    solvePlanks(H); H.api.step('devam'); expect(H.S.done).toBe(false);
-    solvePlanks(H); expect(H.S.done).toBe(true);
+    badBundle(H, (f, d) => f.x % d !== 0 || f.y % d !== 0);
+    expect(H.S.result).toMatchObject({ ok: false, caught: true, code: 'E_TAHTA_TASTI' }); H.api.step('devam');
+    expect(H.S.fork).toBe(0); expect(H.S.q).toBe(1);
+    H.S.q = 0; solveQuay(H); expect(H.S.done).toBe(true);
     expect(events(H, 'level_completed')[0].payload.levelId).toBe('G06-01-05-L02');
+    const K = atLevel(1);
+    for (let i = 0; i < 3; i++) { const f = GOREV.roundOf(K.S).forks[K.S.fork]; K.api.step(`tahta${f.nums.findIndex((d: number) => commonDivisors(f.x, f.y).includes(d) && d >= 3)}`); }
+    badBundle(K, (f, d) => commonDivisors(f.x, f.y).includes(d) && d < 3);
+    expect(K.S.result.code).toBe('E_KISA_TAHTA'); expect(K.S.done).toBe(false);
   });
   it('ipuçlu doğru ustalığa sayılmaz', () => {
-    const H = atLevel(1); H.api.step('ipucu'); solvePlanks(H);
+    const H = atLevel(1); H.api.step('ipucu'); solveQuay(H);
     expect(H.S.result.ok).toBe(true); expect(H.S.streak).toBe(0);
+  });
+  it('sayılar ya da ilerleme geri sarınca sahne anahtarı değişir (her görev, her yakalanma)', () => {
+    for (let lv = 1; lv <= 4; lv++) for (let seed = 1; seed <= 8; seed++) {
+      let x = seed * 104729; const rnd = (n: number) => (x = (x * 48271) % 2147483647) % n;
+      const H = fresh(); GOREV.enter(H.S, lv);
+      let key = GOREV.viewKey(H.S), round = JSON.stringify(GOREV.roundOf(H.S)), fork = 0, shut = 0;
+      for (let i = 0; i < 300 && H.S.screen !== 'done'; i++) {
+        const list = R.actions(H.S).map((a: any) => a.id).filter((id: string) => id !== 'bekle');
+        H.api.step(rnd(3) ? R.bot(H.S) : list[rnd(list.length)]);
+        const now = GOREV.viewKey(H.S), nr = JSON.stringify(GOREV.roundOf(H.S));
+        if (H.S.screen === 'task' && (nr !== round || H.S.fork < fork || (H.S.fork === fork && H.S.shut.length < shut))) expect(now, `${lv}:${seed}:${i}`).not.toBe(key);
+        if (H.S.screen === 'task') { key = now; round = nr; fork = H.S.fork; shut = H.S.shut.length; }
+      }
+    }
   });
   it('kapılar: yanlış kapı gerekçesiyle kapalı kalır, ikincide kaz yakalar', () => {
     const H = atLevel(2);
@@ -278,7 +300,8 @@ describe('G06-01-05 görev 2–5', () => {
     for (let lv = 1; lv <= 4; lv++) {
       const H = atLevel(lv); for (let i = 0; i < 3; i++) H.api.step(R.bot(H.S));
       const m = R.migrate(JSON.parse(JSON.stringify(H.api.snapshot())));
-      for (const k of ['lv', 'stage', 'q', 'val', 'part', 'fork', 'streak']) expect(m[k], `${lv}:${k}`).toEqual(H.S[k]);
+      for (const k of ['lv', 'stage', 'q', 'val', 'part', 'streak']) expect(m[k], `${lv}:${k}`).toEqual(H.S[k]);
+      expect(m.fork, `${lv}:fork`).toBe(lv === 1 ? 0 : H.S.fork);
       expect(m.put).toEqual(H.S.put); expect(m.screen).toBe('title');
     }
   });

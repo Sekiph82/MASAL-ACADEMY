@@ -2,9 +2,11 @@
 
 Kazanım: her görev MAT.6.1.4 (G6-MAT-4), ortak bölen kısmı. Beş görev oynanabilir; diğerleri plandır, yazılmış içerik değildir.
 
+Müfredat kaynağı: MAT.6.1.4, 'Günlük problemlerde iki sayının ortak katlarını ve ortak bölenlerini yorumlar.' MEB TYMM ortaokul matematik programı s. 67 (https://tymm.meb.gov.tr/assets/pdf/ortaokul-matematik-dersi_20260902_111111_630.pdf; curriculum/grade-06/outcomes/MAT.json, G6-MAT-4). Program en büyüğünü (EBOB) istemez; seviyelerde de istenmemeli. Görev 4 henüz en geniş aralığı istiyor: yeniden yapılacak.
+
 Oyundaki sıra ile plan numaraları:
 1. oyun görevi = plan 2 (rıhtımda eşit paylaşım).
-2. = plan 15 (köprü tahtaları: en uzun ortak boy).
+2. = plan 15 (köprü tahtaları), koşarak: kırık rıhtım; iki boşluğu da tam kapatan demet (en az 3 dm; en büyüğü istenmez).
 3. = kaz peşimizde (sayı kapıları): iki miktarı da kalansız bölen kapıyı seçme; plan 8'in (kazın götürdüğü sepet) kovalamaca uyarlaması.
 4. = plan 16 (fener direkleri: aralık ve direk sayısı).
 5. = plan 14 (üç iskeleye ayır: yalnız birinci, ikisi, yalnız ikinci).
