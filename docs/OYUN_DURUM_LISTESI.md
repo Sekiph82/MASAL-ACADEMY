@@ -134,7 +134,7 @@
 | Bozkır Macerası | İlk Türk devletleri ve Türkistan | 💡 Fikri seçildi | Örnek oyun seçildi: BrowserQuest. Tasarımı ve yapımı başlamadı. |
 | İpek Yolu | Ticaret yolları ve kültürel etkileşim | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
 | Medeniyet Kurucusu | İslam medeniyetinin bilim, sanat ve mimariye katkıları | ⚪ Başlanmadı | Hiç başlanmadı; yalnız ders konusu belli. |
-| Harita Kaptanı | Türkiye, kıtalar ve okyanusların konumu | 🟠 Yapılıyor | Yayında değil. İlk atlayış oynanıyor (1 görev). Evler, su ve tepeler yenilendi (0be87415); örnek oyuna yaklaştırmak için ikinci tur sürüyor. |
+| Harita Kaptanı | Türkiye, kıtalar ve okyanusların konumu | 🟠 Yapılıyor | Yayında değil. İlk atlayış oynanıyor (1 görev). Dağ, su ve evler ikinci kez yenilendi (628e5aab). 2–5. leveller yapılıyor. |
 | İklim Dedektifi | İklim ve beşerî çevre ilişkisi | 💡 Fikri seçildi | Örnek oyun seçildi: Storm Chasers. Tasarımı ve yapımı başlamadı. |
 | [Coğrafya Kâşifi](https://era-academy.eraacademy.workers.dev/games/G06-05-10/game/) | Yeryüzü şekilleri ve insan yaşamı | 🟢 Oynanıyor, geliştiriliyor | Aerie uyarlaması, kuşla uçuş. 31 Aralık: 2c613bc, 14 bölüm, 110 özgün görev, 10 MEB sorusu; 80/100. Kalan 55 görev planlandı (design/KALAN_LEVELLER.md). |
 | Kaynak Yöneticisi | Doğal kaynaklar ve ekonomik faaliyetler | 💡 Fikri seçildi | Örnek oyun seçildi: Motherload. Tasarımı ve yapımı başlamadı. |
