@@ -4,12 +4,12 @@ import * as THREE from './assets/three/three.module.js';
 import { GLTFLoader } from './assets/three/addons/loaders/GLTFLoader.js';
 import { mergeGeometries } from './assets/three/addons/utils/BufferGeometryUtils.js';
 import { drawLand } from './kure.js';
-import { PLACES, buildLand, wakeMaterial, wake, flierShadow } from './manzara.js';
+import { PLACES, AIRCOLOUR, loadLand, buildLand, wakeMaterial, wake, flierShadow } from './manzara.js';
 
 const U = window.UCUS;
 const rnd = (() => { let a = 20260108; return () => ((a = (a * 16807) % 2147483647) / 2147483647); })();
 export const SUN = new THREE.Vector3(0.62, 0.42, 0.55).normalize();
-export const HAZE = new THREE.Color('#e9c7a4');
+export const HAZE = AIRCOLOUR;
 const STORM = new THREE.Color('#3a4459');
 const POLY = {
   galata: 'galata-tower-istanbul-66f476', sofya: 'hagia-sophia-istanbul-d04051', yali: 'istanbul-ottoman-timber-house-dff930',
@@ -18,8 +18,8 @@ const POLY = {
   sandik: 'cargo-crate-9afc44', sandik2: 'timber-crate-ba0739',
 };
 
-export async function loadAll(progress) {
-  const gl = new GLTFLoader(), tl = new THREE.TextureLoader(), out = { models: {}, tex: {}, tree: null, broad: null };
+export async function loadAll(progress, view) {
+  const gl = new GLTFLoader(), tl = new THREE.TextureLoader(), out = { models: {}, tex: {}, tree: null, land: null };
   let done = 0; const total = Object.keys(POLY).length + 6;
   const tick = () => progress(8 + (72 * ++done) / total);
   const tex = async (url, repeat) => {
@@ -29,7 +29,7 @@ export async function loadAll(progress) {
   await Promise.all([
     ...Object.entries(POLY).map(async ([k, id]) => { out.models[k] = (await gl.loadAsync(`assets/polyfork/${id}.glb`)).scene; tick(); }),
     ...['sky', 'meadow', 'rock', 'evler'].map(async (n) => { out.tex[n] = await tex(`assets/img/${n}.webp`, n === 'meadow' || n === 'rock'); tick(); }),
-    loadTree('elma').then((t) => { out.broad = t; tick(); }),
+    loadLand(view === 'dag' ? 'dag' : 'bogaz').then((t) => { out.land = t; tick(); }),
     loadTree('selvi').then((t) => { out.tree = t; tick(); }),
   ]);
   return out;
@@ -97,6 +97,7 @@ function skyDome(tex) {
       void main(){ vec3 d = normalize(vD); float u = atan(d.x, d.z)/6.2831853 + 0.08; float v = asin(clamp(d.y,-1.,1.))/3.1415926 + 0.5;
         v = mix(v, max(v, 0.505 + max(d.y,0.)*0.1), uLand * (1.0 - smoothstep(0.0, 0.25, d.y)));
         vec3 c = texture2D(uMap, vec2(u, v - uLand*0.125*(1.0-smoothstep(0.1,0.5,d.y))*0.0)).rgb;
+        c = mix(c, dot(c, vec3(0.3,0.5,0.2))*vec3(0.62,0.92,1.5), uLand*0.72); // alçakta berrak, serin gök
         c = mix(c, uHaze, uLand * (1.0 - smoothstep(-0.02, 0.1, d.y)));
         c = mix(c, vec3(0.07,0.10,0.17) + c*0.16, uStorm);
         gl_FragColor = vec4(c, 1.0);
@@ -105,25 +106,6 @@ function skyDome(tex) {
   }));
   m.frustumCulled = false; m.renderOrder = -10;
   return m;
-}
-
-/** ProcThreeTree ağacının uzak kopyası: ağaç bir kez yandan ve üstten resme çizilir; uzakta iki dik, bir yatık kart olur. */
-function farTree(renderer, tree, leafM, barkM, colour) {
-  const scene = new THREE.Scene();
-  const g = new THREE.Group(); g.add(new THREE.Mesh(tree.leaf, leafM), new THREE.Mesh(tree.bark, barkM)); scene.add(g);
-  scene.add(new THREE.HemisphereLight('#dcebff', '#55603a', 2.2)); const sun = new THREE.DirectionalLight('#ffd7a0', 2); sun.position.set(2, 2, 3); scene.add(sun);
-  const box = new THREE.Box3().setFromObject(g), h = box.max.y - box.min.y, w = Math.max(box.max.x - box.min.x, box.max.z - box.min.z);
-  const rt = new THREE.WebGLRenderTarget(256, 256); rt.texture.colorSpace = THREE.SRGBColorSpace;
-  const clear = renderer.getClearColor(new THREE.Color()), alpha = renderer.getClearAlpha();
-  renderer.setClearColor('#3d5a2c', 0); renderer.setRenderTarget(rt); renderer.clear(); rt.scissorTest = true;
-  const shoot = (x, cam) => { rt.viewport.set(x, 0, 128, x ? 128 : 256); rt.scissor.copy(rt.viewport); renderer.setRenderTarget(rt); renderer.render(scene, cam); };
-  const side = new THREE.OrthographicCamera(-w / 2, w / 2, h / 2, -h / 2, 0.1, 100); side.position.set(0, box.min.y + h / 2, 30); side.lookAt(0, box.min.y + h / 2, 0); shoot(0, side);
-  const top = new THREE.OrthographicCamera(-w / 2, w / 2, w / 2, -w / 2, 0.1, 100); top.position.set(0, 30, 0); top.lookAt(0, 0, 0); shoot(128, top);
-  renderer.setRenderTarget(null); renderer.setClearColor(clear, alpha);
-  const uvs = (geo, u0, v1) => { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, u0 + uv.getX(i) * 0.5, uv.getY(i) * v1); return geo; };
-  const a = uvs(new THREE.PlaneGeometry(w, h), 0, 1); a.translate(0, h / 2 + box.min.y, 0); const b = a.clone().rotateY(Math.PI / 2);
-  const c = uvs(new THREE.PlaneGeometry(w, w), 0.5, 0.5); c.rotateX(-Math.PI / 2); c.translate(0, box.min.y + h * 0.62, 0);
-  return { geo: mergeGeometries([a, b, c]), mat: new THREE.MeshBasicMaterial({ map: rt.texture, alphaTest: 0.35, side: THREE.DoubleSide, color: colour }) };
 }
 
 function bridge() {
@@ -154,11 +136,15 @@ function bridge() {
 }
 
 function puffTexture() {
+  // Yumuşak ama hacimli bulut: üstteki topaklar güneşten sıcak beyaz, alttakiler mavi-gri gölgeli.
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-  for (let i = 0; i < 46; i++) {
-    const a = rnd() * 7, r = rnd() * 66, px = 128 + Math.cos(a) * r, py = 128 + Math.sin(a) * r * 0.55, s = 26 + rnd() * 34;
-    const g = x.createRadialGradient(px, py, 0, px, py, s); g.addColorStop(0, 'rgba(255,246,236,.5)'); g.addColorStop(1, 'rgba(255,240,228,0)');
-    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  const blobs = [];
+  for (let i = 0; i < 42; i++) { const a = rnd() * 7, r = rnd() * 70; blobs.push([128 + Math.cos(a) * r, 136 + Math.sin(a) * r * 0.45, 22 + rnd() * 30]); }
+  blobs.sort((p, q) => q[1] - p[1]); // önce alt (gölge), sonra üst (ışık)
+  for (const [px, py, s] of blobs) {
+    const k = Math.max(0, Math.min(1, (168 - py) / 70)), col = [118 + 137 * k, 136 + 113 * k, 180 + 56 * k].map(Math.round).join(',');
+    const g = x.createRadialGradient(px + 5, py - 8, s * 0.15, px, py, s); g.addColorStop(0, `rgba(${col},.85)`); g.addColorStop(0.6, `rgba(${col},.45)`); g.addColorStop(1, `rgba(${col},0)`);
+    x.fillStyle = g; x.beginPath(); x.arc(px, py, s, 0, 7); x.fill();
   }
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
@@ -212,14 +198,14 @@ function highMap() {
 
 export function createWorld(renderer, assets, view) {
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(HAZE.clone(), 0.00042);
+  scene.fog = new THREE.FogExp2(HAZE.clone(), 0.00022);
   const sky = skyDome(assets.tex.sky); scene.add(sky);
   // Gök resminden ortam ışığı.
   const pm = new THREE.PMREMGenerator(renderer);
   assets.tex.sky.mapping = THREE.EquirectangularReflectionMapping;
   const env = pm.fromEquirectangular(assets.tex.sky).texture; pm.dispose();
   scene.environment = env; scene.environmentIntensity = 0.45;
-  const hemi = new THREE.HemisphereLight('#bfdcff', '#7b6a48', 1.1); scene.add(hemi);
+  const hemi = new THREE.HemisphereLight('#bcd9ff', '#a7a494', 2); scene.add(hemi);
   const sun = new THREE.DirectionalLight('#ffd7a0', 2.5); scene.add(sun, sun.target);
   sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.6;
   Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 420 });
@@ -227,10 +213,7 @@ export function createWorld(renderer, assets, view) {
   const local = new THREE.Group(); scene.add(local);
   const br = bridge(); local.add(br.group);
 
-  // --- Manzara: ağaç kartları bir kez çizilir; arazi, su, mahalle ve orman manzara.js'te kurulur.
-  const leaf = (t, c) => new THREE.MeshStandardMaterial({ map: t.leafTex, color: new THREE.Color(...c), roughness: 0.85, alphaTest: 0.4, side: THREE.DoubleSide });
-  const bark = (t) => new THREE.MeshStandardMaterial({ map: t.barkTex, roughness: 0.95 });
-  const cards = [farTree(renderer, assets.tree, leaf(assets.tree, [1.5, 1.6, 1.25]), bark(assets.tree), '#c9d0b8'), farTree(renderer, assets.broad, leaf(assets.broad, [1.25, 1.35, 0.85]), bark(assets.broad), '#d8d6b0')];
+  // --- Manzara: arazi, su, mahalle ve korular manzara.js'te kurulur.
   const parts = Object.fromEntries(Object.entries({ yali: 13, apartman: 17, firin: 18, cami: 30, galata: 78, sofya: 62, koyun: 1.5 }).map(([k, h]) => [k, flatten(assets.models[k], h)]));
   const spots = { yali: [], apartman: [], firin: [], cami: [], galata: [], sofya: [], koyun: [] };
   const face = (side) => (side > 0 ? -Math.PI / 2 : Math.PI / 2);
@@ -242,7 +225,11 @@ export function createWorld(renderer, assets, view) {
   for (const [k, side, z] of [['yali', 1, 900], ['yali', -1, 1420], ['apartman', -1, 780], ['firin', 1, 1350]]) place(k, side, k === 'yali' ? 13 : 44, z);
   const taken = Object.entries(spots).flatMap(([k, list]) => list.map(([x, , z]) => [x, z, k === 'sofya' ? 48 : k === 'cami' || k === 'galata' ? 24 : 12]));
   const free = (x, z, r = 0) => Math.hypot(x - m.x, z - m.z) > U.MEADOW.r + r && Math.abs(z - U.BRIDGE.z) > 18 + r && taken.every(([tx, tz, tr]) => Math.hypot(x - tx, z - tz) > tr + r);
-  const land = buildLand(PLACES[view === 'dag' ? 'dag' : 'bogaz'], { tex: assets.tex, cards, haze: HAZE, free: view === 'dag' ? undefined : free });
+  const leafNear = new THREE.MeshStandardMaterial({ map: assets.tree.leafTex, color: new THREE.Color(1.7, 1.75, 1.35), roughness: 0.85, alphaTest: 0.4, side: THREE.DoubleSide });
+  const barkNear = new THREE.MeshStandardMaterial({ map: assets.tree.barkTex, roughness: 0.95 });
+  const real = [{ geo: assets.tree.leaf, mat: leafNear }, { geo: assets.tree.bark, mat: barkNear }];
+  const squares = view === 'dag' ? [] : spots.cami.map(([x, , z]) => [x, z]);
+  const land = buildLand(PLACES[view === 'dag' ? 'dag' : 'bogaz'], { tex: assets.tex, maps: assets.land, real, squares, free: view === 'dag' ? undefined : free });
   scene.add(land.group);
   const shadowPlace = PLACES[view === 'dag' ? 'dag' : 'bogaz'];
   const shade = flierShadow(shadowPlace); scene.add(shade.mesh);
@@ -335,14 +322,14 @@ export function createWorld(renderer, assets, view) {
       if (flash) { const n = Math.floor(time / 2.3); bolt.position.set(focus.x + (n % 2 ? 260 : -300), focus.y + 150, focus.z + 850); }
       sky.material.uniforms.uStorm.value = high ? 0 : Math.max(0, storm * 0.85 - (flash ? 0.25 : 0));
       scene.fog.color.copy(HAZE).lerp(STORM, storm * 0.85);
-      sun.intensity = 2.5 - 1.8 * storm; hemi.intensity = 1.1 - 0.35 * storm + (flash ? 0.35 : 0);
+      sun.intensity = 2.8 - 2.1 * storm; hemi.intensity = 2.0 - 1.25 * storm + (flash ? 0.35 : 0);
       for (const sp of dark) sp.visible = !high;
       sky.position.copy(camera.position);
       sky.material.uniforms.uLand.value = high ? 0 : 1;
       local.visible = !high && view !== 'dag'; land.group.visible = !high; region.mesh.visible = high;
       shade.update(focus, !high && storm < 0.4); clouds.visible = true;
-      scene.fog.density = high ? 0.00001 : 0.00042 + storm * 0.0005;
-      land.update(time); wind.value = reduced ? 0 : time;
+      scene.fog.density = high ? 0.00001 : 0.00022 + storm * 0.0007;
+      land.update(time, storm); wind.value = reduced ? 0 : time;
       br.drive(time);
       sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(SUN, 200);
       for (const b of boats) { const z = b.z + b.dir * ((time * 7) % 260); b.g.position.set(U.centre(z) + b.dx, 0, z); b.g.rotation.y = b.dir > 0 ? 0 : Math.PI; }

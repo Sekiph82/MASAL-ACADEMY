@@ -65,7 +65,7 @@
    "path": "assets/img/evler.webp",
    "kind": "image",
    "source": {
-    "sha256": "b0343748ef85766b8862e04f6b97a2f6e8d26b0bcaaab47cb0df3743a21e1b94",
+    "sha256": "4ff91bc13a84725c29a5267044703ee76c1928685afe57d3c95acc436302f9ab",
     "at": "2027-01-02T00:00:00.000Z",
     "kind": "generated",
     "url": "art/imagegen-manzara.json",
@@ -206,42 +206,6 @@
    }
   },
   {
-   "path": "assets/trees/elma-kabuk.webp",
-   "kind": "image",
-   "source": {
-    "sha256": "056cf6d6c537151e086a7008488dddc44772dbb1a5675c04c39be67ba24c5e53",
-    "at": "2027-01-02T00:00:00.000Z",
-    "kind": "third-party",
-    "url": "ProcThreeTree (games/grade-06/G06-06-07 kopyası)",
-    "author": "ProcThreeTree; dokular MASAL Academy",
-    "license": "MIT"
-   }
-  },
-  {
-   "path": "assets/trees/elma-yaprak.webp",
-   "kind": "image",
-   "source": {
-    "sha256": "41e33a62dbd7e9d8d493fbfbc6f26b674a651bb0ed0fd1e501fcac5185154dbc",
-    "at": "2027-01-02T00:00:00.000Z",
-    "kind": "third-party",
-    "url": "ProcThreeTree (games/grade-06/G06-06-07 kopyası)",
-    "author": "ProcThreeTree; dokular MASAL Academy",
-    "license": "MIT"
-   }
-  },
-  {
-   "path": "assets/trees/elma.agac",
-   "kind": "model",
-   "source": {
-    "sha256": "d435ef30d97ae9862a4ee17b60386eef9a0964af99e53f5ed656cbcdc05358e0",
-    "at": "2027-01-02T00:00:00.000Z",
-    "kind": "third-party",
-    "url": "ProcThreeTree (games/grade-06/G06-06-07 kopyası)",
-    "author": "ProcThreeTree; dokular MASAL Academy",
-    "license": "MIT"
-   }
-  },
-  {
    "path": "assets/trees/selvi-kabuk.webp",
    "kind": "image",
    "source": {
@@ -372,6 +336,102 @@
     "tool": "art/bake-map.mjs",
     "author": "Natural Earth",
     "license": "Public-Domain"
+   }
+  },
+  {
+   "path": "assets/arazi/bogaz-isik.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "8c965cfdac0ac7f86da095d256de00522cffc934190c4f94b05bb5799acbf61e",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/bake-arazi.py",
+    "author": "MASAL Academy (kendi hesabımız; dış yükselti verisi yok)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/arazi/bogaz-normal.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "4e50df53d841ddbdf8ea082f8bd5dd3a247a17f5d4cd09da6c4cba0282f61b20",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/bake-arazi.py",
+    "author": "MASAL Academy (kendi hesabımız; dış yükselti verisi yok)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/arazi/bogaz-renk.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "09a2f6deca34c86a8875407feea921fc7a507f8dcda8a7563b3eb7c196f0093b",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/bake-arazi.py",
+    "author": "MASAL Academy (kendi hesabımız; dış yükselti verisi yok)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/arazi/dag-isik.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "a920493f23b2ff63b1d8871155eadb5c2f3d5ebc97dc7da5d9c15082a5484f75",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/bake-arazi.py",
+    "author": "MASAL Academy (kendi hesabımız; dış yükselti verisi yok)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/arazi/dag-normal.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "d20d4973c4789205725780ad55e29def1623737eed853234671741f337ba5e6c",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/bake-arazi.py",
+    "author": "MASAL Academy (kendi hesabımız; dış yükselti verisi yok)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/arazi/dag-renk.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "3601c8de06fa8138c96ace493c45a2cb2c3e5e72fa3156a03f6949047198bf46",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/bake-arazi.py",
+    "author": "MASAL Academy (kendi hesabımız; dış yükselti verisi yok)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/arazi/dag.json",
+   "kind": "data",
+   "source": {
+    "sha256": "951844d17ceba658ea2f18c6ee70cc5aabe2f1d5b53dd82b8a8a424d211016e1",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/bake-arazi.py",
+    "author": "MASAL Academy (kendi hesabımız; dış yükselti verisi yok)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "arazi-veri.js",
+   "kind": "data",
+   "source": {
+    "sha256": "c47950440bc666c9a43505f463a2d7efc6f8419b0955685fbf70a9bf713ce2fb",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/bake-arazi.py",
+    "author": "MASAL Academy (kendi hesabımız; dış yükselti verisi yok)",
+    "license": "project-original"
    }
   }
  ]

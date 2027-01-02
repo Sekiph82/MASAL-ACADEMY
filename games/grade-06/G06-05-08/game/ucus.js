@@ -2,7 +2,7 @@
 // Dünya: x batı, z kuzey (uçuş yönü), y yükselti (m). Kuzeye uçan pilotun SAĞI doğudur (Asya yakası); harita gibi görünür.
 (() => {
   'use strict';
-  const { sin, abs, min, max, hypot, round, sqrt } = Math;
+  const { sin, abs, min, max, hypot, round, floor, asinh } = Math;
   const cl = (x, a, b) => max(a, min(b, x));
   const ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const DT = 1 / 60;
@@ -12,22 +12,26 @@
   const LOW = 35; // bunun altında paraşüt açmak geç kalmaktır
   const centre = (z) => 110 * sin(z / 520) + 50 * sin(z / 190 + 1);
   // Kıyı düz çizgi değildir: küçük koylar ve burunlar.
-  const half = (z) => 125 + 35 * sin(z / 330 + 2) + 7 * sin(z / 61) * sin(z / 143 + 1) + 16 * max(0, sin(z / 97 + 2)) ** 4;
-  const noise = (x, z) => 0.5 + 0.25 * sin(x / 97 + sin(z / 131) * 2) + 0.25 * sin(z / 173 + x / 211 + 4);
+  // Kıyı düz çizgi değildir: küçük koylar; kuzeyde Karadeniz, güneyde Marmara ağzına doğru açılır (bake-arazi.py ile aynı).
+  const half = (z) => 125 + 35 * sin(z / 330 + 2) + 7 * sin(z / 61) * sin(z / 143 + 1) + 16 * max(0, sin(z / 97 + 2)) ** 4 + 900 * ss(3900, 5200, z) + 700 * ss(-900, -2200, z);
   const meadow = () => ({ x: centre(MEADOW.z) - half(MEADOW.z) - MEADOW.side, z: MEADOW.z });
-  /** Arazi yüksekliği; 0 deniz. */
+  // Arazi haritası: uçuş hattında sık, uzakta seyrek bükülmüş ızgara (art/bake-arazi.py ile aynı eşleme).
+  const AX = 3600, KX = 500, ZC = 1400, ZH = 4600, KZ = 900, AU = asinh(AX / KX), AV = asinh(ZH / KZ);
+  const uAt = (x) => 0.5 + 0.5 * asinh(x / KX) / AU, vAt = (z) => 0.5 + 0.5 * asinh((z - ZC) / KZ) / AV;
+  /** Pişirilmiş yükselti verisinden çift doğrusal okuyan işlev. */
+  function field(data) {
+    const raw = atob(data.y), w = data.w, h = data.h, y = new Int16Array(w * h);
+    for (let i = 0; i < y.length; i++) y[i] = raw.charCodeAt(i * 2) | (raw.charCodeAt(i * 2 + 1) << 8);
+    return (x, z) => {
+      const gx = cl(uAt(x), 0, 1) * (w - 1), gz = cl(vAt(z), 0, 1) * (h - 1), i = min(w - 2, floor(gx)), j = min(h - 2, floor(gz)), fx = gx - i, fz = gz - j, k = j * w + i;
+      return ((y[k] * (1 - fx) + y[k + 1] * fx) * (1 - fz) + (y[k + w] * (1 - fx) + y[k + w + 1] * fx) * fz) * data.step;
+    };
+  }
+  const land = field(window.ARAZI);
+  /** Arazi yüksekliği; 0 deniz. Çizilen arazi de çarpışma da bu veriden okur. */
   function ground(x, z) {
-    const off = x - centre(z), d = abs(off) - half(z);
-    if (d <= 0) return 0;
-    const east = off < 0 ? 1 : 0.8;
-    // Dik kıyı (yer yer basamaklı kayalık), ardında sırtları dereler yaran tepeler.
-    const dere = sqrt(abs(sin(z / 83 + 1.8 * sin(d / 97 + z / 241) + 3.2 * noise(x * 0.6, z * 1.7) + (off < 0 ? 2 : 0))));
-    const kaya = max(0, sin(z / 203 + (off < 0 ? 4 : 1)));
-    let h = 3 + 40 * ss(28, 88, d) + kaya * (13 * ss(34, 39, d) + 12 * ss(50, 55, d))
-      + ss(48, 330, d) * (78 + 150 * noise(x, z) + 30 * abs(sin(d / 61 + z / 89))) * (0.68 + 0.32 * dere) * east;
-    const m = meadow(), r = hypot(x - m.x, z - m.z);
-    if (r < MEADOW.r * 2) h += (MEADOW.h - h) * (1 - ss(MEADOW.r, MEADOW.r * 2, r));
-    return h;
+    const d = abs(x - centre(z)) - half(z);
+    return d <= 0 ? 0 : max(0.8, land(x, z));
   }
   const height = (p) => p.y - ground(p.x, p.z);
 
@@ -161,5 +165,5 @@
     return { left: off < -15, right: off > 15, open: height(w) < 185, dive: height(w) > 330 };
   }
 
-  window.UCUS = { make, tick, pilot, ground, height, centre, half, meadow, packX, START, WIND, GUST, CATCH, BRIDGE, MEADOW, LOW, DT };
+  window.UCUS = { field, uAt, vAt, make, tick, pilot, ground, height, centre, half, meadow, packX, START, WIND, GUST, CATCH, BRIDGE, MEADOW, LOW, DT };
 })();

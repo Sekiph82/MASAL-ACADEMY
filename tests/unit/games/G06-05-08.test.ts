@@ -9,7 +9,7 @@ const base = join(gamesDir, 'G06-05-08');
 const dir = join(base, 'game');
 function load() {
   const win: any = {};
-  for (const f of ['harita-veri.js', 'geo.js', 'ucus.js', 'rules.js']) new Function('window', readFileSync(join(dir, f), 'utf8'))(win);
+  for (const f of ['harita-veri.js', 'arazi-veri.js', 'geo.js', 'ucus.js', 'rules.js']) new Function('window', readFileSync(join(dir, f), 'utf8'))(win);
   new Function('window', 'location', 'crypto', 'document', readFileSync(join(dir, 'ga-kernel.js'), 'utf8'))(win, { pathname: '/' }, globalThis.crypto, {});
   return win as { HARITA: any; GEO: any; UCUS: any; GAME_RULES: any; GAKernel: any };
 }
@@ -111,6 +111,19 @@ describe('G06-05-08 atlayış', () => {
     expect(w.dirOk).toBe(true); expect(caughtY).toBeGreaterThan(420); expect(caughtY).toBeLessThanOrEqual(525); expect(caughtT).toBeGreaterThan(10);
     expect(w.openH).toBeGreaterThan(120); expect(w.openH).toBeLessThan(200);
     expect(w.t).toBeGreaterThan(33); expect(w.t).toBeLessThan(60);
+  });
+  it('dalıcı araziden geçemez: yamaca yöneldiği her yolda yerin üstünde kalır ya da o adımda çarpar', () => {
+    let crashes = 0, deepest = 0;
+    for (const x0 of [-420, -260, -150, 150, 260, 420]) for (const z0 of [200, 900, 1900, 2600, 3200]) for (const dive of [false, true]) {
+      const w = U.make('paket'); w.got = true; w.x = U.centre(z0) + x0; w.z = z0; w.y = U.ground(w.x, w.z) + 140;
+      for (let i = 0; i < 2000 && !w.dead; i++) {
+        U.tick(w, { dive, left: x0 > 0, right: x0 < 0 });
+        if (!w.dead) expect(w.y).toBeGreaterThan(U.ground(w.x, w.z) + 3);
+      }
+      if (w.dead && w.dead !== 'kopru') { crashes++; deepest = Math.max(deepest, U.ground(w.x, w.z) - w.y); }
+    }
+    expect(crashes).toBeGreaterThan(50); // her yol yere varır ve orada biter
+    expect(deepest).toBeLessThan(6);
   });
   it('hiç dokunmayan paketi yakalayamaz: gerilim gerçek', () => { const w = fly(() => ({})); expect(w.got).toBe(false); expect(w.dead).not.toBeNull(); });
   it('yön iki tarafta da sayar: ters yöne dönen ve bekleyen paketi kaybeder', () => {

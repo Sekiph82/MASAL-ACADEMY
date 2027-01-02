@@ -42,7 +42,7 @@ const software = !!dbg && /swiftshader|llvmpipe|software/i.test(renderer.getCont
 if (software) { renderer.setPixelRatio(0.5); renderer.shadowMap.enabled = false; }
 progress(8);
 await document.fonts.load('700 40px Atkinson', 'ığşİ').catch(() => {});
-const assets = await loadAll(progress);
+const assets = await loadAll(progress, params.get('gorunum'));
 const world = createWorld(renderer, assets, params.get('gorunum'));
 const scene = world.scene;
 const camera = new THREE.PerspectiveCamera(60, 1.6, 0.3, 9000);

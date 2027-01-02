@@ -6,7 +6,7 @@ Kit: `game/era-graphics.js` (profile + configureRenderer). Hareket azaltma terci
 
 | # | Teknik | Durum | Gerekçe |
 |---|---|---|---|
-| 1 | Procedural Noise | kullanıldı | arazi kabartısı, koruluk ve toprak lekeleri, sırtlar kodla |
+| 1 | Procedural Noise | kullanıldı | pişirmede sırt gürültüsü ve aşındırma; oyunda yakın ot ve kaya lekeleri |
 | 2 | Normal Mapping | N/A | boyalı düz stil; ek doku maliyeti |
 | 3 | Roughness Map | N/A | malzemeler sabit pürüzlülük |
 | 4 | Ambient Occlusion | kısmen | yüklemede köşelere pişirilen vadi karartısı ve tepe gölgesi; ekran uzayı AO yok |
@@ -23,7 +23,7 @@ Kit: `game/era-graphics.js` (profile + configureRenderer). Hareket azaltma terci
 | 15 | Subsurface Scattering | N/A | ince organik yüzey yok |
 | 16 | Caustics | N/A | su üstten görülür |
 | 17 | GPU Particles | N/A | az sayıda rüzgâr çizgisi |
-| 18 | Color Grading | kısmen | uzak sırtlar mavileşir ve pusa karışır; gölgeler mavi, ışık sıcak |
+| 18 | Color Grading | kısmen | uzaklık mavi-gri pusa karışır; gölge mavi ve okunur, güneşli yüz sıcak; alçakta gök serin |
 | 19 | Global Illumination | N/A | tablet maliyeti |
 | 20 | Fresnel Rim Light | kısmen | küre atmosfer kenarı |
 | 21 | Depth of Field | N/A | hedef net görünmeli |
@@ -32,10 +32,10 @@ Kit: `game/era-graphics.js` (profile + configureRenderer). Hareket azaltma terci
 | 24 | Coyote Time | N/A | zıplama yok; yakalamada ikinci yavaş tutuş var |
 | 25 | Hitstop + Impact Frames | N/A | çarpma beyaz ekran; şiddet görüntüsü yok |
 | 26 | Decals | kullanıldı | ev altı temas lekesi, dalıcının yer gölgesi |
-| 27 | GPU Instancing | kullanıldı | ağaç, kaya, araba, çim; evler parça başına tek ağ |
+| 27 | GPU Instancing | kullanıldı | koru tepeleri, ağaç, araba, çim; evler parça başına tek ağ |
 | 28 | Vertex Wind | kullanıldı | yakın çim ve çiçek |
 | 29 | Gerstner Waves | N/A | su düz yüzey; dalgacık normalden, kıyı köpüğü ve güneş pulu gölgelendiricide |
 | 30 | Secondary Motion | kullanıldı | kanat zarı, paket kurdelesi, paraşüt açılışı |
 
 ## Manzara (manzara.js)
-Her yer bir "place" tanımından kurulur (arazi işlevi, kıyı, renkler, sokak yükseltileri, orman, sırt katmanları): Boğaz oyunda; yüksek dağ vadisi `?gorunum=dag` deneme görünümünde. Ev atlası Codex ImageGen (art/imagegen-manzara.json). Ağaç kartları ProcThreeTree selvi ve elma ağacından yüklemede çizilir.
+Arazi art/bake-arazi.py ile önceden hesaplanır (sırt gürültüsü, akarsu ve damla aşındırması, yamaç göçmesi; yalnız kendi hesabımız): yükselti (çarpışma aynı veriden okur), renk, normal, güneş gölgesi, ortam kapanması ve koru haritaları. Boğaz oyunda; yüksek dağ vadisi `?gorunum=dag` deneme görünümünde. Korular iki boyda tepe kopyaları, yakında gerçek ProcThreeTree ağacı. Ev atlası Codex ImageGen (art/imagegen-manzara.json), art/boya-atlas.py ile açılır.
