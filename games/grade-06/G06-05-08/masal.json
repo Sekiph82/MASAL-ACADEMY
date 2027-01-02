@@ -15,7 +15,7 @@
  "upstream": {
   "commit": "6f511d44e692e95e66f89361a54db726387dbc5b",
   "components": ["ga-kernel.js (ga init kopyası)", "ga validate"],
-  "customCodeRationale": "Upstream şablonlarında üç boyutlu dalış, paraşüt ve küre üzerinde yer seçme yoktur. Uçuş benzetimi, uçak, pilot, paket, Boğaz dünyası, küre ve sesler bu oyun için yazıldı. Çizim için resmî three.js paketi (MIT), yapılar için Polyfork (CC BY 4.0), selvi için ProcThreeTree (MIT), harita için Natural Earth (kamu malı) kullanılır. Fikir ve yapım notları: Prompt and build notes by wood (@woodxbt)."
+  "customCodeRationale": "Upstream şablonlarında üç boyutlu dalış, paraşüt ve küre üzerinde yer seçme yoktur. Uçuş benzetimi, manzara kurucusu, uçak, pilot, paket, Boğaz dünyası, küre ve sesler bu oyun için yazıldı. Çizim için resmî three.js paketi (MIT), yapılar için Polyfork (CC BY 4.0), ağaçlar için ProcThreeTree (MIT), harita için Natural Earth (kamu malı) kullanılır. Fikir ve yapım notları: Prompt and build notes by wood (@woodxbt)."
  },
  "assetLicenses": ["project-original", "MIT", "CC-BY-4.0", "OFL-1.1", "Public-Domain"]
 }

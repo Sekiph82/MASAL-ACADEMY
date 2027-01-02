@@ -19,6 +19,8 @@ Küre ekranında süre yoktur. Düşüşte süre vardır (referansın gerilimi).
 Gövde duruşu: sağ/sol yatış, dal, yavaşla. Yere/kayaya yakın uçmak hızlandırır. Paket ancak sert rüzgârın altında (860 m) tutulur; ikinci el yavaş tutuş 0,5 sn. Hiç dokunmayan oyuncu paketi kaçırır. Kan ve yaralanma yok.
 
 ## Yerler
+Manzara dürüsttür: Boğaz tepeleri alçaktır (dik kıyı, yamaç mahalleleri, koru, köprü); yüksek, keskin dağ dramı Kaçkar, Toroslar, Ağrı gibi görevlere aittir. Aynı kurucu (game/manzara.js) her yere kendi kabartısını, renklerini ve evlerini verir.
+
 Kalan görevlerin mekânları: fiyort güneş doğuşu, öğle kanyonu, fırtınalı deniz, yağmur sonrası kent, mavi buz, obruk, Boğaz, Kapadokya, Karadeniz kıyısı. 1. adımda yalnız Boğaz vardır. Serbest uçuş süresi yoktur.
 
 ## Yardımın azalması

@@ -88,6 +88,8 @@ button:focus-visible{outline:4px solid #ffd23c;outline-offset:3px}
 #veil,#lens,#warn{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;opacity:0;visibility:hidden}
 #veil{background:radial-gradient(ellipse at 45% 40%,#fff3e0 0%,#f8d2ac 55%,#d99a86 100%)}
 #lens{opacity:1}
+body.study>*:not(#stage):not(main){visibility:hidden}
+body.study #veil,body.study #warn,body.study #lens{display:none}
 #warn{background:radial-gradient(ellipse at center,transparent 52%,rgba(216,35,20,.75) 100%)}
 #cue.wind{background:#ffd54a;border-color:#a3260f;font-size:28px}
 #open.late{animation:pulse .6s ease-in-out infinite alternate}

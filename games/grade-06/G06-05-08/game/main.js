@@ -43,7 +43,7 @@ if (software) { renderer.setPixelRatio(0.5); renderer.shadowMap.enabled = false;
 progress(8);
 await document.fonts.load('700 40px Atkinson', 'ığşİ').catch(() => {});
 const assets = await loadAll(progress);
-const world = createWorld(renderer, assets);
+const world = createWorld(renderer, assets, params.get('gorunum'));
 const scene = world.scene;
 const camera = new THREE.PerspectiveCamera(60, 1.6, 0.3, 9000);
 const glow = glowTexture(), white = glowTexture('255,255,255');
@@ -87,6 +87,7 @@ const streaks = (() => {
 let nickname = '', paused = false, restored = false, saved = '', clock = 0, acc = 0, shown = '', driven = -1e9, sceneTime = 0;
 let storm = 0, camSnap = true, deadAt = 0, caughtAt = 0, openSeen = false, landSeen = false, hookSeen = false, gotSeen = false, cueKey = '', demoAt = 0, dragging = null, lastW = null;
 const held = {};
+let study = null;
 let lastDeath = '';
 const camPos = V(), camLook = V();
 
@@ -502,7 +503,11 @@ function tickFrame(dt) {
   const high = inFlight && lastW ? lastW.mode === 'bos' || lastW.y > 985 : true;
   world.region.draw(S.pick?.lon ?? 34, S.pick?.lat ?? 39, !wrong);
   if (!inFlight) { storm = 0; world.region.mesh.position.set(BAY.x, -700, 900); world.region.mesh.scale.set(9200, 5750, 1); }
-  world.update(clock, dt, camera, { high, focus, reduced, storm: inFlight ? storm : 0 });
+  if (study) {
+    camera.position.set(...study.p); camera.lookAt(...study.t); camera.fov = study.fov; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+    focus.set(...study.t); world.clouds.visible = false;
+  }
+  world.update(clock, dt, camera, { high: study ? false : high, focus, reduced, storm: inFlight && !study ? storm : 0 });
   weather(S, dt);
   SES.state.flight = S.screen === 'ucus';
   SES.state.music = !(S.screen === 'ucus' && S.w?.got);
@@ -556,11 +561,14 @@ const agentApi = { ...K.api, step: (id) => { driven = performance.now(); const r
 K.api.reset(Number(params.get('seed')) || 1);
 // Ölçüm ve deneme yardımcıları (oyuncuya görünmez).
 window.__OLCUM__ = {
+  döküm: () => { const out = {}; scene.traverseVisible((o) => { if (!o.isMesh) return; const g = o.geometry, t = (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); let p = o; while (p && !p.name) p = p.parent; const k = p?.name || `${o.isInstancedMesh ? 'inst' : 'mesh'}:${t / (o.count || 1)}`; out[k] = (out[k] || 0) + t; }); return out; },
   frames: () => meter.slice(-600), clear: () => { meter.length = 0; }, info: () => ({ triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, software }),
   state: () => K.S, act, rules: R, tick: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) tickFrame(dt); },
   /** Yalnız deneme: uçuşu n adım ilerletir (pilot girdisiyle) ve saati bir süre durdurur. */
   fly: (n) => { for (let i = 0; i < n && K.S.screen === 'ucus'; i++) { R.tik(K.S, U.pilot(K.S.w)); if (i % 3 === 0) tickFrame(3 / 60); } tickFrame(1 / 60); },
   freeze: (on) => { driven = on ? Infinity : -1e9; },
+  /** Yalnız deneme: sabit kamerayla manzara karesi. */
+  view: (p, t, fov = 60) => { driven = Infinity; study = { p, t, fov }; document.body.classList.add('study'); tickFrame(1 / 60); },
 };
 resize();
 tickFrame(0.016);

@@ -2,7 +2,7 @@
 // Dünya: x batı, z kuzey (uçuş yönü), y yükselti (m). Kuzeye uçan pilotun SAĞI doğudur (Asya yakası); harita gibi görünür.
 (() => {
   'use strict';
-  const { sin, abs, min, max, hypot, round } = Math;
+  const { sin, abs, min, max, hypot, round, sqrt } = Math;
   const cl = (x, a, b) => max(a, min(b, x));
   const ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const DT = 1 / 60;
@@ -11,7 +11,8 @@
   const CATCH = 0.9;
   const LOW = 35; // bunun altında paraşüt açmak geç kalmaktır
   const centre = (z) => 110 * sin(z / 520) + 50 * sin(z / 190 + 1);
-  const half = (z) => 125 + 35 * sin(z / 330 + 2);
+  // Kıyı düz çizgi değildir: küçük koylar ve burunlar.
+  const half = (z) => 125 + 35 * sin(z / 330 + 2) + 7 * sin(z / 61) * sin(z / 143 + 1) + 16 * max(0, sin(z / 97 + 2)) ** 4;
   const noise = (x, z) => 0.5 + 0.25 * sin(x / 97 + sin(z / 131) * 2) + 0.25 * sin(z / 173 + x / 211 + 4);
   const meadow = () => ({ x: centre(MEADOW.z) - half(MEADOW.z) - MEADOW.side, z: MEADOW.z });
   /** Arazi yüksekliği; 0 deniz. */
@@ -19,8 +20,11 @@
     const off = x - centre(z), d = abs(off) - half(z);
     if (d <= 0) return 0;
     const east = off < 0 ? 1 : 0.8;
-    // Dik kıyı, ardında sırtlı yüksek tepeler.
-    let h = 3 + 58 * ss(5, 38, d) + ss(40, 330, d) * (70 + 150 * noise(x, z) + 38 * abs(sin(d / 61 + z / 89))) * east;
+    // Dik kıyı (yer yer basamaklı kayalık), ardında sırtları dereler yaran tepeler.
+    const dere = sqrt(abs(sin(z / 83 + 1.8 * sin(d / 97 + z / 241) + 3.2 * noise(x * 0.6, z * 1.7) + (off < 0 ? 2 : 0))));
+    const kaya = max(0, sin(z / 203 + (off < 0 ? 4 : 1)));
+    let h = 3 + 40 * ss(28, 88, d) + kaya * (13 * ss(34, 39, d) + 12 * ss(50, 55, d))
+      + ss(48, 330, d) * (78 + 150 * noise(x, z) + 30 * abs(sin(d / 61 + z / 89))) * (0.68 + 0.32 * dere) * east;
     const m = meadow(), r = hypot(x - m.x, z - m.z);
     if (r < MEADOW.r * 2) h += (MEADOW.h - h) * (1 - ss(MEADOW.r, MEADOW.r * 2, r));
     return h;

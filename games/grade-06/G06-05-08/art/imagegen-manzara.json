@@ -1,0 +1,12 @@
+{
+ "project_root": ".",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-05-08/art/drafts",
+ "max_jobs": 1,
+ "jobs": [
+  {
+   "name": "ev-atlas.png",
+   "prompt": "Original artwork only: do not imitate any existing game, film or brand. A square texture atlas for low polygon house models in a 3D game, divided into exactly four equal square quadrants in a 2 by 2 grid, each quadrant filled edge to edge, no gaps, no borders, no margins, no labels. Every quadrant is a flat straight-on orthographic material, even soft light, no perspective, no sky, no ground, hand painted semi-realistic style with muted natural colours. Top left quadrant: pale cream lime plaster house wall with exactly three windows per row and two rows, dark blue-grey glass, wooden frames, small sills, slight weathering. Top right quadrant: old timber board house wall, weathered warm grey-brown vertical planks, exactly three tall windows per row and two rows with white frames and wooden shutters. Bottom left quadrant: roof of clay tiles seen straight on, many regular horizontal tile rows with shadow under each row, faded terracotta with varied tiles, no windows. Bottom right quadrant: rough stone and old brick house wall, ochre and grey, exactly three small windows per row and two rows. No text, no watermark, no people."
+  }
+ ]
+}

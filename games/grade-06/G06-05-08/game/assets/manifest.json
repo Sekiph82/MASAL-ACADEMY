@@ -5,7 +5,7 @@
    "path": "assets/era/dunya.jpg",
    "kind": "image",
    "source": {
-    "sha256": "8e3c81ef400fd36f3cacada07d7ecf8c54690f7aae0b08c7fb1deeee861ee08e",
+    "sha256": "2941c3519038f608bf6131eba0a16f154cc8e669fd4551d345d812b2f2271a7d",
     "at": "2027-01-02T00:00:00.000Z",
     "kind": "original",
     "url": "oyunun kendi karesi",
@@ -57,6 +57,18 @@
     "at": "2027-01-02T00:00:00.000Z",
     "kind": "generated",
     "url": "art/imagegen.json",
+    "author": "Codex ImageGen (proje üretimi)",
+    "license": "project-original"
+   }
+  },
+  {
+   "path": "assets/img/evler.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "b0343748ef85766b8862e04f6b97a2f6e8d26b0bcaaab47cb0df3743a21e1b94",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "generated",
+    "url": "art/imagegen-manzara.json",
     "author": "Codex ImageGen (proje üretimi)",
     "license": "project-original"
    }
@@ -191,6 +203,42 @@
     "url": "https://polyfork.dev/asset/timber-crate-ba0739",
     "author": "Polyfork",
     "license": "CC-BY-4.0"
+   }
+  },
+  {
+   "path": "assets/trees/elma-kabuk.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "056cf6d6c537151e086a7008488dddc44772dbb1a5675c04c39be67ba24c5e53",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "ProcThreeTree (games/grade-06/G06-06-07 kopyası)",
+    "author": "ProcThreeTree; dokular MASAL Academy",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/trees/elma-yaprak.webp",
+   "kind": "image",
+   "source": {
+    "sha256": "41e33a62dbd7e9d8d493fbfbc6f26b674a651bb0ed0fd1e501fcac5185154dbc",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "ProcThreeTree (games/grade-06/G06-06-07 kopyası)",
+    "author": "ProcThreeTree; dokular MASAL Academy",
+    "license": "MIT"
+   }
+  },
+  {
+   "path": "assets/trees/elma.agac",
+   "kind": "model",
+   "source": {
+    "sha256": "d435ef30d97ae9862a4ee17b60386eef9a0964af99e53f5ed656cbcdc05358e0",
+    "at": "2027-01-02T00:00:00.000Z",
+    "kind": "third-party",
+    "url": "ProcThreeTree (games/grade-06/G06-06-07 kopyası)",
+    "author": "ProcThreeTree; dokular MASAL Academy",
+    "license": "MIT"
    }
   },
   {
