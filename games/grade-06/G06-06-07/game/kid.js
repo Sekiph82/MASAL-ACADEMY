@@ -263,6 +263,10 @@ const POSES = {
   advantage: () => ({ aL: [-1.35, 0.2], aR: [-1.35, -0.2], eL: -0.05, eR: -0.05, torso: 0.1 }),
   cheer: (t) => ({ aL: [-0.2, 2.5 + Math.sin(t * 6) * 0.2], aR: [-0.2, -2.5 - Math.sin(t * 6) * 0.2], eL: -0.2, eR: -0.2 }),
   wave: (t) => ({ aR: [-0.2, -2.5 + Math.sin(t * 7) * 0.3], eR: -0.5 }),
+  talk: (t) => ({ torso: Math.sin(t * 2) * 0.03, headY: Math.sin(t * 1.3) * 0.15, aR: [-1.0 + Math.sin(t * 3.4) * 0.35, -0.25], eR: -1.1 + Math.sin(t * 5) * 0.35, aL: [-0.25, 0.2], eL: -0.5 }),
+  listen: (t) => ({ hipY: 0.15, torso: 0.05, headX: -0.12 + Math.sin(t * 1.6) * 0.06, tR: [-1.9, -0.05], kR: 1.4, tL: [-1.45, 0.28], kL: 0.2, aL: [-0.8, -0.1], aR: [-0.8, 0.1], eL: -0.6, eR: -0.6 }),
+  play: (t) => ({ torso: 0.2, tL: [-0.35, 0.1], kL: 0.45, tR: [-0.35, -0.1], kR: 0.45, aL: [-1.1 + Math.sin(t * 4.8) * 0.5, 0.3], aR: [-1.1 + Math.sin(t * 4.8) * 0.5, -0.3], eL: -0.5, eR: -0.5 }),
+  reach: (t) => ({ hipY: 0.56, torso: 0.35 + Math.sin(t * 3) * 0.08, headX: 0.2, tL: [-1.55, 0.05], kL: 1.5, tR: [-1.55, -0.05], kR: 1.5, aL: [-1.35, 0.15], aR: [-1.35 + Math.sin(t * 3) * 0.2, -0.15], eL: -0.3, eR: -0.3 }),
   wheel: (t) => ({ hipY: 0.56, tL: [-1.55, 0.05], kL: 1.5, tR: [-1.55, -0.05], kR: 1.5, aL: [-0.25, 0.3], aR: [-0.25, -0.3], eL: -0.85, eR: -0.85, headY: Math.sin(t * 0.7) * 0.2 }),
   // Hentbolda top elde taşınır: sağ el topu önde tutar, bacaklar koşar.
   carry: (t) => { const s = Math.sin(t * 9); return { torso: 0.14, tL: [s * 0.6 - 0.1, 0], kL: 0.3 + Math.max(0, -Math.cos(t * 9)) * 0.8, tR: [-s * 0.6 - 0.1, 0], kR: 0.3 + Math.max(0, Math.cos(t * 9)) * 0.8, aR: [-1.0, -0.3], eR: -0.9, aL: [-s * 0.6, 0.3], eL: -0.9 }; },

@@ -28,7 +28,8 @@ export function makePlay(x) {
   // Kayıp eşyalar.
   const things = Object.entries(LOST).map(([k, [px, pz]]) => {
     const g = group(px, pz);
-    if (k === 'gozluk') for (const s of [-0.16, 0.16]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.03, 6, 16), W.mat(0x1d2a44)); r.position.set(s, 0.16, 0); g.add(r); }
+    // Gözlük: iki cam, köprü ve iki sap.
+    if (k === 'gozluk') { const frame = W.mat(0x5a2f1e); for (const s of [-0.21, 0.21]) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.028, 8, 22), frame); r.position.set(s, 0.24, 0); g.add(r); const lens = new THREE.Mesh(new THREE.CircleGeometry(0.15, 20), W.mat(0xbfe6f5, { side: THREE.DoubleSide, roughness: 0.15 })); lens.position.set(s, 0.24, 0); g.add(lens); W.box(0.035, 0.035, 0.42, frame, s * 1.75, 0.27, -0.21, g); W.box(0.035, 0.11, 0.035, frame, s * 1.75, 0.22, -0.42, g); } W.box(0.13, 0.035, 0.035, frame, 0, 0.28, 0, g); }
     else if (k === 'oyuncak') { W.ball(0.2, W.mat(0xc08a5a), 0, 0.22, 0, g, 10); W.ball(0.14, W.mat(0xc08a5a), 0, 0.48, 0, g, 10); for (const s of [-0.1, 0.1]) W.ball(0.055, W.mat(0xc08a5a), s, 0.6, 0, g, 7); }
     else { W.box(0.7, 0.07, 0.24, W.mat(0xd9534a), 0, 0.05, 0, g); W.box(0.24, 0.07, 0.6, W.mat(0xd9534a), 0.3, 0.06, 0.2, g); }
     W.mergeStatic(g, new Set());

@@ -126,8 +126,10 @@ Object.assign(MODEL, {
   'elarabasi': (p) => { box(1, 0.35, 0.7, mat(0x2f8f86), 0, 0.5, 0, p); const w = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.07, 6, 16), mat(0x2f3338)); w.position.set(0.6, 0.26, 0); p.add(w); for (const z of [-0.28, 0.28]) box(0.8, 0.06, 0.06, mat(WOOD), -0.8, 0.55, z, p); },
   'araba-camur': (p) => { MODEL.elarabasi(p); cyl(0.75, 0.85, 0.12, mat(0x7a5a3a), 0.55, 0.06, 0, p, 16); pile(p, 3, 0.3, (x, z) => box(0.34, 0.3, 0.34, mat(0xd8b98a), x, 0.82, z, p)); },
   'basamak': (p) => { W.house(p, { x: 0, z: -2.0, w: 4.4, d: 3.2, h: 2.6, wall: 0xfbe6c2, roof: 0xc9583f, bare: true }); box(2.4, 0.3, 0.8, mat(STONE), 0, 0.15, 0, p); box(1.1, 2.06, 0.08, mat(PAPER), 0, 1.3, -0.38, p); box(0.9, 1.9, 0.1, mat(0x2f8f86), 0, 1.25, -0.34, p); ball(0.06, mat(0xf3c04b), 0.3, 1.2, -0.27, p, 8); for (const s of [-1.45, 1.45]) { box(0.8, 0.85, 0.08, mat(PAPER), s, 1.55, -0.39, p); box(0.66, 0.71, 0.1, W.windowMat(), s, 1.55, -0.38, p); box(0.06, 0.71, 0.12, mat(PAPER), s, 1.55, -0.38, p); box(0.9, 0.16, 0.2, mat(0x9a6a46), s, 1.05, -0.33, p); for (let i = 0; i < 4; i++) ball(0.09, mat(i % 2 ? 0xef6a6a : 0xffd25c), s - 0.3 + i * 0.2, 1.18, -0.3, p, 8); } },
-  'simit': (p) => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.08, 8, 20), mat(0xc98a3c)); t.rotation.x = Math.PI / 2; t.position.y = 0.1; p.add(t); },
-  'hirka': (p) => { box(0.65, 0.14, 0.45, mat(0x5a8fd6), 0, 0.08, 0, p); for (const s of [-1, 1]) box(0.18, 0.1, 0.4, mat(0x4a7ac0), s * 0.38, 0.08, 0.1, p); },
+  // Susamlı simit, kâğıdın üstünde.
+  'simit': (p) => { box(0.75, 0.02, 0.75, mat(PAPER), 0, 0.02, 0, p).rotation.y = 0.5; const t = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.085, 10, 28), mat(0xa9601f)); t.rotation.x = Math.PI / 2; t.position.y = 0.12; p.add(t); for (let i = 0; i < 22; i++) { const a = i * 0.29, r = 0.25 + (i % 3 - 1) * 0.045; ball(0.02, mat(0xfff0c8), Math.cos(a) * r, 0.2, Math.sin(a) * r, p, 5).scale.set(1.5, 0.7, 0.8); } },
+  // Açık hırka: iki ön, iki kol, V yaka, düğmeler; yere serili ve hafif dik.
+  'hirka': (p) => { const g = at(p, 0, 0.12, 0); g.rotation.x = 0.35; const wool = mat(0x3f6fc0), trim = mat(0xf6e7c1); for (const s of [-1, 1]) { box(0.34, 0.08, 0.72, wool, s * 0.19, 0, 0.04, g); const arm = box(0.17, 0.07, 0.68, wool, s * 0.52, 0, 0.04, g); arm.rotation.y = s * 0.45; box(0.19, 0.08, 0.09, trim, s * 0.66, 0.005, 0.34, g).rotation.y = s * 0.45; const v = box(0.07, 0.09, 0.36, trim, s * 0.09, 0.01, -0.18, g); v.rotation.y = s * 0.5; } box(0.07, 0.09, 0.42, trim, 0, 0.01, 0.2, g); box(0.74, 0.085, 0.09, trim, 0, 0.005, 0.4, g); for (const z of [0.06, 0.2, 0.32]) ball(0.035, mat(0x6b4526), 0, 0.07, z, g, 7); },
   'bank': (p) => { box(1.9, 0.12, 0.55, mat(WOOD), 0, 0.45, 0, p); box(1.9, 0.45, 0.1, mat(WOOD), 0, 0.85, -0.28, p); for (const x of [-0.8, 0.8]) box(0.12, 0.45, 0.45, mat(DARK), x, 0.22, 0, p); },
   'kap': (p) => { const b = box(0.45, 0.16, 0.3, mat(0xe4573f), 0.45, 0.1, 0.2, p); b.rotation.z = 2.8; box(0.3, 0.07, 0.24, mat(0xd99a52), -0.1, 0.05, 0.35, p); },
   'kova-su': (p) => { MODEL.kova(p); cyl(0.27, 0.27, 0.04, mat(WATER), 0, 0.45, 0, p, 14); },
@@ -140,6 +142,11 @@ Object.assign(MODEL, {
   'kamera': (p) => { for (const a of [-0.35, 0, 0.35]) { const l = cyl(0.03, 0.03, 1.1, mat(DARK), a, 0.5, 0, p, 5); l.rotation.z = a * 0.7; } box(0.55, 0.36, 0.3, mat(0x3f5058), 0, 1.2, 0, p); cyl(0.12, 0.12, 0.2, mat(0x8fd0ea), 0, 1.2, -0.22, p, 10).rotation.x = Math.PI / 2; },
   'kopek': (p, tick) => { const d = at(p, 0, 0, 0); ball(0.26, mat(0xd8a45a), 0, 0.3, 0, d, 10).scale.set(1.3, 1, 1); ball(0.19, mat(0xd8a45a), 0.34, 0.55, 0, d, 10); for (const z of [-0.14, 0.14]) ball(0.07, mat(0x8a5f30), 0.34, 0.7, z, d, 6); const t = cyl(0.02, 0.05, 0.3, mat(0x8a5f30), -0.38, 0.45, 0, d, 6); t.rotation.z = 0.9; tick((tm) => { d.position.y = Math.abs(Math.sin(tm * 5)) * 0.16; t.rotation.x = Math.sin(tm * 14) * 0.6; }); },
   'filiz': (p) => { cyl(0.02, 0.03, 0.3, mat(GREEN), 0, 0.15, 0, p, 6); for (const s of [-1, 1]) ball(0.1, mat(0x7fcf62), s * 0.1, 0.33, 0, p, 8).scale.set(1.4, 0.4, 0.8); },
+  // Yaşanan sahneler: konuşan (yükselen söz noktaları), oynayan (gidip gelen top), yükü dağılan, ve rüzgârda eğilen filize örtü geren.
+  'soz-noktalari': (p, tick) => { const d = [0, 1, 2].map((i) => ball(0.09, mat(0xfffdf4), i * 0.24 - 0.24, 2.9, 0, p, 10)); tick((t) => d.forEach((b, i) => { const k = (t * 1.1 - i * 0.22) % 1; b.position.y = 2.75 + Math.max(0, Math.sin(k * Math.PI)) * 0.22; b.scale.setScalar(0.7 + Math.max(0, Math.sin(k * Math.PI)) * 0.6); })); },
+  'oyun-topu': (p, tick) => { const b = ball(0.2, mat(0xe4573f), 0, 0.3, 0, p, 12); tick((t) => { const k = Math.sin(t * 2.4); b.position.set(k * 0.85, 0.22 + Math.abs(Math.cos(t * 4.8)) * 0.75, 0); b.rotation.z = -t * 5; }); },
+  'yuk-dagilmis': (p) => { for (const [x, z, r, c] of [[0.9, 0.6, 0.4, 0xc08a5a], [1.4, 0.2, -0.7, 0xb07a4a], [-0.9, 0.9, 1.1, 0xc08a5a]]) { const b = box(0.42, 0.34, 0.42, mat(c), x, 0.18, z, p); b.rotation.set(r * 0.25, r, r * 0.3); } for (let i = 0; i < 5; i++) { const a = W.goods('apple'); a.position.set(-0.5 + i * 0.42, 0.14, 1.15 + (i % 2) * 0.25); p.add(a); } },
+  'filiz-ortu': (p, tick) => { const s = at(p, 0, 0, 0), y = W.sapling('iyi'); y.scale.setScalar(0.55); s.add(y); const c = box(1.2, 0.04, 0.9, mat(0xf2d8a0), 0.25, 1.35, 0, p); for (const x of [-0.35, 0.85]) post(p, x, -0.35, 1.35); tick((t) => { s.rotation.z = 0.12 + Math.sin(t * 2.6) * 0.13; c.rotation.z = Math.sin(t * 2.2) * 0.08; }); },
   'filiz-tas': (p) => { MODEL.filiz(p); for (let i = 0; i < 9; i++) ball(0.11, mat(STONE), Math.cos(i * 0.7) * 0.45, 0.08, Math.sin(i * 0.7) * 0.45, p, 7); },
   'kum': (p) => { MODEL.kova(p); cyl(0.05, 0.26, 0.22, mat(0xe9d2a8), 0, 0.55, 0, p, 12); },
   'kumlu': (p) => pile(p, 30, 1.1, (x, z) => box(0.07, 0.02, 0.07, mat(0xe9d2a8), x * 0.45, 0.01, z, p)),
@@ -174,6 +181,27 @@ Object.assign(MODEL, {
 });
 
 /** Elle alınan nesnenin ya da sahne parçasının biçimi; tick: hareketliyse her karede çağrılacak işlev. */
+const signs = new Map();
+/** Yazılı levha: üstte büyük söz, altında kısa cümle; iki direk üstünde. */
+export function signModel(title, text, y) {
+  const key = `${title}|${text}`;
+  if (!signs.has(key)) {
+    const cv = document.createElement('canvas'); cv.width = 640; cv.height = 336; const c = cv.getContext('2d');
+    c.fillStyle = '#8a5f30'; c.fillRect(0, 0, 640, 336); c.fillStyle = '#fffdf4'; c.fillRect(12, 12, 616, 312);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#1f4f4a';
+    const font = (px) => { c.font = `700 ${px}px Atkinson, "Atkinson Hyperlegible", sans-serif`; };
+    const wrap = (s, px) => { font(px); const out = ['']; for (const w of s.split(' ')) { const t = out.at(-1) ? `${out.at(-1)} ${w}` : w; if (c.measureText(t).width > 590 && out.at(-1)) out.push(w); else out[out.length - 1] = t; } return out; };
+    font(title.length > 12 ? 56 : 68); c.fillText(title, 320, 64);
+    let px = 52, lines = wrap(text, px); while (lines.length * px * 1.12 > 208 && px > 30) { px -= 2; lines = wrap(text, px); }
+    font(px); c.fillStyle = '#3a2a1a'; lines.forEach((l, i) => c.fillText(l, 320, 218 + (i - (lines.length - 1) / 2) * px * 1.12));
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4;
+    signs.set(key, new THREE.MeshBasicMaterial({ map: tx, side: THREE.DoubleSide, toneMapped: false }));
+  }
+  const g = g0(), board = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.26), signs.get(key)); board.position.y = y; board.rotation.x = -0.18; g.add(board);
+  for (const x of [-1.05, 1.05]) box(0.08, y, 0.08, mat(DARK), x, y / 2, -0.06, g);
+  return g;
+}
+
 export function itemModel(id, tick) {
   const g = g0(); let moving = false;
   (MODEL[id] || MODEL.kutu)(g, (f) => { moving = true; tick?.(f); });

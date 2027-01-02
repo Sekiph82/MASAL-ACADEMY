@@ -4,7 +4,7 @@ import * as THREE from './assets/three/three.module.js';
 import * as ERA from './era-graphics.js';
 import { makeKid } from './kid.js';
 import * as W from './world.js';
-import { SPOTS, itemModel } from './sets.js';
+import { SPOTS, itemModel, signModel } from './sets.js';
 import * as G from './grafik.js';
 import { makeHands, ringHtml, WORD } from './hands.js';
 import { makePlay } from './play.js';
@@ -110,7 +110,7 @@ const folk = Object.fromEntries(Object.keys(HOME).map((k) => { const p = person(
   W.box(0.62, 0.07, 0.6, seat, 0, 0.44, -0.04, c); W.box(0.62, 0.6, 0.07, seat, 0, 0.78, -0.36, c);
   for (const x of [-0.4, 0.4]) { const w = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.045, 8, 22), dark); w.rotation.y = Math.PI / 2; w.position.set(x, 0.4, -0.08); c.add(w); W.cyl(0.02, 0.02, 0.7, dark, x, 0.4, -0.08, c, 5); W.cyl(0.09, 0.09, 0.07, dark, x * 0.85, 0.09, 0.42, c, 10).rotation.z = Math.PI / 2; }
   folk.sevim.root.add(c);
-  const play0 = folk.sevim.kid.play; folk.sevim.kid.play = () => play0('wheel'); folk.sevim.kid.play();
+  const play0 = folk.sevim.kid.play; folk.sevim.kid.play = (n) => play0(n === 'reach' ? 'reach' : 'wheel'); folk.sevim.kid.play();
 }
 
 // ------------------------------------------------------------ simgeler
@@ -153,6 +153,12 @@ function needScene(k, vi, S) {
     return m;
   };
   for (const p of v.props || []) if (shownBy(p, did) && (S || (p.from && !p.once))) place(p.model, p.at, p);
+  for (const s of v.signs || []) {
+    const hit = Object.keys(s.done).find((d) => did.includes(d)), lines = hit ? s.done[hit] : S && s.base;
+    if (!lines) continue;
+    const m = signModel(lines[0], lines[1], s.y), q = local(k, s.at); m.position.set(q.x, 0, q.z); g.add(m);
+    g.userData.boxes.push(new THREE.Box3(new THREE.Vector3(q.x - 1.05, s.y - 0.55, q.z - 0.1), new THREE.Vector3(q.x + 1.05, s.y + 0.55, q.z + 0.1)));
+  }
   if (!S) return g;
   for (const th of v.things) {
     if (S.hold === th.id) {
@@ -817,6 +823,7 @@ function frame(now) {
   player.root.visible = !closeUp; // yakın planda çocuk işin önünde durmaz
   if (inside) { const x0 = inside.x0; cam.set(x0 + (p.x - x0) * 0.4, 5.2, p.z * 0.4 + 7.4); aim.set(x0 + (p.x - x0) * 0.5, 1, p.z * 0.3 - 0.8); }
   else if (show) { cam.set(PLOT.x, 5.5, PLOT.z - 15); aim.set(PLOT.x, 3, PLOT.z); }
+  else if (!inside && !show && (S.stage === 'card' || (S.stage === 'result' && S.result.ok)) && R.variant(S).good.view) { const w = R.variant(S).good.view, f = local(S.k, w.at); cam.set(f.x, w.h, f.z + w.d); aim.set(f.x, w.y, f.z); } // levhalar okunacak kadar yakından
   else if (closeUp) { const f = local(S.k, closeUp); cam.set(f.x, 2.6, f.z + 4.4); aim.set(f.x, -0.35, f.z); } // yapılan işin kendisi yakından
   else if (S.stage === 'result' || S.stage === 'card') { const c = CENTERS[S.k]; cam.set(c[0], 4.6, c[1] + 9.6); aim.set(c[0], -0.9, c[1]); } // sonuç, panelin üstünde görünsün
   else {

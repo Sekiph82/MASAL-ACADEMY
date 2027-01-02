@@ -325,12 +325,26 @@ export function cat(color = 0xe9a15a, s = 1) {
   g.scale.setScalar(s);
   return g;
 }
+// Genç ağaç: eğimli gövde, dört dal ve elma yaprağı dokusundan yapraklar (yapraklar tek çizim).
+const youngLeaf = (() => { const g = new THREE.PlaneGeometry(0.26, 0.26); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 0.5, uv.getY(i) * 0.5); g.translate(0, -0.12, 0); return g; })();
 export function sapling(state) {
   const g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   mesh(new THREE.CircleGeometry(0.8, 20), mat(state === 'iyi' ? 0x6e4a30 : 0xc29a6b, { map: textures().path }), 0, 0.04, 0, g, false).rotation.x = -Math.PI / 2;
-  cyl(0.06, 0.1, 1.5, mat(0x9a6a46), 0, 0.75, 0, body, 8);
-  const green = leafMat(state === 'kuru' ? 0xc9b056 : 0x66bb4e), droop = state === 'kuru' ? -0.35 : 0;
-  for (const [x, y, z, r] of [[0, 1.75, 0, 0.42], [-0.35, 1.45, 0.1, 0.28], [0.36, 1.4, 0, 0.3], [0.05, 1.3, 0.3, 0.22]]) mesh(leafGeo, green, x, y + droop * Math.abs(x) - (state === 'kuru' ? 0.15 : 0), z, body).scale.set(r, r * (state === 'kuru' ? 0.6 : 1), r);
+  const dry = state === 'kuru', bark = mat(0x8a6446);
+  const limb = (x0, y0, z0, x1, y1, z1, r0, r1) => { const a = new THREE.Vector3(x0, y0, z0), d = new THREE.Vector3(x1, y1, z1).sub(a), c = mesh(new THREE.CylinderGeometry(r1, r0, d.length(), 7), bark, 0, 0, 0, body); c.position.copy(a).addScaledVector(d, 0.5); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); };
+  limb(0, 0, 0, 0.05, 0.75, 0, 0.09, 0.07); limb(0.05, 0.75, 0, -0.02, 1.4, 0.02, 0.07, 0.045); limb(-0.02, 1.4, 0.02, dry ? 0.22 : 0.02, dry ? 1.78 : 1.95, 0, 0.045, 0.02);
+  const tips = [[-0.5, 1.5, 0.12], [0.52, 1.42, 0.05], [-0.32, 1.85, -0.18], [0.34, 1.8, 0.24], [dry ? 0.22 : 0.02, dry ? 1.78 : 1.95, 0]].map(([x, y, z], i) => { if (i < 4) limb(0.01, 0.95 + i * 0.14, 0, x * 0.85, y - (dry ? 0.22 : 0.05), z, 0.032, 0.014); return [x, y - (dry ? 0.25 : 0), z]; });
+  const k = `young:${state === 'kuru'}`;
+  if (!mats.has(k)) mats.set(k, new THREE.MeshStandardMaterial({ map: TREES.elma.leafTex, color: dry ? new THREE.Color(6, 2.2, 0.2) : new THREE.Color(2, 2.1, 1.5), roughness: 0.85, alphaTest: 0.4, side: THREE.DoubleSide }));
+  const per = dry ? 9 : 18, leaves = new THREE.InstancedMesh(youngLeaf, mats.get(k), tips.length * per), o = new THREE.Object3D();
+  let n = 0;
+  for (const [x, y, z] of tips) for (let i = 0; i < per; i++) {
+    const a = i * 2.4, r = 0.08 + (i % 5) * 0.045;
+    o.position.set(x + Math.cos(a) * r, y + ((i % 7) - 3) * 0.05, z + Math.sin(a) * r);
+    o.rotation.set(dry ? 0.1 : -0.5 + (i % 3) * 0.3, a, dry ? (i % 2 ? 0.25 : -0.25) : Math.sin(a) * 0.7);
+    o.scale.set(dry ? 0.7 : 1, 1, 1); o.updateMatrix(); leaves.setMatrixAt(n++, o.matrix);
+  }
+  leaves.castShadow = true; body.add(leaves);
   if (state === 'yatik') body.rotation.z = 0.55;
   return g;
 }
@@ -461,7 +475,7 @@ export function buildIsland(scene, keepClear = [], floors = [], people = []) {
   house(root, { x: 23, z: -8, ry: -0.5, wall: 0xfff1d8, roof: 0x4f8f8a }); block(23, -8, 2.6);
   stall(root, -2.2, -11.4, 0.25); block(-2.2, -11.4, 1.3);
   { const [x, z] = shift(3.4, 4.2); well(root, x, z); block(x, z, 1.2); }
-  const fount = shift(23.2, 2.4); fountain(root, ...fount); block(...fount, 1.5);
+  const fount = shift(25.6, -2.4); // fidanın arkasında kalmasın fountain(root, ...fount); block(...fount, 1.5);
   for (const [x0, z0, ry] of [[-13, 4.6, 0], [6.6, -6, -1.2], [18, 9, 2.6], [-1, 14, 3.1]]) { const [x, z] = shift(x0, z0); bench(root, x, z, ry); block(x, z, 0.8); }
   // İlk lamba merdivenli evin yanında sabit durur (kapının önüne kaymaz).
   const lamps = [[-5.6, -2.8, true], [7.6, -3.6], [-10.4, 10.6], [18.2, -3.4], [1.4, -6]].map(([x0, z0, fixed]) => { const [x, z] = fixed ? [x0, z0] : shift(x0, z0); block(x, z, 0.25); return lamp(root, x, z); });

@@ -247,10 +247,25 @@
   const THING_AT = [[-4.6, 1.4], [-2.3, 2.2], [0, 2.6], [2.3, 2.2], [4.6, 1.4]];
   /** nesne: [kimlik, ad, model, {yer: sonuç cümlesi}, uymadığında neden] */
   const KISA = { fide: 'Fidan', vana: 'Vana', corba: 'Çorba', oyuncak: 'Oyuncak', rampa: 'Rampa tahtası', boya: 'Boya', kitap: 'Kitaplar', uyku: 'Yastık', ekmek: 'Ekmek', supurge: 'Süpürge', sepet: 'Sepet', cicek: 'Çiçek', seker: 'Şeker', kutu: 'Kutu', zil: 'Zil' };
+  /** Kaidedeki cümle: çocuk örneği getirince “çünkü”nün ardı kendi emeğiyle dolar. */
+  const CUNKU = {
+    'fide-guzel': 'diktiğimiz fidan yerimizi güzelleştirdi', 'fide-koru': 'fidanın kökleri ortak toprağı koruyor',
+    'vana-guzel': 'onardığımız çeşme meydanı güzelleştirdi', 'vana-koru': 'ortak çeşmeyi onarıp koruduk',
+    'corba-gozet': 'komşumuza çorba götürdük', 'rampa-gozet': 'komşumuzun yolunu açtık',
+    'boya-guzel': 'boyadığımız duvar sokağı güzelleştirdi', 'kitap-koru': 'ortak kitaplığı onarıp koruduk', 'ekmek-gozet': 'sofrada herkesin payını gözettik',
+    'supurge-guzel': 'süpürdüğümüz kıyı güzelleşti', 'supurge-koru': 'ortak kıyıyı temiz tuttuk',
+    'sepet-koru': 'ustalığı unutulmaktan koruduk', 'cicek-guzel': 'onardığım saksı sokağı güzelleştirdi',
+    'kutu-gozet': 'yavru kediyi birlikte gözettik', 'zil-gozet': 'ihtiyaç olunca birbirimize koştuk', 'zil-koru': 'ortak olana birlikte sahip çıktık',
+  };
   const present = (list) => ({
+    signs: YER.map(([y, at, word]) => ({
+      at: [at[0], at[1] - 0.5], y: 1.15,
+      base: [word, 'Vatan sevgisi önemlidir, çünkü …'],
+      done: Object.fromEntries(list.filter((x) => x[3][y]).map((x) => [`${x[0]}-${y}`, [word, `Vatan sevgisi önemlidir, çünkü ${CUNKU[`${x[0]}-${y}`]}.`]])),
+    })),
     things: list.map(([id, label, model], i) => T(id, label, THING_AT[i], { model })),
     deeds: list.flatMap(([id, label, , fits, no]) => YER.map(([y, at, word]) => D(`${id}-${y}`, `${KISA[id]}: “${word}”`, {
-      at: [at[0], at[1] + 0.5], with: id, group: y, y: 0.32, verb: 'sun',
+      at: [at[0] + 1.65, at[1] + 0.3], with: id, group: y, y: 0.05, verb: 'sun',
       ...(fits[y] ? { say: fits[y] } : { soft: B('E_IHTIYAC', `Nermin Abla başını salladı: “${label} bu sözü göstermiyor.”`, no) }),
     }))),
     ways: [W(YER.map(([y]) => list.filter((x) => x[3][y]).map((x) => `${x[0]}-${y}`)), 'Üç kaide de örneğini buldu. Meydandakiler sözünü gördü.', 'Bir düşünceyi “çünkü” ile söyleyip yaşadığın örnekle destekledin.')],
@@ -276,7 +291,7 @@
           ['rampa', 'Rampanın tahtası', 'tahta', { gozet: 'Rampa, herkesin geçebildiği bir yol kurmayı gösterdi.' }, 'Rampa bir komşunun yolunu açtı.'],
         ]),
         quiet: true, props: kursuScene,
-        good: G('Üç gerekçen de örneğiyle ayakta.', 'Başka örnekler ve gerekçeler de kurulabilir.', { nermin: 'cheer' }),
+        good: { ...G('Üç gerekçen de örneğiyle ayakta.', 'Başka örnekler ve gerekçeler de kurulabilir.', { nermin: 'cheer' }), view: { at: [-1.4, -2.6], h: 3.2, d: 6.4, y: -0.2 } },
         hints: ['Her nesne neye yaramıştı?', 'Biri hiçbir kaideye ait değil.'],
       },
       {
@@ -290,7 +305,7 @@
           ['supurge', 'Temizlik süpürgesi', 'supurge', { guzel: 'Süpürge, temizlenip güzelleşen kıyıyı gösterdi.', koru: 'Süpürge, ortak kıyının temiz tutulduğunu gösterdi.' }, 'Temizlik ortak yeri güzelleştirir ve korur.'],
         ]),
         quiet: true, props: kursuScene,
-        good: G('Yeni örneklerin de sözünü taşıdı.', 'Aynı çıkarımı yeni örneklerle destekledin.', { nermin: 'cheer' }),
+        good: { ...G('Yeni örneklerin de sözünü taşıdı.', 'Aynı çıkarımı yeni örneklerle destekledin.', { nermin: 'cheer' }), view: { at: [-1.4, -2.6], h: 3.2, d: 6.4, y: -0.2 } },
         hints: ['Güzelleştiren, koruyan, gözeten: hangisi hangisi?', 'Yalnız kendinle ilgili olanı bırak.'],
       },
       {
@@ -304,7 +319,7 @@
           ['zil', 'Mahalle zili', 'zil', { gozet: 'Zil, ihtiyaç olunca birbirine koşmayı gösterdi.', koru: 'Zil, ortak olana birlikte sahip çıkmayı gösterdi.' }, 'Zil mahalleyi bir araya getirir.'],
         ]),
         quiet: true, props: kursuScene,
-        good: G('Meydan seni dinledi ve gördü.', 'Gerekçe + örnek: çıkarımın böyle güçlenir.', { nermin: 'cheer' }),
+        good: { ...G('Meydan seni dinledi ve gördü.', 'Gerekçe + örnek: çıkarımın böyle güçlenir.', { nermin: 'cheer' }), view: { at: [-1.4, -2.6], h: 3.2, d: 6.4, y: -0.2 } },
         hints: ['Her kaidenin sözünü yeniden oku.', 'Bir nesne dışarıda kalacak.'],
       },
     ],
@@ -487,7 +502,7 @@
   const FILIZ = { tehlikede: { note: 'Minik filiz yolun tam ortasında; koşan çocuklar ona doğru geliyor.', act: 'Filizin çevresine taş diz', model: 'filiz', done: 'filiz-tas', hand: 'circle', verb: 'diz', reps: 3, erken: 'Sen başka işteyken bir ayak filizin yanına bastı.', why: '', sonuc: '' },
     guvende: { note: 'Filiz taşların içinde, güneşte; kimsenin yolunda değil.', act: 'Filizin taşlarını yeniden diz', model: 'filiz-tas', done: 'filiz-tas', hand: 'circle', verb: 'diz', why: 'Filiz güvendeydi.', sonuc: 'Taşlar zaten yerindeydi; toprak kıpırdadı.' } };
   task('kare', {
-    title: 'Kim bekleyemez?', place: 'Pazar köşesi', phase: 'independent', actors: [who('nermin', [4.8, 1.4], -1.2), who('kemal', [-5.4, -1.4], 1.2, 'wheel'), who('deniz', [-2.4, -2.8], 0.4), who('dede', [2.6, -3], -0.4)],
+    title: 'Kim bekleyemez?', place: 'Pazar köşesi', phase: 'independent', actors: [who('nermin', [4.8, 1.4], -1.2), who('kemal', [-5.4, -1.4], 1.2), who('deniz', [-2.4, -2.8], 0.4), who('dede', [2.6, -3], -0.4)],
     card: { word: 'Merhamet ve sevgi', ours: 'Ortada kötü bir durum varsa merhamet ona yönelir; zorluk yokken de sevgi sürer.' },
     variants: [
       dortYer('Dört yerde dört ayrı hal var. İki kişiye yetişebilirsin; önce bekleyemeyene.', ['araba', 'ani'], { araba: ARABA.darda, oyun: OYUN.mutlu, ani: ANI.bekliyor, filiz: FILIZ.guvende }, 'Bir köşeden iç çekiş duydum ama hangisinden olduğunu göremedim.'),
@@ -609,8 +624,8 @@
   // ================= 13 — Yeni komşuya sözü yerinde göster (ayırt etme, yeni bağlam)
   const YERLER = [['merhamet', [-4.2, -2], 'Ağır yük altındaki büyük', 'Kemal Amca devrilen yükün altından torbalarını toplayamıyor.'],
     ['sevgi', [-1.4, -3], 'Oyun', 'Deniz yavru köpeğiyle gülüp oynuyor; dert yok.'],
-    ['saygi', [1.8, -3], 'Sessiz dinleyiş', 'Bir çocuk sözünü kesmeden büyüğünü dinliyor.'],
-    ['sefkat', [4.4, -2], 'Narin filiz', 'Sevim Hanım minik filizin üstüne incitmeden örtü geriyor.']];
+    ['saygi', [1.8, -3], 'Sessiz dinleyiş', 'Rafet Dede anlatıyor; Nermin Abla sözünü kesmeden dinliyor.'],
+    ['sefkat', [4.4, -2], 'Narin filiz', 'Rüzgârda eğilen minik ağacın üstüne Sevim Hanım incitmeden örtü geriyor.']];
   const AD = { merhamet: 'merhamet', sevgi: 'sevgi', saygi: 'saygı', sefkat: 'şefkat' };
   const goster = (intro, sira) => ({
     intro,
@@ -620,12 +635,12 @@
     deeds: YERLER.flatMap(([id, at]) => sira.map((s, i) => D(`${id}-${i}`, `${{ merhamet: 'Merhameti', sevgi: 'Sevgiyi', saygi: 'Saygıyı', sefkat: 'Şefkati' }[s]} burada göster`, { at: [at[0], at[1] + 1.1], with: 'leyla', keep: true, group: `g-${i}`, verb: 'goster', ...(i ? { if: [`${sira[0]}-0`] } : {}), ...(id === s ? {} : { soft: soft(SOZ[s][1], 'Leyla abla baktı, şaşırdı.') }) }))).filter((d) => !d.id.endsWith('-1') || !d.id.startsWith(sira[0])),
     ways: [W(sira.map((s, i) => `${s}-${i}`), 'Leyla abla iki sözü de gördü ve tekrar etti.', 'Sözü tanımla değil, yaşayan bir örnekle anlattın.')],
     need: ['soz'],
-    props: [P('araba-camur', [-4.2, -2]), P('kopek', [-1.4, -3]), P('bank', [1.8, -3]), P('filiz-tas', [4.4, -2])],
+    props: [P('araba-camur', [-4.2, -2]), P('yuk-dagilmis', [-4.2, -2]), P('kopek', [-0.7, -3]), P('oyun-topu', [-1.6, -2.6]), P('soz-noktalari', [3, -3.2]), P('filiz-ortu', [4.5, -2])],
     good: G('Leyla abla gülümsedi: “Şimdi anladım.”', 'Ayırt ettiğini gösterdin.', { leyla: 'cheer' }),
     hints: ['Leyla ablaya sor, dört yere bak.', 'Kötü durum mu, ilgi mi, dikkatli davranış mı, narinlik mi?'],
   });
   task('yol', {
-    title: 'Yeni komşuya sözler', place: 'Çarşı yolu', phase: 'transfer', actors: [who('kemal', [-5.2, -2], 1.2, 'wheel'), who('deniz', [-2.4, -3], 0.4), who('dede', [2.8, -3.2], -0.4), who('sevim', [5.3, -2], -1)],
+    title: 'Yeni komşuya sözler', place: 'Çarşı yolu', phase: 'transfer', actors: [who('kemal', [-5.2, -1.8], 1.2, 'kneel'), who('deniz', [-2.4, -3], 1.4, 'play'), who('dede', [3, -3.2], -1.3, 'talk'), who('nermin', [1.1, -3.1], 1.5, 'listen'), who('sevim', [5.5, -2.2], -1.1, 'reach')],
     card: { word: 'Misafirperverlik', ours: 'Dili yeni öğrenen birine yardım, sözü onun görebileceği biçimde anlatmaktır.' },
     variants: [
       goster('Leyla ablayı elinden tut, sözün yaşandığı yere götür.', ['merhamet', 'saygi']),
@@ -753,8 +768,17 @@
     sehitlik: { at: [4.4, -1.8], model: 'anit', label: 'Anıt taşı', soz: '“Kutsal bir ülkü veya inanç uğrunda ölen kimse” (TDK).', thing: ['cicek', 'Kır çiçeği', 'cicek'], act: 'Anıtın önüne bırak', verb: 'koy', reps: 1 },
     gazilik: { at: [3.6, 0.6], model: 'koltuk', label: 'Kemal Amca’nın yeri', soz: '“Savaştan sağ olarak dönen kimse” (TDK).', thing: ['minder', 'Sırt yastığı', 'yastik'], act: 'Kemal Amca’nın arkasına yerleştir', verb: 'koy', reps: 1 },
   };
+  /** Yerine konanın yanında yazan söz: kendi sözlerimizle kısa açıklama. [söz, açıklama, [dx, yükseklik, dz]] */
+  const LEVHA = {
+    vatan: ['VATAN', 'Üstünde birlikte yaşadığımız yurt.', [0, 2.3, -0.3]],
+    millet: ['MİLLET', 'Geçmişi ve geleceği ortak insanlar.', [0, 2.3, -0.3]],
+    bayrak: ['BAYRAK', 'Yurdu ve milleti simgeler.', [1.6, 1.2, 0.6]],
+    sehitlik: ['ŞEHİTLİK', 'Yurdu için canını vermek.', [0, 2.5, -0.3]],
+    gazilik: ['GAZİLİK', 'Yurdu için savaşıp sağ dönmek.', [0, 2.5, -0.3]],
+  };
   const hatira = (intro, sira) => ({
     intro,
+    signs: sira.map((k) => { const [word, note, [dx, y, dz]] = LEVHA[k]; return { at: [HATIRA[k].at[0] + dx, HATIRA[k].at[1] + dz], y, done: { [`${k}-${k}`]: [word, note] } }; }),
     looks: [L('nermin', null, 'Nermin Abla', 'Nermin Abla hatıra köşesini hazırlıyor.', sira.map((k, i) => Q(`s${i}`, `${i + 1}. söz hangisi?`, `${HATIRA[k].soz} Bu sözün yerini bul.`, `${i + 1}. söz: ${HATIRA[k].soz}`)), { who: 'nermin' }),
       ...Object.entries(HATIRA).map(([id, h]) => bak(id, h.at, h.label, h.note || `${h.label}.`, 1.9))],
     things: sira.map((k, i) => T(HATIRA[k].thing[0], HATIRA[k].thing[1], [-2.4 + i * 2.4, 2.4], { model: HATIRA[k].thing[2] })),
@@ -762,7 +786,7 @@
     ways: [W(sira.map((k) => `${k}-${k}`), 'Hatıra köşesi tamam: her sözün yanında yaşayan bir iz var.', 'Kavramları listelemekle kalmadın; birbirinden ayırdın.')],
     need: ['s0', 's1', 's2'],
     props: [...Object.entries(HATIRA).map(([, h]) => P(h.model, h.at)), ...sira.map((k) => P(k === 'bayrak' ? 'bayrak' : HATIRA[k].thing[2], [HATIRA[k].at[0], HATIRA[k].at[1] + 0.2], { from: `${k}-${k}`, y: k === 'bayrak' ? 1.9 : k === 'millet' ? 0.9 : 0.3 }))],
-    good: G('Meydandakiler köşeyi sessizce gezdi.', 'Her sözün anlamı ayrı.', { nermin: 'cheer' }),
+    good: { ...G('Meydandakiler köşeyi sessizce gezdi.', 'Her sözün anlamı ayrı.', { nermin: 'cheer' }), view: { at: [0.2, -1.6], h: 4, d: 7.8, y: 0.9 } },
     hints: ['Nermin Abla’ya üç sözü de sor.', 'Sözün anlamını yerle eşleştir.'],
   });
   task('duvar', {
