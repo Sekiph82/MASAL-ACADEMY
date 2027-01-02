@@ -715,7 +715,7 @@ function resultView(E, S, real) {
     const grown = ids.flatMap((id) => { const it = E.kit.get(id); if (it?.kind !== 'sapling') return []; const k = 1.85 / it.o.scale.x; return E.kit.corners(id).map((p) => p.clone().sub(it.pos).multiplyScalar(k).add(it.pos).toArray()); });
     const box = show.around(E, ids, grown); if (!box) return;
     const from = S.li === 3 && scene.from ? new THREE.Vector3(...scene.from) : E.player.eye.clone();
-    show.frameAbove(E, box.mid, box.radius, from.sub(box.mid), { except: ids[0], ...(S.li === 3 && R.variant(S) === 'stumps' ? { max: 3.6, lift: .62 } : {}), ...(E.kit.get('seen-me') ? { max: .95, lift: .4 } : {}), min: S.li === 3 ? (R.variant(S) === 'stumps' ? 2.7 : 1.9) : E.who === 'jay' ? 2.6 : R.level(S).n === 9 && S.stage !== 'wrong' ? .62 : E.kit.get('seen-me') ? .8 : E.who === 'squirrel' ? .45 : 1.2 });
+    show.frameAbove(E, box.mid, box.radius, from.sub(box.mid), { except: ids[0], ...(S.li === 3 && R.variant(S) === 'stumps' ? { max: 3.6, lift: .62 } : {}), ...(E.kit.get('seen-me') ? { max: .95, lift: .4 } : R.level(S).n === 9 ? { max: .8, lift: .95 } : {}), min: S.li === 3 ? (R.variant(S) === 'stumps' ? 2.7 : 1.9) : E.who === 'jay' ? 2.6 : R.level(S).n === 9 && S.stage !== 'wrong' ? .62 : E.kit.get('seen-me') ? .8 : E.who === 'squirrel' ? .45 : 1.2 });
     scene.framed = { key, pos: focus.pos.clone(), at: focus.at.clone() };
   }
   focus.pos.copy(scene.framed.pos); focus.at.copy(scene.framed.at); focus.on = 'cut'; focus.k = 1;
@@ -941,7 +941,7 @@ function chickWalk(E, S, real) {
 }
 
 /** Saklanınca sincap saklandığı yerden bakar: yaprağın altı, mantarın arkası, kütüğün içi. */
-const HIDE_AT = { h_under: [0, .02], h_behind: [-.34, -.06, .17], h_between: [-.16, -.04], h_in: [.02, -.02], h_rocks: [-.55, -.1], h_saplings: [-.12, -.08], h_water: [-.45, -.2] };
+const HIDE_AT = { h_under: [0, .02], h_behind: [-.34, -.06, .17], h_between: [-.16, -.04], h_in: [.02, -.02], h_rocks: [-.72, -.08, .24], h_saplings: [-.12, -.08], h_water: [-.45, -.2] };
 function hideView(E, S) {
   const n = R.level(S).n, key = `${S.li}.${S.vi}`;
   if (free || (n !== 6 && n !== 8) || S.stage !== 'tell' || scene.hid === key) return;
