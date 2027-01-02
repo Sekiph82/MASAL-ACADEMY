@@ -1,0 +1,12 @@
+{
+ "project_root": "C:/Users/sekip/Desktop/MASAL-ACADEMY",
+ "project": "MASAL-ACADEMY",
+ "output": "games/grade-06/G06-04-01/art/drafts",
+ "jobs": [
+  {"name": "plank.png", "prompt": "Original artwork only: do not imitate any existing game, film or brand. Stylised hand painted material texture for a colourful 3D game, perfectly seamless and tileable on all four edges, seen straight from above, even flat lighting, no shadows, no vignette: warm honey oak parquet classroom floor, short boards in herringbone rows, soft visible grain, cheerful and clean. No text, no objects, no watermark."},
+  {"name": "tile.png", "prompt": "Original artwork only: do not imitate any existing game, film or brand. Stylised hand painted material texture for a colourful 3D game, perfectly seamless and tileable on all four edges, seen straight from above, even flat lighting, no shadows, no vignette: school corridor floor of large square terrazzo tiles, creamy white and very pale sea green in a checker pattern, tiny speckles, thin grout lines. No text, no objects, no watermark."},
+  {"name": "yard.png", "prompt": "Original artwork only: do not imitate any existing game, film or brand. Wide painted view in 2:1 landscape for the windows of a 3D game school: a sunny school garden seen from the ground floor, blue sky with soft white clouds, green lawn, round leafy trees, flower beds, a low fence, distant warm coloured houses and hills. Bright, warm, cheerful, soft painterly style. No people, no text, no flags, no signs, no watermark."},
+  {"name": "art.png", "prompt": "Original artwork only: do not imitate any existing game, film or brand. A square sheet divided into an exact 2 by 2 grid of four equal children's classroom drawings, crayon and watercolour style, each filling its quarter edge to edge: top left a smiling sun over a house, top right a rocket among planets, bottom left colourful fish in the sea, bottom right a big tree with birds. No text, no letters, no numbers, no watermark."}
+ ],
+ "max_jobs": 4
+}
