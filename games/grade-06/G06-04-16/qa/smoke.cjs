@@ -91,7 +91,7 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
         if (lastC && Math.hypot(s.c[0] - lastC[0], s.c[1] - lastC[1], s.c[2] - lastC[2]) < .02) stuck++; else stuck = 0; lastC = s.c;
         if ((s.who === 'squirrel' && s.c[2] - s.at[2] > 1.2 && s.grounded && s.c[0] > .7) || (stuck > 3 && s.who === 'squirrel')) { await touch('touchEnd', []); down = false; await page.locator('#leap').tap().catch(() => {}); stuck = 0; await page.waitForTimeout(500); continue; }
         // kuş: bakışı düz tut, alçaldıysa kanat çırp
-        if (s.who === 'jay' && s.c[2] < (d > 3 ? 1.3 : .5)) { await touch('touchEnd', []); down = false; at = 'kanat kutusu'; const bx = await page.locator('#leap').boundingBox({ timeout: 45000 }); at = 'kanat basılı'; const L = { x: Math.round(bx.x + bx.width / 2), y: Math.round(bx.y + bx.height / 2), id: 3 }; await touch('touchStart', [L]); await page.waitForTimeout(800); await touch('touchEnd', []); continue; } // çocuk gibi: düğmeyi basılı tutup yükselir
+        if (s.who === 'jay' && (s.c[2] < (d > 3 ? 1.3 : .5) || (s.grounded && stuck > 3))) { stuck = 0; await touch('touchEnd', []); down = false; at = 'kanat kutusu'; const bx = await page.locator('#leap').boundingBox({ timeout: 45000 }); at = 'kanat basılı'; const L = { x: Math.round(bx.x + bx.width / 2), y: Math.round(bx.y + bx.height / 2), id: 3 }; await touch('touchStart', [L]); await page.waitForTimeout(800); await touch('touchEnd', []); continue; } // çocuk gibi: düğmeyi basılı tutup yükselir
         const push = s.who === 'jay' && Math.abs(err) > .7 ? -30 : Math.abs(err) > .9 ? 16 : d < .5 && s.who !== 'human' ? 22 : 52;
         const dx = Math.abs(err) > .08 ? Math.max(-120, Math.min(120, -Math.max(-.8, Math.min(.8, err)) / .0062)) : 0;
         // kuş baktığı yeri gösterir: bakış hedefe eğilir
@@ -239,6 +239,15 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
         const s = await sq(), at = await page.evaluate((a) => window.__WX__.scene.cands.find((c) => c.id === a.replace(/^(take|tool)-/, ''))?.at, action);
         const key = Object.keys(C.TREES).sort((a, b) => Math.hypot(at[0] - C.TREES[a].at[0], at[1] - C.TREES[a].at[1]) - Math.hypot(at[0] - C.TREES[b].at[0], at[1] - C.TREES[b].at[1]))[0];
         const here = where(s.c); let r = 'ok';
+        // eşya yuvada (yaşlı meşenin kovuğunda): dal yolundaysa eve döner, sonra yanına gider
+        // yuvada ya da yuvadan çıkan kalın dalın üstünde
+        if (Math.hypot(at[0], at[1]) < 1.8 || (at[0] > 0 && at[0] < 4 && Math.abs(at[1]) < .4)) {
+          if (here) r = await follow(toHome(here, s.c));
+          if (r === 'fell') { await page.locator('#fell button').tap(); await page.waitForTimeout(1500); log.falls = (log.falls || 0) + 1; continue; }
+          if (at[0] > 1.8) { const w = []; for (let v = .6; v < at[0] - .3; v += .4) w.push({ p: limbAxis(v) }); await follow(w); }
+          for (const rr of [.25, .14]) { await follow([{ p: at, r: rr }]); await page.waitForTimeout(1500); if ((await page.evaluate(() => window.__WX__.near?.action || null)) === action) return; }
+          continue;
+        }
         if (here && here !== key) r = await follow(toHome(here, s.c), { shot: leapShot && `${leapShot}-donus` });
         // aynı yolun bu yakasında kaldıysa (tutunduysa) kaldığı yerden sıçrayışa döner
         if (here === key && nearIdx(line(key, 'near'), s.c)[1] < nearIdx(line(key, 'far'), s.c)[1]) { const w = toTree(key); r = await follow(w.slice(w.findIndex((x) => x.leap) - 1), { shot: leapShot }); }
@@ -305,8 +314,8 @@ const server = http.createServer((q, r) => { const p = path.join(root, decodeURI
         // L6–L10: her bölümde ilk adımda bir kez yanlış yer ya da eşya seçilir
         if (wrong && s.li >= 5 && s.stage === 'find' && await page.evaluate(() => { const st = window.GAME_RULES.step(window.__GA__.state()); return st.opts.some((o) => !st.ans.includes(o)); })) { action = await page.evaluate(() => { const R = window.GAME_RULES, S = window.__GA__.state(), st = R.step(S); return `take-${R.layout(S).opts[st.opts.join()].find((x) => !st.ans.includes(x))}`; }); wrong--; }
         if (action !== 'help') {
-          const squirrel = await page.evaluate(() => window.__WX__.engine.who === 'squirrel');
-          if (squirrel && /^take-/.test(action) && (s.li < 5 || s.li > 9)) await climb(action); else await walk(action);
+          const [squirrel, high] = await page.evaluate(() => [window.__WX__.engine.who === 'squirrel', window.__WX__.engine.player.c.z > 3]);
+          if (squirrel && high && /^take-/.test(action)) await climb(action); else await walk(action);
           if (!squirrel && !approached) await shot(`${tag}-2-yol`);
         }
         if (!approached) { await shot(`${tag}-2-secim`); approached = true; }
